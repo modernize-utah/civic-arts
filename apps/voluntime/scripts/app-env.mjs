@@ -74,7 +74,7 @@ export function loadAppEnv({ appEnv, forceFile = false } = {}) {
 export function assertAppEnv() {
   const appEnv = requireAppEnv(process.env.APP_ENV?.trim() || detectAppEnv(), "APP_ENV");
   process.env.DATABASE_PROVIDER = normalizeProvider(process.env.DATABASE_PROVIDER);
-  if (process.env.VERCEL && !isPostgresUrl(process.env.DATABASE_URL)) {
+  if (process.env.VERCEL && process.env.DATABASE_URL && !isPostgresUrl(process.env.DATABASE_URL)) {
     throw new Error(
       `${label(appEnv)} DATABASE_URL must be a postgresql:// or postgres:// URL. Set it in the Vercel ${appEnv === "production" ? "Production" : "Preview"} environment.`,
     );

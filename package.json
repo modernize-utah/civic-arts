@@ -11,5 +11,14 @@
   "devDependencies": {
     "prisma": "8.0.0-rc.36",
     "turbo": "^2.6.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "core-js",
+      "esbuild",
+      "prisma"
+    ]
   }
 }
