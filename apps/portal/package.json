@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
-    "postinstall": "prisma generate --schema ../../packages/portal-data/prisma/schema.prisma",
+    "postinstall": "DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:5432/civic_arts} prisma generate --schema ../../packages/portal-data/prisma/schema.prisma",
     "test:db": "node --test tests/db/*.test.mjs",
     "test:app": "node --test tests/app/*.test.ts",
     "test": "npm run test:db && npm run test:app"

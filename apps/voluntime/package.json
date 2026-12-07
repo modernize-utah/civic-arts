@@ -26,7 +26,7 @@
     "test:e2e:prod": "E2E_ENV=PROD playwright test -c tests/e2e/playwright.config.ts",
     "test:e2e:staging": "E2E_ENV=STAGING playwright test -c tests/e2e/playwright.config.ts",
     "test:http:next": "npm run test:http",
-    "db:generate": "node scripts/with-env.mjs -- prisma generate --config prisma7.config.ts",
+    "db:generate": "DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:5432/civic_arts} node scripts/with-env.mjs -- prisma generate --config prisma7.config.ts",
     "db:migrate": "node scripts/with-env.mjs -- node scripts/migrate-dev.mjs",
     "db:deploy": "node scripts/with-env.mjs -- prisma migrate deploy --config prisma7.config.ts",
     "db:status": "node scripts/with-env.mjs -- prisma migrate status --config prisma7.config.ts",

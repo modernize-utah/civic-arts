@@ -9,7 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
-    "postinstall": "prisma generate"
+    "postinstall": "DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:5432/civic_arts} prisma generate"
   },
   "dependencies": {
     "@better-auth/core": "1.7.29",
