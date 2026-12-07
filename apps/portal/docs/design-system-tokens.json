@@ -1,0 +1,838 @@
+{
+ "name": "CASWJ Portal",
+ "version": 1,
+ "color": {
+  "themes": [
+   {
+    "id": "light",
+    "name": "Portal (light)"
+   },
+   {
+    "id": "dark",
+    "name": "Portal (dark, THM-01; built in Style batch 5, 2026-11-17)"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "caswj-navy",
+    "value": "#001836",
+    "usage": "COL-01 Brand. Primary text, headings, sidebar, primary button fill, focus ring on light grounds. 17.7:1 on caswj-paper, 16.4:1 on caswj-panel. About 25% of any screen.",
+    "dark": "#eef2f7"
+   },
+   {
+    "name": "caswj-paper",
+    "value": "#ffffff",
+    "usage": "COL-02 Brand. Page and card background; text and wordmark on caswj-navy (17.7:1). About 55% of any screen.",
+    "dark": "#08192e"
+   },
+   {
+    "name": "caswj-panel",
+    "value": "#f4f6f9",
+    "usage": "COL-03 Signed-in content background behind white cards and sections. Card backgrounds in brand.md.",
+    "dark": "#000d1e"
+   },
+   {
+    "name": "caswj-mist",
+    "value": "#edf1f6",
+    "usage": "COL-04 Shaded info areas (.fact), read-only and busy fields, open menu button, outline-button hover. caswj-navy text 15.6:1.",
+    "dark": "#0f2642"
+   },
+   {
+    "name": "caswj-rule",
+    "value": "#d6dde7",
+    "usage": "COL-05 1px dividers, card and table borders, icon-button borders. Decorative only (1.4:1 on white); never the only boundary of a control. Also the signed-in name on navy (13.0:1).",
+    "dark": "#2b3f58"
+   },
+   {
+    "name": "caswj-muted",
+    "value": "#4a5a70",
+    "usage": "COL-06 Secondary text: captions, breadcrumbs, hints, table headings, field borders. 7.0:1 on caswj-paper, 6.5:1 on caswj-panel, 6.2:1 on caswj-mist.",
+    "dark": "#a3b3c6"
+   },
+   {
+    "name": "caswj-ink-soft",
+    "value": "#2b3b52",
+    "usage": "COL-07 Supporting text on caswj-panel (10.5:1); primary-button hover fill (white text 11.4:1).",
+    "dark": "#c8d3e0"
+   },
+   {
+    "name": "caswj-teal-deep",
+    "value": "#0e6e73",
+    "usage": "COL-08 Links in body text, always underlined (6.0:1 on caswj-paper, 5.6:1 on caswj-panel); row-hover bar; the 3px focus ring used on some components (see Open issues).",
+    "dark": "#62d2c3"
+   },
+   {
+    "name": "caswj-gold",
+    "value": "#d4ac59",
+    "usage": "COL-09 Accent, about 10%. Primary button's 3px bottom edge; gold button fill (navy text 8.3:1); text only on caswj-navy (8.3:1). Never text on white (2.1:1)."
+   },
+   {
+    "name": "caswj-pink",
+    "value": "#ff5e9f",
+    "usage": "COL-10 Accent, about 5%. Problem bar, needs-attention marks, Impact factor. Text only on caswj-navy (6.2:1). Never text on white."
+   },
+   {
+    "name": "caswj-teal",
+    "value": "#4ebfae",
+    "usage": "COL-11 Accent, about 5%. Approved dots, Wellness factor, resolved threads. Text only on caswj-navy (7.9:1). Never text on white."
+   },
+   {
+    "name": "caswj-orange",
+    "value": "#ff9a4d",
+    "usage": "COL-12 Gradient band stop only."
+   },
+   {
+    "name": "caswj-lime",
+    "value": "#c6e05a",
+    "usage": "COL-13 Gradient band stop only."
+   },
+   {
+    "name": "caswj-gold-hover",
+    "value": "#e2c17c",
+    "usage": "COL-14 State. Gold button on hover (mouse only). caswj-navy text 10.3:1."
+   },
+   {
+    "name": "caswj-problem-tint",
+    "value": "#fff0f6",
+    "usage": "COL-15 State. Background of problem messages, behind a caswj-pink left bar. caswj-navy bold text 16.1:1.",
+    "dark": "#3a1730"
+   },
+   {
+    "name": "caswj-on-navy-soft",
+    "value": "#d9e0ea",
+    "usage": "COL-16 Secondary text on caswj-navy: cover due dates, score weights, rail status words (13.4:1)."
+   },
+   {
+    "name": "caswj-sidebar-current",
+    "value": "rgba(255, 255, 255, 0.12)",
+    "usage": "COL-17 Sidebar current-page overlay (12% white on navy), with bold text and aria-current."
+   },
+   {
+    "name": "caswj-sidebar-hover",
+    "value": "rgba(255, 255, 255, 0.06)",
+    "usage": "COL-18 Sidebar link hover overlay (mouse only)."
+   },
+   {
+    "name": "caswj-scrim",
+    "value": "rgba(244, 246, 249, 0.78)",
+    "usage": "COL-19 Light layer that fades the rest of the app while the section menu or collapsed main menu is in use (Dillon 2026-11-10: fade, not darken).",
+    "dark": "rgba(0, 13, 30, 0.8)"
+   },
+   {
+    "name": "caswj-backdrop",
+    "value": "rgba(0, 24, 54, 0.6)",
+    "usage": "COL-20 Dialog backdrop (photo preview)."
+   },
+   {
+    "name": "status-good-bg",
+    "value": "#e2f4f1",
+    "usage": "BDG-01 Good status label fill. caswj-navy text 15.6:1.",
+    "dark": "#10362f"
+   },
+   {
+    "name": "status-good-line",
+    "value": "#9fd9cf",
+    "usage": "BDG-01 Good status label border (decorative; the words carry the meaning).",
+    "dark": "#2f6e63"
+   },
+   {
+    "name": "status-good-mark",
+    "value": "#1f8f7e",
+    "usage": "Chart status mark, good (from the approved chart styles). Always with an icon and words."
+   },
+   {
+    "name": "status-warn-bg",
+    "value": "#faf0d9",
+    "usage": "BDG-02 Warning status label fill; also the Draft, not certified flag. caswj-navy text 15.7:1.",
+    "dark": "#3b2f12"
+   },
+   {
+    "name": "status-warn-line",
+    "value": "#e6cd94",
+    "usage": "BDG-02 Warning status label border and draft-flag bar (decorative).",
+    "dark": "#7d6630"
+   },
+   {
+    "name": "status-warn-mark",
+    "value": "#b07d12",
+    "usage": "Chart status mark, warning. Always with an icon and words."
+   },
+   {
+    "name": "status-bad-bg",
+    "value": "#fbecef",
+    "usage": "BDG-03 Problem status label and attention flag fill. caswj-navy text 15.5:1.",
+    "dark": "#3f1626"
+   },
+   {
+    "name": "status-bad-line",
+    "value": "#eab0bf",
+    "usage": "BDG-03 Problem status label border (decorative).",
+    "dark": "#80344f"
+   },
+   {
+    "name": "status-bad-mark",
+    "value": "#c2335f",
+    "usage": "Chart status mark, problem. Always with an icon and words."
+   },
+   {
+    "name": "chart-s1",
+    "value": "#4ebfae",
+    "usage": "CHT series 1 (brand teal, --caswj-teal). Lines, dots, bars above a baseline, goal-meter fill, per-organization bars. About 2.2:1 on white, so every number is also given as text. Brand chart palette (Dillon 2026-11-12), light theme order; built in Style batch 3.",
+    "dark": "#4ebfae"
+   },
+   {
+    "name": "chart-s2",
+    "value": "#d4ac59",
+    "usage": "CHT series 2 (brand gold, --caswj-gold). About 2.1:1 on white. Same lightness as chart-s1, so series 2 is a dashed line (6 4) with 8px square points (CHT-01). Brand chart palette (Dillon 2026-11-12), light theme order; built in Style batch 3.",
+    "dark": "#d4ac59"
+   },
+   {
+    "name": "chart-s3",
+    "value": "#ff5e9f",
+    "usage": "CHT series 3 (brand pink, --caswj-pink); also bars below a baseline. Brand chart palette (Dillon 2026-11-12), light theme order; built in Style batch 3.",
+    "dark": "#ff5e9f"
+   },
+   {
+    "name": "chart-s4",
+    "value": "#001836",
+    "usage": "CHT series 4 (navy). Brand chart palette (Dillon 2026-11-12), light theme order; built in Style batch 3. Not yet used by a chart.",
+    "dark": "#8ab8f5"
+   },
+   {
+    "name": "chart-s5",
+    "value": "#8ab8f5",
+    "usage": "CHT series 5 (light blue). Brand chart palette (Dillon 2026-11-12), light theme order; built in Style batch 3. Not yet used by a chart.",
+    "dark": "#c6e05a"
+   },
+   {
+    "name": "chart-s6",
+    "value": "#ff9a4d",
+    "usage": "CHT series 6 (orange). Brand chart palette (Dillon 2026-11-12), light theme order; built in Style batch 3. Not yet used by a chart.",
+    "dark": "#ff9a4d"
+   },
+   {
+    "name": "chart-q1",
+    "value": "#e3f4f3",
+    "usage": "CHT amount ramp step 1 (lightest); goal-meter track.",
+    "dark": "#102a4c"
+   },
+   {
+    "name": "chart-q2",
+    "value": "#b5e2df",
+    "usage": "CHT amount ramp step 2."
+   },
+   {
+    "name": "chart-q3",
+    "value": "#7cc9c4",
+    "usage": "CHT amount ramp step 3."
+   },
+   {
+    "name": "chart-q4",
+    "value": "#3aa9a6",
+    "usage": "CHT amount ramp step 4."
+   },
+   {
+    "name": "chart-q5",
+    "value": "#008f94",
+    "usage": "CHT amount ramp step 5. Its own value since chart-s1 became the lighter brand teal (Style batch 3), so the ramp still goes light to dark."
+   },
+   {
+    "name": "chart-q6",
+    "value": "#00686c",
+    "usage": "CHT amount ramp step 6 (darkest)."
+   },
+   {
+    "name": "chart-div-neg",
+    "value": "{chart-s3}",
+    "usage": "CHT change chart: below the baseline (brand pink)."
+   },
+   {
+    "name": "chart-div-mid",
+    "value": "#c3ccd8",
+    "usage": "CHT change chart: no change (gray dot).",
+    "dark": "#42546a"
+   },
+   {
+    "name": "chart-div-pos",
+    "value": "{chart-s1}",
+    "usage": "CHT change chart: above the baseline (teal)."
+   },
+   {
+    "name": "chart-missing",
+    "value": "#a3aebd",
+    "usage": "CHT missing data: hatched gray or a hollow dot, always with words. 2.3:1 on white, so never the only cue.",
+    "dark": "#6b798a"
+   },
+   {
+    "name": "chart-grid",
+    "value": "#e6ebf1",
+    "usage": "CHT grid lines (decorative).",
+    "dark": "#122844"
+   },
+   {
+    "name": "chart-axis",
+    "value": "#9aa6b5",
+    "usage": "CHT axis and baseline lines (2.5:1 on white; labels carry the values).",
+    "dark": "#617082"
+   },
+   {
+    "name": "caswj-focus",
+    "value": "#001836",
+    "dark": "#eef2f7",
+    "usage": "P-02 The one focus ring: 2px, 2px offset. White on navy surfaces (caswj-focus-on-brand)."
+   },
+   {
+    "name": "caswj-focus-on-brand",
+    "value": "#ffffff",
+    "dark": "#ffffff",
+    "usage": "P-02 Focus ring on the sidebar, report cover, score cards, section menu and View-as banner."
+   },
+   {
+    "name": "caswj-fill-brand",
+    "value": "#001836",
+    "dark": "#000d1e",
+    "usage": "THM-01 role: navy surfaces (sidebar, cover, score cards, banners); hairline caswj-edge-brand in dark."
+   },
+   {
+    "name": "caswj-on-brand",
+    "value": "#ffffff",
+    "dark": "#ffffff",
+    "usage": "THM-01 role: text on fill-brand."
+   },
+   {
+    "name": "caswj-on-brand-soft",
+    "value": "#d9e0ea",
+    "dark": "#d9e0ea",
+    "usage": "THM-01 role: secondary text on fill-brand."
+   },
+   {
+    "name": "caswj-edge-brand",
+    "value": "transparent",
+    "dark": "#2b3f58",
+    "usage": "THM-01 hairline around navy surfaces in dark."
+   },
+   {
+    "name": "caswj-fill-strong",
+    "value": "#001836",
+    "dark": "#eef2f7",
+    "usage": "THM-01 role: selected states (pressed chips, approved sections, chosen score)."
+   },
+   {
+    "name": "caswj-on-strong",
+    "value": "#ffffff",
+    "dark": "#001836",
+    "usage": "THM-01 role: text on fill-strong."
+   },
+   {
+    "name": "caswj-on-accent",
+    "value": "#001836",
+    "dark": "#001836",
+    "usage": "THM-01 role: navy text on gold, pink or teal."
+   },
+   {
+    "name": "caswj-fill-action",
+    "value": "#001836",
+    "dark": "#d4ac59",
+    "usage": "BTN-01 fill: navy in light, gold in dark (BTN-03 look)."
+   },
+   {
+    "name": "caswj-on-action",
+    "value": "#ffffff",
+    "dark": "#001836",
+    "usage": "BTN-01 text."
+   },
+   {
+    "name": "caswj-edge-action",
+    "value": "#d4ac59",
+    "dark": "#a8822f",
+    "usage": "BTN-01 3px bottom edge."
+   },
+   {
+    "name": "caswj-chart-track",
+    "value": "#e3f4f3",
+    "dark": "#102a4c",
+    "usage": "Goal meter track: teal tint in light, navy-blue in dark."
+   }
+  ]
+ },
+ "type": {
+  "fonts": [],
+  "families": {
+   "heading": "\"Helvetica Neue\", Arimo, Arial, sans-serif",
+   "body": "\"Avenir Next\", Avenir, \"Nunito Sans\", sans-serif"
+  },
+  "groups": [
+   {
+    "name": "Headings",
+    "family": "heading",
+    "styles": [
+     {
+      "name": "page-title",
+      "fontSize": "40px",
+      "lineHeight": 1.1,
+      "fontWeight": 700,
+      "letterSpacing": "-0.01em",
+      "sample": "Annual report",
+      "usage": "TYP-01 h1, one per page. 26px at bp-phone and below (TYP-01m). Navy on light, white on navy; never pink, teal or gold."
+     },
+     {
+      "name": "page-title-phone",
+      "fontSize": "26px",
+      "lineHeight": 1.1,
+      "fontWeight": 700,
+      "letterSpacing": "-0.01em",
+      "sample": "Annual report",
+      "usage": "TYP-01m h1 at 767px and below."
+     },
+     {
+      "name": "cover-title",
+      "fontSize": "40px",
+      "lineHeight": 1.1,
+      "fontWeight": 700,
+      "letterSpacing": "-0.02em",
+      "sample": "2026 Annual Report",
+      "usage": "TYP-02 Title on the navy report cover (white)."
+     },
+     {
+      "name": "section-title",
+      "fontSize": "20px",
+      "lineHeight": 1.1,
+      "fontWeight": 700,
+      "letterSpacing": "-0.02em",
+      "sample": "Reporting periods",
+      "usage": "TYP-03 h2 for sections."
+     },
+     {
+      "name": "card-title",
+      "fontSize": "18px",
+      "lineHeight": 1.1,
+      "fontWeight": 700,
+      "letterSpacing": "-0.02em",
+      "sample": "Your tasks",
+      "usage": "TYP-04 h2 inside a card; question titles (h4) in the check-in and annual report."
+     },
+     {
+      "name": "thanks-title",
+      "fontSize": "28px",
+      "lineHeight": 1.1,
+      "fontWeight": 700,
+      "letterSpacing": "-0.02em",
+      "sample": "Thank you",
+      "usage": "TYP-05 Thank-you panel after submitting a report."
+     },
+     {
+      "name": "score-big",
+      "fontSize": "56px",
+      "lineHeight": 1,
+      "fontWeight": 700,
+      "letterSpacing": "-0.03em",
+      "sample": "8.4",
+      "usage": "TYP-06 Wellness and Impact scores on navy score cards, in caswj-teal or caswj-pink."
+     },
+     {
+      "name": "score-overall",
+      "fontSize": "96px",
+      "lineHeight": 1,
+      "fontWeight": 700,
+      "letterSpacing": "-0.03em",
+      "sample": "8.1",
+      "usage": "TYP-07 Overall score in caswj-gold on navy. 72px at bp-scores."
+     }
+    ]
+   },
+   {
+    "name": "Labels and controls",
+    "family": "heading",
+    "styles": [
+     {
+      "name": "button",
+      "fontSize": "16px",
+      "lineHeight": 1.2,
+      "fontWeight": 700,
+      "letterSpacing": "0.5px",
+      "sample": "Submit report",
+      "usage": "TYP-10 All buttons (BTN-01 to BTN-03). BTN-04 small uses 14px."
+     },
+     {
+      "name": "field-label",
+      "fontSize": "15px",
+      "lineHeight": 1.3,
+      "fontWeight": 700,
+      "sample": "Email address",
+      "usage": "TYP-11 Field labels and legends, filter labels."
+     },
+     {
+      "name": "table-head",
+      "fontSize": "13px",
+      "lineHeight": 1.2,
+      "fontWeight": 700,
+      "letterSpacing": "0.08em",
+      "sample": "ORGANIZATION",
+      "usage": "TYP-12 Table headings: uppercase, caswj-muted, over a 2px navy rule."
+     },
+     {
+      "name": "badge",
+      "fontSize": "13px",
+      "lineHeight": 1.2,
+      "fontWeight": 700,
+      "sample": "Approved",
+      "usage": "TYP-13 Status labels and flags. Sentence case, navy."
+     },
+     {
+      "name": "kicker",
+      "fontSize": "13px",
+      "lineHeight": 1,
+      "fontWeight": 700,
+      "letterSpacing": "0.12em",
+      "sample": "MONTHLY CHECK-IN",
+      "usage": "TYP-14 Eyebrow above a heading: uppercase, caswj-muted (caswj-gold on navy)."
+     },
+     {
+      "name": "label",
+      "fontSize": "12px",
+      "lineHeight": 1.2,
+      "fontWeight": 700,
+      "letterSpacing": "0.12em",
+      "sample": "SIGNED IN AS",
+      "usage": "TYP-15 Short uppercase labels (+12% tracking), comment heads, factor chips, rail title. ALL CAPS only for short labels."
+     }
+    ]
+   },
+   {
+    "name": "Body",
+    "family": "body",
+    "styles": [
+     {
+      "name": "body",
+      "fontSize": "16px",
+      "lineHeight": 1.5,
+      "fontWeight": 400,
+      "sample": "Enter your attendance for each event in this season.",
+      "usage": "TYP-20 Running text and field input text. 16px keeps phones from zooming into fields (R3)."
+     },
+     {
+      "name": "body-strong",
+      "fontSize": "16px",
+      "lineHeight": 1.5,
+      "fontWeight": 600,
+      "sample": "This section needs your attention.",
+      "usage": "TYP-21 Problem message text, save summaries."
+     },
+     {
+      "name": "body-small",
+      "fontSize": "15px",
+      "lineHeight": 1.5,
+      "fontWeight": 400,
+      "sample": "Use the address your invitation came to.",
+      "usage": "TYP-22 Hints, table cells, save-state lines, sidebar links (600)."
+     },
+     {
+      "name": "caption",
+      "fontSize": "14px",
+      "lineHeight": 1.45,
+      "fontWeight": 400,
+      "sample": "Portal / People / Jordan Example",
+      "usage": "TYP-23 Breadcrumbs, footer, sub-lines in tables, chart legends, photo meta."
+     },
+     {
+      "name": "chart-text",
+      "fontSize": "12px",
+      "lineHeight": 1.2,
+      "fontWeight": 400,
+      "sample": "Jan  Feb  Mar",
+      "usage": "TYP-24 Chart axis labels, tabular digits, caswj-muted. Row labels 13px caswj-ink-soft."
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "note": "Mostly a 4px grid; 6px and 10px gaps exist in the code (L5). Since 0.37.0 (Step 17) the eight approved tokens are CSS variables in app/tokens.css (inCode below); only SPC-01 uses them so far. space-2, space-6, space-10 and space-20 are values in the code, not tokens.",
+  "tokens": [
+   {
+    "name": "space-2",
+    "value": "2px",
+    "usage": "Gap between sidebar links."
+   },
+   {
+    "name": "space-4",
+    "inCode": "--space-4",
+    "value": "4px",
+    "usage": "Footer link row gap; small nudges."
+   },
+   {
+    "name": "space-6",
+    "value": "6px",
+    "usage": "Field label to input; badge dot gap. Off the 4px grid (see L5)."
+   },
+   {
+    "name": "space-8",
+    "inCode": "--space-8",
+    "value": "8px",
+    "usage": "Form gap, field border radius partner, button rows inside forms."
+   },
+   {
+    "name": "space-10",
+    "value": "10px",
+    "usage": "Feedback body spacing; off the 4px grid."
+   },
+   {
+    "name": "space-12",
+    "inCode": "--space-12",
+    "value": "12px",
+    "usage": "Gaps between filters, form actions, table cell padding."
+   },
+   {
+    "name": "space-16",
+    "inCode": "--space-16",
+    "value": "16px",
+    "usage": "Card grid gap, phone page gutter, form-grid gap, sidebar side padding."
+   },
+   {
+    "name": "space-20",
+    "value": "20px",
+    "usage": "Section top margin, chart card gap."
+   },
+   {
+    "name": "space-24",
+    "inCode": "--space-24",
+    "value": "24px",
+    "usage": "Card and section padding; desktop footer padding; sidebar top padding."
+   },
+   {
+    "name": "space-32",
+    "inCode": "--space-32",
+    "value": "32px",
+    "usage": "Primary button side padding."
+   },
+   {
+    "name": "space-40",
+    "inCode": "--space-40",
+    "value": "40px",
+    "usage": "Desktop main padding top and bottom."
+   },
+   {
+    "name": "space-48",
+    "inCode": "--space-48",
+    "value": "48px",
+    "usage": "Desktop main padding sides; public page padding."
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-button",
+    "value": "6px",
+    "usage": "BTN-01 to BTN-04 corners (CASWJ Mailchimp buttons). app/tokens.css --caswj-radius-button (O-1 closed, Style batch 5)."
+   },
+   {
+    "name": "radius-field",
+    "value": "8px",
+    "usage": "Fields, messages, menu button, tooltips, fact chips, rail links."
+   },
+   {
+    "name": "radius-nav",
+    "value": "10px",
+    "usage": "Sidebar links (brand.md), photo cards. app/tokens.css --caswj-radius-nav (O-1, Style batch 5)."
+   },
+   {
+    "name": "radius-card",
+    "value": "12px",
+    "usage": "Cards, sections, table wraps, cover, score cards, dialogs, large calls to action."
+   },
+   {
+    "name": "radius-rail",
+    "value": "14px",
+    "usage": "Report section menu (rail)."
+   },
+   {
+    "name": "radius-pill",
+    "value": "999px",
+    "usage": "Status labels, flags, factor chips, approve buttons, meters, filter chips."
+   }
+  ]
+ },
+ "shadow": {
+  "tokens": [
+   {
+    "name": "shadow-button-hover",
+    "value": "0 4px 12px rgba(0, 24, 54, 0.18)",
+    "usage": "BTN-01 primary hover only (approved 2026-11-04). The portal otherwise separates with borders, not shadows (L2)."
+   },
+   {
+    "name": "shadow-tooltip",
+    "value": "0 6px 20px rgba(0, 24, 54, 0.14)",
+    "usage": "Chart tooltip."
+   },
+   {
+    "name": "shadow-floating",
+    "value": "0 8px 24px rgba(0, 24, 54, 0.25)",
+    "usage": "Report section menu (rail); dragged item (M4, not built)."
+   },
+   {
+    "name": "shadow-edge",
+    "value": "0 2px 6px rgba(0, 24, 54, 0.25)",
+    "usage": "Sidebar collapse button circle."
+   },
+   {
+    "name": "shadow-nav-tip",
+    "value": "0 4px 12px rgba(0, 24, 54, 0.25)",
+    "usage": "Collapsed-sidebar name tip."
+   }
+  ],
+  "note": "Borders, not shadows (L2). Shadows only where listed."
+ },
+ "size": {
+  "tokens": [
+   {
+    "name": "caswj-control-height",
+    "value": "44px",
+    "usage": "Minimum height and width of every clickable element (CLAUDE.md). Exceeds WCAG 2.2 target size (24px)."
+   },
+   {
+    "name": "caswj-sidebar-width",
+    "value": "288px",
+    "usage": "Open sidebar width (brand.md: 280 to 300px)."
+   },
+   {
+    "name": "sidebar-collapsed-width",
+    "value": "72px",
+    "usage": "Collapsed icon strip (desktop only)."
+   },
+   {
+    "name": "content-max",
+    "value": "1140px",
+    "usage": "Maximum width of main content."
+   },
+   {
+    "name": "public-max",
+    "value": "1100px",
+    "usage": "Maximum width of public pages."
+   },
+   {
+    "name": "signin-max",
+    "value": "440px",
+    "usage": "Sign-in column width."
+   },
+   {
+    "name": "readable-measure",
+    "value": "72ch",
+    "usage": "Longest line for running text (Privacy, Terms, feedback bodies)."
+   },
+   {
+    "name": "gradient-band-height",
+    "value": "6px",
+    "usage": "Top gradient band on signed-in pages; above the footer on public pages."
+   },
+   {
+    "name": "table-row-height",
+    "value": "48px",
+    "usage": "Default table row (T3)."
+   },
+   {
+    "name": "focus-ring-width",
+    "value": "2px",
+    "usage": "Approved focus ring width (navy on light, white on navy)."
+   },
+   {
+    "name": "wordmark-width",
+    "value": "160px",
+    "usage": "Wordmark display width; minimum 120px. Flame badge minimum 24px, shown at 40px collapsed."
+   }
+  ]
+ },
+ "duration": {
+  "tokens": [
+   {
+    "name": "dur-press",
+    "value": "80ms",
+    "usage": "BTN press-in (sink to 95%)."
+   },
+   {
+    "name": "dur-tip",
+    "value": "120ms",
+    "usage": "Fade of tips and rail labels."
+   },
+   {
+    "name": "dur-quick",
+    "value": "200ms",
+    "usage": "Hover, menus, row highlight, side-menu push (default)."
+   },
+   {
+    "name": "dur-release",
+    "value": "300ms",
+    "usage": "BTN spring back after press (M1; Dillon chose 300ms over 800ms)."
+   },
+   {
+    "name": "dur-expand",
+    "value": "350ms",
+    "usage": "Card or panel expand (M5)."
+   },
+   {
+    "name": "dur-success",
+    "value": "470ms",
+    "usage": "Success check drawing (M6, not built)."
+   },
+   {
+    "name": "stagger",
+    "value": "100ms",
+    "usage": "Delay between rolling digits (M3, not built)."
+   }
+  ],
+  "note": "Motion tokens from docs/ui-ux-principles.md Part 1. With reduced motion on, every duration becomes 0.01ms."
+ },
+ "easing": {
+  "tokens": [
+   {
+    "name": "ease-out",
+    "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "usage": "Fast, then slow. Every hover, open and close."
+   },
+   {
+    "name": "ease-spring",
+    "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+    "usage": "Slight overshoot. Button release only."
+   }
+  ]
+ },
+ "breakpoint": {
+  "tokens": [
+   {
+    "name": "bp-phone",
+    "value": "767px",
+    "usage": "At and below (min-width 768px above): sidebar becomes a navy top bar with a Menu button; h1 26px; tables as cards; section menu bottom right; approve labels and score bands stack."
+   },
+   {
+    "name": "bp-small",
+    "value": "560px",
+    "usage": "At and below: rows stack (order rows, item facts, change rows, doc links), comment panel full width, score cards one column, smaller avatar and sign-in code boxes, phone menu full width. O-3 closed (Style batch 5, 2026-11-17): the only two widths."
+   }
+  ],
+  "note": "Reference values for media queries; CSS cannot read custom properties inside @media."
+ },
+ "meta": {
+  "source": "github",
+  "repo": "caswj-admin/caswj-portal",
+  "ref": "claude/gracious-bardeen-0be7uh@0fbbfb2",
+  "paths": {
+   "tokens": [
+    "app/tokens.css",
+    "app/globals.css",
+    "docs/chart-styles-proposal.html"
+   ],
+   "docs": [
+    "docs/brand.md",
+    "docs/ui-ux-principles.md",
+    "docs/loading-feedback.md",
+    "docs/decision-log.md",
+    "docs/annual-report-design-proposal.html"
+   ],
+   "assets": [
+    "public/brand",
+    "lucide-static@0.460.0"
+   ]
+  },
+  "synced": "2026-11-11"
+ }
+}

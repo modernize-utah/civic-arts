@@ -1,0 +1,14 @@
+node_modules
+.next
+.turbo
+dist
+.DS_Store
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.vercel
+src/generated
+
+*storybook.log
+storybook-static

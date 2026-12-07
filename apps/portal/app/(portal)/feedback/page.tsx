@@ -1,0 +1,292 @@
+import { SubmitButton } from "@/components/SubmitButton";
+import { ChipGroup, FilterForm } from "@/components/ChipGroup";
+import { Breadcrumb } from "@/components/Breadcrumb";
+import { Badge, Notice } from "@/components/Notice";
+import { createClient, getAccess } from "@/lib/data/client";
+import { when } from "@/lib/admin/history";
+import Link from "next/link";
+import {
+  cleanPagePath,
+  COMMENT_TYPE,
+  DIRECTED_TO,
+  FEEDBACK_STATUS,
+  feedbackRef,
+  handoffText,
+  hasNewReply,
+  issueUrl,
+  isDirectedTo,
+  isFeedbackStatus,
+  type CommentType,
+  type FeedbackStatus,
+} from "@/lib/feedback";
+import { release, releaseLabel } from "@/lib/release";
+import { FeedbackForm } from "./FeedbackForm";
+import { ReplyForm, StatusForm } from "./ThreadForms";
+import { CopyForDeveloper, IssueForm } from "./Handoff";
+
+export const metadata = { title: "Feedback" };
+
+// Task 7. Criteria: docs/tasks/task-7-criteria.md (decisions answered 2026-11-05; replies R1 to R8).
+
+type Row = {
+  id: string;
+  submitted_by: string;
+  directed_to: "admin" | "board";
+  body: string;
+  page_path: string | null;
+  release_version: string | null;
+  status: FeedbackStatus;
+  created_at: string;
+  kind: "message" | "page_comment";
+  comment_type: CommentType | null;
+  target_label: string | null;
+  target_text: string | null;
+  target_locator: string | null;
+  viewport_width: number | null;
+  issue_number: number | null;
+  sender: { display_name: string } | null;
+};
+
+type Reply = {
+  id: string;
+  feedback_id: string;
+  author: string;
+  body: string | null;
+  status_change: FeedbackStatus | null;
+  created_at: string;
+  writer: { display_name: string } | null;
+};
+
+// The thread under an item: replies and status changes, oldest first (R3).
+// Senders see administrators as "CASWJ administrator"; administrators see names.
+function Thread({ r, replies, me, isAdmin }: { r: Row; replies: Reply[]; me?: string; isAdmin: boolean }) {
+  if (replies.length === 0) return null;
+  const who = (e: Reply) =>
+    e.author === me ? "You" : isAdmin ? (e.writer?.display_name ?? (e.author === r.submitted_by ? r.sender?.display_name : null) ?? "Someone") : "CASWJ administrator";
+  return (
+    <ol className="thread" aria-label="Replies">
+      {replies.map((e) => (
+        <li key={e.id} className="thread-entry">
+          <p className="cell-sub">
+            <strong>{who(e)}</strong>, {when(e.created_at)}
+            {e.status_change && <> · Status changed to {FEEDBACK_STATUS[e.status_change]}</>}
+          </p>
+          {e.body && <p className="feedback-body">{e.body}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const statusTone = { new: "warn", in_review: "muted", in_backlog: "muted", closed: "good" } as const;
+
+// What a page comment was about, and a link that opens the page with that part outlined.
+function CommentTarget({ r }: { r: Row }) {
+  if (r.kind !== "page_comment") return null;
+  return (
+    <div className="comment-about">
+      <p className="cell-sub">
+        {r.comment_type ? COMMENT_TYPE[r.comment_type] : "Comment"} about <strong>{r.target_label}</strong>
+        {r.viewport_width ? `, seen at ${r.viewport_width}px wide` : ""}
+      </p>
+      {r.target_text && <blockquote className="comment-quote">{r.target_text}</blockquote>}
+      {r.page_path && r.target_locator && (
+        <Link href={`${r.page_path}#comment-on=${encodeURIComponent(r.target_locator)}`}>Show it on the page</Link>
+      )}
+    </div>
+  );
+}
+
+export default async function FeedbackPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ msg?: string; from?: string; status?: string; to?: string; kind?: string; issue?: string; at?: string }>;
+}) {
+  const s = await searchParams;
+  const access = await getAccess();
+  const isAdmin = Boolean(access?.is_admin);
+  const db = await createClient();
+  // Row-level security decides what comes back: your own, or everything for administrators.
+  const { data } = await db
+    .from("feedback")
+    .select("id, submitted_by, directed_to, body, page_path, release_version, status, created_at, kind, comment_type, target_label, target_text, target_locator, viewport_width, issue_number, sender:people!feedback_submitted_by_fkey(display_name)")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  const rows = (data ?? []) as unknown as Row[];
+  // Row-level security again: the sender's own threads, or every thread for administrators.
+  const { data: replyData } = rows.length
+    ? await db
+        .from("feedback_replies")
+        .select("id, feedback_id, author, body, status_change, created_at, writer:people!feedback_replies_author_fkey(display_name)")
+        .in("feedback_id", rows.map((r) => r.id))
+        .order("created_at", { ascending: true })
+    : { data: [] };
+  const threads = new Map<string, Reply[]>();
+  for (const e of (replyData ?? []) as unknown as Reply[]) {
+    threads.set(e.feedback_id, [...(threads.get(e.feedback_id) ?? []), e]);
+  }
+  const at = typeof s.at === "string" ? s.at : null;
+  const mine = rows.filter((r) => r.submitted_by === access?.person_id);
+  const statusFilter = isFeedbackStatus(s.status) ? s.status : null;
+  const toFilter = isDirectedTo(s.to) ? s.to : null;
+  const kindFilter = s.kind === "page_comment" || s.kind === "message" ? s.kind : null;
+  // Task 7b, criterion 5.
+  const issueFilter = s.issue === "has" || s.issue === "none" ? s.issue : null;
+  // The current filters, for the chips' links before JavaScript runs (Style batch 4, BTN-11).
+  const chipQuery = { status: statusFilter ?? "", to: toFilter ?? "", kind: kindFilter ?? "", issue: issueFilter ?? "" };
+  const all = rows.filter(
+    (r) =>
+      (!statusFilter || r.status === statusFilter) &&
+      (!toFilter || r.directed_to === toFilter) &&
+      (!kindFilter || r.kind === kindFilter) &&
+      (!issueFilter || (issueFilter === "has") === (r.issue_number !== null)),
+  );
+
+  return (
+    <>
+      <Breadcrumb items={[{ label: "Feedback" }]} />
+      <h1>Feedback</h1>
+      <p>
+        Send a request or a note to CASWJ administrators or to the board. The page you came from and the portal version are
+        attached for you. To comment on one part of a page, use <strong>Comment on this page</strong> in the sidebar.
+      </p>
+      {!at && <Notice msg={s.msg} />}
+
+      <section aria-labelledby="send-h" className="section">
+        <h2 id="send-h">Send feedback</h2>
+        <FeedbackForm pagePath={cleanPagePath(s.from)} releaseLabel={releaseLabel()} />
+      </section>
+
+      <section aria-labelledby="mine-h" className="section">
+        <h2 id="mine-h">What you have sent</h2>
+        {mine.length === 0 ? (
+          <p>Nothing yet.</p>
+        ) : (
+          <ol className="feedback-list">
+            {mine.map((r) => (
+              <li key={r.id} id={isAdmin ? undefined : `fb-${r.id}`} className="feedback-item">
+                {!isAdmin && at === r.id && <Notice msg={s.msg} />}
+                <div className="feedback-meta">
+                  <Badge tone={statusTone[r.status]}>{FEEDBACK_STATUS[r.status]}</Badge>
+                  <span className="cell-sub">
+                    To {DIRECTED_TO[r.directed_to].toLowerCase()}, {when(r.created_at)}
+                  </span>
+                </div>
+                <p className="feedback-body">{r.body}</p>
+                <CommentTarget r={r} />
+                <p className="cell-sub">
+                  Page {r.page_path ?? "not attached"}. Version {r.release_version ?? "not recorded"}.
+                </p>
+                <Thread r={r} replies={threads.get(r.id) ?? []} me={access?.person_id} isAdmin={isAdmin} />
+                {isAdmin ? (
+                  <p className="cell-sub">Reply and change the status under All feedback.</p>
+                ) : r.status === "closed" ? (
+                  <p className="cell-sub">This item is closed.</p>
+                ) : (
+                  <ReplyForm feedbackId={r.id} label="Add to this" />
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      {isAdmin && (
+        <section aria-labelledby="all-h" className="section">
+          <h2 id="all-h">All feedback</h2>
+          <FilterForm prefetch={false} action="/feedback" key={JSON.stringify(s)} className="filters" role="search">
+            <div className="field">
+              <label htmlFor="f-status">Status</label>
+              <select id="f-status" name="status" defaultValue={statusFilter ?? ""}>
+                <option value="">All</option>
+                {(Object.keys(FEEDBACK_STATUS) as FeedbackStatus[]).map((k) => (
+                  <option key={k} value={k}>
+                    {FEEDBACK_STATUS[k]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <ChipGroup
+              legend="Sent to"
+              name="to"
+              action="/feedback"
+              query={chipQuery}
+              value={toFilter ?? ""}
+              options={[
+                { value: "", label: "Everyone" },
+                { value: "admin", label: DIRECTED_TO.admin },
+                { value: "board", label: DIRECTED_TO.board },
+              ]}
+            />
+            <ChipGroup
+              legend="Kind"
+              name="kind"
+              action="/feedback"
+              query={chipQuery}
+              value={kindFilter ?? ""}
+              options={[
+                { value: "", label: "All" },
+                { value: "page_comment", label: "Page comments" },
+                { value: "message", label: "Messages" },
+              ]}
+            />
+            <ChipGroup
+              legend="GitHub issue"
+              name="issue"
+              action="/feedback"
+              query={chipQuery}
+              value={issueFilter ?? ""}
+              options={[
+                { value: "", label: "All" },
+                { value: "has", label: "Has issue" },
+                { value: "none", label: "No issue" },
+              ]}
+            />
+            <SubmitButton label="Filter" pendingLabel="Filtering…" className="btn btn-secondary" />
+          </FilterForm>
+          {all.length === 0 ? (
+            <p>No feedback matches.</p>
+          ) : (
+            <ol className="feedback-list">
+              {all.map((r) => (
+                <li key={r.id} id={`fb-${r.id}`} className="feedback-item">
+                  {at === r.id && <Notice msg={s.msg} />}
+                  <div className="feedback-meta">
+                    <Badge tone={statusTone[r.status]}>{FEEDBACK_STATUS[r.status]}</Badge>
+                    {hasNewReply(r.submitted_by, threads.get(r.id) ?? []) && <Badge tone="warn">New reply</Badge>}
+                    {r.issue_number !== null && <a href={issueUrl(r.issue_number)}>Issue #{r.issue_number}</a>}
+                    <span className="cell-sub">
+                      From {r.sender?.display_name ?? "someone you cannot see"} to {DIRECTED_TO[r.directed_to].toLowerCase()},{" "}
+                      {when(r.created_at)}
+                    </span>
+                  </div>
+                  <p className="feedback-body">{r.body}</p>
+                  <CommentTarget r={r} />
+                  <p className="cell-sub">
+                    Page {r.page_path ?? "not attached"}. Version {r.release_version ?? "not recorded"}.
+                  </p>
+                  <Thread r={r} replies={threads.get(r.id) ?? []} me={access?.person_id} isAdmin />
+                  <div className="thread-forms">
+                    <StatusForm feedbackId={r.id} status={r.status} />
+                    <ReplyForm feedbackId={r.id} label="Reply to the sender" />
+                  </div>
+                  <div className="thread-forms handoff-forms">
+                    <CopyForDeveloper
+                      refLabel={feedbackRef(r.id)}
+                      text={handoffText(
+                        r,
+                        (threads.get(r.id) ?? []).filter((e) => e.author !== r.submitted_by || e.status_change !== null),
+                      )}
+                    />
+                    <IssueForm feedbackId={r.id} issue={r.issue_number} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
+      <p className="hint">You are on version {release.version}.</p>
+    </>
+  );
+}

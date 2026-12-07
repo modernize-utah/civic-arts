@@ -1,0 +1,83 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { Notice } from "@/components/Notice";
+import { SubmitButton } from "@/components/SubmitButton";
+import { FEEDBACK_STATUS, MAX_REPLY_LENGTH, type FeedbackStatus } from "@/lib/feedback";
+import { sendReply, setFeedbackStatus, type ReplyState } from "./actions";
+
+function Counter({ id, n }: { id: string; n: number }) {
+  return (
+    <p id={id} className="hint" aria-live="polite">
+      {n.toLocaleString("en-US")} of {MAX_REPLY_LENGTH.toLocaleString("en-US")} characters
+    </p>
+  );
+}
+
+// R1, R2, R6: add a reply. After a refusal the typed text comes back in the box.
+export function ReplyForm({ feedbackId, label }: { feedbackId: string; label: string }) {
+  const [state, action] = useActionState<ReplyState, FormData>(sendReply, {});
+  const [length, setLength] = useState(state.body?.length ?? 0);
+  const box = `reply-${feedbackId}`;
+  return (
+    <form action={action} className="form reply-form" key={state.msg ? JSON.stringify(state) : "fresh"}>
+      <Notice msg={state.msg} />
+      <input type="hidden" name="id" value={feedbackId} />
+      <div className="field">
+        <label htmlFor={box}>{label}</label>
+        <textarea
+          id={box}
+          name="body"
+          rows={3}
+          required
+          maxLength={MAX_REPLY_LENGTH}
+          defaultValue={state.body ?? ""}
+          aria-describedby={`${box}-count`}
+          onChange={(e) => setLength(e.target.value.length)}
+        />
+        <Counter id={`${box}-count`} n={length} />
+      </div>
+      <SubmitButton label="Send reply" pendingLabel="Sending…" className="btn btn-secondary" />
+    </form>
+  );
+}
+
+// R3: administrators change the status and can add a note in the same step.
+export function StatusForm({ feedbackId, status }: { feedbackId: string; status: FeedbackStatus }) {
+  const [state, action] = useActionState<ReplyState, FormData>(setFeedbackStatus, {});
+  const [length, setLength] = useState(state.body?.length ?? 0);
+  const id = `st-${feedbackId}`;
+  return (
+    <form action={action} className="form reply-form" key={state.msg ? JSON.stringify(state) : "fresh"}>
+      <Notice msg={state.msg} />
+      <input type="hidden" name="id" value={feedbackId} />
+      <div className="field">
+        <label htmlFor={id}>Status</label>
+        <select id={id} name="status" defaultValue={state.status ?? status}>
+          {(Object.keys(FEEDBACK_STATUS) as FeedbackStatus[]).map((k) => (
+            <option key={k} value={k}>
+              {FEEDBACK_STATUS[k]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-note`}>Note to the sender (optional)</label>
+        <textarea
+          id={`${id}-note`}
+          name="note"
+          rows={2}
+          maxLength={MAX_REPLY_LENGTH}
+          defaultValue={state.body ?? ""}
+          aria-describedby={`${id}-note-hint ${id}-note-count`}
+          onChange={(e) => setLength(e.target.value.length)}
+        />
+        <p id={`${id}-note-hint`} className="hint">
+          The sender sees this note in the thread. With the same status, the note is added as a reply.
+        </p>
+        <Counter id={`${id}-note-count`} n={length} />
+      </div>
+      <SubmitButton label="Save status" pendingLabel="Saving…" className="btn btn-secondary" />
+    </form>
+  );
+}

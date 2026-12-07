@@ -1,0 +1,68 @@
+"use client";
+
+import { AppShell, Button, type NavLinkProps, type SideNavEntry } from "@mc/ui";
+import { Building2, Contact, LogOut, MapPin, Plug, Rocket, Shield, Upload, UserRound, Users, Eye, CalendarRange, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signOut } from "@/app/(public)/sign-in/actions";
+import { Wordmark } from "@/components/Wordmark";
+import { isCurrent, navItems } from "@/lib/nav";
+
+const ICONS: Record<string, LucideIcon> = {
+  "/organizations": Building2,
+  "/people": Users,
+  "/profiles": UserRound,
+  "/contacts": Contact,
+  "/roles": Shield,
+  "/imports": Upload,
+  "/services": Plug,
+  "/periods": CalendarRange,
+  "/venues": MapPin,
+  "/launch": Rocket,
+  "/view-as": Eye,
+};
+
+function renderLink({ href, className, children, ...props }: NavLinkProps) {
+  if (href.startsWith("http")) {
+    return (
+      <a href={href} className={className} {...props}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={className} {...props}>
+      {children}
+    </Link>
+  );
+}
+
+export function AdminFrame({ personName, wordmarkUrl, markUrl, children }: { personName: string; wordmarkUrl?: string | null; markUrl?: string | null; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const items: SideNavEntry[] = navItems.map((item) => {
+    const path = item.href.startsWith("http") ? "" : item.href;
+    const Icon = ICONS[path] ?? Building2;
+    return {
+      id: item.href,
+      href: item.href,
+      label: item.label,
+      current: isCurrent(pathname, item.href),
+      icon: <Icon className="size-5" aria-hidden />,
+    };
+  });
+
+  return (
+    <AppShell skipLink={false} navLabel="Admin" renderLink={renderLink} items={items} brand={wordmarkUrl ? <img src={wordmarkUrl} alt="" className="h-8 w-auto" /> : <Wordmark color="white" width={148} />} mark={markUrl ? <img src={markUrl} alt="" className="size-8 object-contain" /> : <span aria-hidden className="text-sm font-bold">CA</span>}>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <p className="text-sm">Signed in as {personName}</p>
+        <form action={signOut}>
+          <Button type="submit" variant="gold">
+            <LogOut className="size-4" aria-hidden />
+            Sign out
+          </Button>
+        </form>
+      </div>
+      {children}
+    </AppShell>
+  );
+}

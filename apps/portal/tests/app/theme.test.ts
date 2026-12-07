@@ -1,0 +1,143 @@
+// Style batch 5 (docs/tasks/task-style-batch-5-criteria.md): theme choice, tokens, focus ring, breakpoints, and no
+// stray colors (A.1, A.3, B.1 to B.3, D.2, D.7).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { THEMES, THEME_COOKIE, parseTheme, themeAttribute } from "../../lib/theme.ts";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const read = (p: string) => readFileSync(join(root, p), "utf8");
+const tokens = read("app/tokens.css");
+const globals = read("app/globals.css");
+const noComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+test("the cookie and the account value: only the three choices; anything else is Match my device", () => {
+  assert.deepEqual([...THEMES], ["device", "light", "dark"]);
+  assert.equal(THEME_COOKIE, "caswj-theme");
+  for (const t of THEMES) assert.equal(parseTheme(t), t);
+  for (const bad of [undefined, null, "", "Dark", "auto", "dark;x", 1]) assert.equal(parseTheme(bad), "device");
+});
+
+test("the <html> attribute: light and dark are written; Match my device writes none", () => {
+  assert.equal(themeAttribute("light"), "light");
+  assert.equal(themeAttribute("dark"), "dark");
+  assert.equal(themeAttribute("device"), undefined);
+});
+
+// Token blocks: the light :root block and the two dark blocks (data-theme="dark", and device-dark with no data-theme).
+const lightBlock = noComments(tokens.slice(tokens.indexOf(":root {"), tokens.indexOf("@media screen")));
+const darkBlocks = [...tokens.matchAll(/\/\* dark-tokens:start \*\/([\s\S]*?)\/\* dark-tokens:end \*\//g)].map((m) => m[1].trim());
+const decls = (block: string) =>
+  Object.fromEntries([...block.matchAll(/(--[\w-]+|color-scheme)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim().replace(/\s+/g, " ")]));
+
+test("dark applies on screen by data-theme or by the device; the two dark blocks are the same; print stays light", () => {
+  assert.equal(darkBlocks.length, 2);
+  assert.equal(darkBlocks[0], darkBlocks[1], "both dark blocks hold the same values");
+  assert.match(tokens, /@media screen \{\s*:root\[data-theme="dark"\] \{/);
+  assert.match(tokens, /@media screen and \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme\]\) \{/);
+  const dark = decls(darkBlocks[0]);
+  const light = decls(lightBlock);
+  for (const k of Object.keys(dark)) assert.ok(k in light, `${k} has a light value too`);
+  assert.equal(light["color-scheme"], "light");
+  assert.equal(dark["color-scheme"], "dark");
+});
+
+test("B.1: the approved THM-01 dark values; light values unchanged", () => {
+  const dark = decls(darkBlocks[0]);
+  const light = decls(lightBlock);
+  const expectDark: Record<string, string> = {
+    "--caswj-navy": "#eef2f7", "--caswj-paper": "#08192e", "--caswj-panel": "#000d1e", "--caswj-mist": "#0f2642",
+    "--caswj-rule": "#2b3f58", "--caswj-muted": "#a3b3c6", "--caswj-ink-soft": "#c8d3e0", "--caswj-teal-deep": "#62d2c3",
+    "--caswj-problem-tint": "#3a1730", "--caswj-status-good-bg": "#10362f", "--caswj-status-warn-bg": "#3b2f12",
+    "--caswj-status-bad-bg": "#3f1626", "--caswj-fill-brand": "#000d1e", "--caswj-fill-strong": "#eef2f7",
+    "--caswj-on-strong": "#001836", "--caswj-fill-action": "#d4ac59", "--caswj-on-action": "#001836", "--caswj-focus": "#eef2f7",
+  };
+  for (const [k, v] of Object.entries(expectDark)) assert.equal(dark[k], v, k);
+  const expectLight: Record<string, string> = {
+    "--caswj-navy": "#001836", "--caswj-paper": "#ffffff", "--caswj-muted": "#4a5a70", "--caswj-ink-soft": "#2b3b52",
+    "--caswj-mist": "#edf1f6", "--caswj-panel": "#f4f6f9", "--caswj-rule": "#d6dde7", "--caswj-teal-deep": "#0e6e73",
+    "--caswj-gold": "#d4ac59", "--caswj-pink": "#ff5e9f", "--caswj-teal": "#4ebfae", "--caswj-focus": "#001836",
+    "--caswj-on-brand": "#ffffff", "--caswj-on-accent": "#001836", "--caswj-focus-on-brand": "#ffffff",
+  };
+  for (const [k, v] of Object.entries(expectLight)) assert.equal(light[k], v, k);
+  for (const k of ["--caswj-gold", "--caswj-pink", "--caswj-teal", "--caswj-on-brand", "--caswj-on-accent"]) {
+    assert.ok(!(k in dark), `${k} keeps its brand value in dark`);
+  }
+});
+
+test("A.1: one focus token; every ring is 2px on it; no 3px or deep-teal ring is left", () => {
+  const css = noComments(globals);
+  const outlines = [...css.matchAll(/outline(?:-color)?\s*:\s*([^;]+);/g)].map((m) => m[1].trim());
+  for (const o of outlines) {
+    if (o === "none" || o === "0") continue;
+    assert.match(o, /^(2px solid )?var\(--caswj-(focus|focus-on-brand|on-strong)\)$/, `outline: ${o}`);
+  }
+  assert.doesNotMatch(css, /outline:\s*3px/);
+  assert.doesNotMatch(css, /outline[^;]*teal-deep/);
+});
+
+test("A.2: the radius tokens: buttons 6px, sidebar links 10px", () => {
+  const light = decls(lightBlock);
+  assert.equal(light["--caswj-radius-button"], "6px");
+  assert.equal(light["--caswj-radius-nav"], "10px");
+  assert.match(globals, /\.nav-link \{[^}]*border-radius: var\(--caswj-radius-nav\)/);
+  assert.match(globals, /\.btn \{[^}]*border-radius: var\(--caswj-radius-button\)/);
+});
+
+test("A.3: only the two breakpoints, 767 (with its 768 partner) and 560", () => {
+  const widths = [...noComments(globals).matchAll(/@media[^{]*?\((max|min)-width:\s*(\d+)px\)/g)].map((m) => `${m[1]}-${m[2]}`);
+  assert.ok(widths.length > 10);
+  for (const w of widths) assert.ok(["max-767", "min-768", "max-560"].includes(w), w);
+});
+
+// B.3: colors that stay the same in both themes and are allowed outside app/tokens.css. Listed in the checkpoint report.
+const SAME_IN_BOTH = [
+  // White on navy brand surfaces (sidebar hover, dividers, scroll bar, progress track, rail): navy in both themes.
+  /^rgba\(255, 255, 255, 0\.\d+\)$/,
+  // The annual report cover art (an illustration, not a surface).
+  /^#(FF5E9F|F0703A|4D6E86|3A9E8C|B8DC4F|4F8A6E|F77AA8|B9877E|5F8C8A|7FAE6A|A9D058)$/,
+  /^rgba\((255, 94, 159|240, 112, 58|77, 110, 134|58, 158, 140|184, 220, 79|79, 138, 110), 0\)$/,
+  // The expand button laid over a photo.
+  /^rgba\(0, 24, 54, 0\.(45|7)\)$/,
+];
+const COLOR = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g;
+
+function literalColors(text: string): string[] {
+  return [...text.matchAll(COLOR)].map((m) => m[0]).filter((c) => !/^rgba?\(var\(/.test(c));
+}
+
+test("B.3: no literal color in app/globals.css outside the same-in-both list", () => {
+  const found = literalColors(noComments(globals)).filter((c) => !SAME_IN_BOTH.some((re) => re.test(c)));
+  assert.deepEqual(found, []);
+});
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const f of readdirSync(join(root, dir))) {
+    const p = `${dir}/${f}`;
+    if (statSync(join(root, p)).isDirectory()) walk(p, out);
+    else if (p.endsWith(".tsx")) out.push(p);
+  }
+  return out;
+}
+
+test("B.3: no literal color in components or pages (the fishbone tool keeps its own light page)", () => {
+  const files = [...walk("components"), ...walk("app")].filter((f) => !f.startsWith("app/fishbone-tool/"));
+  assert.ok(files.length > 50);
+  const found = files.flatMap((f) =>
+    literalColors(read(f).replace(/\/\/.*$/gm, "")).filter((c) => !SAME_IN_BOTH.some((re) => re.test(c))).map((c) => `${f}: ${c}`));
+  assert.deepEqual(found, []);
+});
+
+test("B.6: the page wordmark switches with the theme; the sidebar keeps the white one", () => {
+  assert.match(globals, /\.wordmark\.on-light \{ display: var\(--caswj-show-on-light\); \}/);
+  assert.match(read("app/(public)/layout.tsx"), /<Wordmark color="page" \/>/);
+  assert.doesNotMatch(read("app/(public)/layout.tsx") + read("app/not-found.tsx"), /color="navy"/);
+});
+
+test("D.7: the server writes data-theme from the cookie before the page is sent; sign-out clears it", () => {
+  assert.match(read("app/layout.tsx"), /data-theme=\{theme\}/);
+  assert.match(read("app/auth/callback/route.ts"), /from\("person_preferences"\)\.select\("theme"\)/);
+  assert.match(read("app/(public)/sign-in/actions.ts"), /signOut[\s\S]*delete\(\{ name: THEME_COOKIE/);
+});

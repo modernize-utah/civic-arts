@@ -1,0 +1,453 @@
+// use prisma-8
+// Prisma 8 refuses an enum inside a namespace. TimeEntryMode stays in this file
+// and is stored as text. It belongs with the voluntime time entries.
+
+enum TimeEntryMode {
+  @@type("pg/text@1")
+  Punch = "Punch"
+  Duration = "Duration"
+  Total = "Total"
+}
+
+namespace voluntime {
+model Tag {
+  id         Uuid    @id @onCreate(uuid())
+  tenantId   Uuid
+  name       citext.Citext
+  isArchived Boolean @default(false)
+  tenant     platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userTimeEntryTags       UserTimeEntryTag[]
+  collectiveTimeEntryTags CollectiveTimeEntryTag[]
+
+  @@unique([tenantId, name])
+  @@map("tag")
+}
+
+model TaskCategory {
+  id         Uuid   @id @onCreate(uuid())
+  tenantId   Uuid
+  name       citext.Citext
+  tenant     platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userTimeEntries       UserTimeEntry[]
+  collectiveTimeEntries CollectiveTimeEntry[]
+  volunteerNeeds        VolunteerNeed[]
+
+  @@unique([tenantId, name])
+  @@map("task_category")
+}
+
+model Project {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid?
+  ownerUserId    Uuid
+  title          citext.Citext
+  description    String?
+  /// Public, Private, Tenant, or Organization.
+  accessType     String
+  startDate      Date?
+  endDate        Date?
+  isActive       Boolean  @default(true)
+  /// Project or Event.
+  projectType    String   @default("Project")
+  tenant         platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organization   platform.Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner          auth.User @relation("ProjectOwner", fields: [ownerUserId], references: [id])
+  editors        ProjectEditor[]
+  userTimeEntries       UserTimeEntry[]
+  collectiveTimeEntries CollectiveTimeEntry[]
+  volunteerNeeds        VolunteerNeed[]
+
+  @@unique([tenantId, title])
+  @@index([organizationId])
+  @@index([ownerUserId])
+  @@map("project")
+}
+
+model ProjectEditor {
+  projectId Uuid
+  userId    Uuid
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      auth.User @relation("ProjectEditorUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
+  @@map("project_editor")
+}
+
+model UserTimeEntry {
+  id              Uuid          @id @onCreate(uuid())
+  tenantId        Uuid
+  userId          Uuid
+  enteredByUserId Uuid
+  organizationId  Uuid?
+  mode            TimeEntryMode
+  startedAt       DateTime(precision: 6)?
+  endedAt         DateTime(precision: 6)?
+  durationMinutes Int?
+  occurredOn      Date
+  description     String?
+  hourlyRate      Decimal(precision: 10, scale: 2) @default(0)
+  inKindValue     Decimal(precision: 12, scale: 2)?
+  projectId       Uuid?
+  taskCategoryId  Uuid?
+  hourlyRateId    Uuid?
+  /// Unique when set. Idempotent import key.
+  sourceRef       String?
+  createdAt       DateTime(precision: 6) @default(now())
+  tenant          platform.Tenant @relation(fields: [tenantId], references: [id])
+  user            auth.User @relation("UserTimeEntryHoursFor", fields: [userId], references: [id])
+  enteredBy       auth.User @relation("UserTimeEntryEnteredBy", fields: [enteredByUserId], references: [id])
+  organization    platform.Organization? @relation(fields: [organizationId], references: [id])
+  project         Project? @relation(fields: [projectId], references: [id])
+  taskCategory    TaskCategory? @relation(fields: [taskCategoryId], references: [id])
+  rate            HourlyRate? @relation(fields: [hourlyRateId], references: [id])
+  tags            UserTimeEntryTag[]
+
+  @@index([sourceRef], unique: true, where: sql`"sourceRef" IS NOT NULL`, name: "user_time_entry_source_ref")
+  @@index([tenantId, occurredOn])
+  @@index([userId, occurredOn])
+  @@index([organizationId])
+  @@index([projectId])
+  @@index([taskCategoryId])
+  @@index([hourlyRateId])
+  @@map("user_time_entry")
+}
+
+model UserTimeEntryTag {
+  userTimeEntryId Uuid
+  tagId           Uuid
+  userTimeEntry   UserTimeEntry @relation(fields: [userTimeEntryId], references: [id], onDelete: Cascade)
+  tag             Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([userTimeEntryId, tagId])
+  @@index([tagId])
+  @@map("user_time_entry_tag")
+}
+
+model CollectiveTimeEntry {
+  id               Uuid     @id @onCreate(uuid())
+  tenantId         Uuid
+  recordedByUserId Uuid
+  organizationId   Uuid?
+  startedAt        DateTime(precision: 6)
+  endedAt          DateTime(precision: 6)
+  participantCount Int
+  description      String?
+  hourlyRate       Decimal(precision: 10, scale: 2) @default(0)
+  inKindValue      Decimal(precision: 12, scale: 2) @default(0)
+  projectId        Uuid
+  taskCategoryId   Uuid
+  hourlyRateId     Uuid?
+  createdAt        DateTime(precision: 6) @default(now())
+  tenant           platform.Tenant @relation(fields: [tenantId], references: [id])
+  recordedBy       auth.User @relation("CollectiveTimeEntryRecordedBy", fields: [recordedByUserId], references: [id])
+  organization     platform.Organization? @relation(fields: [organizationId], references: [id])
+  project          Project @relation(fields: [projectId], references: [id])
+  taskCategory     TaskCategory @relation(fields: [taskCategoryId], references: [id])
+  rate             HourlyRate? @relation(fields: [hourlyRateId], references: [id])
+  tags             CollectiveTimeEntryTag[]
+
+  @@index([tenantId, startedAt])
+  @@index([organizationId])
+  @@index([projectId])
+  @@index([taskCategoryId])
+  @@index([hourlyRateId])
+  @@map("collective_time_entry")
+}
+
+model CollectiveTimeEntryTag {
+  collectiveTimeEntryId Uuid
+  tagId                 Uuid
+  collectiveTimeEntry   CollectiveTimeEntry @relation(fields: [collectiveTimeEntryId], references: [id], onDelete: Cascade)
+  tag                   Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([collectiveTimeEntryId, tagId])
+  @@index([tagId])
+  @@map("collective_time_entry_tag")
+}
+
+model HourlyRate {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  /// Volunteer, Professional, or Paid.
+  type        String
+  name        citext.Citext
+  perHourRate Decimal(precision: 10, scale: 2)
+  isDefault   Boolean  @default(false)
+  isArchived  Boolean  @default(false)
+  source      String?
+  tenant      platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userTimeEntries       UserTimeEntry[]
+  collectiveTimeEntries CollectiveTimeEntry[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId], unique: true, where: sql`"isDefault" = true AND type = 'Volunteer'`, name: "hourly_rate_default_volunteer")
+  @@map("hourly_rate")
+}
+
+/// Product feedback inside Voluntime. Portal feedback is a different model.
+model Feedback {
+  id                    Uuid     @id @onCreate(uuid())
+  tenantId              Uuid
+  userId                Uuid
+  type                  String
+  priority              String
+  area                  String
+  title                 String
+  description           String
+  screenshotUrls        Jsonb    @default(json`[]`)
+  status                String   @default("Pending")
+  linearIssueId         String?
+  linearIssueIdentifier String?
+  ticketUrl             String?
+  createdAt             DateTime(precision: 6) @default(now())
+  updatedAt             DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant                platform.Tenant @relation(fields: [tenantId], references: [id])
+  user                  auth.User @relation("VoluntimeFeedbackUser", fields: [userId], references: [id])
+  actions               FeedbackAction[]
+
+  @@index([linearIssueId], unique: true, where: sql`"linearIssueId" IS NOT NULL`, name: "feedback_linear_issue")
+  @@index([tenantId])
+  @@index([userId])
+  @@index([status])
+  @@map("feedback")
+}
+
+model FeedbackAction {
+  id             Uuid     @id @onCreate(uuid())
+  feedbackId     Uuid
+  previousStatus String
+  updatedStatus  String
+  updatedAt      DateTime(precision: 6)
+  description    String
+  takenByUserId  Uuid?
+  ticketUrl      String?
+  feedback       Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  takenBy        auth.User? @relation("FeedbackActionTakenBy", fields: [takenByUserId], references: [id])
+
+  @@index([feedbackId])
+  @@index([takenByUserId])
+  @@map("feedback_action")
+}
+
+model TenantApiKey {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  name            String
+  prefix          String
+  keyHash         String   @unique
+  scopes          String
+  createdByUserId Uuid
+  createdAt       DateTime(precision: 6) @default(now())
+  lastUsedAt      DateTime(precision: 6)?
+  expiresAt       DateTime(precision: 6)?
+  revokedAt       DateTime(precision: 6)?
+  tenant          platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy       auth.User @relation("TenantApiKeyCreatedBy", fields: [createdByUserId], references: [id])
+
+  @@index([tenantId])
+  @@index([prefix])
+  @@map("tenant_api_key")
+}
+
+model PlatformApiKey {
+  id              Uuid     @id @onCreate(uuid())
+  name            String
+  prefix          String
+  keyHash         String   @unique
+  scopes          String
+  createdByUserId Uuid
+  createdAt       DateTime(precision: 6) @default(now())
+  lastUsedAt      DateTime(precision: 6)?
+  expiresAt       DateTime(precision: 6)?
+  revokedAt       DateTime(precision: 6)?
+  createdBy       auth.User @relation("PlatformApiKeyCreatedBy", fields: [createdByUserId], references: [id])
+
+  @@index([prefix])
+  @@map("platform_api_key")
+}
+
+/// userAId is the lower id. relationship is how user B relates to user A.
+model MemberConnection {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  userAId         Uuid
+  userBId         Uuid
+  relationship    String
+  createdByUserId Uuid
+  createdAt       DateTime(precision: 6) @default(now())
+  tenant          platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userA           auth.User @relation("MemberConnectionUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB           auth.User @relation("MemberConnectionUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  createdBy       auth.User @relation("MemberConnectionCreatedBy", fields: [createdByUserId], references: [id])
+
+  @@unique([tenantId, userAId, userBId])
+  @@index([userAId])
+  @@index([userBId])
+  @@map("member_connection")
+}
+
+model Report {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  name        citext.Citext
+  isDefault   Boolean  @default(false)
+  isDashboard Boolean  @default(false)
+  layout      Jsonb    @default(json`{"version": 1, "cards": []}`)
+  filters     Jsonb    @default(json`{}`)
+  createdAt   DateTime(precision: 6) @default(now())
+  updatedAt   DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant      platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+  @@index([tenantId], unique: true, where: sql`"isDefault" = true`, name: "report_one_default")
+  @@index([tenantId], unique: true, where: sql`"isDashboard" = true`, name: "report_one_dashboard")
+  @@map("report")
+}
+
+model EmailTemplate {
+  id        Uuid     @id @onCreate(uuid())
+  tenantId  Uuid
+  name      String
+  version   Int      @default(1)
+  /// Which message this template is for. Fixed when the row is seeded.
+  purpose   String
+  subject   String
+  heading   String
+  preview   String
+  template  String
+  isEnabled Boolean  @default(true)
+  createdAt DateTime(precision: 6) @default(now())
+  updatedAt DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant    platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, purpose])
+  @@map("email_template")
+}
+
+/// A null tenantId is a global template. A tenant row with baseTemplateId replaces that global template.
+model ReportTemplate {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid?
+  /// summary, people, groups, or staff on a global template.
+  key            String?
+  name           citext.Citext
+  layout         Jsonb    @default(json`{"version": 1, "cards": []}`)
+  baseTemplateId Uuid?
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant         platform.Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  baseTemplate   ReportTemplate? @relation("ReportTemplateBase", fields: [baseTemplateId], references: [id], onDelete: Cascade)
+  overrides      ReportTemplate[] @relation("ReportTemplateBase")
+
+  @@index([key], unique: true, where: sql`"tenantId" IS NULL AND "key" IS NOT NULL`, name: "report_template_global_key")
+  @@index([name], unique: true, where: sql`"tenantId" IS NULL`, name: "report_template_global_name")
+  @@index([tenantId, baseTemplateId], unique: true, where: sql`"baseTemplateId" IS NOT NULL`, name: "report_template_override")
+  @@index([tenantId, name], unique: true, where: sql`"tenantId" IS NOT NULL`, name: "report_template_tenant_name")
+  @@index([baseTemplateId])
+  @@map("report_template")
+}
+
+/// A person identified by email before they have a user row. Not scoped to one tenant.
+model Guest {
+  id              Uuid    @id @onCreate(uuid())
+  name            String
+  email           citext.Citext @unique
+  phone           String
+  userId          Uuid?   @unique
+  user            auth.User? @relation("GuestUser", fields: [userId], references: [id])
+  signups         VolunteerSignup[]
+  accessRequests  AccessRequest[]
+
+  @@map("guest")
+}
+
+model AccessRequest {
+  id                     Uuid     @id @onCreate(uuid())
+  tenantId               Uuid
+  userId                 Uuid?
+  guestId                Uuid?
+  requestedRoleId        Uuid?
+  requestedOrganizationIds Jsonb  @default(json`[]`)
+  message                String?
+  status                 String   @default("pending")
+  reviewedByUserId       Uuid?
+  reviewedAt             DateTime(precision: 6)?
+  volunteerNeedId        Uuid?
+  createdAt              DateTime(precision: 6) @default(now())
+  tenant                 platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user                   auth.User? @relation("AccessRequestUser", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy             auth.User? @relation("AccessRequestReviewedBy", fields: [reviewedByUserId], references: [id])
+  guest                  Guest? @relation(fields: [guestId], references: [id])
+  requestedRole          platform.Role? @relation(fields: [requestedRoleId], references: [id])
+  volunteerNeed          VolunteerNeed? @relation(fields: [volunteerNeedId], references: [id])
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([status])
+  @@map("access_request")
+}
+
+model VolunteerNeed {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  createdByUserId Uuid
+  publicToken     String   @unique
+  name            citext.Citext
+  description     String?
+  type            String
+  countNeeded     Int
+  countVetted     Int      @default(0)
+  startDate       Date?
+  endDate         Date?
+  requiredBy      DateTime(precision: 6)?
+  allowPublic     Boolean  @default(false)
+  requireVetting  Boolean  @default(false)
+  questions       Jsonb    @default(json`{"items": [], "version": 1}`)
+  projectId       Uuid?
+  taskCategoryId  Uuid?
+  organizationId  Uuid?
+  /// draft, pending_approval, published, or rejected.
+  status          String   @default("published")
+  createdAt       DateTime(precision: 6) @default(now())
+  updatedAt       DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant          platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy       auth.User @relation("VolunteerNeedCreatedBy", fields: [createdByUserId], references: [id])
+  organization    platform.Organization? @relation(fields: [organizationId], references: [id])
+  project         Project? @relation(fields: [projectId], references: [id])
+  taskCategory    TaskCategory? @relation(fields: [taskCategoryId], references: [id])
+  signups         VolunteerSignup[]
+  accessRequests  AccessRequest[]
+
+  @@index([tenantId])
+  @@index([createdByUserId])
+  @@index([organizationId])
+  @@index([projectId])
+  @@map("volunteer_need")
+}
+
+model VolunteerSignup {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  volunteerNeedId Uuid
+  userId          Uuid?
+  guestId         Uuid?
+  comment         String?
+  answers         Jsonb    @default(json`[]`)
+  passed          Boolean  @default(false)
+  vetted          Boolean  @default(false)
+  createdAt       DateTime(precision: 6) @default(now())
+  tenant          platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  volunteerNeed   VolunteerNeed @relation(fields: [volunteerNeedId], references: [id], onDelete: Cascade)
+  user            auth.User? @relation("VolunteerSignupUser", fields: [userId], references: [id])
+  guest           Guest? @relation(fields: [guestId], references: [id])
+
+  @@index([volunteerNeedId, userId], unique: true, where: sql`"userId" IS NOT NULL`, name: "volunteer_signup_need_user")
+  @@index([volunteerNeedId, guestId], unique: true, where: sql`"guestId" IS NOT NULL`, name: "volunteer_signup_need_guest")
+  @@index([tenantId])
+  @@index([userId])
+  @@index([guestId])
+  @@map("volunteer_signup")
+}
+}

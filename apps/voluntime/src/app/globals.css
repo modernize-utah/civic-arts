@@ -1,0 +1,275 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@mc/ui/styles.css";
+@source "../../../../packages/ui/src";
+
+@theme inline {
+  --font-mono: var(--font-geist-mono);
+  --color-highlight: var(--highlight);
+  --color-success: var(--success);
+  --color-brand-accent: var(--brand-accent);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+}
+
+:root {
+  --highlight: var(--gold);
+  --success: var(--teal);
+  --brand-accent: var(--teal-deep);
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: var(--brand);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.dark {
+  --highlight: var(--gold);
+  --success: var(--teal);
+  --brand-accent: var(--teal-deep);
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: var(--brand);
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading), sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--foreground);
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: 2.5rem;
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font-size: 1.25rem;
+  }
+  a {
+    color: var(--brand-accent);
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+  }
+  a:hover {
+    color: var(--foreground);
+  }
+  [data-slot="button"] {
+    letter-spacing: 0.5px;
+  }
+  [data-slot="card"] {
+    border-radius: 12px;
+  }
+}
+
+.brand-rule {
+  height: 2px;
+  background-color: var(--highlight, #d4ac59);
+}
+
+.brand-hero,
+.brand-hero-white {
+  position: relative;
+  background-color: var(--surface, var(--background));
+}
+
+.brand-hero-navy {
+  position: relative;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Highlight is an accent, not body text, so only the warning icon takes it. */
+[data-rich-colors="true"][data-sonner-toast][data-type="success"] [data-icon] {
+  color: var(--success);
+}
+
+[data-rich-colors="true"][data-sonner-toast][data-type="info"] [data-icon] {
+  color: var(--primary);
+}
+
+[data-rich-colors="true"][data-sonner-toast][data-type="warning"] [data-icon] {
+  color: var(--highlight);
+}
+
+[data-rich-colors="true"][data-sonner-toast][data-type="error"] [data-icon] {
+  color: var(--accent);
+}
+
+.markdown-editor > * + * {
+  margin-top: 0.75rem;
+}
+
+.markdown-editor h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.markdown-editor h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.markdown-editor h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.markdown-editor ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.markdown-editor ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+
+.markdown-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.markdown-editor li[data-type="taskItem"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.markdown-editor li[data-type="taskItem"] > label {
+  margin-top: 0.2rem;
+}
+
+.markdown-editor li[data-type="taskItem"] > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.markdown-editor blockquote {
+  border-left: 2px solid var(--border);
+  padding-left: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.markdown-editor a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-editor code {
+  border-radius: 0.25rem;
+  background: var(--muted);
+  padding: 0.1rem 0.25rem;
+  font-size: 0.85em;
+}
+
+.markdown-editor pre {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+  padding: 0.75rem;
+  font-size: 0.75rem;
+}
+
+.markdown-editor pre code {
+  background: none;
+  padding: 0;
+}
+
+.markdown-editor hr {
+  border-color: var(--border);
+  margin: 1rem 0;
+}
+
+.markdown-editor table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.markdown-editor th,
+.markdown-editor td {
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.5rem;
+  vertical-align: top;
+}
+
+.markdown-editor th {
+  background: var(--muted);
+  font-weight: 500;
+  text-align: left;
+}
+
+.markdown-editor img {
+  max-height: 16rem;
+  border-radius: 0.375rem;
+}
+
+.markdown-editor p.is-empty::before {
+  color: var(--muted-foreground);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+@keyframes clock-hand-second {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes clock-hand-minute {
+  from {
+    transform: rotate(60deg);
+  }
+  to {
+    transform: rotate(420deg);
+  }
+}
+
+@keyframes clock-hand-hour {
+  from {
+    transform: rotate(-60deg);
+  }
+  to {
+    transform: rotate(300deg);
+  }
+}
+
+.animate-clock-second {
+  animation: clock-hand-second 1.8s steps(12, end) infinite;
+  transform-origin: 0px 0px;
+}
+
+.animate-clock-minute {
+  animation: clock-hand-minute 12s steps(60, end) infinite;
+  transform-origin: 0px 0px;
+}
+
+.animate-clock-hour {
+  animation: clock-hand-hour 72s linear infinite;
+  transform-origin: 0px 0px;
+}
+
+/* Handmade cards use the same white panel, 12px corners, and rule border as the portal. */
+.rounded-xl.bg-card {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}

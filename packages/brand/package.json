@@ -1,0 +1,29 @@
+{
+  "name": "@mc/brand",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@mc/auth": "workspace:*",
+    "@prisma/client": "^6.19.0",
+    "@vercel/blob": "^2.2.0",
+    "bcryptjs": "^3.0.2",
+    "next": "16.4.1",
+    "react": "19.3.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@mc/config": "workspace:*",
+    "@types/react": "^19",
+    "@types/node": "^22",
+    "prisma": "^6.19.0",
+    "typescript": "^5"
+  }
+}

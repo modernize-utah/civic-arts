@@ -1,0 +1,1683 @@
+// use prisma-8
+// Entity rows carry tenantId. Join rows and the shared metric-role catalogs do not.
+// ReportYear uses a uuid id plus a unique (tenantId, year). Release stays global.
+// CalendarSetting and ReminderSetting are one row per tenant.
+// The generated season_events.start_week column is omitted.
+
+namespace portal {
+model Position {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  name           String
+  seesOnboarding Boolean  @default(false)
+  boardSeat      Boolean  @default(false)
+  active         Boolean  @default(true)
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant         platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  holdings       PersonPosition[]
+  financeMark    FinancePosition?
+
+  @@unique([tenantId, name])
+  @@map("position")
+}
+
+model PersonPosition {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  userId         Uuid
+  organizationId Uuid
+  positionId     Uuid
+  startsOn       Date
+  endsOn         Date?
+  createdById    Uuid?
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  user           auth.User @relation("PersonPositionUser", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy      auth.User? @relation("PersonPositionCreatedBy", fields: [createdById], references: [id])
+  organization   platform.Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  position       Position @relation(fields: [positionId], references: [id])
+
+  @@index([tenantId])
+  @@index([positionId])
+  @@map("person_position")
+}
+
+model OnboardingItem {
+  id         Uuid     @id @onCreate(uuid())
+  tenantId   Uuid
+  name       String
+  everyYear  Boolean  @default(false)
+  automatic  String?
+  active     Boolean  @default(true)
+  createdAt  DateTime(precision: 6) @default(now())
+  updatedAt  DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant     platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  groupItems OnboardingGroupItem[]
+  assignments PersonOnboardingItem[]
+  completions OnboardingCompletion[]
+
+  @@unique([tenantId, name])
+  @@map("onboarding_item")
+}
+
+model OnboardingGroup {
+  id           Uuid     @id @onCreate(uuid())
+  tenantId     Uuid
+  name         String
+  chairVisible Boolean  @default(false)
+  active       Boolean  @default(true)
+  createdAt    DateTime(precision: 6) @default(now())
+  updatedAt    DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant       platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items        OnboardingGroupItem[]
+  assignments  PersonOnboardingGroup[]
+
+  @@unique([tenantId, name])
+  @@map("onboarding_group")
+}
+
+model OnboardingGroupItem {
+  id       Uuid @id @onCreate(uuid())
+  groupId  Uuid
+  itemId   Uuid
+  position Int
+  group    OnboardingGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  item     OnboardingItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, itemId])
+  @@map("onboarding_group_item")
+}
+
+model PersonOnboardingGroup {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  userId         Uuid
+  groupId        Uuid
+  organizationId Uuid
+  addedById      Uuid?
+  addedAt        DateTime(precision: 6) @default(now())
+  user           auth.User @relation("PersonOnboardingGroupUser", fields: [userId], references: [id], onDelete: Cascade)
+  addedBy        auth.User? @relation("PersonOnboardingGroupAddedBy", fields: [addedById], references: [id])
+  group          OnboardingGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  organization   platform.Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("person_onboarding_group")
+}
+
+model PersonOnboardingItem {
+  id        Uuid     @id @onCreate(uuid())
+  tenantId  Uuid
+  userId    Uuid
+  itemId    Uuid
+  addedById Uuid?
+  addedAt   DateTime(precision: 6) @default(now())
+  user      auth.User @relation("PersonOnboardingItemUser", fields: [userId], references: [id], onDelete: Cascade)
+  addedBy   auth.User? @relation("PersonOnboardingItemAddedBy", fields: [addedById], references: [id])
+  item      OnboardingItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("person_onboarding_item")
+}
+
+model OnboardingCompletion {
+  id           Uuid     @id @onCreate(uuid())
+  tenantId     Uuid
+  userId       Uuid
+  itemId       Uuid
+  doneOn       Date
+  recordedById Uuid?
+  recordedAt   DateTime(precision: 6) @default(now())
+  undoneAt     DateTime(precision: 6)?
+  undoneById   Uuid?
+  user         auth.User @relation("OnboardingCompletionUser", fields: [userId], references: [id], onDelete: Cascade)
+  recordedBy   auth.User? @relation("OnboardingCompletionRecordedBy", fields: [recordedById], references: [id])
+  undoneBy     auth.User? @relation("OnboardingCompletionUndoneBy", fields: [undoneById], references: [id])
+  item         OnboardingItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("onboarding_completion")
+}
+
+model Metric {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  name           String
+  area           String
+  reportedBy     String
+  source         String?
+  frequency      String
+  status         String
+  /// typed, import, events, or calculated.
+  entry          String   @default("calculated")
+  currentVersion Int      @default(0)
+  retiredAt      DateTime(precision: 6)?
+  createdById    Uuid?
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant         platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy      auth.User? @relation("MetricCreatedBy", fields: [createdById], references: [id])
+  versions       MetricVersion[]
+
+  @@unique([tenantId, name])
+  @@map("metric")
+}
+
+model MetricVersion {
+  id          Uuid    @id @onCreate(uuid())
+  metricId    Uuid
+  version     Int
+  definition  String
+  unit        String
+  calculated  Boolean
+  formula     String?
+  periodType  String
+  metric      Metric @relation(fields: [metricId], references: [id], onDelete: Cascade)
+
+  @@unique([metricId, version])
+  @@map("metric_version")
+}
+
+/// Shared role-to-metric maps. They are catalogs, not tenant rows.
+model ItemMetric {
+  role     String @id
+  metricId Uuid
+  metric   Metric @relation(fields: [metricId], references: [id])
+
+  @@map("item_metric")
+}
+
+model EnrollmentMetric {
+  role     String @id
+  metricId Uuid   @unique
+  metric   Metric @relation(fields: [metricId], references: [id])
+
+  @@map("enrollment_metric")
+}
+
+model TotalMetric {
+  role     String @id
+  metricId Uuid
+  metric   Metric @relation(fields: [metricId], references: [id])
+
+  @@map("total_metric")
+}
+
+model FinancePosition {
+  positionId Uuid @id
+  position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
+
+  @@map("finance_position")
+}
+
+model AppSetting {
+  key   String @id
+  value String
+
+  @@map("app_setting")
+}
+
+model ReportValue {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  organizationId  Uuid
+  periodId        Uuid
+  metricId        Uuid
+  metricVersionId Uuid
+  month           Int      @default(0)
+  value           Decimal?
+  isEstimate      Boolean  @default(false)
+  note            String?
+  rowVersion      Int      @default(1)
+  createdById     Uuid
+  updatedById     Uuid
+  createdAt       DateTime(precision: 6) @default(now())
+  updatedAt       DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization    platform.Organization @relation(fields: [organizationId], references: [id])
+  period          platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  metric          Metric @relation(fields: [metricId], references: [id])
+  metricVersion   MetricVersion @relation(fields: [metricVersionId], references: [id])
+  createdBy       auth.User @relation("ReportValueCreatedBy", fields: [createdById], references: [id])
+  updatedBy       auth.User @relation("ReportValueUpdatedBy", fields: [updatedById], references: [id])
+  history         ReportValueHistory[]
+
+  @@index([tenantId])
+  @@unique([organizationId, periodId, metricId, month])
+  @@map("report_value")
+}
+
+model ReportValueHistory {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  valueId         Uuid
+  organizationId  Uuid
+  rowVersion      Int
+  metricVersionId Uuid
+  value           Decimal?
+  isEstimate      Boolean
+  note            String?
+  changedById     Uuid
+  changedAt       DateTime(precision: 6) @default(now())
+  valueRow        ReportValue @relation(fields: [valueId], references: [id], onDelete: Cascade)
+  changedBy       auth.User @relation("ReportValueHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@index([valueId])
+  @@map("report_value_history")
+}
+
+model ReportSubmission {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  periodId       Uuid
+  locked         Boolean
+  submittedById  Uuid?
+  submittedAt    DateTime(precision: 6)?
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  period         platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  submittedBy    auth.User? @relation("ReportSubmissionSubmittedBy", fields: [submittedById], references: [id])
+  events         ReportSubmissionEvent[]
+
+  @@unique([organizationId, periodId])
+  @@index([tenantId])
+  @@map("report_submission")
+}
+
+model ReportSubmissionEvent {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  submissionId   Uuid
+  organizationId Uuid
+  action         String
+  reason         String?
+  actorUserId    Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  submission     ReportSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  actor          auth.User @relation("ReportSubmissionEventActor", fields: [actorUserId], references: [id])
+
+  @@map("report_submission_event")
+}
+
+model Production {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  name           String
+  removedAt      DateTime(precision: 6)?
+  removedById    Uuid?
+  removedReason  String?
+  createdById    Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  createdBy      auth.User @relation("ProductionCreatedBy", fields: [createdById], references: [id])
+  removedBy      auth.User? @relation("ProductionRemovedBy", fields: [removedById], references: [id])
+  items          ProgramItem[]
+
+  @@index([tenantId])
+  @@map("production")
+}
+
+model ProgramItem {
+  id               Uuid     @id @onCreate(uuid())
+  tenantId         Uuid
+  organizationId   Uuid
+  /// event or rehearsal.
+  kind             String
+  itemDate         Date
+  name             String
+  activityType     String?
+  rehearsalKind    String?
+  venueId          Uuid?
+  venueOther       String?
+  setupId          Uuid?
+  productionId     Uuid?
+  isFree           Boolean?
+  residencyMethod  String?
+  cancelledAt      DateTime(precision: 6)?
+  cancelledById    Uuid?
+  removedAt        DateTime(precision: 6)?
+  removedById      Uuid?
+  removedReason    String?
+  rowVersion       Int      @default(1)
+  createdById      Uuid
+  updatedById      Uuid
+  createdAt        DateTime(precision: 6) @default(now())
+  updatedAt        DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization     platform.Organization @relation(fields: [organizationId], references: [id])
+  venue            platform.Venue? @relation(fields: [venueId], references: [id])
+  setup            platform.VenueSetup? @relation(fields: [setupId], references: [id])
+  production       Production? @relation(fields: [productionId], references: [id])
+  createdBy        auth.User @relation("ProgramItemCreatedBy", fields: [createdById], references: [id])
+  updatedBy        auth.User @relation("ProgramItemUpdatedBy", fields: [updatedById], references: [id])
+  cancelledBy      auth.User? @relation("ProgramItemCancelledBy", fields: [cancelledById], references: [id])
+  removedBy        auth.User? @relation("ProgramItemRemovedBy", fields: [removedById], references: [id])
+  history          ProgramItemHistory[]
+  values           ItemValue[]
+
+  @@index([tenantId])
+  @@index([organizationId, itemDate])
+  @@map("program_item")
+}
+
+model ProgramItemHistory {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  itemId         Uuid
+  organizationId Uuid
+  rowVersion     Int
+  action         String
+  details        Jsonb
+  reason         String?
+  changedById    Uuid
+  changedAt      DateTime(precision: 6) @default(now())
+  item           ProgramItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  changedBy      auth.User @relation("ProgramItemHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("program_item_history")
+}
+
+model ItemValue {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  itemId          Uuid
+  organizationId  Uuid
+  metricId        Uuid
+  metricVersionId Uuid
+  value           Decimal?
+  isEstimate      Boolean  @default(false)
+  note            String?
+  rowVersion      Int      @default(1)
+  createdById     Uuid
+  updatedById     Uuid
+  createdAt       DateTime(precision: 6) @default(now())
+  updatedAt       DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  item            ProgramItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  metric          Metric @relation(fields: [metricId], references: [id])
+  metricVersion   MetricVersion @relation(fields: [metricVersionId], references: [id])
+  createdBy       auth.User @relation("ItemValueCreatedBy", fields: [createdById], references: [id])
+  updatedBy       auth.User @relation("ItemValueUpdatedBy", fields: [updatedById], references: [id])
+  history         ItemValueHistory[]
+
+  @@unique([itemId, metricId])
+  @@map("item_value")
+}
+
+model ItemValueHistory {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  valueId         Uuid
+  organizationId  Uuid
+  rowVersion      Int
+  metricVersionId Uuid
+  value           Decimal?
+  isEstimate      Boolean
+  note            String?
+  changedById     Uuid
+  changedAt       DateTime(precision: 6) @default(now())
+  valueRow        ItemValue @relation(fields: [valueId], references: [id], onDelete: Cascade)
+  changedBy       auth.User @relation("ItemValueHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("item_value_history")
+}
+
+model EnrollmentImport {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  periodId       Uuid
+  fingerprint    String
+  rowsCounted    Int
+  rowsSkipped    Int
+  createdById    Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  period         platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  createdBy      auth.User @relation("EnrollmentImportCreatedBy", fields: [createdById], references: [id])
+
+  @@index([tenantId])
+  @@map("enrollment_import")
+}
+
+model EnrollmentCount {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  organizationId  Uuid
+  periodId        Uuid
+  metricId        Uuid
+  category        String
+  metricVersionId Uuid
+  value           Decimal?
+  isEstimate      Boolean  @default(false)
+  note            String?
+  rowVersion      Int      @default(1)
+  createdById     Uuid
+  updatedById     Uuid
+  createdAt       DateTime(precision: 6) @default(now())
+  updatedAt       DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization    platform.Organization @relation(fields: [organizationId], references: [id])
+  period          platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  metric          Metric @relation(fields: [metricId], references: [id])
+  createdBy       auth.User @relation("EnrollmentCountCreatedBy", fields: [createdById], references: [id])
+  updatedBy       auth.User @relation("EnrollmentCountUpdatedBy", fields: [updatedById], references: [id])
+  history         EnrollmentCountHistory[]
+
+  @@unique([organizationId, periodId, metricId, category])
+  @@index([tenantId])
+  @@map("enrollment_count")
+}
+
+model EnrollmentCountHistory {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  countId         Uuid
+  organizationId  Uuid
+  rowVersion      Int
+  metricVersionId Uuid
+  value           Decimal?
+  isEstimate      Boolean
+  note            String?
+  /// typed or csv.
+  source          String
+  importId        Uuid?
+  changedById     Uuid
+  changedAt       DateTime(precision: 6) @default(now())
+  count           EnrollmentCount @relation(fields: [countId], references: [id], onDelete: Cascade)
+  changedBy       auth.User @relation("EnrollmentCountHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("enrollment_count_history")
+}
+
+model ReportGoal {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  organizationId  Uuid
+  periodId        Uuid
+  metricId        Uuid
+  metricVersionId Uuid
+  target          Decimal?
+  atMost          Boolean  @default(false)
+  note            String?
+  rowVersion      Int      @default(1)
+  createdById     Uuid
+  updatedById     Uuid
+  createdAt       DateTime(precision: 6) @default(now())
+  updatedAt       DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization    platform.Organization @relation(fields: [organizationId], references: [id])
+  period          platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  metric          Metric @relation(fields: [metricId], references: [id])
+  createdBy       auth.User @relation("ReportGoalCreatedBy", fields: [createdById], references: [id])
+  updatedBy       auth.User @relation("ReportGoalUpdatedBy", fields: [updatedById], references: [id])
+  history         ReportGoalHistory[]
+
+  @@unique([organizationId, periodId, metricId])
+  @@map("report_goal")
+}
+
+model ReportGoalHistory {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  goalId          Uuid
+  organizationId  Uuid
+  rowVersion      Int
+  metricVersionId Uuid
+  target          Decimal?
+  atMost          Boolean
+  note            String?
+  changedById     Uuid
+  changedAt       DateTime(precision: 6) @default(now())
+  goal            ReportGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  changedBy       auth.User @relation("ReportGoalHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("report_goal_history")
+}
+
+/// Shared budget-line catalog used by every tenant's imports.
+model BudgetLine {
+  id         Uuid     @id @onCreate(uuid())
+  /// earned, public, private, expense, or inkind.
+  category   String
+  groupName  String
+  name       String
+  matchNames String[] @default([])
+  isOther    Boolean  @default(false)
+  sort       Int
+  active     Boolean  @default(true)
+  importLines   BudgetImportLine[]
+  approvalLines BudgetApprovalLine[]
+
+  @@map("budget_line")
+}
+
+model BudgetImport {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  seq            BigInt   @unique @default(autoincrement())
+  organizationId Uuid
+  periodId       Uuid
+  fingerprint    String
+  fileName       String
+  rowsReady      Int
+  rowsProblem    Int
+  problems       Jsonb    @default(json`[]`)
+  totalWarnings  Jsonb    @default(json`[]`)
+  notes          String?
+  createdById    Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  period         platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  createdBy      auth.User @relation("BudgetImportCreatedBy", fields: [createdById], references: [id])
+  lines          BudgetImportLine[]
+
+  @@index([tenantId])
+  @@map("budget_import")
+}
+
+model BudgetImportLine {
+  id             Uuid     @id @onCreate(uuid())
+  importId       Uuid
+  organizationId Uuid
+  lineId         Uuid
+  itemName       String   @default("")
+  proposed       Decimal(precision: 14, scale: 2)?
+  projected      Decimal(precision: 14, scale: 2)?
+  actual         Decimal(precision: 14, scale: 2)?
+  rowNumber      Int
+  import         BudgetImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+  line           BudgetLine @relation(fields: [lineId], references: [id])
+
+  @@index([importId])
+  @@map("budget_import_line")
+}
+
+model BudgetApproval {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  periodId       Uuid
+  number         Int
+  /// approved or amended.
+  kind           String
+  decidedOn      Date
+  note           String?
+  reason         String?
+  fromImportId   Uuid?
+  createdById    Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  period         platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  createdBy      auth.User @relation("BudgetApprovalCreatedBy", fields: [createdById], references: [id])
+  lines          BudgetApprovalLine[]
+
+  @@unique([organizationId, periodId, number])
+  @@index([tenantId])
+  @@map("budget_approval")
+}
+
+model BudgetApprovalLine {
+  id             Uuid     @id @onCreate(uuid())
+  approvalId     Uuid
+  organizationId Uuid
+  lineId         Uuid
+  itemName       String   @default("")
+  amount         Decimal(precision: 14, scale: 2)?
+  approval       BudgetApproval @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+  line           BudgetLine @relation(fields: [lineId], references: [id])
+
+  @@index([approvalId])
+  @@map("budget_approval_line")
+}
+
+model BudgetSheetLink {
+  tenantId       Uuid
+  organizationId Uuid
+  periodId       Uuid
+  url            String
+  updatedById    Uuid
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  period         platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  updatedBy      auth.User @relation("BudgetSheetLinkUpdatedBy", fields: [updatedById], references: [id])
+
+  @@id([organizationId, periodId])
+  @@index([tenantId])
+  @@map("budget_sheet_link")
+}
+
+model FinanceFormLink {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  name        String
+  url         String
+  icon        String   @default("receipt")
+  position    Int      @default(0)
+  active      Boolean  @default(true)
+  rowVersion  Int      @default(1)
+  createdById Uuid
+  updatedById Uuid
+  createdAt   DateTime(precision: 6) @default(now())
+  updatedAt   DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant      platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy   auth.User @relation("FinanceFormLinkCreatedBy", fields: [createdById], references: [id])
+  updatedBy   auth.User @relation("FinanceFormLinkUpdatedBy", fields: [updatedById], references: [id])
+
+  @@map("finance_form_link")
+}
+
+/// Imported volunteer-hour catalog. Separate from Voluntime time entries.
+model VolunteerTaskCategory {
+  id      Uuid    @id @onCreate(uuid())
+  name    String  @unique
+  sort    Int
+  active  Boolean @default(true)
+  entries VolunteerEntry[]
+
+  @@map("volunteer_task_category")
+}
+
+model VolunteerImport {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  periodId    Uuid
+  /// log or clockify.
+  kind        String
+  fingerprint String
+  fileName    String
+  organizationIds Uuid[]
+  rowsReady   Int
+  rowsProblem Int
+  problems    Jsonb    @default(json`[]`)
+  createdById Uuid
+  createdAt   DateTime(precision: 6) @default(now())
+  period      platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  createdBy   auth.User @relation("VolunteerImportCreatedBy", fields: [createdById], references: [id])
+  entries     VolunteerEntry[]
+  current     VolunteerCurrent[]
+
+  @@index([tenantId])
+  @@map("volunteer_import")
+}
+
+model VolunteerEntry {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  importId       Uuid
+  organizationId Uuid
+  periodId       Uuid
+  entryDate      Date
+  project        String?
+  taskCategoryId Uuid
+  hours          Decimal(precision: 6, scale: 2)
+  volunteerName  String?
+  volunteerEmail citext.Citext?
+  youthLabel     String?
+  enteredBy      String?
+  rowNumber      Int
+  import         VolunteerImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  taskCategory   VolunteerTaskCategory @relation(fields: [taskCategoryId], references: [id])
+
+  @@index([tenantId])
+  @@index([importId])
+  @@map("volunteer_entry")
+}
+
+model VolunteerCurrent {
+  tenantId       Uuid
+  organizationId Uuid
+  periodId       Uuid
+  importId       Uuid
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  period         platform.ReportingPeriod @relation(fields: [periodId], references: [id])
+  import         VolunteerImport @relation(fields: [importId], references: [id])
+
+  @@id([organizationId, periodId])
+  @@map("volunteer_current")
+}
+
+model MonthlyCheckin {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  year           Int
+  month          Int
+  locked         Boolean  @default(false)
+  submittedById  Uuid?
+  submittedAt    DateTime(precision: 6)?
+  createdById    Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  createdBy      auth.User @relation("MonthlyCheckinCreatedBy", fields: [createdById], references: [id])
+  submittedBy    auth.User? @relation("MonthlyCheckinSubmittedBy", fields: [submittedById], references: [id])
+  answers        CheckinAnswer[]
+  events         CheckinEvent[]
+  photos         ReportPhoto[]
+
+  @@unique([organizationId, year, month])
+  @@index([tenantId])
+  @@map("monthly_checkin")
+}
+
+model CheckinAnswer {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  checkinId      Uuid
+  organizationId Uuid
+  question       String
+  body           String?
+  bodyDoc        Jsonb?
+  rowVersion     Int      @default(1)
+  createdById    Uuid
+  updatedById    Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  checkin        MonthlyCheckin @relation(fields: [checkinId], references: [id], onDelete: Cascade)
+  createdBy      auth.User @relation("CheckinAnswerCreatedBy", fields: [createdById], references: [id])
+  updatedBy      auth.User @relation("CheckinAnswerUpdatedBy", fields: [updatedById], references: [id])
+  history        CheckinAnswerHistory[]
+
+  @@unique([checkinId, question])
+  @@map("checkin_answer")
+}
+
+model CheckinAnswerHistory {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  answerId       Uuid
+  organizationId Uuid
+  rowVersion     Int
+  body           String?
+  bodyDoc        Jsonb?
+  changedById    Uuid
+  changedAt      DateTime(precision: 6) @default(now())
+  answer         CheckinAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  changedBy      auth.User @relation("CheckinAnswerHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("checkin_answer_history")
+}
+
+model CheckinEvent {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  checkinId      Uuid
+  organizationId Uuid
+  action         String
+  reason         String?
+  actorUserId    Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  checkin        MonthlyCheckin @relation(fields: [checkinId], references: [id], onDelete: Cascade)
+  actor          auth.User @relation("CheckinEventActor", fields: [actorUserId], references: [id])
+
+  @@map("checkin_event")
+}
+
+model ReportPhoto {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  checkinId      Uuid?
+  reportYear     Int?
+  storagePath    String   @unique
+  contentType    String
+  byteSize       Int
+  photographer   String?
+  caption        String?
+  rowVersion     Int      @default(1)
+  addedById      Uuid
+  updatedById    Uuid
+  addedAt        DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  removedAt      DateTime(precision: 6)?
+  removedById    Uuid?
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  checkin        MonthlyCheckin? @relation(fields: [checkinId], references: [id])
+  addedBy        auth.User @relation("ReportPhotoAddedBy", fields: [addedById], references: [id])
+  updatedBy      auth.User @relation("ReportPhotoUpdatedBy", fields: [updatedById], references: [id])
+  removedBy      auth.User? @relation("ReportPhotoRemovedBy", fields: [removedById], references: [id])
+
+  @@index([tenantId])
+  @@map("report_photo")
+}
+
+/// One row per tenant and year. The year is not the primary key.
+model ReportYear {
+  id                   Uuid     @id @onCreate(uuid())
+  tenantId             Uuid
+  year                 Int
+  createdOn            Date
+  opensAt              DateTime(precision: 6)?
+  deadlineAt           DateTime(precision: 6)?
+  boardReviewStartsOn  Date?
+  boardReviewEndsOn    Date?
+  boardMeetingOn       Date?
+  finalizedOn          Date?
+  updatedById          Uuid?
+  updatedAt            DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant               platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updatedBy            auth.User? @relation("ReportYearUpdatedBy", fields: [updatedById], references: [id])
+  questions            ReportQuestion[]
+  criteria             RubricCriterion[]
+  reports              AnnualReport[]
+
+  @@unique([tenantId, year])
+  @@map("report_year")
+}
+
+model ReportQuestion {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  yearId      Uuid
+  key         String
+  version     Int      @default(1)
+  section     String
+  position    Int
+  label       String?
+  title       String?
+  prompt      String
+  factors     String[] @default([])
+  answerType  String
+  maxEntries  Int?
+  required    Boolean  @default(true)
+  shows       String?
+  retiredAt   DateTime(precision: 6)?
+  createdById Uuid?
+  createdAt   DateTime(precision: 6) @default(now())
+  year        ReportYear @relation(fields: [yearId], references: [id], onDelete: Cascade)
+  createdBy   auth.User? @relation("ReportQuestionCreatedBy", fields: [createdById], references: [id])
+
+  @@unique([yearId, key])
+  @@map("report_question")
+}
+
+model AnnualReport {
+  id                   Uuid     @id @onCreate(uuid())
+  tenantId             Uuid
+  organizationId       Uuid
+  yearId               Uuid
+  locked               Boolean  @default(false)
+  openAfterDeadline    Boolean  @default(false)
+  submittedById        Uuid?
+  submittedAt          DateTime(precision: 6)?
+  ackName              String?
+  ackRole              String?
+  ackDate              Date?
+  priorReportUrl       String?
+  readyForBoard        Boolean  @default(false)
+  readyById            Uuid?
+  readyAt              DateTime(precision: 6)?
+  boardFeedback        String?
+  fundingPercent       Decimal(precision: 5, scale: 2)?
+  resultsUpdatedById   Uuid?
+  resultsUpdatedAt     DateTime(precision: 6)?
+  organizationSnapshot Jsonb?
+  createdAt            DateTime(precision: 6) @default(now())
+  updatedAt            DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization         platform.Organization @relation(fields: [organizationId], references: [id])
+  year                 ReportYear @relation(fields: [yearId], references: [id])
+  submittedBy          auth.User? @relation("AnnualReportSubmittedBy", fields: [submittedById], references: [id])
+  readyBy              auth.User? @relation("AnnualReportReadyBy", fields: [readyById], references: [id])
+  resultsUpdatedBy     auth.User? @relation("AnnualReportResultsUpdatedBy", fields: [resultsUpdatedById], references: [id])
+  answers              ReportAnswer[]
+  approvals            ReportSectionApproval[]
+  events               AnnualReportEvent[]
+  comments             ReportComment[]
+
+  @@unique([organizationId, yearId])
+  @@index([tenantId])
+  @@map("annual_report")
+}
+
+model ReportAnswer {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  reportId        Uuid
+  organizationId  Uuid
+  year            Int
+  questionKey     String
+  questionId      Uuid
+  textValue       String?
+  textDoc         Jsonb?
+  numberValue     Int?
+  listValue       Jsonb?
+  rowVersion      Int      @default(1)
+  createdById     Uuid
+  updatedById     Uuid
+  createdAt       DateTime(precision: 6) @default(now())
+  updatedAt       DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  report          AnnualReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  question        ReportQuestion @relation(fields: [questionId], references: [id])
+  createdBy       auth.User @relation("ReportAnswerCreatedBy", fields: [createdById], references: [id])
+  updatedBy       auth.User @relation("ReportAnswerUpdatedBy", fields: [updatedById], references: [id])
+  history         ReportAnswerHistory[]
+
+  @@unique([reportId, questionKey])
+  @@map("report_answer")
+}
+
+model ReportAnswerHistory {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  answerId       Uuid
+  organizationId Uuid
+  rowVersion     Int
+  questionId     Uuid
+  textValue      String?
+  textDoc        Jsonb?
+  numberValue    Int?
+  listValue      Jsonb?
+  changedById    Uuid
+  changedAt      DateTime(precision: 6) @default(now())
+  answer         ReportAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  changedBy      auth.User @relation("ReportAnswerHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("report_answer_history")
+}
+
+model ReportSectionApproval {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  reportId       Uuid
+  organizationId Uuid
+  section        String
+  approved       Boolean
+  approvedById   Uuid?
+  approvedAt     DateTime(precision: 6)?
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  report         AnnualReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  approvedBy     auth.User? @relation("ReportSectionApprovalApprovedBy", fields: [approvedById], references: [id])
+
+  @@unique([reportId, section])
+  @@map("report_section_approval")
+}
+
+model AnnualReportEvent {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  reportId       Uuid
+  organizationId Uuid
+  action         String
+  section        String?
+  reason         String?
+  actorUserId    Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  report         AnnualReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  actor          auth.User @relation("AnnualReportEventActor", fields: [actorUserId], references: [id])
+
+  @@map("annual_report_event")
+}
+
+model ReportComment {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  reportId       Uuid
+  organizationId Uuid
+  year           Int
+  section        String
+  questionKey    String?
+  replyToId      Uuid?
+  body           String
+  isStaff        Boolean
+  rowVersion     Int      @default(1)
+  authorId       Uuid
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  resolvedAt     DateTime(precision: 6)?
+  resolvedById   Uuid?
+  report         AnnualReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  replyTo        ReportComment? @relation("ReportCommentReply", fields: [replyToId], references: [id])
+  replies        ReportComment[] @relation("ReportCommentReply")
+  author         auth.User @relation("ReportCommentAuthor", fields: [authorId], references: [id])
+  resolvedBy     auth.User? @relation("ReportCommentResolvedBy", fields: [resolvedById], references: [id])
+  history        ReportCommentHistory[]
+
+  @@index([reportId])
+  @@map("report_comment")
+}
+
+model ReportCommentHistory {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  commentId      Uuid
+  organizationId Uuid
+  rowVersion     Int
+  body           String
+  changedById    Uuid
+  changedAt      DateTime(precision: 6) @default(now())
+  comment        ReportComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  changedBy      auth.User @relation("ReportCommentHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("report_comment_history")
+}
+
+model RubricCriterion {
+  id       Uuid   @id @onCreate(uuid())
+  tenantId Uuid
+  yearId   Uuid
+  key      String
+  /// wellness or impact.
+  score    String
+  position Int
+  title    String
+  prompt   String
+  year     ReportYear @relation(fields: [yearId], references: [id], onDelete: Cascade)
+
+  @@unique([yearId, key])
+  @@map("rubric_criterion")
+}
+
+model BoardScorecard {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  yearId         Uuid
+  memberId       Uuid
+  counted        Boolean
+  conflict       Boolean  @default(false)
+  fullFunding    Boolean?
+  rationale      String?
+  conditions     String?
+  priorities     String?
+  rowVersion     Int      @default(1)
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  member         auth.User @relation("BoardScorecardMember", fields: [memberId], references: [id])
+  scores         BoardScore[]
+  history        BoardScoreHistory[]
+
+  @@unique([organizationId, yearId, memberId])
+  @@index([tenantId])
+  @@map("board_scorecard")
+}
+
+model BoardScore {
+  id          Uuid     @id @onCreate(uuid())
+  scorecardId Uuid
+  criterionKey String
+  score       Int
+  updatedAt   DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  scorecard   BoardScorecard @relation(fields: [scorecardId], references: [id], onDelete: Cascade)
+
+  @@unique([scorecardId, criterionKey])
+  @@map("board_score")
+}
+
+model BoardScoreHistory {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  scorecardId Uuid
+  field       String
+  value       String?
+  changedById Uuid
+  changedAt   DateTime(precision: 6) @default(now())
+  scorecard   BoardScorecard @relation(fields: [scorecardId], references: [id], onDelete: Cascade)
+  changedBy   auth.User @relation("BoardScoreHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("board_score_history")
+}
+
+model BoardPlace {
+  tenantId       Uuid
+  memberId       Uuid
+  yearId         Uuid
+  organizationId Uuid
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  member         auth.User @relation("BoardPlaceMember", fields: [memberId], references: [id], onDelete: Cascade)
+  organization   platform.Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, yearId, organizationId])
+  @@index([tenantId])
+  @@map("board_place")
+}
+
+model AnnualFinal {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  yearId         Uuid
+  version        Int
+  /// final or not_submitted.
+  status         String
+  snapshot       Jsonb
+  reason         String?
+  pdfPath        String?
+  finalizedById  Uuid
+  finalizedAt    DateTime(precision: 6) @default(now())
+  organization   platform.Organization @relation(fields: [organizationId], references: [id])
+  finalizedBy    auth.User @relation("AnnualFinalFinalizedBy", fields: [finalizedById], references: [id])
+
+  @@unique([organizationId, yearId, version])
+  @@map("annual_final")
+}
+
+/// Global release notes. Not scoped to a tenant.
+model Release {
+  version    String   @id
+  gitSha     String?
+  releasedAt DateTime(precision: 6) @default(now())
+  notes      String?
+
+  @@map("release")
+}
+
+/// Portal page feedback. Separate from Voluntime Feedback.
+model PortalFeedback {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  submittedById  Uuid
+  /// board or admin.
+  directedTo     String
+  body           String
+  pagePath       String?
+  releaseVersion String?
+  /// message or page_comment.
+  kind           String   @default("message")
+  commentType    String?
+  targetLabel    String?
+  targetText     String?
+  targetLocator  String?
+  viewportWidth  Int?
+  status         String   @default("new")
+  issueNumber    Int?
+  createdAt      DateTime(precision: 6) @default(now())
+  tenant         platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  submittedBy    auth.User @relation("PortalFeedbackSubmittedBy", fields: [submittedById], references: [id])
+  replies        PortalFeedbackReply[]
+
+  @@index([tenantId])
+  @@map("portal_feedback")
+}
+
+model PortalFeedbackReply {
+  id           Uuid     @id @onCreate(uuid())
+  tenantId     Uuid
+  feedbackId   Uuid
+  authorId     Uuid
+  body         String?
+  statusChange String?
+  createdAt    DateTime(precision: 6) @default(now())
+  feedback     PortalFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  author       auth.User @relation("PortalFeedbackReplyAuthor", fields: [authorId], references: [id])
+
+  @@map("portal_feedback_reply")
+}
+
+model BoardMeeting {
+  id                         Uuid     @id @onCreate(uuid())
+  tenantId                   Uuid
+  title                      String
+  meetingOn                  Date
+  startTime                  Time?
+  location                   String?
+  notes                      String?
+  cancelledAt                DateTime(precision: 6)?
+  agendaApprovedOn           Date?
+  agendaApprovedById         Uuid?
+  agendaApprovedForPresident Boolean  @default(false)
+  minutesVersion             Int      @default(0)
+  minutesApproved            Boolean  @default(false)
+  rowVersion                 Int      @default(1)
+  createdById                Uuid
+  updatedById                Uuid
+  createdAt                  DateTime(precision: 6) @default(now())
+  updatedAt                  DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant                     platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  agendaApprovedBy           auth.User? @relation("BoardMeetingAgendaApprovedBy", fields: [agendaApprovedById], references: [id])
+  createdBy                  auth.User @relation("BoardMeetingCreatedBy", fields: [createdById], references: [id])
+  updatedBy                  auth.User @relation("BoardMeetingUpdatedBy", fields: [updatedById], references: [id])
+  agendaItems                BoardAgendaItem[]
+  documents                  BoardMeetingDocument[]
+  minutes                    BoardMinutesVersion[]
+  votes                      BoardMinutesVote[]
+  actionItems                BoardActionItem[]
+  history                    BoardMeetingHistory[]
+
+  @@index([tenantId, meetingOn])
+  @@map("board_meeting")
+}
+
+model BoardAgendaItem {
+  id               Uuid     @id @onCreate(uuid())
+  tenantId         Uuid
+  meetingId        Uuid
+  position         Int
+  title            String
+  itemType         String
+  presenterId      Uuid?
+  presenterName    String?
+  minutes          Int?
+  details          String?
+  sourceKind       String?
+  sourceOrgId      Uuid?
+  sourceYear       Int?
+  sourceSection    String?
+  sourceFeedbackId Uuid?
+  removedAt        DateTime(precision: 6)?
+  rowVersion       Int      @default(1)
+  createdById      Uuid
+  updatedById      Uuid
+  createdAt        DateTime(precision: 6) @default(now())
+  updatedAt        DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  meeting          BoardMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  presenter        auth.User? @relation("BoardAgendaItemPresenter", fields: [presenterId], references: [id])
+  sourceFeedback   PortalFeedback? @relation(fields: [sourceFeedbackId], references: [id])
+  createdBy        auth.User @relation("BoardAgendaItemCreatedBy", fields: [createdById], references: [id])
+  updatedBy        auth.User @relation("BoardAgendaItemUpdatedBy", fields: [updatedById], references: [id])
+  documents        BoardMeetingDocument[]
+  actionItems      BoardActionItem[]
+
+  @@index([meetingId])
+  @@map("board_agenda_item")
+}
+
+model BoardMeetingDocument {
+  id           Uuid     @id @onCreate(uuid())
+  tenantId     Uuid
+  meetingId    Uuid
+  agendaItemId Uuid?
+  label        String
+  url          String
+  addedById    Uuid
+  addedAt      DateTime(precision: 6) @default(now())
+  removedAt    DateTime(precision: 6)?
+  removedById  Uuid?
+  meeting      BoardMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  agendaItem   BoardAgendaItem? @relation(fields: [agendaItemId], references: [id])
+  addedBy      auth.User @relation("BoardMeetingDocumentAddedBy", fields: [addedById], references: [id])
+  removedBy    auth.User? @relation("BoardMeetingDocumentRemovedBy", fields: [removedById], references: [id])
+
+  @@map("board_meeting_document")
+}
+
+model BoardMinutesVersion {
+  id                 Uuid     @id @onCreate(uuid())
+  tenantId           Uuid
+  meetingId          Uuid
+  version            Int
+  body               String
+  savedById          Uuid
+  savedAt            DateTime(precision: 6) @default(now())
+  approvedOn         Date?
+  approvedById       Uuid?
+  approvedRecordedAt DateTime(precision: 6)?
+  meeting            BoardMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  savedBy            auth.User @relation("BoardMinutesSavedBy", fields: [savedById], references: [id])
+  approvedBy         auth.User? @relation("BoardMinutesApprovedBy", fields: [approvedById], references: [id])
+
+  @@unique([meetingId, version])
+  @@map("board_minutes_version")
+}
+
+model BoardMinutesVote {
+  id           Uuid     @id @onCreate(uuid())
+  tenantId     Uuid
+  meetingId    Uuid
+  version      Int
+  votedOn      Date
+  motion       String
+  moverId      Uuid
+  seconderId   Uuid
+  result       String
+  recordedById Uuid
+  recordedAt   DateTime(precision: 6) @default(now())
+  meeting      BoardMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  mover        auth.User @relation("BoardMinutesVoteMover", fields: [moverId], references: [id])
+  seconder     auth.User @relation("BoardMinutesVoteSeconder", fields: [seconderId], references: [id])
+  recordedBy   auth.User @relation("BoardMinutesVoteRecordedBy", fields: [recordedById], references: [id])
+  members      BoardMinutesVoteMember[]
+
+  @@map("board_minutes_vote")
+}
+
+model BoardMinutesVoteMember {
+  voteId   Uuid
+  userId   Uuid
+  vote     String
+  voteRow  BoardMinutesVote @relation(fields: [voteId], references: [id], onDelete: Cascade)
+  user     auth.User @relation("BoardMinutesVoteMemberUser", fields: [userId], references: [id])
+
+  @@id([voteId, userId])
+  @@map("board_minutes_vote_member")
+}
+
+model BoardActionItem {
+  id           Uuid     @id @onCreate(uuid())
+  tenantId     Uuid
+  meetingId    Uuid
+  agendaItemId Uuid?
+  title        String
+  ownerId      Uuid?
+  ownerName    String?
+  dueOn        Date
+  doneAt       DateTime(precision: 6)?
+  doneById     Uuid?
+  removedAt    DateTime(precision: 6)?
+  rowVersion   Int      @default(1)
+  createdById  Uuid
+  updatedById  Uuid
+  createdAt    DateTime(precision: 6) @default(now())
+  updatedAt    DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  meeting      BoardMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  agendaItem   BoardAgendaItem? @relation(fields: [agendaItemId], references: [id])
+  owner        auth.User? @relation("BoardActionItemOwner", fields: [ownerId], references: [id])
+  doneBy       auth.User? @relation("BoardActionItemDoneBy", fields: [doneById], references: [id])
+  createdBy    auth.User @relation("BoardActionItemCreatedBy", fields: [createdById], references: [id])
+  updatedBy    auth.User @relation("BoardActionItemUpdatedBy", fields: [updatedById], references: [id])
+
+  @@index([tenantId])
+  @@map("board_action_item")
+}
+
+model BoardMeetingHistory {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  meetingId   Uuid
+  action      String
+  details     Jsonb    @default(json`{}`)
+  note        String?
+  changedById Uuid
+  changedAt   DateTime(precision: 6) @default(now())
+  meeting     BoardMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  changedBy   auth.User @relation("BoardMeetingHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("board_meeting_history")
+}
+
+/// One settings row per tenant.
+model ReminderSetting {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid     @unique
+  emailsOn       Boolean  @default(false)
+  annualOn       Boolean  @default(true)
+  onboardingOn   Boolean  @default(true)
+  weeklyOn       Boolean  @default(true)
+  weeklyDay      Int      @default(1)
+  personalOn     Boolean  @default(true)
+  devTestList    String[] @default([])
+  runKeySetAt    DateTime(precision: 6)?
+  runKeySetById  Uuid?
+  rowVersion     Int      @default(1)
+  updatedById    Uuid?
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant         platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  runKeySetBy    auth.User? @relation("ReminderSettingRunKeySetBy", fields: [runKeySetById], references: [id])
+  updatedBy      auth.User? @relation("ReminderSettingUpdatedBy", fields: [updatedById], references: [id])
+
+  @@map("reminder_setting")
+}
+
+model ReminderTick {
+  id           Uuid     @id @onCreate(uuid())
+  tenantId     Uuid
+  reminderType String
+  roleId       Uuid?
+  positionId   Uuid?
+  createdById  Uuid
+  createdAt    DateTime(precision: 6) @default(now())
+  createdBy    auth.User @relation("ReminderTickCreatedBy", fields: [createdById], references: [id])
+  role         platform.Role? @relation(fields: [roleId], references: [id])
+  position     Position? @relation(fields: [positionId], references: [id])
+
+  @@index([tenantId])
+  @@map("reminder_tick")
+}
+
+model ReminderLog {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  userId         Uuid
+  email          citext.Citext
+  organizationId Uuid?
+  reminderType   String
+  itemKey        String
+  step           String
+  details        Jsonb    @default(json`{}`)
+  note           String?
+  sentById       Uuid?
+  sentOn         Date
+  status         String   @default("pending")
+  reason         String?
+  retryOfId      Uuid?    @unique
+  createdAt      DateTime(precision: 6) @default(now())
+  finishedAt     DateTime(precision: 6)?
+  user           auth.User @relation("ReminderLogUser", fields: [userId], references: [id])
+  sentBy         auth.User? @relation("ReminderLogSentBy", fields: [sentById], references: [id])
+  organization   platform.Organization? @relation(fields: [organizationId], references: [id])
+  retryOf        ReminderLog? @relation("ReminderLogRetry", fields: [retryOfId], references: [id])
+  retry          ReminderLog? @relation("ReminderLogRetry")
+
+  @@index([tenantId])
+  @@map("reminder_log")
+}
+
+model PersonalReminder {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  userId      Uuid
+  kind        String
+  ref         Jsonb
+  itemKey     String
+  details     Jsonb    @default(json`{}`)
+  startOn     Date
+  frequency   String
+  note        String?
+  status      String   @default("active")
+  lastSentOn  Date?
+  rowVersion  Int      @default(1)
+  createdAt   DateTime(precision: 6) @default(now())
+  updatedAt   DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  endedAt     DateTime(precision: 6)?
+  user        auth.User @relation("PersonalReminderUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+  @@map("personal_reminder")
+}
+
+model CalendarPartner {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  name        String
+  shortName   String
+  retiredAt   DateTime(precision: 6)?
+  createdById Uuid?
+  createdAt   DateTime(precision: 6) @default(now())
+  updatedAt   DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant      platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy   auth.User? @relation("CalendarPartnerCreatedBy", fields: [createdById], references: [id])
+  events      SeasonEvent[]
+
+  @@unique([tenantId, shortName])
+  @@map("calendar_partner")
+}
+
+model SeasonEvent {
+  id                   Uuid     @id @onCreate(uuid())
+  tenantId             Uuid
+  organizationId       Uuid?
+  partnerId            Uuid?
+  name                 String
+  venueId              Uuid?
+  venueNote            String?
+  startDate            Date
+  endDate              Date
+  startTime            Time?
+  endTime              Time?
+  status               String   @default("tentative")
+  changedAfterConfirm  Boolean  @default(false)
+  notes                String?
+  importId             Uuid?
+  removedAt            DateTime(precision: 6)?
+  removedById          Uuid?
+  removedReason        String?
+  rowVersion           Int      @default(1)
+  createdById          Uuid
+  updatedById          Uuid
+  createdAt            DateTime(precision: 6) @default(now())
+  updatedAt            DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization         platform.Organization? @relation(fields: [organizationId], references: [id])
+  partner              CalendarPartner? @relation(fields: [partnerId], references: [id])
+  venue                platform.Venue? @relation(fields: [venueId], references: [id])
+  import               SeasonEventImport? @relation(fields: [importId], references: [id])
+  createdBy            auth.User @relation("SeasonEventCreatedBy", fields: [createdById], references: [id])
+  updatedBy            auth.User @relation("SeasonEventUpdatedBy", fields: [updatedById], references: [id])
+  removedBy            auth.User? @relation("SeasonEventRemovedBy", fields: [removedById], references: [id])
+  history              SeasonEventHistory[]
+  syncs                SeasonEventSync[]
+
+  @@index([tenantId, startDate])
+  @@map("season_event")
+}
+
+model SeasonEventHistory {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  eventId     Uuid
+  rowVersion  Int
+  action      String
+  details     Jsonb
+  reason      String?
+  changedById Uuid
+  changedAt   DateTime(precision: 6) @default(now())
+  event       SeasonEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  changedBy   auth.User @relation("SeasonEventHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@map("season_event_history")
+}
+
+model SeasonEventImport {
+  id           Uuid     @id @onCreate(uuid())
+  tenantId     Uuid
+  fileName     String
+  rowsAdded    Int
+  rowsSkipped  Int
+  rowsFailed   Int
+  problems     Jsonb    @default(json`[]`)
+  dismissedAt  DateTime(precision: 6)?
+  dismissedById Uuid?
+  importedById Uuid
+  importedAt   DateTime(precision: 6) @default(now())
+  tenant       platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  importedBy   auth.User @relation("SeasonEventImportImportedBy", fields: [importedById], references: [id])
+  dismissedBy  auth.User? @relation("SeasonEventImportDismissedBy", fields: [dismissedById], references: [id])
+  events       SeasonEvent[]
+
+  @@map("season_event_import")
+}
+
+model SeasonEventSync {
+  id            Uuid     @id @onCreate(uuid())
+  tenantId      Uuid
+  eventId       Uuid
+  /// venue or caswj.
+  target        String
+  calendarId    String
+  googleEventId String?
+  sentVersion   Int?
+  cancelled     Boolean  @default(false)
+  lastSentAt    DateTime(precision: 6)?
+  lastProblem   String?
+  lastProblemAt DateTime(precision: 6)?
+  updatedById   Uuid?
+  updatedAt     DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  event         SeasonEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  updatedBy     auth.User? @relation("SeasonEventSyncUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([eventId, target])
+  @@map("season_event_sync")
+}
+
+/// One calendar settings row per tenant.
+model CalendarSetting {
+  id                     Uuid     @id @onCreate(uuid())
+  tenantId               Uuid     @unique
+  googleSyncOn           Boolean  @default(false)
+  caswjEventsCalendarId  String?
+  marketingPlannerUrl    String?
+  updatedById            Uuid?
+  updatedAt              DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant                 platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updatedBy              auth.User? @relation("CalendarSettingUpdatedBy", fields: [updatedById], references: [id])
+
+  @@map("calendar_setting")
+}
+
+model FishboneBoard {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  slug        String
+  title       String   @default("")
+  sessionDate Date?
+  problem     String   @default("")
+  savedId     Uuid?
+  seeded      Boolean  @default(false)
+  locked      Boolean  @default(false)
+  createdAt   DateTime(precision: 6) @default(now())
+  updatedAt   DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant      platform.Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bones       FishboneBone[]
+  notes       FishboneNote[]
+  colorClaims FishboneColorClaim[]
+  saves       FishboneSaved[]
+
+  @@unique([tenantId, slug])
+  @@map("fishbone_board")
+}
+
+model FishboneBone {
+  id        Uuid     @id @onCreate(uuid())
+  boardId   Uuid
+  name      String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime(precision: 6) @default(now())
+  board     FishboneBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  notes     FishboneNote[]
+
+  @@index([boardId])
+  @@map("fishbone_bone")
+}
+
+model FishboneNote {
+  id         Uuid     @id @onCreate(uuid())
+  boardId    Uuid
+  boneId     Uuid
+  body       String
+  authorName String
+  color      String
+  clientId   String
+  createdAt  DateTime(precision: 6) @default(now())
+  board      FishboneBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  bone       FishboneBone @relation(fields: [boneId], references: [id], onDelete: Cascade)
+
+  @@index([boardId])
+  @@map("fishbone_note")
+}
+
+model FishboneColorClaim {
+  boardId    Uuid
+  color      String
+  clientId   String
+  authorName String
+  claimedAt  DateTime(precision: 6) @default(now())
+  board      FishboneBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@id([boardId, color])
+  @@map("fishbone_color_claim")
+}
+
+model FishboneSaved {
+  id          Uuid     @id @onCreate(uuid())
+  boardId     Uuid
+  title       String   @default("")
+  sessionDate Date?
+  payload     Jsonb
+  savedBy     String   @default("")
+  savedAt     DateTime(precision: 6) @default(now())
+  board       FishboneBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@index([boardId])
+  @@map("fishbone_saved")
+}
+}

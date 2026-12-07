@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { listMetrics } from "@/lib/admin/metrics";
+import { AREAS, type Area } from "@/lib/admin/metrics-format";
+import { periodsFor, type OrgLite } from "@/lib/reporting/reporting";
+import { loadTotals } from "@/lib/reporting/totals";
+import { numberText } from "@/lib/reporting/compare-format";
+
+// Dillon 2026-11-11: the annual report shows every other number the portal tracks for the organization,
+// under a clear heading for each area (Programs, Attendance, ...). Read-only; the numbers come from
+// Reporting, imports, and events, exactly as the Reporting page's totals table works them out.
+export async function TrackedNumbers({ org, year }: { org: OrgLite; year: number }) {
+  const periods = await periodsFor(org.id);
+  const calendar = periods.find((p) => p.kind === "calendar_year" && p.starts_on === `${year}-01-01`);
+  if (!calendar) return <p className="hint">The {year} calendar year is not on Reporting periods yet.</p>;
+  const metrics = await listMetrics();
+  const totals = await loadTotals(org, calendar, periods, metrics);
+  const byArea = new Map<Area, typeof totals.rows>();
+  for (const r of totals.rows) {
+    const list = byArea.get(r.metric.area) ?? [];
+    list.push(r);
+    byArea.set(r.metric.area, list);
+  }
+  const areas = (Object.keys(AREAS) as Area[]).filter((a) => byArea.has(a));
+  if (areas.length === 0) {
+    return (
+      <p>
+        No numbers are tracked for {org.short_name} in {year} yet. They come from{" "}
+        <Link href={`/reporting?org=${org.id}&period=${calendar.id}`}>Reporting</Link>.
+      </p>
+    );
+  }
+  return (
+    <div className="tracked">
+      {areas.map((a) => (
+        <section key={a} className="tracked-area" aria-labelledby={`tracked-${a}`}>
+          <h4 id={`tracked-${a}`} className="area-head">{AREAS[a]}</h4>
+          <dl className="figures">
+            {byArea.get(a)!.map((r) => (
+              <div key={r.metric.id} className="figure">
+                <dt>{r.metric.name}</dt>
+                <dd className={r.cur.value === null ? "figure-value missing" : "figure-value"}>{numberText(r.unit, r.cur.value)}</dd>
+                <dd className="figure-note">{r.comparisonText}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+      <p className="hint">
+        Worked out from <Link href={`/reporting?org=${org.id}&period=${calendar.id}`}>Reporting</Link> for January to December {year}.
+        &ldquo;Not entered&rdquo; means no number yet, not zero.
+      </p>
+    </div>
+  );
+}

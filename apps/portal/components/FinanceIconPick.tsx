@@ -1,0 +1,22 @@
+"use client";
+
+import { useState } from "react";
+import { FINANCE_ICONS, financeIcon } from "@/lib/finance/form-icons";
+
+// Step 15 (D.2): the administrators' Icon dropdown (FLD-13), with the picked icon shown beside it in the same
+// teal circle as the chips (BTN-11 with icon, option 2).
+export function FinanceIconPick({ id, value }: { id: string; value: string }) {
+  const [icon, setIcon] = useState(value);
+  const Icon = financeIcon(icon);
+  return (
+    <div className="field">
+      <label htmlFor={id}>Icon</label>
+      <div className="icon-pick">
+        <span className="ci-dot" aria-hidden="true"><Icon /></span>
+        <select id={id} name="icon" value={icon} onChange={(e) => setIcon(e.target.value)}>
+          {FINANCE_ICONS.map((i) => <option key={i.key} value={i.key}>{i.name}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+}

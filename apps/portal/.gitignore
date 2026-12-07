@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+*.log
+.vercel
+next-env.d.ts
+*.tsbuildinfo
+
+# graphify knowledge graph output (rebuilt on request, never committed)
+graphify-out/

@@ -1,0 +1,747 @@
+// use prisma-8
+// Partial unique indexes use @@index(..., unique: true, where: sql`...`).
+// Prisma 8 has no @@unique where clause.
+
+namespace platform {
+/// Merged Voluntime profile and portal person profile, contact details, and preferences.
+/// The auth User holds the email, name, city, and sample flag.
+model UserProfile {
+  id               Uuid     @id @onCreate(uuid())
+  userId           Uuid     @unique
+  firstName        String
+  lastName         String
+  displayName      String?
+  timezone         String   @default("UTC")
+  phone            String?
+  notes            String?
+  zipCode          String?
+  memberNumber     String?
+  avatarUrl        String?
+  description      String?
+  bio              String?
+  dayJob           String?
+  whyArts          String?
+  funFact          String?
+  photoPath        String?
+  pendingPhotoPath String?
+  pendingStatus    String?
+  declineReason    String?
+  photoReviewedAt  DateTime(precision: 6)?
+  photoReviewedById Uuid?
+  mailingAddress   String?
+  otherEmail       citext.Citext?
+  /// device, light, or dark.
+  preferenceTheme  String   @default("device")
+  updatedById      Uuid?
+  createdAt        DateTime(precision: 6) @default(now())
+  updatedAt        DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  user             auth.User  @relation("UserProfileUser", fields: [userId], references: [id], onDelete: Cascade)
+  photoReviewedBy  auth.User? @relation("UserProfilePhotoReviewedBy", fields: [photoReviewedById], references: [id])
+  updatedBy        auth.User? @relation("UserProfileUpdatedBy", fields: [updatedById], references: [id])
+
+  @@map("user_profile")
+}
+
+model Theme {
+  id                 Uuid     @id @onCreate(uuid())
+  name               String
+  tenantId           Uuid?
+  primary            String
+  primaryForeground  String
+  highlight          String
+  accent             String
+  success            String
+  surface            String
+  surfaceForeground  String
+  foreground         String
+  headingFont        String
+  bodyFont           String
+  categoricalPalette String
+  sequentialPalette  String
+  divergingPalette   String
+  chartColor         String
+  tenant             Tenant?  @relation("TenantThemes", fields: [tenantId], references: [id], onDelete: Cascade)
+  assignedTenants    Tenant[] @relation("TenantTheme")
+
+  @@index([name], unique: true, where: sql`"tenantId" IS NULL`, name: "theme_global_name")
+  @@index([tenantId, name], unique: true, where: sql`"tenantId" IS NOT NULL`, name: "theme_tenant_name")
+  @@map("theme")
+}
+
+model Tenant {
+  id                 Uuid     @id @onCreate(uuid())
+  name               String
+  /// Volunteer, Professional, or Paid.
+  defaultRateType    String   @default("Volunteer")
+  preferences        Jsonb    @default(json`{"allowTimeEntryEditing": false}`)
+  accentImageUrl     String?
+  markUrl            String?
+  wordmarkUrl        String?
+  wordmarkOnLightUrl String?
+  description        String?
+  websiteUrl         String?
+  publicSlug         String?  @unique
+  slug               citext.Citext? @unique
+  themeId            Uuid
+  createdAt          DateTime(precision: 6) @default(now())
+  updatedAt          DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  theme              Theme    @relation("TenantTheme", fields: [themeId], references: [id])
+  themes             Theme[]  @relation("TenantThemes")
+  roles              Role[]
+  organizations      Organization[]
+  memberships        TenantMembership[]
+  invitations        Invitation[]
+  reportingPeriods   ReportingPeriod[]
+  venues             Venue[]
+  orgProfiles        OrgProfile[]
+  serviceClients     ServiceClient[]
+  webhookEvents      WebhookEvent[]
+  launchTicks        LaunchTick[]
+  viewAsSessions     ViewAsSession[]
+  auditEvents        AuditEvent[]
+
+  @@index([themeId])
+  @@map("tenant")
+}
+
+/// System roles have a null tenantId. scope is organization, assigned_groups, or self.
+/// level is society, ao, or any.
+model Role {
+  id          Uuid     @id @onCreate(uuid())
+  code        String
+  name        String
+  description String?
+  tenantId    Uuid?
+  isSystem    Boolean  @default(false)
+  scope       String   @default("organization")
+  level       String   @default("any")
+  active      Boolean  @default(true)
+  externalId  String?
+  createdAt   DateTime(precision: 6) @default(now())
+  updatedAt   DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  permissions RolePermission[]
+  tenantMemberships TenantMembership[]
+  organizationMemberships OrganizationMembership[]
+  invitations Invitation[]
+
+  @@index([code], unique: true, where: sql`"tenantId" IS NULL`, name: "role_system_code")
+  @@index([tenantId, code], unique: true, where: sql`"tenantId" IS NOT NULL`, name: "role_tenant_code")
+  @@index([tenantId, externalId], unique: true, where: sql`"tenantId" IS NOT NULL AND "externalId" IS NOT NULL`, name: "role_tenant_external")
+  @@index([tenantId])
+  @@map("role")
+}
+
+model Permission {
+  key         String @id
+  description String
+  roles       RolePermission[]
+
+  @@map("permission")
+}
+
+model RolePermission {
+  roleId        Uuid
+  permissionKey String
+  allowed       Boolean @default(true)
+  role          Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@id([roleId, permissionKey])
+  @@index([permissionKey])
+  @@map("role_permission")
+}
+
+/// kind is society, ao, or group. Name and short name are unique inside the tenant.
+model Organization {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  name        citext.Citext
+  shortName   String
+  kind        String
+  active      Boolean  @default(true)
+  externalId  String?
+  createdAt   DateTime(precision: 6) @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  memberships OrganizationMembership[]
+  primaryMemberships TenantMembership[] @relation("PrimaryOrganization")
+  invitations Invitation[]
+  contacts    Contact[]
+  importBatches ImportBatch[]
+  profile     OrgProfile?
+  profileHistory OrgProfileHistory[]
+  documents   OrgDocument[]
+  reportingPeriods ReportingPeriod[]
+  clientLinks ServiceClientOrganization[]
+  webhooks    WebhookSubscription[]
+  auditEvents AuditEvent[]
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, shortName])
+  @@index([tenantId, externalId], unique: true, where: sql`"externalId" IS NOT NULL`, name: "organization_tenant_external")
+  @@index([tenantId])
+  @@map("organization")
+}
+
+/// One person can hold more than one role in an organization.
+model OrganizationMembership {
+  id               Uuid     @id @onCreate(uuid())
+  tenantId         Uuid
+  userId           Uuid
+  organizationId   Uuid
+  roleId           Uuid
+  startsOn         Date
+  endsOn           Date?
+  suspendedAt      DateTime(precision: 6)?
+  suspensionReason String?
+  title            String?
+  joinedAt         DateTime(precision: 6) @default(now())
+  createdById      Uuid?
+  createdAt        DateTime(precision: 6) @default(now())
+  updatedAt        DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  user             auth.User @relation("OrgMembershipUser", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy        auth.User? @relation("OrgMembershipCreatedBy", fields: [createdById], references: [id])
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role             Role @relation(fields: [roleId], references: [id])
+
+  @@unique([userId, organizationId, roleId])
+  @@index([tenantId])
+  @@index([organizationId])
+  @@index([roleId])
+  @@map("organization_membership")
+}
+
+model TenantMembership {
+  id                      Uuid     @id @onCreate(uuid())
+  userId                  Uuid
+  tenantId                Uuid
+  roleId                  Uuid
+  joinedAt                DateTime(precision: 6) @default(now())
+  isActive                Boolean  @default(true)
+  professionalBillingRate Decimal(precision: 10, scale: 2)?
+  /// Volunteer, Professional, or Paid.
+  rateType                String   @default("Volunteer")
+  primaryOrganizationId   Uuid?
+  memberDescription       String?
+  title                   String?
+  notes                   String?
+  user                    auth.User @relation("TenantMembershipUser", fields: [userId], references: [id], onDelete: Cascade)
+  tenant                  Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  role                    Role @relation(fields: [roleId], references: [id])
+  primaryOrganization     Organization? @relation("PrimaryOrganization", fields: [primaryOrganizationId], references: [id])
+
+  @@unique([userId, tenantId])
+  @@index([tenantId])
+  @@index([roleId])
+  @@index([primaryOrganizationId])
+  @@map("tenant_membership")
+}
+
+model AllowedEmail {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  email          citext.Citext
+  userId         Uuid
+  registeredById Uuid?
+  registeredAt   DateTime(precision: 6) @default(now())
+  invitedAt      DateTime(precision: 6)?
+  revokedAt      DateTime(precision: 6)?
+  user           auth.User @relation("AllowedEmailUser", fields: [userId], references: [id], onDelete: Cascade)
+  registeredBy   auth.User? @relation("AllowedEmailRegisteredBy", fields: [registeredById], references: [id])
+
+  @@unique([tenantId, email])
+  @@unique([tenantId, userId])
+  @@map("allowed_email")
+}
+
+model Contact {
+  id              Uuid     @id @onCreate(uuid())
+  tenantId        Uuid
+  organizationId  Uuid
+  name            String
+  email           citext.Citext?
+  phone           String?
+  cityOfResidence String?
+  category        String?
+  sourceImportId  Uuid?
+  isSample        Boolean  @default(true)
+  createdById     Uuid?
+  createdAt       DateTime(precision: 6) @default(now())
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sourceImport    ImportBatch? @relation(fields: [sourceImportId], references: [id])
+  createdBy       auth.User? @relation("ContactCreatedBy", fields: [createdById], references: [id])
+
+  @@index([tenantId])
+  @@index([organizationId])
+  @@map("contact")
+}
+
+model ImportBatch {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  fileName       String
+  fileHash       String
+  rowCount       Int?
+  addedCount     Int?
+  skippedCount   Int?
+  status         String   @default("previewed")
+  errorSummary   String?
+  createdById    Uuid?
+  finishedById   Uuid?
+  createdAt      DateTime(precision: 6) @default(now())
+  finishedAt     DateTime(precision: 6)?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy      auth.User? @relation("ImportBatchCreatedBy", fields: [createdById], references: [id])
+  finishedBy     auth.User? @relation("ImportBatchFinishedBy", fields: [finishedById], references: [id])
+  rows           ImportRow[]
+  contacts       Contact[]
+
+  @@index([tenantId])
+  @@index([organizationId])
+  @@map("import_batch")
+}
+
+model ImportRow {
+  id        BigInt @id @default(autoincrement())
+  batchId   Uuid
+  rowNumber Int
+  status    String
+  message   String?
+  field     String?
+  data      Jsonb  @default(json`{}`)
+  batch     ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+  @@map("import_row")
+}
+
+/// Any app may append a row. No single screen owns this table.
+model AuditEvent {
+  id             BigInt   @id @default(autoincrement())
+  tenantId       Uuid?
+  actorUserId    Uuid?
+  organizationId Uuid?
+  action         String
+  tableName      String
+  recordId       String?
+  before         Jsonb?
+  after          Jsonb?
+  occurredAt     DateTime(precision: 6) @default(now())
+  tenant         Tenant? @relation(fields: [tenantId], references: [id])
+  actor          auth.User? @relation("AuditEventActor", fields: [actorUserId], references: [id])
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+
+  @@index([tenantId])
+  @@index([occurredAt])
+  @@map("audit_event")
+}
+
+model ReportingPeriod {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid?
+  /// calendar_year, fiscal_year, season, grant, or custom.
+  kind           String
+  name           String
+  startsOn       Date
+  endsOn         Date
+  archivedAt     DateTime(precision: 6)?
+  createdById    Uuid?
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant         Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  createdBy      auth.User? @relation("ReportingPeriodCreatedBy", fields: [createdById], references: [id])
+
+  @@index([tenantId])
+  @@map("reporting_period")
+}
+
+model Venue {
+  id               Uuid     @id @onCreate(uuid())
+  tenantId         Uuid
+  name             String
+  street           String?
+  city             String?
+  zip              String?
+  county           String?
+  state            String   @default("UT")
+  capacity         Int?
+  googleCalendarId String?
+  retiredAt        DateTime(precision: 6)?
+  createdById      Uuid?
+  createdAt        DateTime(precision: 6) @default(now())
+  updatedAt        DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  tenant           Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy        auth.User? @relation("VenueCreatedBy", fields: [createdById], references: [id])
+  setups           VenueSetup[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@map("venue")
+}
+
+model VenueSetup {
+  id          Uuid     @id @onCreate(uuid())
+  tenantId    Uuid
+  venueId     Uuid
+  name        String
+  capacity    Int
+  notes       String?
+  isUsual     Boolean  @default(false)
+  retiredAt   DateTime(precision: 6)?
+  createdById Uuid?
+  createdAt   DateTime(precision: 6) @default(now())
+  updatedAt   DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  venue       Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  createdBy   auth.User? @relation("VenueSetupCreatedBy", fields: [createdById], references: [id])
+
+  @@unique([tenantId, venueId, name])
+  @@index([venueId])
+  @@map("venue_setup")
+}
+
+/// Open ticks are unique per tenant and step. A ticked-then-unticked row may repeat.
+model LaunchTick {
+  id           Uuid     @id @onCreate(uuid())
+  tenantId     Uuid
+  stepKey      String
+  tickedById   Uuid
+  tickedAt     DateTime(precision: 6) @default(now())
+  untickedById Uuid?
+  untickedAt   DateTime(precision: 6)?
+  untickReason String?
+  tenant       Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tickedBy     auth.User @relation("LaunchTickTickedBy", fields: [tickedById], references: [id])
+  untickedBy   auth.User? @relation("LaunchTickUntickedBy", fields: [untickedById], references: [id])
+
+  @@index([tenantId, stepKey], unique: true, where: sql`"untickedAt" IS NULL`, name: "launch_tick_open")
+  @@index([tenantId])
+  @@map("launch_tick")
+}
+
+model ViewAsSession {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  adminId        Uuid
+  /// role or person.
+  mode           String
+  personId       Uuid
+  roleId         Uuid?
+  organizationId Uuid?
+  positionId     Uuid?
+  label          String
+  writable       Boolean
+  environment    String
+  startedAt      DateTime(precision: 6) @default(now())
+  expiresAt      DateTime(precision: 6)
+  endedAt        DateTime(precision: 6)?
+  endReason      String?
+  tenant         Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  admin          auth.User @relation("ViewAsAdmin", fields: [adminId], references: [id])
+  person         auth.User @relation("ViewAsPerson", fields: [personId], references: [id])
+  role           Role? @relation(fields: [roleId], references: [id])
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  position       portal.Position? @relation(fields: [positionId], references: [id])
+
+  @@index([tenantId])
+  @@index([adminId])
+  @@map("view_as_session")
+}
+
+model OrgProfile {
+  organizationId  Uuid     @id
+  tenantId        Uuid
+  mission         String?
+  missionDoc      Jsonb?
+  privacy         String?
+  privacyDoc      Jsonb?
+  ai              String?
+  aiDoc           Jsonb?
+  channels        String[] @default([])
+  otherChannel    String?
+  missionVersion  Int      @default(0)
+  privacyVersion  Int      @default(0)
+  aiVersion       Int      @default(0)
+  channelsVersion Int      @default(0)
+  rowVersion      Int      @default(0)
+  updatedById     Uuid?
+  updatedAt       DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tenant          Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  updatedBy       auth.User? @relation("OrgProfileUpdatedBy", fields: [updatedById], references: [id])
+
+  @@index([tenantId])
+  @@map("org_profile")
+}
+
+model OrgProfileHistory {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  field          String
+  version        Int
+  textValue      String?
+  textDoc        Jsonb?
+  channels       String[] @default([])
+  otherChannel   String?
+  changedById    Uuid
+  changedAt      DateTime(precision: 6) @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  changedBy      auth.User @relation("OrgProfileHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@index([organizationId])
+  @@map("org_profile_history")
+}
+
+model OrgDocument {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  organizationId Uuid
+  documentKey    Uuid
+  version        Int
+  name           String
+  storagePath    String   @unique
+  contentType    String
+  byteSize       Int
+  uploadedById   Uuid
+  uploadedAt     DateTime(precision: 6) @default(now())
+  removedById    Uuid?
+  removedAt      DateTime(precision: 6)?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  uploadedBy     auth.User @relation("OrgDocumentUploadedBy", fields: [uploadedById], references: [id])
+  removedBy      auth.User? @relation("OrgDocumentRemovedBy", fields: [removedById], references: [id])
+
+  @@unique([organizationId, documentKey, version])
+  @@index([tenantId])
+  @@map("org_document")
+}
+
+model Invitation {
+  id              Uuid     @id @onCreate(uuid())
+  email           citext.Citext
+  tenantId        Uuid
+  organizationId  Uuid?
+  roleId          Uuid
+  codeHash        String   @unique
+  invitedByUserId Uuid
+  expiresAt       DateTime(precision: 6)
+  acceptedAt      DateTime(precision: 6)?
+  revokedAt       DateTime(precision: 6)?
+  createdAt       DateTime(precision: 6) @default(now())
+  firstName       String?
+  lastName        String?
+  username        String?
+  tenant          Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organization    Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role            Role @relation(fields: [roleId], references: [id])
+  invitedBy       auth.User @relation("InvitationInvitedBy", fields: [invitedByUserId], references: [id], onDelete: Cascade)
+
+  @@index([email, organizationId], unique: true, where: sql`"organizationId" IS NOT NULL AND "acceptedAt" IS NULL AND "revokedAt" IS NULL`, name: "invitation_pending_organization")
+  @@index([email, tenantId], unique: true, where: sql`"organizationId" IS NULL AND "acceptedAt" IS NULL AND "revokedAt" IS NULL`, name: "invitation_pending_tenant")
+  @@index([tenantId])
+  @@index([roleId])
+  @@map("invitation")
+}
+
+model ServiceScope {
+  key         String @id
+  description String
+  /// sign_in or read.
+  kind        String
+  clients     ServiceClientScope[]
+
+  @@map("service_scope")
+}
+
+model ServiceClient {
+  id               Uuid     @id @onCreate(uuid())
+  tenantId         Uuid
+  clientId         String   @unique
+  name             String
+  status           String   @default("active")
+  publicClient     Boolean  @default(false)
+  skipConfirmation Boolean  @default(false)
+  secretHash       String?
+  secretPrefix     String?
+  createdById      Uuid?
+  createdAt        DateTime(precision: 6) @default(now())
+  revokedAt        DateTime(precision: 6)?
+  tenant           Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy        auth.User? @relation("ServiceClientCreatedBy", fields: [createdById], references: [id])
+  domains          ServiceDomain[]
+  redirectUris     ServiceRedirectUri[]
+  organizations    ServiceClientOrganization[]
+  scopes           ServiceClientScope[]
+  apiTokens        ServiceApiToken[]
+  authorizationCodes ServiceAuthorizationCode[]
+  accessTokens     ServiceAccessToken[]
+  refreshTokens    ServiceRefreshToken[]
+  webhooks         WebhookSubscription[]
+
+  @@index([tenantId])
+  @@map("service_client")
+}
+
+model ServiceDomain {
+  clientId Uuid
+  host     String
+  client   ServiceClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@id([clientId, host])
+  @@map("service_domain")
+}
+
+model ServiceRedirectUri {
+  clientId Uuid
+  uri      String
+  client   ServiceClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@id([clientId, uri])
+  @@map("service_redirect_uri")
+}
+
+model ServiceClientOrganization {
+  clientId       Uuid
+  organizationId Uuid
+  client         ServiceClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([clientId, organizationId])
+  @@index([organizationId])
+  @@map("service_client_organization")
+}
+
+model ServiceClientScope {
+  clientId Uuid
+  scopeKey String
+  client   ServiceClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  scope    ServiceScope @relation(fields: [scopeKey], references: [key], onDelete: Cascade)
+
+  @@id([clientId, scopeKey])
+  @@index([scopeKey])
+  @@map("service_client_scope")
+}
+
+model ServiceApiToken {
+  id          Uuid     @id @onCreate(uuid())
+  clientId    Uuid
+  tokenHash   String   @unique
+  tokenPrefix String
+  createdById Uuid?
+  createdAt   DateTime(precision: 6) @default(now())
+  revokedAt   DateTime(precision: 6)?
+  lastUsedAt  DateTime(precision: 6)?
+  client      ServiceClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdBy   auth.User? @relation("ServiceApiTokenCreatedBy", fields: [createdById], references: [id])
+
+  @@index([clientId])
+  @@map("service_api_token")
+}
+
+/// Hashed service-client authorization code. Not a Better Auth oauth code.
+model ServiceAuthorizationCode {
+  id            Uuid     @id @onCreate(uuid())
+  codeHash      String   @unique
+  clientId      Uuid
+  userId        Uuid
+  redirectUri   String
+  scope         String
+  codeChallenge String
+  expiresAt     DateTime(precision: 6)
+  usedAt        DateTime(precision: 6)?
+  createdAt     DateTime(precision: 6) @default(now())
+  client        ServiceClient @relation(fields: [clientId], references: [id])
+  user          auth.User @relation("ServiceAuthorizationCodeUser", fields: [userId], references: [id])
+
+  @@index([clientId])
+  @@map("service_authorization_code")
+}
+
+model ServiceAccessToken {
+  id        Uuid     @id @onCreate(uuid())
+  tokenHash String   @unique
+  clientId  Uuid
+  userId    Uuid
+  scope     String
+  expiresAt DateTime(precision: 6)
+  revokedAt DateTime(precision: 6)?
+  createdAt DateTime(precision: 6) @default(now())
+  client    ServiceClient @relation(fields: [clientId], references: [id])
+  user      auth.User @relation("ServiceAccessTokenUser", fields: [userId], references: [id])
+
+  @@index([clientId])
+  @@map("service_access_token")
+}
+
+model ServiceRefreshToken {
+  id        Uuid     @id @onCreate(uuid())
+  tokenHash String   @unique
+  clientId  Uuid
+  userId    Uuid
+  scope     String
+  expiresAt DateTime(precision: 6)
+  revokedAt DateTime(precision: 6)?
+  createdAt DateTime(precision: 6) @default(now())
+  client    ServiceClient @relation(fields: [clientId], references: [id])
+  user      auth.User @relation("ServiceRefreshTokenUser", fields: [userId], references: [id])
+
+  @@index([clientId])
+  @@map("service_refresh_token")
+}
+
+model WebhookSubscription {
+  id               Uuid     @id @onCreate(uuid())
+  clientId         Uuid
+  url              String
+  secretCiphertext String
+  eventTypes       String[]
+  organizationId   Uuid?
+  status           String   @default("active")
+  createdById      Uuid?
+  createdAt        DateTime(precision: 6) @default(now())
+  revokedAt        DateTime(precision: 6)?
+  client           ServiceClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  organization     Organization? @relation(fields: [organizationId], references: [id])
+  createdBy        auth.User? @relation("WebhookSubscriptionCreatedBy", fields: [createdById], references: [id])
+  deliveries       WebhookDelivery[]
+
+  @@index([clientId])
+  @@map("webhook_subscription")
+}
+
+model WebhookEvent {
+  id             Uuid     @id @onCreate(uuid())
+  tenantId       Uuid
+  type           String
+  organizationId Uuid?
+  resource       String
+  resourceId     String
+  payload        Jsonb
+  occurredAt     DateTime(precision: 6) @default(now())
+  tenant         Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deliveries     WebhookDelivery[]
+
+  @@index([tenantId])
+  @@map("webhook_event")
+}
+
+model WebhookDelivery {
+  id             Uuid     @id @onCreate(uuid())
+  eventId        Uuid
+  subscriptionId Uuid
+  status         String   @default("pending")
+  attempts       Int      @default(0)
+  nextAttemptAt  DateTime(precision: 6) @default(now())
+  claimedAt      DateTime(precision: 6)?
+  lastError      String?
+  deliveredAt    DateTime(precision: 6)?
+  event          WebhookEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  subscription   WebhookSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@index([subscriptionId])
+  @@map("webhook_delivery")
+}
+}

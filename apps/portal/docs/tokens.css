@@ -1,0 +1,33 @@
+/* CASWJ Portal design tokens. Source: docs/brand.md. Copy into the app; do not edit values here without updating brand.md. */
+:root {
+  --caswj-navy: #001836;
+  --caswj-paper: #ffffff;
+  --caswj-muted: #4a5a70;
+  --caswj-ink-soft: #2b3b52;
+  --caswj-mist: #edf1f6;
+  --caswj-panel: #f4f6f9;
+  --caswj-rule: #d6dde7;
+  --caswj-teal-deep: #0e6e73;
+  --caswj-gold: #d4ac59;
+  --caswj-pink: #ff5e9f;
+  --caswj-teal: #4ebfae;
+  --caswj-orange: #ff9a4d;
+  --caswj-lime: #c6e05a;
+
+  --caswj-font-heading: "Helvetica Neue", Arimo, Arial, sans-serif;
+  --caswj-font-body: "Avenir Next", Avenir, "Nunito Sans", sans-serif;
+
+  --caswj-control-height: 44px;
+  --caswj-radius-button: 10px;
+  --caswj-radius-cta: 12px;
+  --caswj-radius-menu: 8px;
+  --caswj-sidebar-width: 288px;
+  --caswj-sidebar-current: rgba(255, 255, 255, 0.12);
+
+  --caswj-gradient-band: radial-gradient(circle at 8% 50%, #ff5e9f 0, transparent 38%),
+    radial-gradient(circle at 34% 40%, #ff9a4d 0, transparent 36%),
+    radial-gradient(circle at 58% 60%, #0e6e73 0, transparent 38%),
+    radial-gradient(circle at 80% 40%, #4ebfae 0, transparent 36%),
+    radial-gradient(circle at 100% 55%, #c6e05a 0, transparent 34%),
+    linear-gradient(90deg, #ff5e9f, #ff9a4d, #0e6e73, #4ebfae, #c6e05a);
+}

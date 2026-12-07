@@ -1,0 +1,165 @@
+import Link from "next/link";
+import { Pencil } from "lucide-react";
+import { Breadcrumb } from "@/components/Breadcrumb";
+import { Badge, Notice } from "@/components/Notice";
+import { SubmitButton } from "@/components/SubmitButton";
+import { ChipGroup, FilterForm } from "@/components/ChipGroup";
+import { LabelFields, MeaningFields } from "@/components/MetricFields";
+import { getAccess } from "@/lib/data/client";
+import { listMetrics } from "@/lib/admin/metrics";
+import {
+  AREAS,
+  FREQUENCIES,
+  PERIOD_TYPES,
+  REPORTED_BY,
+  UNITS,
+  currentVersion,
+  isKey,
+  type Area,
+} from "@/lib/admin/metrics-format";
+import { addMetric } from "../actions";
+
+export const metadata = { title: "Metrics" };
+
+type Search = { msg?: string; area?: string; status?: string };
+
+// Task 2.2: the metric catalog. Everyone signed in reads it; only administrators see the add form.
+export default async function MetricsPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const s = await searchParams;
+  const [access, metrics] = await Promise.all([getAccess(), listMetrics()]);
+  const isAdmin = Boolean(access?.is_admin);
+  const area = s.area && isKey(AREAS, s.area) ? s.area : "";
+  const status = s.status === "confirmed" || s.status === "open" || s.status === "retired" ? s.status : "";
+  const shown = metrics.filter(
+    (m) =>
+      (!area || m.area === area) &&
+      (status === "retired" ? m.retired_at : !status ? true : !m.retired_at && m.status === status),
+  );
+
+  return (
+    <>
+      <Breadcrumb items={[{ label: "Metrics" }]} />
+      <h1>Metrics</h1>
+      <p className="hint">
+        What each reported number means. A change of meaning makes a new version, and
+        numbers keep the version they were entered under. {isAdmin ? "" : "Only administrators can change the catalog."}
+      </p>
+      <Notice msg={s.msg} />
+
+      <FilterForm prefetch={false} action="/metrics" key={JSON.stringify(s)} className="filters" role="search">
+        <div className="field">
+          <label htmlFor="filter-area">Area</label>
+          <select id="filter-area" name="area" defaultValue={area}>
+            <option value="">All</option>
+            {Object.entries(AREAS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </div>
+        <ChipGroup
+          legend="Status"
+          name="status"
+          action="/metrics"
+          query={{ area, status }}
+          value={status}
+          options={[
+            { value: "", label: "All" },
+            { value: "confirmed", label: "Confirmed" },
+            { value: "open", label: "Open" },
+            { value: "retired", label: "Retired" },
+          ]}
+        />
+        <SubmitButton label="Filter" pendingLabel="Filtering…" className="btn btn-secondary" />
+      </FilterForm>
+
+      <section aria-labelledby="metrics-h" className="section" id="metrics">
+        <h2 id="metrics-h">
+          Catalog, {shown.length} {shown.length === 1 ? "metric" : "metrics"}
+        </h2>
+        {shown.length === 0 && <p>No metrics match.</p>}
+        {(Object.keys(AREAS) as Area[]).map((a) => {
+          const list = shown.filter((m) => m.area === a);
+          if (list.length === 0) return null;
+          return (
+            <div key={a}>
+              <h3>{AREAS[a]}</h3>
+              <div className="table-wrap">
+                <table className="table">
+                  <caption className="visually-hidden">
+                    {AREAS[a]} metrics, {list.length} shown
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Metric</th>
+                      <th scope="col">Unit</th>
+                      <th scope="col">Entered or calculated</th>
+                      <th scope="col">Reported by</th>
+                      <th scope="col">Frequency</th>
+                      <th scope="col">Period</th>
+                      <th scope="col">Status</th>
+                      {isAdmin && (
+                        <th scope="col" className="row-edit">
+                          <span className="visually-hidden">Edit</span>
+                        </th>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {list.map((m) => {
+                      const v = currentVersion(m);
+                      return (
+                        <tr key={m.id}>
+                          <td>
+                            <Link href={`/metrics/${m.id}`}>{m.name}</Link>
+                            <div className="hint">Version {m.current_version}</div>
+                          </td>
+                          <td>{v ? UNITS[v.unit] : ""}</td>
+                          <td>{v ? (v.calculated ? "Calculated" : "Entered") : ""}</td>
+                          <td>{REPORTED_BY[m.reported_by]}</td>
+                          <td>{FREQUENCIES[m.frequency]}</td>
+                          <td>{v ? PERIOD_TYPES[v.period_type] : ""}</td>
+                          <td>
+                            {m.retired_at ? (
+                              <Badge tone="muted">Retired</Badge>
+                            ) : m.status === "open" ? (
+                              <Badge tone="warn">Open</Badge>
+                            ) : (
+                              <Badge tone="good">Confirmed</Badge>
+                            )}
+                          </td>
+                          {isAdmin && (
+                            <td className="row-edit">
+                              <Link href={`/metrics/${m.id}`} className="icon-btn" aria-label={`Edit ${m.name}`} title="Edit">
+                                <Pencil aria-hidden="true" focusable="false" />
+                              </Link>
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      {isAdmin && (
+        <section aria-labelledby="add-metric-h" className="section" id="add-metric">
+          <h2 id="add-metric-h">Add a metric</h2>
+          <form action={addMetric} className="form form-grid">
+            <LabelFields prefix="new" />
+            <MeaningFields prefix="new" />
+            <p className="hint">Use a definition from the CASWJ files or confirmed by Dillon. Mark it Open if any part is unclear.</p>
+            <div className="form-actions">
+              <SubmitButton label="Add metric" pendingLabel="Adding…" />
+            </div>
+          </form>
+        </section>
+      )}
+    </>
+  );
+}

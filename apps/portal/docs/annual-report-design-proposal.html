@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annual report design proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Proposal for Dillon's review. Revision 2, 2026-11-10, after his comments: the cover gradient matches the
+     template (more blue and green); the flag has a pop of color; no pencil marker (a text box is clear enough);
+     a small section menu with colored completion dots that opens on hover or focus and jumps to each section;
+     each section is a draft until the AO chair approves it; score cards with white numerals and gold only for
+     the overall performance score, no gradient; score buttons edged pink, gold, or teal by range; a gentle
+     note when a board member's scores show little variety; weighting fixed at 40% Wellness and 60% Impact.
+     Visual ideas from the Master Annual Report template, in the CASWJ brand (docs/brand.md). Sample content. */
+  :root {
+    --navy: #001836; --paper: #ffffff; --muted: #4A5A70; --ink-soft: #2B3B52; --mist: #EDF1F6; --panel: #F4F6F9;
+    --rule: #D6DDE7; --teal-deep: #0E6E73; --gold: #D4AC59; --pink: #FF5E9F; --teal: #4EBFAE; --orange: #FF9A4D; --lime: #C6E05A;
+    --band: linear-gradient(90deg, var(--pink), var(--orange), var(--gold), var(--lime), var(--teal));
+    --font-h: "Helvetica Neue", Arimo, Arial, sans-serif; --font-b: "Avenir Next", "Nunito Sans", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--panel); color: var(--navy); font: 16px/1.55 var(--font-b); }
+  .band { height: 6px; background: var(--band); }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px 88px; }
+  h1, h2, h3, h4 { font-family: var(--font-h); letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+  h1 { font-size: 40px; } h2 { font-size: 24px; margin-bottom: 12px; } h3 { font-size: 20px; }
+  .lede { color: var(--ink-soft); max-width: 72ch; }
+  .card { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 24px; margin: 20px 0; }
+  .label { font: 700 13px/1 var(--font-h); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+  .proposal-note { border-left: 4px solid var(--teal); background: var(--mist); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0 0; }
+  .num { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: var(--paper); font: 700 15px/1 var(--font-h); margin-right: 10px; }
+  .example-title { display: flex; align-items: center; margin: 40px 0 12px; scroll-margin-top: 16px; }
+  .example-title h2 { margin: 0; line-height: 30px; }
+
+  /* 1. Report cover: the template's gradient (pink lower left, orange top, slate blue upper right, teal low
+     center, lime-green lower right) with the official white wordmark. */
+  .cover { background: var(--navy); color: var(--paper); border-radius: 12px; overflow: hidden; }
+  .cover-art { min-height: 220px; display: flex; align-items: center; justify-content: center; padding: 40px 32px;
+    background:
+      radial-gradient(ellipse 45% 70% at 8% 75%, #FF5E9F 0%, rgba(255, 94, 159, 0) 70%),
+      radial-gradient(ellipse 40% 55% at 35% 0%, #F0703A 0%, rgba(240, 112, 58, 0) 75%),
+      radial-gradient(ellipse 45% 70% at 72% 10%, #4D6E86 0%, rgba(77, 110, 134, 0) 75%),
+      radial-gradient(ellipse 40% 60% at 50% 100%, #3A9E8C 0%, rgba(58, 158, 140, 0) 75%),
+      radial-gradient(ellipse 45% 70% at 98% 95%, #B8DC4F 0%, rgba(184, 220, 79, 0) 75%),
+      radial-gradient(ellipse 40% 70% at 92% 25%, #4F8A6E 0%, rgba(79, 138, 110, 0) 75%),
+      linear-gradient(100deg, #F77AA8 0%, #B9877E 35%, #5F8C8A 60%, #7FAE6A 85%, #A9D058 100%); }
+  .cover-art img { width: min(340px, 80%); height: auto; }
+  .cover .inner { padding: 32px; display: grid; gap: 10px; }
+  .cover .kicker { font: 700 13px/1 var(--font-h); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+  .cover h1 { color: var(--paper); font-size: 44px; }
+  .cover .org { font: 700 22px/1.2 var(--font-h); }
+  .cover .due { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 8px; color: #D9E0EA; }
+  .cover .due strong { color: var(--paper); }
+  .progress { height: 10px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .progress span { display: block; height: 100%; background: var(--gold); }
+
+  /* 2. Section menu: a narrow rail of colored dots; opens on hover or keyboard focus to show each section's name
+     and status; a click jumps to the section. Status is always written out when open, never color alone. */
+  .rail { position: fixed; left: 16px; top: 50%; transform: translateY(-50%); z-index: 20; }
+  /* Closed: only the dots (names and states hidden, so nothing shows cut off). Open: as wide as the longest
+     line needs, up to 480 px. */
+  .rail nav { background: var(--navy); border-radius: 14px; padding: 10px 8px; width: max-content; max-width: 48px; overflow: hidden;
+    transition: max-width 200ms ease-out; box-shadow: 0 8px 24px rgba(0, 24, 54, 0.25); }
+  .rail:hover nav, .rail:focus-within nav { max-width: min(480px, calc(100vw - 32px)); }
+  @media (prefers-reduced-motion: reduce) { .rail nav { transition: none; } }
+  .rail .name, .rail .state, .rail .rail-title { opacity: 0; transition: opacity 120ms ease-out; }
+  .rail:hover .name, .rail:hover .state, .rail:hover .rail-title,
+  .rail:focus-within .name, .rail:focus-within .state, .rail:focus-within .rail-title { opacity: 1; }
+  /* The menu's own icon at the top (a list with checks), always visible, so the strip reads as a menu. */
+  .rail-head { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 6px 8px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.2); }
+  .rail-head svg { width: 24px; height: 24px; flex: none; }
+  .rail .rail-title { color: var(--paper); font: 700 12px/1 var(--font-h); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+  .rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .rail a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 6px; border-radius: 8px; color: var(--paper); text-decoration: none; white-space: nowrap; }
+  .rail a:hover, .rail a:focus-visible { background: rgba(255,255,255,0.1); outline: none; }
+  .rail a:focus-visible { box-shadow: 0 0 0 2px var(--paper); }
+  /* Status dots carry an icon as well as a color: a check (approved), three dots (draft, in progress), an
+     exclamation mark (needs attention), an empty ring (not started). */
+  .dot { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.6); display: inline-flex; align-items: center; justify-content: center; }
+  .dot svg { width: 14px; height: 14px; }
+  .dot.attention svg { width: 20px; height: 20px; }
+  .dot.approved svg { width: 16px; height: 16px; }
+  .dot.approved { background: var(--teal); border-color: var(--teal); }
+  .dot.draft { background: var(--gold); border-color: var(--gold); }
+  .dot.attention { background: var(--pink); border-color: var(--pink); }
+  .dot.empty { background: transparent; }
+  .rail .name { font: 600 15px/1.2 var(--font-b); }
+  .rail .state { margin-left: auto; font: 700 11px/1 var(--font-h); letter-spacing: 0.08em; text-transform: uppercase; color: #D9E0EA; padding-left: 24px; padding-right: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend .dot { border-color: transparent; }
+  .legend .dot.empty { border-color: var(--muted); }
+
+  /* 3. Section header with the chair's approval. */
+  .flag { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/1 var(--font-h); letter-spacing: 0.04em; padding: 6px 12px 6px 8px; border-radius: 999px; border: 1px solid #eab0bf; background: #fbecef; color: var(--navy); }
+  .flag svg { width: 18px; height: 18px; flex: none; }
+  .factor { display: inline-flex; align-items: center; gap: 6px; font: 700 12px/1 var(--font-h); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; color: var(--navy); background: var(--paper); border: 1px solid var(--rule); }
+  .factor::before { content: ""; width: 10px; height: 10px; border-radius: 50%; }
+  .factor.wellness::before { background: var(--teal); }
+  .factor.impact::before { background: var(--pink); }
+  .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; border-bottom: 2px solid var(--navy); margin-bottom: 16px; }
+  .section-head h3 { margin-right: auto; }
+  .q { border-left: 4px solid var(--rule); padding: 4px 0 4px 16px; margin: 16px 0; }
+  .q.needs { border-left-color: var(--pink); }
+  .q .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .answer { border: 1px solid var(--muted); border-radius: 8px; min-height: 96px; padding: 12px; color: var(--muted); background: var(--paper); }
+  .saved { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .beside { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
+  .fact { background: var(--mist); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+  .fact b { font-family: var(--font-h); font-size: 18px; display: block; }
+  /* Chair's approval: a round icon of a leader with a check mark. Only the icon shows; the label appears on hover or
+     keyboard focus (and is always read out by screen readers through aria-label). */
+  .approve { display: inline-flex; align-items: center; justify-content: center; height: 44px; min-width: 44px; padding: 0 10px;
+    border-radius: 999px; border: 2px solid var(--navy); background: var(--paper); color: var(--navy); font: 700 14px/1 var(--font-h); white-space: nowrap; cursor: pointer; }
+  .approve svg { width: 22px; height: 22px; flex: none; }
+  .approve span { max-width: 0; opacity: 0; overflow: hidden; transition: max-width 200ms ease-out, opacity 150ms ease-out, margin 200ms ease-out; }
+  .approve:hover span, .approve:focus-visible span { max-width: 360px; opacity: 1; margin-left: 8px; }
+  .approve:focus-visible { outline: 3px solid var(--teal-deep); outline-offset: 2px; }
+  .approve[aria-disabled="true"] { border-color: var(--muted); color: var(--muted); cursor: default; }
+  .approve.done { background: var(--navy); color: var(--paper); }
+  @media (prefers-reduced-motion: reduce) { .approve span { transition: none; } }
+  .btn-primary { background: var(--navy); color: var(--paper); box-shadow: inset 0 -3px 0 var(--gold); }
+
+  /* 4. Score cards: white numerals, a solid colored edge; gold only for the overall performance score. */
+  /* The overall score leads: a wide card across the top with large gold numerals; Wellness (teal) and Impact
+     (pink) below it. Teal and pink are text only on navy, where they keep strong contrast. */
+  .scores { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .score.overall { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 32px; padding: 28px 28px 32px; }
+  .score.overall .big { font-size: 96px; }
+  .score.overall .big small { font-size: 32px; }
+  .score.overall .name { font-size: 15px; margin-top: 0; }
+  .score.overall .weight { font-size: 16px; }
+  .score.wellness .big { color: var(--teal); }
+  .score.impact .big { color: var(--pink); }
+  @media (max-width: 560px) { .scores { grid-template-columns: 1fr; } .score.overall .big { font-size: 72px; } }
+  .score { background: var(--navy); color: var(--paper); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
+  .score::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; }
+  .score.wellness::after { background: var(--teal); }
+  .score.impact::after { background: var(--pink); }
+  .score.overall::after { background: var(--gold); }
+  .score .big { font: 700 56px/1 var(--font-h); color: var(--paper); letter-spacing: -0.03em; }
+  .score.overall .big { color: var(--gold); }
+  .score .big small { font-size: 24px; color: #D9E0EA; }
+  .score .name { font: 700 13px/1 var(--font-h); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 10px; }
+  .score .weight { color: #D9E0EA; font-size: 14px; margin-top: 4px; }
+
+  /* 5. Rubric bands and scoring buttons edged by range (Dillon 2026-11-10): pink 0 to 4, gold 5 to 7, teal 8 to 10. */
+  .bands { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .bands div { position: relative; padding: 16px 12px 12px; border-right: 1px solid var(--rule); background: var(--paper); font-size: 14px; }
+  .bands div::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--pink); }
+  .bands div:nth-child(3)::before { background: var(--gold); }
+  .bands div:nth-child(4)::before { background: linear-gradient(90deg, var(--gold) 50%, var(--teal) 50%); }
+  .bands div:nth-child(5)::before { background: var(--teal); }
+  .bands div:last-child { border-right: 0; }
+  .bands b { display: block; font: 700 18px/1.1 var(--font-h); margin-bottom: 4px; }
+  .bands .on { background: var(--mist); }
+  .scorer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  /* Brand button guide (docs/brand.md): 44 px tall, 6 px corners, bold 16 px. Unselected follows the icon button
+     (white, 1 px rule edge drawn inside); selected follows the primary button (navy fill, 3 px bottom edge), with the
+     edge colored by range. No outer border, so the colored edge meets the bottom and side edges exactly. */
+  .scorer button { position: relative; overflow: hidden; width: 44px; height: 44px; padding: 0 0 3px; border: 0; border-radius: 6px;
+    background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); font: 700 16px var(--font-h); letter-spacing: 0.5px; color: var(--navy); cursor: pointer; }
+  .scorer button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+  .scorer .low::after { background: var(--pink); }
+  .scorer .mid::after { background: var(--gold); }
+  .scorer .high::after { background: var(--teal); }
+  .scorer button[aria-pressed="true"] { background: var(--navy); color: var(--paper); box-shadow: none; }
+  .advice { border-left: 4px solid var(--gold); background: #faf0d9; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 16px; }
+  .advice b { font-family: var(--font-h); }
+
+  /* 6. Status labels (approved badges). */
+  .status-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font: 700 14px/1.6 var(--font-h); border: 1px solid; color: var(--navy); }
+  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .b-good { background: #e2f4f1; border-color: #9fd9cf; }
+  .b-warn { background: #faf0d9; border-color: #e6cd94; }
+  .b-bad { background: #fbecef; border-color: #eab0bf; }
+
+  /* 7. Closing. */
+  .thanks { text-align: center; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  .thanks .inner { padding: 32px 24px; }
+  .thanks h3 { font-size: 28px; }
+  .thanks p { max-width: 60ch; margin: 10px auto 0; color: var(--ink-soft); font-style: italic; }
+
+  @media (max-width: 760px) {
+    main { padding-left: 24px; }
+    .rail { top: auto; bottom: 16px; transform: none; }
+    .bands { grid-template-columns: 1fr; }
+    .bands div { border-right: 0; border-bottom: 1px solid var(--rule); }
+    h1 { font-size: 32px; } .cover h1 { font-size: 34px; }
+  }
+  /* Section footer: the chair's approval sits at the bottom of each section, with room to open without wrapping. */
+  .section-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .hint-sm { font: 700 12px/1 var(--font-h); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+  /* Links to outside documents: the document's icon, its name, where it opens, and an outside-link arrow. */
+  .doc-links { display: flex; flex-wrap: wrap; gap: 12px; }
+  .doc-link { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; border: 1px solid var(--rule);
+    border-radius: 10px; background: var(--paper); color: var(--navy); text-decoration: none; position: relative; overflow: hidden; }
+  .doc-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--teal); }
+  .doc-link:hover { background: var(--mist); }
+  .doc-link:focus-visible { outline: 3px solid var(--teal-deep); outline-offset: 2px; }
+  .doc-link span { display: grid; gap: 2px; }
+  .doc-link small { color: var(--muted); font-size: 13px; }
+  .doc-link .doc-icon { width: 26px; height: 26px; color: var(--teal-deep); flex: none; }
+  .doc-link .ext { width: 18px; height: 18px; color: var(--muted); flex: none; }
+
+  /* Compliance by person: read only except for administrators. */
+  .admin-only { display: inline-flex; align-items: center; gap: 6px; font: 700 12px/1 var(--font-h); letter-spacing: 0.06em; color: var(--muted); }
+  .admin-only svg { width: 16px; height: 16px; }
+  .table-wrap { overflow-x: auto; }
+  table.people { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.people th, table.people td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  table.people thead th { font: 700 12px/1.3 var(--font-h); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--navy); }
+  table.people thead small { text-transform: none; letter-spacing: 0; font-weight: 600; }
+  table.people tbody th small { color: var(--muted); font-weight: 400; }
+  table.people .badge, table.people td { white-space: nowrap; }
+  .mark { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; margin-right: 4px; }
+  .mark svg { width: 15px; height: 15px; }
+  .mark.yes { background: var(--teal); }
+  .mark.no { background: var(--paper); border: 2px solid var(--pink); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Approval confirmation. */
+  .dialog { display: flex; gap: 16px; max-width: 560px; padding: 24px; border-radius: 12px; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 12px 32px rgba(0, 24, 54, 0.18); margin: 16px 0; }
+  .dialog-icon { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: var(--paper); display: flex; align-items: center; justify-content: center; }
+  .dialog-icon svg { width: 22px; height: 22px; }
+  .dialog p { margin: 8px 0 16px; }
+  .dialog-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 28px; border-radius: 6px; font: 700 16px/1 var(--font-h); letter-spacing: 0.5px; }
+  .btn-secondary { background: var(--paper); color: var(--navy); border: 2px solid var(--navy); }
+
+  /* Compliance marks: a different icon for each item, filled teal when done; a pink ring with an x when not yet. */
+  .mark.yes svg, .mark.no svg { width: 15px; height: 15px; }
+  .legend .mark { margin-right: 2px; }
+  .edit-mark { border: 0; background: none; padding: 0; margin: 0 2px; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; }
+  .edit-mark:hover { background: var(--mist); }
+  .edit-mark:focus-visible { outline: 3px solid var(--teal-deep); outline-offset: 1px; }
+  .edit-mark .mark { margin: 0; }
+  .org-row th { background: var(--mist); font: 700 15px/1.2 var(--font-h); }
+  .org-row .badge { margin-left: 8px; }
+  .reminder { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-left: 4px solid var(--gold); background: #faf0d9; border-radius: 0 8px 8px 0; margin-bottom: 12px; }
+  .reminder .bell { width: 22px; height: 22px; flex: none; color: var(--navy); margin-top: 1px; }
+  .filters-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--muted); font-weight: 600; background: var(--paper); }
+  .chip.on { background: var(--navy); color: var(--paper); border-color: var(--navy); }
+  /* Photo uploads (added 2026-11-10): a drop area, then each photo with its required photographer name. */
+  .dropzone { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px; border: 2px dashed var(--muted); border-radius: 12px; background: var(--panel); }
+  .dropzone > div { margin-right: auto; }
+  .dropzone .drop-icon { width: 36px; height: 36px; color: var(--teal-deep); flex: none; }
+  .hint-line { color: var(--muted); font-size: 14px; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+  .photo { margin: 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper); }
+  .photo.needs { border-color: var(--pink); box-shadow: inset 4px 0 0 var(--pink); }
+  .photo .ph { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.85); }
+  .photo .ph svg { width: 40px; height: 40px; }
+  .photo figcaption { display: grid; gap: 8px; padding: 12px; font-size: 14px; }
+  .photo label { display: grid; gap: 4px; font: 700 13px/1.2 var(--font-h); }
+  .photo .req { font: 600 11px/1 var(--font-b); color: var(--muted); margin-left: 6px; }
+  .photo input { min-height: 44px; padding: 0 10px; border: 1px solid var(--muted); border-radius: 6px; font: 15px var(--font-b); color: var(--navy); }
+  .photo .ok, .photo .missing { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .photo .ok svg, .photo .missing svg { width: 16px; height: 16px; }
+  .photo .missing { color: var(--navy); }
+  .photo .missing svg { color: #C2185B; }
+  /* Photos, revision 2: thumbnails open a preview; an Add more tile; the preview itself. */
+  .photo .ph { border: 0; width: 100%; cursor: pointer; position: relative; padding: 0; }
+  .photo .ph:focus-visible { outline: 3px solid var(--teal-deep); outline-offset: -3px; }
+  .photo .ph .open { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+    background: rgba(0, 24, 54, 0.75); color: var(--paper); font: 700 13px/1 var(--font-h); opacity: 0; transition: opacity 150ms ease-out; }
+  .photo .ph .open svg { width: 14px; height: 14px; }
+  .photo .ph:hover .open, .photo .ph:focus-visible .open { opacity: 1; }
+  .add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 220px; border: 2px dashed var(--muted);
+    border-radius: 10px; background: var(--panel); color: var(--navy); font: 700 15px var(--font-h); cursor: pointer; }
+  .add-tile svg { width: 32px; height: 32px; color: var(--teal-deep); }
+  .add-tile:hover { background: var(--mist); }
+  .lightbox { background: var(--navy); color: var(--paper); border-radius: 12px; padding: 12px 16px 16px; max-width: 720px; }
+  .lb-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .lb-actions { display: flex; gap: 8px; }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); color: var(--paper); }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .lb-stage { display: flex; align-items: center; gap: 12px; }
+  .lb-photo { flex: 1; aspect-ratio: 4 / 3; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.85); }
+  .lb-photo svg { width: 64px; height: 64px; }
+  .lb-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 12px; }
+  .lb-caption span { color: #D9E0EA; }
+  @media (max-width: 560px) { .lb-stage .nav { display: none; } }
+  /* Side menus push, they do not cover (Reel F, Dillon 2026-11-10): when the section menu opens, the page slides aside.
+     Desktop: slide only, after a short pause so text does not jump under the pointer. Phones: slide 150 px and scale to 86%. */
+  main { transition: transform 200ms ease-out, filter 200ms ease-out; transform-origin: left top; }
+  /* The pushed page must not add a sideways scrollbar. */
+  body { overflow-x: clip; }
+  /* Dim the page slightly while the menu is open (Dillon 2026-11-10), so the menu reads as the active layer. */
+  .rail:hover ~ main, .rail:focus-within ~ main { filter: brightness(0.88); }
+  /* The push equals the open menu's extra width, so the menu never covers the page. */
+  .rail:hover ~ main, .rail:focus-within ~ main { transform: translateX(344px); transition-delay: 150ms; }
+  .rail:focus-within ~ main { transition-delay: 0ms; }
+  /* Phones: a narrower menu (names and status icons, no status words) and the page slides past it and scales to 86%, as in the reel. */
+  @media (max-width: 760px) {
+    .rail .state { display: none; }
+    .rail:hover nav, .rail:focus-within nav { max-width: 248px; }
+    .rail .name { white-space: normal; }
+    .rail:hover ~ main, .rail:focus-within ~ main { transform: translateX(248px) scale(0.86); }
+  }
+  @media (prefers-reduced-motion: reduce) { main { transition: none; } }
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+
+<div class="rail">
+  <nav aria-label="Report sections">
+    <div class="rail-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg><span class="rail-title">Report sections</span></div>
+    <ol>
+      <li><a href="#s-cover"><span class="dot approved"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="name">Cover and instructions</span><span class="state">Approved</span></a></li>
+      <li><a href="#s-menu"><span class="dot approved"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="name">Initial data tracking</span><span class="state">Approved</span></a></li>
+      <li><a href="#s-compliance"><span class="dot draft"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span><span class="name">Leadership compliance</span><span class="state">Draft</span></a></li>
+      <li><a href="#s-section"><span class="dot attention"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v8"/><path d="M12 18.5h.01"/></svg></span><span class="name">Organizational reflection</span><span class="state">Needs attention</span></a></li>
+      <li><a href="#s-scores"><span class="dot draft"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span><span class="name">Financial compliance</span><span class="state">Draft</span></a></li>
+      <li><a href="#s-budget"><span class="dot empty"></span><span class="name">Financial planning and budget</span><span class="state">Not started</span></a></li>
+      <li><a href="#s-thanks"><span class="dot empty"></span><span class="name">Agreement and submit</span><span class="state">Not started</span></a></li>
+    </ol>
+  </nav>
+</div>
+
+<main>
+  <p class="label">Approved by Dillon, November 10, 2026 (revision 7). Photo uploads added after approval, for review</p>
+  <h1>Annual report: design proposal</h1>
+  <p class="lede">Ideas from the Master Annual Report template, redrawn in the CASWJ brand, with Dillon's comments applied. Navy text on white; gold only on navy; pink and teal as accents, never as text. Every status has words as well as color. Icons are from Lucide (open source). All content below is made up. Point at or tab into the dots on the left to open the section menu; the page slides aside and dims slightly instead of being covered.</p>
+
+  <div class="example-title" id="s-cover"><span class="num">1</span><h2>Report cover</h2></div>
+  <p class="lede">The template's gradient, with more of its slate blue and green showing, and the official white wordmark. The year, organization, deadline, and progress sit below on navy.</p>
+  <div class="cover">
+    <div class="cover-art"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3OTguMjYgMjA4LjM4Ij48cG9seWdvbiBwb2ludHM9IjE0MS41NiAzMC44NiAxNzUuMyAzMC44NiAxNzUuMyAzOS4yIDE2My4xMyAzOS4yIDE2My4xMyA3My42NCAxNTMuNzMgNzMuNjQgMTUzLjczIDM5LjIgMTQxLjU2IDM5LjIgMTQxLjU2IDMwLjg2IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTYxLjA4LDYxLjQ0bDcuODMsNS44NmMtMy4zNyw0Ljk1LTkuNTgsNy40My0xNS40Miw3LjQzLTEzLjM3LDAtMjMuMDEtOC44Mi0yMy4wMS0yMi40OHM5LjU3LTIyLjQ4LDIzLjAxLTIyLjQ4YzUuNiwwLDExLjIsMi4xOCwxNC40LDYuMjlsLTcuMjMsNS45MmMtMi4wNS0yLjQ4LTQuODgtMy41LTguMDgtMy41LTYuNjgsMC0xMi4zNCw1LjM3LTEyLjM0LDEzLjc3LDAsNy4xMyw0LjU3LDEzLjc4LDEyLjA0LDEzLjc4LDMuNjgsMCw2Ljc1LTEuNTEsOC44LTQuNTlaIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTIwNi42MiwzMC44Nmg5LjR2MjYuNDdjMCw5LjMtNS42NywxNy40LTE3Ljk1LDE3LjRzLTE4LjAyLTguMS0xOC4wMi0xNy40di0yNi40N2g5LjR2MjYuMDVjMCw1LjA3LDMuNjIsOS4xMiw4LjYyLDkuMTIsNC40NSwwLDguNTUtMy41Nyw4LjU1LTkuMTJ2LTI2LjA1WiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0xMDAuNiwzMC44Nmg5LjM5djI2LjQ3YzAsOS4zLTUuNjYsMTcuNC0xNy45NSwxNy40cy0xOC4wMS04LjEtMTguMDEtMTcuNHYtMjYuNDdoOS40djI2LjA1YzAsNS4wNywzLjYxLDkuMTIsOC42MSw5LjEyLDQuNDYsMCw4LjU2LTMuNTcsOC41Ni05LjEydi0yNi4wNVoiIGZpbGw9IiNmZmYiLz48cG9seWdvbiBwb2ludHM9IjEyOC40MyA2NC45NCAxNDUuODQgNjQuOTQgMTQ1Ljg0IDczLjY0IDExOS4wMyA3My42NCAxMTkuMDMgMzAuODYgMTI4LjQzIDMwLjg2IDEyOC40MyA2NC45NCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNTcuMjgsNDMuODVjMC0xMC4zOS04LjA3LTEyLjk5LTE1Ljc4LTEyLjk5aC0xNi44MXY0Mi43OGg5LjR2LTE3LjFoNC42NGw4LjkxLDE3LjFoMTEuMjdsLTEwLjg1LTE4LjA2YzUuNzktMS4wOSw5LjIyLTUuNDQsOS4yMi0xMS43M1pNMjM5LjkzLDQ4LjU3aC01Ljg0di05LjczaDYuMzhjNC40NiwwLDcuMDUsMS40NSw3LjA1LDQuOTUsMCw0LjA1LTMuMjUsNC43OC03LjU5LDQuNzhaIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTI3Ny43NiwzMC44NmwtMTguNDMsNDIuNzhoMTAuMzZsMy41NS05LjA2aDE2LjU3bDMuNjgsOS4wNmgxMC42bC0xOC41Ni00Mi43OGgtNy43N1pNMjc2LjIsNTYuNmw1LjE4LTEzLjI5LDUuMjQsMTMuMjloLTEwLjQyWiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik01NTUuNzEsNjAuNjVjMCw5LjczLTcuNzcsMTQuMDgtMTYuNDQsMTQuMDgtNS40OSwwLTEwLjMxLTEuNTctMTQuMzQtNS4zOGw2LjY4LTcuMzdjMS45OSwyLjU0LDUsNC4wNSw4LjIsNC4wNSwyLjU5LDAsNi41LTEuMTUsNi41LTQuNDcsMC0zLjc1LTQuNTEtNC43Mi05LjI3LTYuMjktNS4yNC0xLjY5LTEwLjczLTQuMTEtMTAuNzMtMTEuNiwwLTkuMTIsNy45Ni0xMy45LDE2LjI3LTEzLjksNC43NiwwLDkuNCwxLjI3LDEzLjA3LDQuNDhsLTYuNDQsNy4wN2MtMS41MS0xLjk0LTQuNTItMi44NC02LjgxLTIuODQtMi41OSwwLTYuMzMsMS4yLTYuMzMsNC40MSwwLDMuNzQsNC41Miw0LjUzLDkuMjIsNS45OCw1LjEyLDEuNTcsMTAuNDIsNC4wNSwxMC40MiwxMS43OFoiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNNjQxLjEzLDYxLjQ0bDcuODMsNS44NmMtMy4zNyw0Ljk1LTkuNTcsNy40My0xNS40Miw3LjQzLTEzLjM3LDAtMjMuMDEtOC44Mi0yMy4wMS0yMi40OHM5LjU4LTIyLjQ4LDIzLjAxLTIyLjQ4YzUuNiwwLDExLjIxLDIuMTgsMTQuNCw2LjI5bC03LjIzLDUuOTJjLTIuMDUtMi40OC00Ljg4LTMuNS04LjA3LTMuNS02LjY5LDAtMTIuMzUsNS4zNy0xMi4zNSwxMy43NywwLDcuMTMsNC41OCwxMy43OCwxMi4wNSwxMy43OCwzLjY3LDAsNi43NC0xLjUxLDguNzktNC41OVoiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSI2NTMuOTYiIHk9IjMwLjg2IiB3aWR0aD0iOS40IiBoZWlnaHQ9IjQyLjc4IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTM3Mi41OCwzMC44NmwtMTguNDMsNDIuNzhoMTAuMzZsMy41NS05LjA2aDE2LjU3bDMuNjcsOS4wNmgxMC42MWwtMTguNTYtNDIuNzhoLTcuNzdaTTM3MS4wMSw1Ni42bDUuMTktMTMuMjksNS4yNCwxMy4yOWgtMTAuNDNaIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTUwMy4zLDYwLjY1YzAsOS43My03Ljc3LDE0LjA4LTE2LjQ0LDE0LjA4LTUuNDgsMC0xMC4zLTEuNTctMTQuMzQtNS4zOGw2LjY5LTcuMzdjMS45OCwyLjU0LDUsNC4wNSw4LjE5LDQuMDUsMi41OSwwLDYuNTEtMS4xNSw2LjUxLTQuNDcsMC0zLjc1LTQuNTItNC43Mi05LjI4LTYuMjktNS4yNC0xLjY5LTEwLjcyLTQuMTEtMTAuNzItMTEuNiwwLTkuMTIsNy45NS0xMy45LDE2LjI2LTEzLjksNC43NiwwLDkuNCwxLjI3LDEzLjA3LDQuNDhsLTYuNDQsNy4wN2MtMS41MS0xLjk0LTQuNTItMi44NC02LjgxLTIuODQtMi41OSwwLTYuMzMsMS4yLTYuMzMsNC40MSwwLDMuNzQsNC41Miw0LjUzLDkuMjIsNS45OCw1LjEyLDEuNTcsMTAuNDIsNC4wNSwxMC40MiwxMS43OFoiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNNDM1Ljc3LDQzLjg1YzAtMTAuMzktOC4wNy0xMi45OS0xNS43OC0xMi45OWgtMTYuODF2NDIuNzhoOS40di0xNy4xaDQuNjRsOC45MiwxNy4xaDExLjI2bC0xMC44NC0xOC4wNmM1Ljc4LTEuMDksOS4yMS01LjQ0LDkuMjEtMTEuNzNaTTQxOC40Miw0OC41N2gtNS44NHYtOS43M2g2LjM5YzQuNDUsMCw3LjA0LDEuNDUsNy4wNCw0Ljk1LDAsNC4wNS0zLjI1LDQuNzgtNy41OSw0Ljc4WiIgZmlsbD0iI2ZmZiIvPjxwb2x5Z29uIHBvaW50cz0iNDM3LjIyIDMwLjg2IDQ3MC45NSAzMC44NiA0NzAuOTUgMzkuMiA0NTguNzkgMzkuMiA0NTguNzkgNzMuNjQgNDQ5LjM5IDczLjY0IDQ0OS4zOSAzOS4yIDQzNy4yMiAzOS4yIDQzNy4yMiAzMC44NiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik01ODMuNDIsMjkuNzdjLTEzLjQzLDAtMjMuMDEsOC44My0yMy4wMSwyMi40OHM5LjU4LDIyLjQ4LDIzLjAxLDIyLjQ4LDIzLjAxLTguODgsMjMuMDEtMjIuNDgtOS40NS0yMi40OC0yMy4wMS0yMi40OFpNNTgzLjQyLDY2LjAzYy04LjAxLDAtMTMuMjUtNS43NC0xMy4yNS0xMy43OHM1LjMtMTMuNzcsMTMuMTktMTMuNzcsMTMuMzIsNS43NCwxMy4zMiwxMy43Ny01LjMxLDEzLjc4LTEzLjI2LDEzLjc4WiIgZmlsbD0iI2ZmZiIvPjxwb2x5Z29uIHBvaW50cz0iMzE4LjEyIDY0Ljk0IDMzNS41MyA2NC45NCAzMzUuNTMgNzMuNjQgMzA4LjczIDczLjY0IDMwOC43MyAzMC44NiAzMTguMTIgMzAuODYgMzE4LjEyIDY0Ljk0IiBmaWxsPSIjZmZmIi8+PHBvbHlnb24gcG9pbnRzPSI2ODEuNjcgNjQuOTQgNzAyLjM0IDY0Ljk0IDcwMi4zNCA3My42NCA2NzIuMjggNzMuNjQgNjcyLjI4IDMwLjg2IDcwMS4yNSAzMC44NiA3MDEuMjUgMzkuNTYgNjgxLjY3IDM5LjU2IDY4MS42NyA0Ny41NCA3MDAuMTcgNDcuNTQgNzAwLjE3IDU2LjI0IDY4MS42NyA1Ni4yNCA2ODEuNjcgNjQuOTQiIGZpbGw9IiNmZmYiLz48cG9seWdvbiBwb2ludHM9Ijc4MC4zNSAzMC44NiA3NjQuMzIgNTUuMzkgNzY0LjMyIDczLjY0IDc1NC45MiA3My42NCA3NTQuOTIgNTUuMzkgNzM5LjY4IDMyLjA2IDczOS42OCAzOS4yIDcyNy41MiAzOS4yIDcyNy41MiA3My42NCA3MTguMTIgNzMuNjQgNzE4LjEyIDM5LjIgNzA1Ljk1IDM5LjIgNzA1Ljk1IDMwLjg2IDc1MC41OSAzMC44NiA3NTkuNjIgNDYuODcgNzY5LjIgMzAuODYgNzgwLjM1IDMwLjg2IiBmaWxsPSIjZmZmIi8+PHBvbHlnb24gcG9pbnRzPSIxODkuOTcgMTYyLjAxIDE4OS45NyAxNzYuNzYgMTM5LjU2IDE3Ni43NiAxMzkuNTYgMTA0LjIyIDE4OC4xNSAxMDQuMjIgMTg4LjE1IDExOC45NyAxNTUuMzIgMTE4Ljk3IDE1NS4zMiAxMzIuNSAxODYuMzMgMTMyLjUgMTg2LjMzIDE0Ny4yNSAxNTUuMzIgMTQ3LjI1IDE1NS4zMiAxNjIuMDEgMTg5Ljk3IDE2Mi4wMSIgZmlsbD0iI2ZmZiIvPjxwb2x5Z29uIHBvaW50cz0iMjU0LjAxIDExOC4zNiAyNzQuNDIgMTE4LjM2IDI3NC40MiAxNzYuNzYgMjkwLjE4IDE3Ni43NiAyOTAuMTggMTE4LjM2IDMxMC41OSAxMTguMzYgMzEwLjU5IDEwNC4yMiAyNTQuMDEgMTA0LjIyIDI1NC4wMSAxMTguMzYiIGZpbGw9IiNmZmYiLz48cG9seWdvbiBwb2ludHM9IjExNS45MiAxMDQuMjIgMTMxLjg4IDEwNC4yMiAxMTAuOTcgMTc2Ljc2IDk2LjkzIDE3Ni43NiA4MS4xNyAxMjYuNTUgODAuOTcgMTI2LjU1IDY1LjIxIDE3Ni43NiA1MS42NyAxNzYuNzYgMzAuNDUgMTA0LjIyIDQ3LjYzIDEwNC4yMiA1OS4wNCAxNTAuNzQgNTkuMjQgMTUwLjc0IDc0LjIgMTA0LjIyIDg4Ljg1IDEwNC4yMiAxMDMuNyAxNTEuOTcgMTAzLjkgMTUxLjk3IDExNS45MiAxMDQuMjIiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjQ4Ljg2LDE1NC43M2MwLDE2LjUtMTMuMDMsMjMuODgtMjcuNTgsMjMuODgtOS4xOSwwLTE3LjI3LTIuNjctMjQuMDQtOS4xMmwxMS4yMS0xMi41YzMuMzQsNC4zLDguMzksNi44NiwxMy43NCw2Ljg2LDQuMzUsMCwxMC45MS0xLjk1LDEwLjkxLTcuNTgsMC02LjM1LTcuNTctNy45OS0xNS41NS0xMC42Ni04Ljc5LTIuODctMTcuOTktNi45Ni0xNy45OS0xOS42NywwLTE1LjQ3LDEzLjM0LTIzLjU3LDI3LjI4LTIzLjU3LDcuOTgsMCwxNS43NiwyLjE2LDIxLjkyLDcuNTlsLTEwLjgxLDExLjk4Yy0yLjUyLTMuMjgtNy41Ny00LjgxLTExLjQxLTQuODEtNC4zNSwwLTEwLjYxLDIuMDUtMTAuNjEsNy40OCwwLDYuMzUsNy41OCw3LjY4LDE1LjQ2LDEwLjE0LDguNTgsMi42NywxNy40Nyw2Ljg3LDE3LjQ3LDE5Ljk4WiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0zNjkuNjgsMTA0LjIyaDE1Ljc2djQ4Ljg3YzAsMTcuODMtNy42OCwyNS41Mi0yMi44MywyNS41Mi0xMS44MiwwLTE5LjYtNS43NC0yMS45Mi0xNi45MWwxNC40NC0zLjU5Yy41MSwzLjY5LDMuNzQsNi4zNiw3LjA4LDYuMzYsNS4xNSwwLDcuNDctMy41OSw3LjQ3LTEzLjIydi00Ny4wM1oiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNNTM3LjY4LDEyNi4yNWMwLTE3LjYzLTEzLjUzLTIyLjAzLTI2LjQ3LTIyLjAzaC0yOC4xOHY3Mi41NGgxNS43NnYtMjloNy43OGwxNC45NSwyOWgxOC44OWwtMTguMTgtMzAuNjRjOS43LTEuODQsMTUuNDUtOS4yMiwxNS40NS0xOS44N1pNNTA4LjU5LDEzNC4yNGgtOS44di0xNi41aDEwLjcxYzcuNDcsMCwxMS44MiwyLjQ2LDExLjgyLDguNDEsMCw2Ljg2LTUuNDYsOC4wOS0xMi43Myw4LjA5WiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik00MzMuNzMsMTAyLjM3Yy0yMi41MywwLTM4LjU5LDE0Ljk2LTM4LjU5LDM4LjEyczE2LjA2LDM4LjEyLDM4LjU5LDM4LjEyLDM4LjYtMTUuMDcsMzguNi0zOC4xMi0xNS44Ny0zOC4xMi0zOC42LTM4LjEyWk00MzMuNzMsMTYzLjg1Yy0xMy40MywwLTIyLjIyLTkuNzMtMjIuMjItMjMuMzZzOC44OS0yMy4zNiwyMi4xMi0yMy4zNiwyMi4zMyw5LjczLDIyLjMzLDIzLjM2LTguODksMjMuMzYtMjIuMjMsMjMuMzZaIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTU3Mi43NCwxMDQuMjJoLTI0LjI1djcyLjU0aDI2LjE3YzIxLjQxLDAsMzkuOC0xMy4xMSwzOS44LTM2LjE3LDAtMjYuMDItMTkuMDktMzYuMzctNDEuNzItMzYuMzdaTTU3Mi45NCwxNjIuMDFoLTguNjl2LTQzLjA0aDkuN2MxMi44MywwLDI0LjE1LDYuNTYsMjQuMTUsMjEuMDEsMCwxNi4xOS0xMS4xMiwyMi4wMy0yNS4xNiwyMi4wM1oiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNNjQ4LjcsMTA0LjIybC0zMC45MSw3Mi41NGgxNy4zOGw1Ljk2LTE1LjM3aDI3Ljc4bDYuMTYsMTUuMzdoMTcuNzhsLTMxLjExLTcyLjU0aC0xMy4wNFpNNjQ2LjA4LDE0Ny44N2w4LjY5LTIyLjU1LDguNzksMjIuNTVoLTE3LjQ4WiIgZmlsbD0iI2ZmZiIvPjxwb2x5Z29uIHBvaW50cz0iNzY3LjgxIDEwNC4yMiA3NjcuODEgMTc2Ljc2IDc0Ny4yIDE3Ni43NiA3MTUuOTggMTI1LjEyIDcxNS43OCAxMjUuMTIgNzE1Ljc4IDE3Ni43NiA3MDAuMDIgMTc2Ljc2IDcwMC4wMiAxMDQuMjIgNzIxLjQ0IDEwNC4yMiA3NTEuODUgMTU0LjYzIDc1Mi4wNSAxNTQuNjMgNzUyLjA1IDEwNC4yMiA3NjcuODEgMTA0LjIyIiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMzY5LjY4IiB5PSI4NyIgd2lkdGg9IjM5OC4xMyIgaGVpZ2h0PSIzLjg0IiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMzAuNDgiIHk9Ijg3IiB3aWR0aD0iMjgwLjExIiBoZWlnaHQ9IjMuODQiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMzMxLjE2LDg2LjQ3Yy04LjA0LDAtMTIuMzQsNS42Ny0xMi4zNCwxMi40NCwwLDcuMjYsNS4wMiwxMi4yNCwxMi4xMSwxMi4yNHMxMi4zNS01LjAxLDEyLjM1LTEyLjM4LTQuODItMTIuMy0xMi4xMi0xMi4zWk0zMzEuMDMsMTA3LjM2Yy00Ljk1LDAtNy45MS0zLjkxLTcuOTEtOC43MnMzLjE5LTguMzksNy44OC04LjM5LDcuOTgsMy41OCw3Ljk4LDguMzktMi45Nyw4LjcyLTcuOTUsOC43MloiIGZpbGw9IiNmZmYiLz48cG9seWdvbiBwb2ludHM9IjM0Ny4xOCA4Ny4wNiAzNjIuMDYgODcuMDYgMzYyLjA2IDkwLjg0IDM1MS4yOCA5MC44NCAzNTEuMjggOTcuMDIgMzYxLjQ0IDk3LjAyIDM2MS40NCAxMDAuOCAzNTEuMjggMTAwLjggMzUxLjI4IDExMC41NSAzNDcuMTggMTEwLjU1IDM0Ny4xOCA4Ny4wNiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==" alt="Cultural Arts Society of West Jordan" width="340"></div>
+    <div class="inner">
+      <span class="kicker">Cultural Arts Society of West Jordan</span>
+      <h1>2026 Annual Report</h1>
+      <span class="org">Sample Artistic Organization</span>
+      <div class="due"><span>Due <strong>Sunday, February 14, 2027, 11:59 pm</strong></span><span>Program year January to December 2026</span><span>Finance year July 2025 to June 2026</span></div>
+      <div class="progress" role="img" aria-label="2 of 7 sections approved"><span style="width:29%"></span></div>
+      <span>2 of 7 sections approved by the chair. Saved automatically.</span>
+    </div>
+  </div>
+
+  <div class="example-title" id="s-menu"><span class="num">2</span><h2>Section menu</h2></div>
+  <p class="lede">The small menu on the left edge shows one dot per section. It opens when you point at it or tab into it, showing each section's name and status, and a click jumps to that section. On phones it sits in the bottom corner.</p>
+  <div class="card">
+    <div class="legend">
+      <span><span class="dot approved"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Approved and locked by the chair</span>
+      <span><span class="dot draft"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span>Draft (answers saved, not approved)</span>
+      <span><span class="dot attention"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v8"/><path d="M12 18.5h.01"/></svg></span>Needs attention (something required is missing)</span>
+      <span><span class="dot empty"></span>Not started</span>
+    </div>
+    <p style="margin:16px 0 8px">The chair's approval icon, a leader with a check mark, at the bottom of each section. Its label appears only when you point at it or tab to it:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <button class="approve" aria-label="Approve section"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg><span>Approve section</span></button>
+      <button class="approve done" aria-label="Approved and locked by Sample Chair on February 2. The chair or a CASWJ administrator can unlock it"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><g transform="translate(13.9 4.2) scale(0.4)" stroke-width="5"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></svg><span>Approved and locked by Sample Chair, Feb 2. Unlock</span></button>
+    </div>
+  </div>
+
+  <div class="example-title" id="s-section"><span class="num">3</span><h2>A section, with the chair's approval</h2></div>
+  <p class="lede">A section that still needs something shows the pink flag. Written answers are plain text boxes (no pencil). Each question shows whether it counts toward Wellness, Impact, or both, and the AO's own numbers sit beside it. Every section stays a draft until the AO chair approves it with the leader-and-check icon at the bottom of the section, whose label appears only when pointed at or tabbed to; once approved, the section is locked for everyone else until the chair or a CASWJ administrator unlocks it.</p>
+  <div class="card">
+    <div class="section-head">
+      <h3>Organizational reflection</h3>
+      <span class="badge b-warn">Draft</span>
+      <span class="flag"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" fill="#FF5E9F"/><line x1="4" x2="4" y1="22" y2="15"/></svg>Needs attention</span>
+    </div>
+    <div class="q needs">
+      <strong>5. High-demand events</strong>
+      <div class="meta"><span class="factor wellness">Wellness factor</span><span class="factor impact">Impact factor</span></div>
+      <p style="margin:0 0 8px">Were there events in 2026 that sold out or exceeded expected attendance? What helped?</p>
+      <div class="beside">
+        <div class="fact"><b>4,210</b>Total attendance (from events)</div>
+        <div class="fact"><b>3 of 12</b>Events at or near capacity</div>
+        <div class="fact"><b>+12.5%</b>Compared with 2025</div>
+      </div>
+      <div class="answer">Type your answer here.</div>
+      <p class="saved">Not answered yet. Required.</p>
+    </div>
+    <div class="q">
+      <strong>6. Lower-attendance events</strong>
+      <div class="meta"><span class="factor wellness">Wellness factor</span></div>
+      <div class="answer" style="color:var(--navy)">The March matinee overlapped with spring break; we will move it a week later next year.</div>
+      <p class="saved">Saved at 3:42 pm by Sample Contributor.</p>
+    </div>
+    <div class="section-foot">
+      <span class="hint-sm">Chair's approval</span>
+      <button class="approve" aria-disabled="true" aria-label="Approve section. Not yet: 1 required answer is missing."><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg><span>Approve section: 1 required answer missing</span></button>
+    </div>
+  </div>
+
+  <p class="lede" style="margin-top:28px">Before the chair approves a section, a short message explains the lock. After approval the section shows a lock instead of a check, and only the chair or a CASWJ administrator can unlock it.</p>
+  <div class="dialog" role="dialog" aria-labelledby="dlg-h" aria-modal="false">
+    <div class="dialog-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+    <div>
+      <h3 id="dlg-h">Approve and lock this section?</h3>
+      <p>Approving "Organizational reflection" locks it, so other people can no longer change its answers. You (the chair) or a CASWJ administrator can unlock it later.</p>
+      <div class="dialog-actions"><span class="btn btn-primary">Approve and lock</span><span class="btn btn-secondary">Cancel</span></div>
+    </div>
+  </div>
+
+  <p class="lede" style="margin-top:28px">A section that links to an outside document, such as the AO's budget sheet. The link opens in a new tab and says where it goes. This section is approved, so it shows a lock.</p>
+  <div class="card" id="s-budget">
+    <div class="section-head">
+      <h3>Financial planning and budget</h3>
+      <span class="badge b-good">Approved</span>
+    </div>
+    <div class="q">
+      <strong>1. Budget completion status</strong>
+      <div class="meta"><span class="badge b-good">Complete</span></div>
+      <p style="margin:0 0 12px">Has your organization completed a proposed budget for the July 2027 to June 2028 fiscal year?</p>
+      <div class="doc-links">
+        <a class="doc-link" href="#s-budget" target="_blank" rel="noopener"><svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg><span><b>FY 2027-2028 Budget &amp; Actuals</b><small>Google Sheets, opens in a new tab</small></span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+        <a class="doc-link" href="#s-budget"><svg class="doc-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg><span><b>Imported budget in the portal</b><small>Proposed, imported Jan 20, 2027</small></span></a>
+      </div>
+    </div>
+    <div class="section-foot">
+      <span class="hint-sm">Chair's approval</span>
+      <button class="approve done" aria-label="Approved and locked by Sample Chair on February 2. The chair or a CASWJ administrator can unlock it"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><g transform="translate(13.9 4.2) scale(0.4)" stroke-width="5"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></svg><span>Approved and locked by Sample Chair, Feb 2. Unlock</span></button>
+    </div>
+  </div>
+
+  <p class="lede" style="margin-top:28px">Volunteer leadership compliance, person by person, from the onboarding checklists. Only administrators update it; everyone else sees it read only. The section's status is worked out from the table: Complete only when every person has every item.</p>
+  <div class="card" id="s-compliance">
+    <div class="section-head">
+      <h3>Volunteer leadership compliance</h3>
+      <span class="badge b-warn">In progress</span>
+      <span class="admin-only"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Administrators update this</span>
+    </div>
+    <p style="margin-top:0">In the AO's annual report: this organization's people only, read only, filled from the CASWJ-wide compliance list below.</p>
+    <div class="legend" style="margin-bottom:12px">
+      <span><span class="mark yes" title="Sent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent</span></span> Sent</span><span><span class="mark yes" title="Signed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg><span class="sr">Signed</span></span> Signed</span><span><span class="mark yes" title="Consent given"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg><span class="sr">Consent given</span></span> Consent given</span><span><span class="mark yes" title="On file"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span class="sr">On file</span></span> On file</span><span><span class="mark yes" title="Survey completed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span class="sr">Survey completed</span></span> Survey completed</span><span><span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span> Not yet</span>
+    </div>
+    <div class="table-wrap">
+      <table class="people">
+        <caption class="sr">Compliance items for each key volunteer and committee member</caption>
+        <thead>
+          <tr>
+            <th scope="col">Volunteer</th>
+            <th scope="col">Term year</th>
+            <th scope="col">Conflict of interest<br><small>Sent · Signed</small></th>
+            <th scope="col">Code of ethics and conduct<br><small>Sent · Signed</small></th>
+            <th scope="col">Background check<br><small>Consent · On file</small></th>
+            <th scope="col">Leader survey</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Sample Chair<br><small>Chair</small></th><td>2026</td><td><span class="mark yes" title="Sent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent</span></span> <span class="mark yes" title="Signed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg><span class="sr">Signed</span></span></td><td><span class="mark yes" title="Sent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent</span></span> <span class="mark yes" title="Signed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg><span class="sr">Signed</span></span></td><td><span class="mark yes" title="Consent given"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg><span class="sr">Consent given</span></span> <span class="mark yes" title="On file"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span class="sr">On file</span></span></td><td><span class="mark yes" title="Survey completed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span class="sr">Survey completed</span></span></td><td><span class="badge b-good">Complete</span></td></tr>
+          <tr><th scope="row">Sample Treasurer<br><small>Treasurer</small></th><td>2026</td><td><span class="mark yes" title="Sent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent</span></span> <span class="mark yes" title="Signed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg><span class="sr">Signed</span></span></td><td><span class="mark yes" title="Sent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent</span></span> <span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span></td><td><span class="mark yes" title="Consent given"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg><span class="sr">Consent given</span></span> <span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span></td><td><span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span></td><td><span class="badge b-warn">In progress</span></td></tr>
+          <tr><th scope="row">Sample Director<br><small>Director</small></th><td>2026</td><td><span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span> <span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span></td><td><span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span> <span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span></td><td><span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span> <span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span></td><td><span class="mark no" title="Not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet</span></span></td><td><span class="badge b-bad">Incomplete</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="saved">Last updated Jan 28, 2027 by Sample Admin. 1 of 3 people complete.</p>
+  </div>
+
+  <p class="lede" style="margin-top:28px">For CASWJ administrators: one list of every organization's key volunteers, to check and update in one place. Each change fills into that organization's annual report. A reminder appears in the portal when updates are due; email reminders come later, with their own approval.</p>
+  <div class="card" id="s-all-orgs">
+    <div class="section-head">
+      <h3>Compliance, all organizations</h3>
+      <span class="admin-only"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Administrators only</span>
+    </div>
+    <div class="reminder" role="status"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><div><b>Reminder: compliance updates due by January 31.</b> 3 organizations have items not updated in the last 30 days: Sample Band, Sample Theatre, Sample Winds.</div></div>
+    <div class="filters-row">
+      <span class="chip on">All organizations (9)</span><span class="chip">Needs updates (3)</span><span class="chip">Complete (4)</span>
+    </div>
+    <div class="table-wrap">
+      <table class="people">
+        <caption class="sr">Every organization's compliance items, editable by administrators</caption>
+        <thead>
+          <tr>
+            <th scope="col">Organization and volunteer</th>
+            <th scope="col">Conflict of interest<br><small>Sent · Signed</small></th>
+            <th scope="col">Code of ethics<br><small>Sent · Signed</small></th>
+            <th scope="col">Background check<br><small>Consent · On file</small></th>
+            <th scope="col">Survey</th>
+            <th scope="col">Last updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="org-row"><th scope="rowgroup" colspan="6">Sample Band <span class="badge b-warn">In progress</span></th></tr>
+          <tr><th scope="row">Sample Chair</th><td><button class="edit-mark" aria-pressed="true" aria-label="Sent. Click to mark not yet"><span class="mark yes" title="Sent. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent. Click to mark not yet</span></span></button> <button class="edit-mark" aria-pressed="true" aria-label="Signed. Click to mark not yet"><span class="mark yes" title="Signed. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg><span class="sr">Signed. Click to mark not yet</span></span></button></td><td><button class="edit-mark" aria-pressed="true" aria-label="Sent. Click to mark not yet"><span class="mark yes" title="Sent. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent. Click to mark not yet</span></span></button> <button class="edit-mark" aria-pressed="true" aria-label="Signed. Click to mark not yet"><span class="mark yes" title="Signed. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg><span class="sr">Signed. Click to mark not yet</span></span></button></td><td><button class="edit-mark" aria-pressed="true" aria-label="Consent given. Click to mark not yet"><span class="mark yes" title="Consent given. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg><span class="sr">Consent given. Click to mark not yet</span></span></button> <button class="edit-mark" aria-pressed="true" aria-label="On file. Click to mark not yet"><span class="mark yes" title="On file. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span class="sr">On file. Click to mark not yet</span></span></button></td><td><button class="edit-mark" aria-pressed="true" aria-label="Survey completed. Click to mark not yet"><span class="mark yes" title="Survey completed. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span class="sr">Survey completed. Click to mark not yet</span></span></button></td><td>Jan 12</td></tr>
+          <tr><th scope="row">Sample Treasurer</th><td><button class="edit-mark" aria-pressed="true" aria-label="Sent. Click to mark not yet"><span class="mark yes" title="Sent. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent. Click to mark not yet</span></span></button> <button class="edit-mark" aria-pressed="false" aria-label="Not yet. Click to mark done"><span class="mark no" title="Not yet. Click to mark done"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet. Click to mark done</span></span></button></td><td><button class="edit-mark" aria-pressed="true" aria-label="Sent. Click to mark not yet"><span class="mark yes" title="Sent. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent. Click to mark not yet</span></span></button> <button class="edit-mark" aria-pressed="false" aria-label="Not yet. Click to mark done"><span class="mark no" title="Not yet. Click to mark done"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet. Click to mark done</span></span></button></td><td><button class="edit-mark" aria-pressed="true" aria-label="Consent given. Click to mark not yet"><span class="mark yes" title="Consent given. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg><span class="sr">Consent given. Click to mark not yet</span></span></button> <button class="edit-mark" aria-pressed="false" aria-label="Not yet. Click to mark done"><span class="mark no" title="Not yet. Click to mark done"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet. Click to mark done</span></span></button></td><td><button class="edit-mark" aria-pressed="false" aria-label="Not yet. Click to mark done"><span class="mark no" title="Not yet. Click to mark done"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Not yet. Click to mark done</span></span></button></td><td>Dec 3 <span class="badge b-bad">Due</span></td></tr>
+          <tr class="org-row"><th scope="rowgroup" colspan="6">Sample Symphony <span class="badge b-good">Complete</span></th></tr>
+          <tr><th scope="row">Sample Chair</th><td><button class="edit-mark" aria-pressed="true" aria-label="Sent. Click to mark not yet"><span class="mark yes" title="Sent. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent. Click to mark not yet</span></span></button> <button class="edit-mark" aria-pressed="true" aria-label="Signed. Click to mark not yet"><span class="mark yes" title="Signed. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg><span class="sr">Signed. Click to mark not yet</span></span></button></td><td><button class="edit-mark" aria-pressed="true" aria-label="Sent. Click to mark not yet"><span class="mark yes" title="Sent. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span class="sr">Sent. Click to mark not yet</span></span></button> <button class="edit-mark" aria-pressed="true" aria-label="Signed. Click to mark not yet"><span class="mark yes" title="Signed. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg><span class="sr">Signed. Click to mark not yet</span></span></button></td><td><button class="edit-mark" aria-pressed="true" aria-label="Consent given. Click to mark not yet"><span class="mark yes" title="Consent given. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg><span class="sr">Consent given. Click to mark not yet</span></span></button> <button class="edit-mark" aria-pressed="true" aria-label="On file. Click to mark not yet"><span class="mark yes" title="On file. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span class="sr">On file. Click to mark not yet</span></span></button></td><td><button class="edit-mark" aria-pressed="true" aria-label="Survey completed. Click to mark not yet"><span class="mark yes" title="Survey completed. Click to mark not yet"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#001836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span class="sr">Survey completed. Click to mark not yet</span></span></button></td><td>Jan 20</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="saved">Click an icon to mark it done or not yet; each change saves on its own and keeps who and when.</p>
+  </div>
+
+  <p class="lede" style="margin-top:28px">Added after approval (Dillon, November 10): photo uploads, in both the monthly check-in and the annual report. Each photo needs the photographer's name. A caption and the event are optional. Still open: rules for people in photos, such as media releases and photos that include youth; no real photos are stored until those are approved.</p>
+  <div class="card" id="s-photos">
+    <div class="section-head">
+      <h3>Photos</h3>
+      <span class="badge b-warn">Draft</span>
+    </div>
+    <div class="dropzone">
+      <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg>
+      <div><b>Add photos</b><br><span class="hint-line">Drag photos here or choose files. Each photo saves as soon as it uploads, and you can come back any time to add more. JPG, PNG, or HEIC, up to 10 MB each.</span></div>
+      <span class="btn btn-secondary">Choose photos</span>
+    </div>
+    <div class="photos">
+      <figure class="photo">
+        <button class="ph" style="background:linear-gradient(135deg,#4D6E86,#3A9E8C)" aria-label="Open a larger preview"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>Preview</span></button>
+        <figcaption>
+          <label>Photographer<span class="req">Required</span><input value="Sample Photographer" aria-label="Photographer"></label>
+          <label>Caption<span class="req">Optional</span><input value="Spring concert, second half" aria-label="Caption"></label>
+          <span class="ok"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Saved</span>
+        </figcaption>
+      </figure>
+      <figure class="photo needs">
+        <button class="ph" style="background:linear-gradient(135deg,#FF5E9F,#FF9A4D)" aria-label="Open a larger preview"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>Preview</span></button>
+        <figcaption>
+          <label>Photographer<span class="req">Required</span><input value="" placeholder="Who took this photo?" aria-label="Photographer"></label>
+          <label>Caption<span class="req">Optional</span><input value="" placeholder="Do not include names." aria-label="Caption"></label>
+          <span class="missing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg> Add the photographer's name</span>
+        </figcaption>
+      </figure>
+      <figure class="photo">
+        <button class="ph" style="background:linear-gradient(135deg,#D4AC59,#C6E05A)" aria-label="Open a larger preview"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span class="open"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>Preview</span></button>
+        <figcaption>
+          <label>Photographer<span class="req">Required</span><input value="Sample Volunteer" aria-label="Photographer"></label>
+          <label>Caption<span class="req">Optional</span><input value="Set build day" aria-label="Caption"></label>
+          <span class="ok"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Saved</span>
+        </figcaption>
+      </figure>
+      <button class="add-tile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Add more photos</span></button>
+    </div>
+    <p class="hint-line" style="margin:20px 0 8px">The preview, opened from the first photo:</p>
+    <div class="lightbox" role="dialog" aria-label="Photo preview">
+      <div class="lb-top"><span><b>Photo 1 of 3</b></span><span class="lb-actions"><span class="icon-btn" aria-label="Remove photo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></span><span class="icon-btn" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></span></div>
+      <div class="lb-stage">
+        <span class="icon-btn nav" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+        <div class="lb-photo" style="background:linear-gradient(135deg,#4D6E86,#3A9E8C)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+        <span class="icon-btn nav" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+      </div>
+      <div class="lb-caption"><b>Spring concert, second half</b><span>Photo: Sample Photographer</span></div>
+    </div>
+    <p class="saved">3 photos saved. Last added Mar 4 by Sample Contributor. Select a photo to open a larger preview. Photo credit shows as "Photo: [photographer]" wherever the photo appears, including the PDF.</p>
+  </div>
+
+  <div class="example-title" id="s-scores"><span class="num">4</span><h2>Score cards</h2></div>
+  <p class="lede">The overall performance score leads, wide and large, in gold. Wellness numbers are teal and Impact numbers pink, each with a matching edge. The overall score is always 40% Wellness and 60% Impact, as in the template.</p>
+  <div class="scores">
+    <div class="score overall"><div class="big">7.8<small> / 10</small></div><div><div class="name">Overall performance score</div><div class="weight">40% Wellness plus 60% Impact.</div></div></div>
+    <div class="score wellness"><div class="big">7.4<small> / 10</small></div><div class="name">Wellness score</div><div class="weight">Operational health. 40% of the total.</div></div>
+    <div class="score impact"><div class="big">8.1<small> / 10</small></div><div class="name">Impact score</div><div class="weight">Community value. 60% of the total.</div></div>
+  </div>
+
+  <div class="example-title" id="s-scoring"><span class="num">5</span><h2>Rubric bands and scoring</h2></div>
+  <p class="lede">The template's five bands, edged by range: pink for 0 to 4, gold for 5 to 7, and teal (the brand blue) for 8 to 10; the 7 to 8 band is half gold, half teal. The score buttons carry the same color as a bottom edge, like the gold edge of a primary button. The number is always navy text, so the edge color is never the only signal.</p>
+  <div class="card">
+    <div class="section-head"><h3>Timeliness of submissions and compliance</h3><span class="factor wellness">Wellness factor</span></div>
+    <p style="margin-top:0">How consistently did the organization submit required materials on time and in accordance with CASWJ standards?</p>
+    <div class="bands">
+      <div><b>0 to 2</b>Significant concerns</div>
+      <div><b>3 to 4</b>Ongoing challenges</div>
+      <div><b>5 to 6</b>Adequate but inconsistent</div>
+      <div class="on"><b>7 to 8</b>Generally strong, minor gaps</div>
+      <div><b>9 to 10</b>Exceptional</div>
+    </div>
+    <div class="scorer" role="group" aria-label="Score from 0 to 10">
+      <button class="low">0</button><button class="low">1</button><button class="low">2</button><button class="low">3</button><button class="low">4</button><button class="mid">5</button><button class="mid">6</button><button class="mid" aria-pressed="true">7</button><button class="high">8</button><button class="high">9</button><button class="high">10</button>
+    </div>
+    <p class="saved">Your score: 7. Saved at 7:15 pm.</p>
+    <div class="advice" role="status"><b>A check on variety.</b> You have given 10 to all 9 Wellness criteria for this organization. Scores are most useful when each criterion is judged on its own. You can keep them as they are.</div>
+  </div>
+
+  <div class="example-title"><span class="num">6</span><h2>Status labels</h2></div>
+  <p class="lede">The already approved badges: Approved by the chair (teal), Draft (gold), Needs attention (pink), and the report's Complete, In progress, and Incomplete.</p>
+  <div class="card status-row">
+    <span class="badge b-good">Approved</span>
+    <span class="badge b-warn">Draft</span>
+    <span class="badge b-bad">Needs attention</span>
+    <span class="badge b-good">Complete</span>
+    <span class="badge b-warn">In progress</span>
+    <span class="badge b-bad">Incomplete</span>
+  </div>
+
+  <div class="example-title" id="s-thanks"><span class="num">7</span><h2>Thank-you close</h2></div>
+  <p class="lede">The template ends with a thank-you. After an AO submits, the same message appears with the gradient band.</p>
+  <div class="thanks">
+    <div class="band" aria-hidden="true"></div>
+    <div class="inner">
+      <h3>Thank you</h3>
+      <p>Thank you for the time, care, and thoughtfulness invested in this report. Submitted by Sample Chair, Chair, on February 3, 2027.</p>
+    </div>
+  </div>
+
+  <p class="proposal-note"><strong>For review:</strong> the variety check would appear when a board member gives one organization the same score on every criterion of a score, or scores that differ by no more than 1 point across all 9 (proposed rule). It never blocks saving.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,407 @@
+// use prisma-8
+
+namespace auth {
+/// Global person. One row across every tenant. Tenant access lives on platform memberships.
+model User {
+  id                 Uuid     @id @onCreate(uuid())
+  name               String
+  email              citext.Citext @unique
+  emailVerified      Boolean  @default(false)
+  image              String?
+  /// Stored lowercase.
+  username           citext.Citext? @unique
+  /// Platform operator. Not a tenant membership role.
+  isSuperAdmin       Boolean  @default(false)
+  mustChangePassword Boolean  @default(false)
+  cityOfResidence    String?
+  isSample           Boolean  @default(false)
+  createdAt          DateTime(precision: 6) @default(now())
+  updatedAt          DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+
+  createdById  Uuid?
+  standInForId Uuid?
+  createdBy    User?   @relation("UserCreatedBy", fields: [createdById], references: [id])
+  usersCreated User[]  @relation("UserCreatedBy")
+  standInFor   User?   @relation("UserStandIn", fields: [standInForId], references: [id])
+  standIns     User[]  @relation("UserStandIn")
+
+  sessions           Session[]
+  accounts           Account[]
+  refreshTokens      RefreshToken[]
+  passwordResetCodes PasswordResetCode[]
+
+  userProfileUser platform.UserProfile? @relation("UserProfileUser")
+  userProfilePhotoReviewedBy platform.UserProfile[] @relation("UserProfilePhotoReviewedBy")
+  userProfileUpdatedBy platform.UserProfile[] @relation("UserProfileUpdatedBy")
+  orgMembershipUser platform.OrganizationMembership[] @relation("OrgMembershipUser")
+  orgMembershipCreatedBy platform.OrganizationMembership[] @relation("OrgMembershipCreatedBy")
+  tenantMembershipUser platform.TenantMembership[] @relation("TenantMembershipUser")
+  allowedEmailUser platform.AllowedEmail[] @relation("AllowedEmailUser")
+  allowedEmailRegisteredBy platform.AllowedEmail[] @relation("AllowedEmailRegisteredBy")
+  contactCreatedBy platform.Contact[] @relation("ContactCreatedBy")
+  importBatchCreatedBy platform.ImportBatch[] @relation("ImportBatchCreatedBy")
+  importBatchFinishedBy platform.ImportBatch[] @relation("ImportBatchFinishedBy")
+  auditEventActor platform.AuditEvent[] @relation("AuditEventActor")
+  reportingPeriodCreatedBy platform.ReportingPeriod[] @relation("ReportingPeriodCreatedBy")
+  venueCreatedBy platform.Venue[] @relation("VenueCreatedBy")
+  venueSetupCreatedBy platform.VenueSetup[] @relation("VenueSetupCreatedBy")
+  launchTickTickedBy platform.LaunchTick[] @relation("LaunchTickTickedBy")
+  launchTickUntickedBy platform.LaunchTick[] @relation("LaunchTickUntickedBy")
+  viewAsAdmin platform.ViewAsSession[] @relation("ViewAsAdmin")
+  viewAsPerson platform.ViewAsSession[] @relation("ViewAsPerson")
+  orgProfileUpdatedBy platform.OrgProfile[] @relation("OrgProfileUpdatedBy")
+  orgProfileHistoryChangedBy platform.OrgProfileHistory[] @relation("OrgProfileHistoryChangedBy")
+  orgDocumentUploadedBy platform.OrgDocument[] @relation("OrgDocumentUploadedBy")
+  orgDocumentRemovedBy platform.OrgDocument[] @relation("OrgDocumentRemovedBy")
+  invitationInvitedBy platform.Invitation[] @relation("InvitationInvitedBy")
+  serviceClientCreatedBy platform.ServiceClient[] @relation("ServiceClientCreatedBy")
+  serviceApiTokenCreatedBy platform.ServiceApiToken[] @relation("ServiceApiTokenCreatedBy")
+  serviceAuthorizationCodeUser platform.ServiceAuthorizationCode[] @relation("ServiceAuthorizationCodeUser")
+  serviceAccessTokenUser platform.ServiceAccessToken[] @relation("ServiceAccessTokenUser")
+  serviceRefreshTokenUser platform.ServiceRefreshToken[] @relation("ServiceRefreshTokenUser")
+  webhookSubscriptionCreatedBy platform.WebhookSubscription[] @relation("WebhookSubscriptionCreatedBy")
+  projectOwner voluntime.Project[] @relation("ProjectOwner")
+  projectEditorUser voluntime.ProjectEditor[] @relation("ProjectEditorUser")
+  userTimeEntryHoursFor voluntime.UserTimeEntry[] @relation("UserTimeEntryHoursFor")
+  userTimeEntryEnteredBy voluntime.UserTimeEntry[] @relation("UserTimeEntryEnteredBy")
+  collectiveTimeEntryRecordedBy voluntime.CollectiveTimeEntry[] @relation("CollectiveTimeEntryRecordedBy")
+  voluntimeFeedbackUser voluntime.Feedback[] @relation("VoluntimeFeedbackUser")
+  feedbackActionTakenBy voluntime.FeedbackAction[] @relation("FeedbackActionTakenBy")
+  tenantApiKeyCreatedBy voluntime.TenantApiKey[] @relation("TenantApiKeyCreatedBy")
+  platformApiKeyCreatedBy voluntime.PlatformApiKey[] @relation("PlatformApiKeyCreatedBy")
+  memberConnectionUserA voluntime.MemberConnection[] @relation("MemberConnectionUserA")
+  memberConnectionUserB voluntime.MemberConnection[] @relation("MemberConnectionUserB")
+  memberConnectionCreatedBy voluntime.MemberConnection[] @relation("MemberConnectionCreatedBy")
+  guestUser voluntime.Guest? @relation("GuestUser")
+  accessRequestUser voluntime.AccessRequest[] @relation("AccessRequestUser")
+  accessRequestReviewedBy voluntime.AccessRequest[] @relation("AccessRequestReviewedBy")
+  volunteerNeedCreatedBy voluntime.VolunteerNeed[] @relation("VolunteerNeedCreatedBy")
+  volunteerSignupUser voluntime.VolunteerSignup[] @relation("VolunteerSignupUser")
+  personPositionUser portal.PersonPosition[] @relation("PersonPositionUser")
+  personPositionCreatedBy portal.PersonPosition[] @relation("PersonPositionCreatedBy")
+  personOnboardingGroupUser portal.PersonOnboardingGroup[] @relation("PersonOnboardingGroupUser")
+  personOnboardingGroupAddedBy portal.PersonOnboardingGroup[] @relation("PersonOnboardingGroupAddedBy")
+  personOnboardingItemUser portal.PersonOnboardingItem[] @relation("PersonOnboardingItemUser")
+  personOnboardingItemAddedBy portal.PersonOnboardingItem[] @relation("PersonOnboardingItemAddedBy")
+  onboardingCompletionUser portal.OnboardingCompletion[] @relation("OnboardingCompletionUser")
+  onboardingCompletionRecordedBy portal.OnboardingCompletion[] @relation("OnboardingCompletionRecordedBy")
+  onboardingCompletionUndoneBy portal.OnboardingCompletion[] @relation("OnboardingCompletionUndoneBy")
+  metricCreatedBy portal.Metric[] @relation("MetricCreatedBy")
+  reportValueCreatedBy portal.ReportValue[] @relation("ReportValueCreatedBy")
+  reportValueUpdatedBy portal.ReportValue[] @relation("ReportValueUpdatedBy")
+  reportValueHistoryChangedBy portal.ReportValueHistory[] @relation("ReportValueHistoryChangedBy")
+  reportSubmissionSubmittedBy portal.ReportSubmission[] @relation("ReportSubmissionSubmittedBy")
+  reportSubmissionEventActor portal.ReportSubmissionEvent[] @relation("ReportSubmissionEventActor")
+  productionCreatedBy portal.Production[] @relation("ProductionCreatedBy")
+  productionRemovedBy portal.Production[] @relation("ProductionRemovedBy")
+  programItemCreatedBy portal.ProgramItem[] @relation("ProgramItemCreatedBy")
+  programItemUpdatedBy portal.ProgramItem[] @relation("ProgramItemUpdatedBy")
+  programItemCancelledBy portal.ProgramItem[] @relation("ProgramItemCancelledBy")
+  programItemRemovedBy portal.ProgramItem[] @relation("ProgramItemRemovedBy")
+  programItemHistoryChangedBy portal.ProgramItemHistory[] @relation("ProgramItemHistoryChangedBy")
+  itemValueCreatedBy portal.ItemValue[] @relation("ItemValueCreatedBy")
+  itemValueUpdatedBy portal.ItemValue[] @relation("ItemValueUpdatedBy")
+  itemValueHistoryChangedBy portal.ItemValueHistory[] @relation("ItemValueHistoryChangedBy")
+  enrollmentImportCreatedBy portal.EnrollmentImport[] @relation("EnrollmentImportCreatedBy")
+  enrollmentCountCreatedBy portal.EnrollmentCount[] @relation("EnrollmentCountCreatedBy")
+  enrollmentCountUpdatedBy portal.EnrollmentCount[] @relation("EnrollmentCountUpdatedBy")
+  enrollmentCountHistoryChangedBy portal.EnrollmentCountHistory[] @relation("EnrollmentCountHistoryChangedBy")
+  reportGoalCreatedBy portal.ReportGoal[] @relation("ReportGoalCreatedBy")
+  reportGoalUpdatedBy portal.ReportGoal[] @relation("ReportGoalUpdatedBy")
+  reportGoalHistoryChangedBy portal.ReportGoalHistory[] @relation("ReportGoalHistoryChangedBy")
+  budgetImportCreatedBy portal.BudgetImport[] @relation("BudgetImportCreatedBy")
+  budgetApprovalCreatedBy portal.BudgetApproval[] @relation("BudgetApprovalCreatedBy")
+  budgetSheetLinkUpdatedBy portal.BudgetSheetLink[] @relation("BudgetSheetLinkUpdatedBy")
+  financeFormLinkCreatedBy portal.FinanceFormLink[] @relation("FinanceFormLinkCreatedBy")
+  financeFormLinkUpdatedBy portal.FinanceFormLink[] @relation("FinanceFormLinkUpdatedBy")
+  volunteerImportCreatedBy portal.VolunteerImport[] @relation("VolunteerImportCreatedBy")
+  monthlyCheckinCreatedBy portal.MonthlyCheckin[] @relation("MonthlyCheckinCreatedBy")
+  monthlyCheckinSubmittedBy portal.MonthlyCheckin[] @relation("MonthlyCheckinSubmittedBy")
+  checkinAnswerCreatedBy portal.CheckinAnswer[] @relation("CheckinAnswerCreatedBy")
+  checkinAnswerUpdatedBy portal.CheckinAnswer[] @relation("CheckinAnswerUpdatedBy")
+  checkinAnswerHistoryChangedBy portal.CheckinAnswerHistory[] @relation("CheckinAnswerHistoryChangedBy")
+  checkinEventActor portal.CheckinEvent[] @relation("CheckinEventActor")
+  reportPhotoAddedBy portal.ReportPhoto[] @relation("ReportPhotoAddedBy")
+  reportPhotoUpdatedBy portal.ReportPhoto[] @relation("ReportPhotoUpdatedBy")
+  reportPhotoRemovedBy portal.ReportPhoto[] @relation("ReportPhotoRemovedBy")
+  reportYearUpdatedBy portal.ReportYear[] @relation("ReportYearUpdatedBy")
+  reportQuestionCreatedBy portal.ReportQuestion[] @relation("ReportQuestionCreatedBy")
+  annualReportSubmittedBy portal.AnnualReport[] @relation("AnnualReportSubmittedBy")
+  annualReportReadyBy portal.AnnualReport[] @relation("AnnualReportReadyBy")
+  annualReportResultsUpdatedBy portal.AnnualReport[] @relation("AnnualReportResultsUpdatedBy")
+  reportAnswerCreatedBy portal.ReportAnswer[] @relation("ReportAnswerCreatedBy")
+  reportAnswerUpdatedBy portal.ReportAnswer[] @relation("ReportAnswerUpdatedBy")
+  reportAnswerHistoryChangedBy portal.ReportAnswerHistory[] @relation("ReportAnswerHistoryChangedBy")
+  reportSectionApprovalApprovedBy portal.ReportSectionApproval[] @relation("ReportSectionApprovalApprovedBy")
+  annualReportEventActor portal.AnnualReportEvent[] @relation("AnnualReportEventActor")
+  reportCommentAuthor portal.ReportComment[] @relation("ReportCommentAuthor")
+  reportCommentResolvedBy portal.ReportComment[] @relation("ReportCommentResolvedBy")
+  reportCommentHistoryChangedBy portal.ReportCommentHistory[] @relation("ReportCommentHistoryChangedBy")
+  boardScorecardMember portal.BoardScorecard[] @relation("BoardScorecardMember")
+  boardScoreHistoryChangedBy portal.BoardScoreHistory[] @relation("BoardScoreHistoryChangedBy")
+  boardPlaceMember portal.BoardPlace[] @relation("BoardPlaceMember")
+  annualFinalFinalizedBy portal.AnnualFinal[] @relation("AnnualFinalFinalizedBy")
+  portalFeedbackSubmittedBy portal.PortalFeedback[] @relation("PortalFeedbackSubmittedBy")
+  portalFeedbackReplyAuthor portal.PortalFeedbackReply[] @relation("PortalFeedbackReplyAuthor")
+  boardMeetingAgendaApprovedBy portal.BoardMeeting[] @relation("BoardMeetingAgendaApprovedBy")
+  boardMeetingCreatedBy portal.BoardMeeting[] @relation("BoardMeetingCreatedBy")
+  boardMeetingUpdatedBy portal.BoardMeeting[] @relation("BoardMeetingUpdatedBy")
+  boardAgendaItemPresenter portal.BoardAgendaItem[] @relation("BoardAgendaItemPresenter")
+  boardAgendaItemCreatedBy portal.BoardAgendaItem[] @relation("BoardAgendaItemCreatedBy")
+  boardAgendaItemUpdatedBy portal.BoardAgendaItem[] @relation("BoardAgendaItemUpdatedBy")
+  boardMeetingDocumentAddedBy portal.BoardMeetingDocument[] @relation("BoardMeetingDocumentAddedBy")
+  boardMeetingDocumentRemovedBy portal.BoardMeetingDocument[] @relation("BoardMeetingDocumentRemovedBy")
+  boardMinutesSavedBy portal.BoardMinutesVersion[] @relation("BoardMinutesSavedBy")
+  boardMinutesApprovedBy portal.BoardMinutesVersion[] @relation("BoardMinutesApprovedBy")
+  boardMinutesVoteMover portal.BoardMinutesVote[] @relation("BoardMinutesVoteMover")
+  boardMinutesVoteSeconder portal.BoardMinutesVote[] @relation("BoardMinutesVoteSeconder")
+  boardMinutesVoteRecordedBy portal.BoardMinutesVote[] @relation("BoardMinutesVoteRecordedBy")
+  boardMinutesVoteMemberUser portal.BoardMinutesVoteMember[] @relation("BoardMinutesVoteMemberUser")
+  boardActionItemOwner portal.BoardActionItem[] @relation("BoardActionItemOwner")
+  boardActionItemDoneBy portal.BoardActionItem[] @relation("BoardActionItemDoneBy")
+  boardActionItemCreatedBy portal.BoardActionItem[] @relation("BoardActionItemCreatedBy")
+  boardActionItemUpdatedBy portal.BoardActionItem[] @relation("BoardActionItemUpdatedBy")
+  boardMeetingHistoryChangedBy portal.BoardMeetingHistory[] @relation("BoardMeetingHistoryChangedBy")
+  reminderSettingRunKeySetBy portal.ReminderSetting[] @relation("ReminderSettingRunKeySetBy")
+  reminderSettingUpdatedBy portal.ReminderSetting[] @relation("ReminderSettingUpdatedBy")
+  reminderTickCreatedBy portal.ReminderTick[] @relation("ReminderTickCreatedBy")
+  reminderLogUser portal.ReminderLog[] @relation("ReminderLogUser")
+  reminderLogSentBy portal.ReminderLog[] @relation("ReminderLogSentBy")
+  personalReminderUser portal.PersonalReminder[] @relation("PersonalReminderUser")
+  calendarPartnerCreatedBy portal.CalendarPartner[] @relation("CalendarPartnerCreatedBy")
+  seasonEventCreatedBy portal.SeasonEvent[] @relation("SeasonEventCreatedBy")
+  seasonEventUpdatedBy portal.SeasonEvent[] @relation("SeasonEventUpdatedBy")
+  seasonEventRemovedBy portal.SeasonEvent[] @relation("SeasonEventRemovedBy")
+  seasonEventHistoryChangedBy portal.SeasonEventHistory[] @relation("SeasonEventHistoryChangedBy")
+  seasonEventImportImportedBy portal.SeasonEventImport[] @relation("SeasonEventImportImportedBy")
+  seasonEventImportDismissedBy portal.SeasonEventImport[] @relation("SeasonEventImportDismissedBy")
+  seasonEventSyncUpdatedBy portal.SeasonEventSync[] @relation("SeasonEventSyncUpdatedBy")
+  calendarSettingUpdatedBy portal.CalendarSetting[] @relation("CalendarSettingUpdatedBy")
+
+  @@map("user")
+  }
+
+model Session {
+  id        Uuid     @id @onCreate(uuid())
+  expiresAt DateTime(precision: 6)
+  token     String   @unique
+  createdAt DateTime(precision: 6) @default(now())
+  updatedAt DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  ipAddress String?
+  userAgent String?
+  userId    Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+  }
+
+model Account {
+  id                    Uuid      @id @onCreate(uuid())
+  accountId             String
+  providerId            String
+  userId                Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime(precision: 6)?
+  refreshTokenExpiresAt DateTime(precision: 6)?
+  scope                 String?
+  password              String?
+  createdAt             DateTime(precision: 6) @default(now())
+  updatedAt             DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+  }
+
+model Verification {
+  id         Uuid     @id @onCreate(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime(precision: 6)
+  createdAt  DateTime(precision: 6) @default(now())
+  updatedAt  DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+
+  @@map("verification")
+  }
+
+model jwks {
+  id         Uuid      @id @onCreate(uuid())
+  publicKey  String
+  privateKey String
+  createdAt  DateTime(precision: 6)
+  expiresAt  DateTime(precision: 6)?
+  alg        String?
+  crv        String?
+
+  }
+
+model oauthClient {
+  id                               Uuid      @id @onCreate(uuid())
+  clientId                         String    @unique
+  clientSecret                     String?
+  clientDiscoveryId                String?
+  disabled                         Boolean?  @default(false)
+  skipConsent                      Boolean?
+  enableEndSession                 Boolean?
+  subjectType                      String?
+  scopes                           String[]
+  clientCredentialsScopes          String[]  @default([])
+  userId                           String?
+  createdAt                        DateTime(precision: 6) @default(now())
+  updatedAt                        DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  name                             String?
+  uri                              String?
+  icon                             String?
+  contacts                         String[]
+  tos                              String?
+  policy                           String?
+  softwareId                       String?
+  softwareVersion                  String?
+  softwareStatement                String?
+  redirectUris                     String[]
+  postLogoutRedirectUris           String[]
+  backchannelLogoutUri             String?
+  backchannelLogoutSessionRequired Boolean?
+  tokenEndpointAuthMethod          String?
+  applicationType                  String?
+  jwks                             String?
+  jwksUri                          String?
+  grantTypes                       String[]
+  responseTypes                    String[]
+  requirePKCE                      Boolean?
+  dpopBoundAccessTokens            Boolean?  @default(false)
+  referenceId                      String?
+  metadata                         Jsonb?
+
+  }
+
+model oauthResource {
+  id                            Uuid     @id @onCreate(uuid())
+  identifier                    String   @unique
+  name                          String
+  accessTokenTtl                Int?
+  refreshTokenTtl               Int?
+  signingAlgorithm              String?
+  signingKeyId                  String?
+  allowedScopes                 String[]
+  customClaims                  Jsonb?
+  dpopBoundAccessTokensRequired Boolean? @default(false)
+  disabled                      Boolean? @default(false)
+  policyVersion                 Int?     @default(1)
+  metadata                      Jsonb?
+  createdAt                     DateTime(precision: 6) @default(now())
+  updatedAt                     DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+
+  }
+
+model oauthClientResource {
+  id         Uuid     @id @onCreate(uuid())
+  clientId   String
+  resourceId String
+  metadata   Jsonb?
+  createdAt  DateTime(precision: 6) @default(now())
+
+  @@unique([clientId, resourceId])
+  }
+
+model oauthRefreshToken {
+  id                      Uuid      @id @onCreate(uuid())
+  token                   String    @unique
+  clientId                String
+  sessionId               String?
+  userId                  String
+  referenceId             String?
+  authorizationCodeId     String?
+  resources               String[]
+  requestedUserInfoClaims String[]
+  expiresAt               DateTime(precision: 6)
+  createdAt               DateTime(precision: 6)
+  revoked                 DateTime(precision: 6)?
+  rotatedAt               DateTime(precision: 6)?
+  rotationReplayResponse  String?
+  rotationReplayExpiresAt DateTime(precision: 6)?
+  authTime                DateTime(precision: 6)?
+  confirmation            Jsonb?
+  scopes                  String[]
+
+  }
+
+model oauthAccessToken {
+  id                      Uuid      @id @onCreate(uuid())
+  token                   String    @unique
+  clientId                String
+  sessionId               String?
+  userId                  String?
+  referenceId             String?
+  authorizationCodeId     String?
+  resources               String[]
+  requestedUserInfoClaims String[]
+  refreshId               String?
+  expiresAt               DateTime(precision: 6)
+  createdAt               DateTime(precision: 6)
+  revoked                 DateTime(precision: 6)?
+  confirmation            Jsonb?
+  scopes                  String[]
+
+  }
+
+model oauthConsent {
+  id                      Uuid     @id @onCreate(uuid())
+  clientId                String
+  userId                  String?
+  referenceId             String?
+  resources               String[]
+  requestedUserInfoClaims String[]
+  scopes                  String[]
+  createdAt               DateTime(precision: 6) @default(now())
+  updatedAt               DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+
+  }
+
+model oauthClientAssertion {
+  id        Uuid     @id @onCreate(uuid())
+  expiresAt DateTime(precision: 6)
+
+  }
+
+/// App refresh token. Separate from the OAuth refresh token above.
+model RefreshToken {
+  id        Uuid      @id @onCreate(uuid())
+  userId    Uuid
+  tokenHash String    @unique
+  expiresAt DateTime(precision: 6)
+  revokedAt DateTime(precision: 6)?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_token")
+  }
+
+model PasswordResetCode {
+  id             Uuid      @id @onCreate(uuid())
+  userId         Uuid
+  codeHash       String    @unique
+  expiresAt      DateTime(precision: 6)
+  usedAt         DateTime(precision: 6)?
+  createdAt      DateTime(precision: 6) @default(now())
+  /// Wrong guesses while this code was active. The code stops working after five.
+  failedAttempts Int       @default(0)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_code")
+  }
+
+/// Fixed-window counters. key is a hash, so no email or IP is stored.
+model RateLimit {
+  key         String   @id
+  windowStart DateTime(precision: 6)
+  count       Int
+
+  @@map("rate_limit")
+  }
+}

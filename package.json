@@ -1,0 +1,15 @@
+{
+  "name": "master-community",
+  "private": true,
+  "packageManager": "pnpm@10.34.3",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "prisma": "8.0.0-rc.36",
+    "turbo": "^2.6.1"
+  }
+}

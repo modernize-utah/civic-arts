@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart Styles Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Proposal for Dillon's review, 2026-11-04. Brand values from docs/tokens.css; chart values are new. */
+:root {
+  --navy: #001836; --paper: #ffffff; --muted: #4a5a70; --ink-soft: #2b3b52; --mist: #edf1f6;
+  --panel: #f4f6f9; --rule: #d6dde7; --teal-deep: #0e6e73; --gold: #d4ac59; --pink: #ff5e9f; --teal: #4ebfae;
+  --font-h: "Helvetica Neue", Arimo, Arial, sans-serif;
+  --font-b: "Avenir Next", Avenir, "Nunito Sans", sans-serif;
+
+  /* Proposed chart palette: categorical slots in fixed order (validated, see the palette card). */
+  --s1: #008f94; --s2: #a87e22; --s3: #2f6db5; --s4: #d9692b; --s5: #7e5bb5; --s6: #e0457f;
+  /* Sequential (one hue, light to dark) and diverging (pink below, gray middle, teal above). */
+  --q1: #e3f4f3; --q2: #b5e2df; --q3: #7cc9c4; --q4: #3aa9a6; --q5: #008f94; --q6: #00686c;
+  --div-neg: #e0457f; --div-mid: #c3ccd8; --div-pos: #008f94;
+  /* Missing is not a category: a neutral gray, never a series hue. */
+  --missing: #a3aebd;
+  /* Chart chrome */
+  --grid: #e6ebf1; --axis: #9aa6b5;
+  /* Status (reuses the approved status-label tints; always with an icon and words) */
+  --good-bg: #e2f4f1; --good-line: #9fd9cf; --good-mark: #1f8f7e;
+  --warn-bg: #faf0d9; --warn-line: #e6cd94; --warn-mark: #b07d12;
+  --bad-bg: #fbecef; --bad-line: #eab0bf; --bad-mark: #c2335f;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 470ms;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--panel); color: var(--navy);
+  font-family: var(--font-b); font-size: 16px; line-height: 1.5;
+}
+.band {
+  height: 6px;
+  background: radial-gradient(circle at 8% 50%, #ff5e9f 0, transparent 38%),
+    radial-gradient(circle at 34% 40%, #ff9a4d 0, transparent 36%),
+    radial-gradient(circle at 58% 60%, #0e6e73 0, transparent 38%),
+    radial-gradient(circle at 80% 40%, #4ebfae 0, transparent 36%),
+    radial-gradient(circle at 100% 55%, #c6e05a 0, transparent 34%),
+    linear-gradient(90deg, #ff5e9f, #ff9a4d, #0e6e73, #4ebfae, #c6e05a);
+}
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+h1, h2, h3 { font-family: var(--font-h); letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+h1 { font-size: 40px; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; }
+.crumb { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.lede { max-width: 72ch; color: var(--ink-soft); margin: 12px 0 0; }
+.sample-flag {
+  display: inline-flex; gap: 8px; align-items: center; margin-top: 16px;
+  padding: 8px 14px; border-radius: 8px; background: var(--paper); border: 1px solid var(--rule);
+  font-family: var(--font-h); font-weight: 700; font-size: 14px;
+}
+.sample-flag::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); }
+a { color: var(--teal-deep); }
+
+/* Filters: one row, above everything they scope. */
+.filters { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin: 28px 0 20px; }
+.filters fieldset { border: 0; padding: 0; margin: 0; }
+.filters legend, .filters label {
+  font-family: var(--font-h); font-weight: 700; font-size: 13px; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--muted); padding: 0; margin-bottom: 6px; display: block;
+}
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--muted);
+  background: var(--paper); color: var(--navy); font: 600 15px var(--font-b); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+@media (hover: hover) { .chip:not([aria-pressed="true"]):hover { background: var(--mist); } }
+select {
+  min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--muted);
+  background: var(--paper); color: var(--navy); font: 16px var(--font-b);
+}
+:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+.card {
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 24px;
+  grid-column: span 6; min-width: 0; transition: opacity 200ms var(--ease-out);
+}
+.card.wide { grid-column: span 12; }
+.card.third { grid-column: span 4; }
+.card.two-thirds { grid-column: span 8; }
+.loading .card { opacity: 0.55; }
+@media (max-width: 960px) { .card, .card.third, .card.two-thirds { grid-column: span 12; } }
+.card-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; margin-bottom: 4px; }
+.sub { color: var(--muted); font-size: 14px; margin: 6px 0 16px; }
+.why { font-size: 14px; color: var(--ink-soft); background: var(--mist); border-radius: 8px; padding: 10px 14px; margin: 16px 0 0; }
+.why strong { font-family: var(--font-h); }
+.table-btn {
+  flex: none; min-height: 36px; padding: 0 12px; border-radius: 6px; border: 2px solid var(--navy);
+  background: var(--paper); color: var(--navy); font: 700 13px var(--font-h); letter-spacing: 0.5px; cursor: pointer;
+}
+@media (hover: hover) { .table-btn:hover { background: var(--mist); } }
+
+/* Stat tiles */
+.tiles { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 20px; }
+@media (max-width: 960px) { .tiles { grid-template-columns: 1fr 1fr; } .tile.hero { grid-column: span 2; } }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } .tile.hero { grid-column: span 1; } }
+.tile { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 24px; min-width: 0; }
+.tile .label { font-family: var(--font-h); font-weight: 700; font-size: 14px; color: var(--muted); margin: 0; }
+.tile .value { font-family: var(--font-h); font-weight: 700; font-size: 32px; letter-spacing: -0.02em; margin: 6px 0 4px; line-height: 1.1; }
+.tile.hero .value { font-size: 56px; }
+.tile .delta { font-size: 14px; color: var(--ink-soft); margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.arrow { font-family: var(--font-h); font-weight: 700; }
+.tile svg { display: block; margin-top: 10px; }
+
+/* Charts */
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--font-b); fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart text.ink { fill: var(--navy); font-weight: 700; font-family: var(--font-h); }
+.chart text.label { fill: var(--ink-soft); font-size: 13px; font-variant-numeric: normal; }
+.mark { transition: opacity 150ms var(--ease-out); outline: none; }
+.mark:focus-visible { stroke: var(--navy); stroke-width: 2px; }
+.dim .mark:not(.hot) { opacity: 0.45; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; color: var(--ink-soft); }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.key-rect { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.key-line { width: 18px; height: 2px; border-radius: 1px; display: inline-block; }
+.key-hatch { background: repeating-linear-gradient(45deg, var(--missing) 0 2px, #fff 2px 5px); border: 1px solid var(--missing); }
+
+.tooltip {
+  position: fixed; z-index: 10; pointer-events: none; opacity: 0; transform: translateY(4px);
+  transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 24, 54, 0.14); padding: 10px 12px; min-width: 150px; max-width: 260px; font-size: 13px;
+}
+.tooltip.on { opacity: 1; transform: none; }
+.tooltip .t-head { color: var(--muted); margin: 0 0 6px; font-size: 12px; }
+.tooltip .t-row { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+.tooltip .t-val { font-family: var(--font-h); font-weight: 700; font-size: 15px; color: var(--navy); font-variant-numeric: tabular-nums; }
+.tooltip .t-name { color: var(--ink-soft); }
+
+/* Table view */
+.data-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+.data-table caption { text-align: left; font-family: var(--font-h); font-weight: 700; padding-bottom: 8px; }
+.data-table th { text-align: left; font: 700 13px var(--font-h); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); border-bottom: 2px solid var(--navy); padding: 8px; }
+.data-table td { border-bottom: 1px solid var(--rule); padding: 10px 8px; font-variant-numeric: tabular-nums; }
+.data-table td.num, .data-table th.num { text-align: right; }
+.table-wrap { overflow-x: auto; }
+
+/* Meters */
+.meter { margin: 0 0 22px; }
+.meter-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.meter-top b { font-family: var(--font-h); }
+.meter-track { position: relative; height: 12px; border-radius: 999px; background: var(--q1); margin-top: 8px; overflow: hidden; }
+.meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--s1); transform-origin: left; }
+.meter-commit { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: repeating-linear-gradient(45deg, var(--q3) 0 3px, var(--q2) 3px 7px); }
+.pace { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--navy); }
+.status {
+  display: inline-flex; gap: 6px; align-items: center; padding: 2px 10px; border-radius: 999px;
+  font: 700 13px var(--font-h); border: 1px solid; white-space: nowrap; color: var(--navy);
+}
+.status.good { background: var(--good-bg); border-color: var(--good-line); }
+.status.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+.status.bad { background: var(--bad-bg); border-color: var(--bad-line); }
+.status svg { width: 12px; height: 12px; }
+
+/* Palette card */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.swatch { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; font-size: 13px; }
+.swatch span { display: block; height: 44px; }
+.swatch p { margin: 0; padding: 8px 10px; }
+.swatch code { font-size: 12px; color: var(--muted); }
+.ramp { display: flex; gap: 2px; margin-top: 8px; border-radius: 6px; overflow: hidden; }
+.ramp span { flex: 1; height: 28px; }
+.checks { margin: 12px 0 0; padding-left: 20px; font-size: 14px; }
+.rules { columns: 2 320px; column-gap: 32px; padding-left: 20px; margin: 12px 0 0; }
+.rules li { break-inside: avoid; margin-bottom: 8px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+@media (max-width: 520px) { h1 { font-size: 32px; } .card { padding: 18px; } .tile.hero .value { font-size: 44px; } }
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<main>
+  <p class="crumb">Portal / Design proposals / Charts</p>
+  <h1>Chart styles for metric data</h1>
+  <p class="lede">
+    A proposal for how the CASWJ Portal could show reporting numbers once Phase 2 is approved: one chart color
+    palette built from the brand colors, the chart types we would use, and the rules behind them. Hover or tab to
+    any bar or line for its numbers, and use "Show table" on any chart for the same data as a table.
+  </p>
+  <p class="sample-flag">Made-up sample numbers. These are not real CASWJ, WJS, or WJYT results, and none of these metrics are approved yet.</p>
+
+  <form class="filters" id="filters" onsubmit="return false">
+    <fieldset>
+      <legend>Organization</legend>
+      <div class="chips" id="org-chips">
+        <button type="button" class="chip" data-org="all" aria-pressed="true">All AOs</button>
+        <button type="button" class="chip" data-org="wjs" aria-pressed="false">WJS</button>
+        <button type="button" class="chip" data-org="wjyt" aria-pressed="false">WJYT</button>
+      </div>
+    </fieldset>
+    <div>
+      <label for="period">Period</label>
+      <select id="period" aria-describedby="period-note">
+        <option value="fy">Fiscal year 2027 so far (Jul 1 to Oct 31, 2026)</option>
+      </select>
+      <p id="period-note" class="sub" style="margin:4px 0 0">Seasons, calendar years, and grant periods would be added here.</p>
+    </div>
+  </form>
+
+  <div id="board">
+    <section aria-label="Headline numbers" class="tiles" id="tiles"></section>
+
+    <div class="grid" style="margin-top:20px">
+      <article class="card wide" id="card-pace">
+        <div class="card-head">
+          <h2>Attendance so far, this year compared with last year</h2>
+          <button class="table-btn" type="button" aria-expanded="false">Show table</button>
+        </div>
+        <p class="sub">Running total of people at performances, by month of the fiscal year (July to June).</p>
+        <ul class="legend" id="legend-pace"></ul>
+        <div class="chart" id="chart-pace"></div>
+        <div class="table-slot"></div>
+        <p class="why"><strong>Why this form:</strong> a running total shows pace against last year at a glance, even in months with no performances. Two series, one axis, a legend, and labels only at the line ends.</p>
+      </article>
+
+      <article class="card" id="card-city">
+        <div class="card-head">
+          <h2>Audience by city of residence</h2>
+          <button class="table-btn" type="button" aria-expanded="false">Show table</button>
+        </div>
+        <p class="sub">Share of audience members who gave a city. Smaller cities are grouped as Other.</p>
+        <div class="chart" id="chart-city"></div>
+        <div class="table-slot"></div>
+        <p class="why"><strong>Missing is not zero:</strong> "Not given" is drawn in hatched gray, apart from the cities, so a gap in the data never looks like a real answer.</p>
+      </article>
+
+      <article class="card" id="card-coverage">
+        <div class="card-head">
+          <h2>How complete is our demographic data?</h2>
+          <button class="table-btn" type="button" aria-expanded="false">Show table</button>
+        </div>
+        <p class="sub">Responses to each demographic question, so results are read alongside how many people answered.</p>
+        <ul class="legend" id="legend-coverage"></ul>
+        <div class="chart" id="chart-coverage"></div>
+        <div class="table-slot"></div>
+        <p class="why"><strong>Coverage before results:</strong> "declined" and "unknown" are kept separate from real answers, as the handoff asks.</p>
+      </article>
+
+      <article class="card two-thirds" id="card-budget">
+        <div class="card-head">
+          <h2>Budget compared with actual spending</h2>
+          <button class="table-btn" type="button" aria-expanded="false">Show table</button>
+        </div>
+        <p class="sub">Each light bar is the approved budget; the dark bar is spent so far. The thin line marks where spending would be if it were even across the year.</p>
+        <div class="chart" id="chart-budget"></div>
+        <div class="table-slot"></div>
+      </article>
+
+      <article class="card third" id="card-goals">
+        <h2>Goals</h2>
+        <p class="sub">Progress toward this year's visible goals.</p>
+        <div id="goals"></div>
+        <p class="why"><strong>Commitments are not cash:</strong> pledged sponsor money is shown hatched, behind cash received, never added to it.</p>
+      </article>
+
+      <article class="card two-thirds" id="card-rehearsal">
+        <div class="card-head">
+          <h2>Rehearsal attendance rate by week</h2>
+          <button class="table-btn" type="button" aria-expanded="false">Show table</button>
+        </div>
+        <p class="sub">Share of the cast or orchestra present. Weeks run Sunday through Saturday. Empty squares are days with no rehearsal. WJYT appears as group totals only.</p>
+        <div class="chart" id="chart-rehearsal"></div>
+        <div class="table-slot"></div>
+      </article>
+
+      <article class="card third" id="card-yoy">
+        <div class="card-head">
+          <h2>Change from last year</h2>
+          <button class="table-btn" type="button" aria-expanded="false">Show table</button>
+        </div>
+        <p class="sub">Attendance by program, same months last year.</p>
+        <div class="chart" id="chart-yoy"></div>
+        <div class="table-slot"></div>
+        <p class="why"><strong>No divide by zero:</strong> a program with nothing last year reads "New", not a percentage.</p>
+      </article>
+
+      <article class="card wide" id="card-palette">
+        <h2>The proposed chart palette</h2>
+        <p class="sub">Built from the brand colors and tuned so neighboring colors stay apart for people with color vision differences. Text never uses these colors; they are for marks only.</p>
+        <h3>Series colors, used in this order and never skipped</h3>
+        <ul class="swatches" id="swatches"></ul>
+        <ul class="checks">
+          <li>All six sit in a readable lightness band and are colorful enough not to look gray.</li>
+          <li>Neighboring colors stay apart for red-green color blindness (closest pair, pink and purple: 9.9, target 8 or more) and for full color vision (closest pair, gold and teal: 18.6, target 15 or more).</li>
+          <li>Every color has at least 3:1 contrast against white.</li>
+          <li>Purple is the one color not in the brand guidelines. It is needed to keep pink apart from blue and orange for color-blind readers.</li>
+          <li>Charts where any two colors can touch (scatter plots, maps) use at most two series.</li>
+        </ul>
+        <h3 style="margin-top:20px">Amounts (one hue, light to dark)</h3>
+        <div class="ramp" id="ramp-seq" aria-hidden="true"></div>
+        <h3 style="margin-top:20px">Above or below a baseline (pink below, gray at zero, teal above)</h3>
+        <div class="ramp" id="ramp-div" aria-hidden="true"></div>
+        <h3 style="margin-top:20px">Status (always with an icon and words, never color alone)</h3>
+        <p id="status-demo" style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0"></p>
+      </article>
+
+      <article class="card wide" id="card-rules">
+        <h2>Rules every chart follows</h2>
+        <ul class="rules">
+          <li>One chart answers one question, and the title says what it is.</li>
+          <li>One scale per chart. Two measures with different units get two charts.</li>
+          <li>A series keeps its color everywhere, even when a filter removes others.</li>
+          <li>Bars are thin, with rounded ends away from the baseline and 2px of white between neighbors.</li>
+          <li>Lines are 2px. Gridlines are light, solid, and few.</li>
+          <li>A legend whenever there are two or more series; labels only where they help, never on every point.</li>
+          <li>Text is navy or gray, never the series color.</li>
+          <li>Every number is reachable without a mouse: tab to a mark, or open the table.</li>
+          <li>Missing data is gray and hatched, and never drawn as zero.</li>
+          <li>Ticket sales are not attendance, pledges are not cash, and seats filled are not venue use over time.</li>
+          <li>Comparisons use the same period and the same definition. A zero baseline reads "New".</li>
+          <li>Status colors (on track, watch, over) are reserved for status and always come with an icon and words.</li>
+          <li>Filters sit in one row above the charts and change every chart together.</li>
+          <li>Motion is short and stops entirely for people who turn it off in their device settings.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</main>
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+// Everything below draws the sample charts. All numbers are invented for this proposal.
+
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const SERIES = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6"];
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Animate only when it can finish: never with reduced motion, never in a background tab (a paused animation would leave marks hidden).
+const canAnimate = () => !reduceMotion && document.visibilityState === "visible";
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
+const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+const compact = (n) => (n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, "") + "K" : fmt(n));
+const pct = (n) => Math.round(n * 100) + "%";
+
+// ---------- Sample data, per organization ----------
+const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+const DATA = {
+  wjs: {
+    lastMonthly: [180, 0, 640, 420, 310, 1120, 0, 560, 730, 280, 890, 350],
+    thisMonthly: [210, 0, 705, 465],
+    volunteerHours: 418, volunteerGoal: 700, performances: 6,
+    cash: 11200, commit: 16000, sponsorGoal: 18000,
+    cities: [["West Jordan", 412], ["South Jordan", 166], ["Taylorsville", 104], ["West Valley City", 92], ["Riverton", 71], ["Herriman", 58], ["Other cities", 139]],
+    notGiven: 338,
+    coverage: [["City of residence", 0.76, 0.05], ["Age range", 0.58, 0.14], ["Race or ethnicity", 0.49, 0.21], ["Disability", 0.41, 0.26]],
+    budget: [["Venue rental", 9000, 4100], ["Music and scores", 3500, 2950], ["Musicians and guest artists", 12000, 3800], ["Marketing", 4000, 1500], ["Equipment", 2500, 600]],
+    yoy: [["Main stage concerts", 0.12], ["Chamber series", 0.22], ["Holiday concert", -0.04], ["Youth side-by-side", null]],
+    lastYoyBase: { "Youth side-by-side": 0 },
+  },
+  wjyt: {
+    lastMonthly: [520, 260, 0, 0, 940, 0, 0, 0, 1180, 0, 0, 620],
+    thisMonthly: [585, 300, 0, 0],
+    volunteerHours: 324, volunteerGoal: 500, performances: 4,
+    cash: 7200, commit: 10500, sponsorGoal: 12000,
+    cities: [["West Jordan", 301], ["South Jordan", 88], ["Riverton", 77], ["Herriman", 69], ["Taylorsville", 41], ["West Valley City", 33], ["Other cities", 64]],
+    notGiven: 212,
+    coverage: [["City of residence", 0.81, 0.04], ["Age range", 0.62, 0.11], ["Race or ethnicity", 0.52, 0.18], ["Disability", 0.44, 0.22]],
+    budget: [["Venue rental", 7000, 3900], ["Royalties and scripts", 3000, 2600], ["Costumes and sets", 5500, 4300], ["Marketing", 2500, 2900], ["Classes and camps", 3000, 900]],
+    yoy: [["Fall musical", 0.08], ["Classes", -0.15], ["Summer camp", 0.31], ["Showcase night", null]],
+  },
+};
+function combined() {
+  const a = DATA.wjs, b = DATA.wjyt;
+  const add = (x, y) => x.map((v, i) => v + y[i]);
+  const cityMap = new Map();
+  for (const [c, n] of [...a.cities, ...b.cities]) cityMap.set(c, (cityMap.get(c) || 0) + n);
+  const other = cityMap.get("Other cities"); cityMap.delete("Other cities");
+  const cities = [...cityMap.entries()].sort((x, y) => y[1] - x[1]);
+  return {
+    lastMonthly: add(a.lastMonthly, b.lastMonthly), thisMonthly: add(a.thisMonthly, b.thisMonthly),
+    volunteerHours: a.volunteerHours + b.volunteerHours, volunteerGoal: a.volunteerGoal + b.volunteerGoal,
+    performances: a.performances + b.performances,
+    cash: a.cash + b.cash, commit: a.commit + b.commit, sponsorGoal: a.sponsorGoal + b.sponsorGoal,
+    cities: [...cities.slice(0, 6), ["Other cities", other + cities.slice(6).reduce((s, c) => s + c[1], 0)]],
+    notGiven: a.notGiven + b.notGiven,
+    coverage: a.coverage.map((r, i) => [r[0], (r[1] + b.coverage[i][1]) / 2, (r[2] + b.coverage[i][2]) / 2]),
+    budget: [...a.budget.map((r) => ["WJS: " + r[0], r[1], r[2]]), ...b.budget.map((r) => ["WJYT: " + r[0], r[1], r[2]])]
+      .sort((x, y) => y[1] - x[1]).slice(0, 6),
+    yoy: [["WJS programs", 0.11], ["WJYT programs", 0.05], ["Joint events", null]],
+  };
+}
+// Rehearsal weeks (Sunday through Saturday). null = no rehearsal that day.
+const WEEKS = ["Aug 30", "Sep 6", "Sep 13", "Sep 20", "Sep 27", "Oct 4", "Oct 11", "Oct 18", "Oct 25"];
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function rehearsals(org) {
+  // Deterministic sample pattern: WJS rehearses Tuesdays, WJYT Monday, Wednesday, Saturday.
+  let seed = org === "wjs" ? 7 : org === "wjyt" ? 13 : 21;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const days = org === "wjs" ? [2] : org === "wjyt" ? [1, 3, 6] : [1, 2, 3, 6];
+  return WEEKS.map((w, wi) => DAYS.map((d, di) => {
+    if (!days.includes(di)) return null;
+    if (wi === 4 && di === 1) return null; // a holiday with no rehearsal
+    const ramp = 0.62 + wi * 0.035;
+    return Math.min(0.99, ramp + (rnd() - 0.5) * 0.16);
+  }));
+}
+
+let state = { org: "all", period: "fy" };
+const current = () => (state.org === "all" ? combined() : DATA[state.org]);
+
+// ---------- Helpers ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function text(parent, x, y, str, attrs = {}) {
+  const t = el("text", { x, y, ...attrs }, parent);
+  t.textContent = str;
+  return t;
+}
+// A bar with a 4px rounded data end and a square baseline end.
+function barPath(x0, x1, y, h, r = 4) {
+  const w = x1 - x0;
+  if (w <= 0) return "";
+  const rr = Math.min(r, w, h / 2);
+  return `M${x0},${y}H${x1 - rr}Q${x1},${y} ${x1},${y + rr}V${y + h - rr}Q${x1},${y + h} ${x1 - rr},${y + h}H${x0}Z`;
+}
+function colBarPath(x, w, y0, y1, r = 4) {
+  const h = y0 - y1;
+  if (h <= 0) return "";
+  const rr = Math.min(r, h, w / 2);
+  return `M${x},${y0}V${y1 + rr}Q${x},${y1} ${x + rr},${y1}H${x + w - rr}Q${x + w},${y1} ${x + w},${y1 + rr}V${y0}Z`;
+}
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+function niceStep(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+function grow(node, axis = "x") {
+  if (!canAnimate()) return;
+  node.style.transformBox = "fill-box";
+  node.style.transformOrigin = axis === "x" ? "left center" : "center bottom";
+  node.animate([{ transform: axis === "x" ? "scaleX(0)" : "scaleY(0)" }, { transform: "none" }],
+    { duration: 470, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+}
+
+// One shared tooltip. Content is built with textContent only.
+const tip = document.getElementById("tooltip");
+function showTip(evt, head, rows) {
+  tip.replaceChildren();
+  const h = document.createElement("p"); h.className = "t-head"; h.textContent = head; tip.appendChild(h);
+  for (const r of rows) {
+    const row = document.createElement("div"); row.className = "t-row";
+    if (r.color) {
+      const k = document.createElement("span");
+      k.className = r.rect ? "key-rect" : "key-line"; k.style.background = r.color;
+      if (r.hatch) k.classList.add("key-hatch");
+      row.appendChild(k);
+    }
+    const v = document.createElement("span"); v.className = "t-val"; v.textContent = r.value; row.appendChild(v);
+    const n = document.createElement("span"); n.className = "t-name"; n.textContent = r.name; row.appendChild(n);
+    tip.appendChild(row);
+  }
+  let x, y;
+  if (evt.clientX !== undefined && evt.type !== "focus") { x = evt.clientX; y = evt.clientY; }
+  else { const b = evt.target.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top; }
+  tip.classList.add("on");
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = x + 14, top = y - th - 12;
+  if (left + tw > window.innerWidth - 8) left = x - tw - 14;
+  if (left < 8) left = 8;
+  if (top < 8) top = y + 18;
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+function hideTip() { tip.classList.remove("on"); }
+function hoverable(node, chartEl, head, rows) {
+  node.classList.add("mark");
+  node.setAttribute("tabindex", "0");
+  node.setAttribute("role", "img");
+  node.setAttribute("aria-label", head + ": " + rows.map((r) => r.value + " " + r.name).join(", "));
+  const on = (e) => { chartEl.classList.add("dim"); node.classList.add("hot"); showTip(e, head, rows); };
+  const off = () => { chartEl.classList.remove("dim"); node.classList.remove("hot"); hideTip(); };
+  node.addEventListener("pointermove", on);
+  node.addEventListener("pointerleave", off);
+  node.addEventListener("focus", on);
+  node.addEventListener("blur", off);
+}
+function legend(ul, items) {
+  ul.replaceChildren();
+  for (const it of items) {
+    const li = document.createElement("li");
+    const k = document.createElement("span");
+    k.className = it.kind === "line" ? "key-line" : "key-rect";
+    if (it.hatch) k.classList.add("key-hatch"); else k.style.background = it.color;
+    li.appendChild(k);
+    li.appendChild(document.createTextNode(it.name));
+    ul.appendChild(li);
+  }
+}
+// Table view: the same numbers as the chart, always available.
+function tableFor(card, caption, headers, rows) {
+  const slot = card.querySelector(".table-slot");
+  const btn = card.querySelector(".table-btn");
+  const build = () => {
+    const wrap = document.createElement("div"); wrap.className = "table-wrap";
+    const t = document.createElement("table"); t.className = "data-table";
+    const cap = document.createElement("caption"); cap.textContent = caption; t.appendChild(cap);
+    const thead = t.createTHead().insertRow();
+    headers.forEach((h, i) => { const th = document.createElement("th"); th.textContent = h; th.scope = "col"; if (i) th.className = "num"; thead.appendChild(th); });
+    const tb = t.createTBody();
+    for (const r of rows) { const tr = tb.insertRow(); r.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c; if (i) td.className = "num"; }); }
+    wrap.appendChild(t);
+    return wrap;
+  };
+  slot.replaceChildren();
+  if (btn.getAttribute("aria-expanded") === "true") slot.appendChild(build());
+  btn.onclick = () => {
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? "Hide table" : "Show table";
+    slot.replaceChildren();
+    if (open) slot.appendChild(build());
+  };
+}
+const width = (node) => Math.max(280, node.clientWidth);
+const statusIcon = { good: "M2 6.5l2.5 2.5L10 3.5", warn: "M6 2v5M6 9.2v.6", bad: "M3 3l6 6M9 3l-6 6" };
+function statusLabel(kind, words) {
+  const s = document.createElement("span"); s.className = "status " + kind;
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 12 12"); svg.setAttribute("aria-hidden", "true");
+  el("path", { d: statusIcon[kind], fill: "none", stroke: css("--" + kind + "-mark"), "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+  s.appendChild(svg); s.appendChild(document.createTextNode(words));
+  return s;
+}
+
+// ---------- Stat tiles ----------
+function cumulative(arr) { let s = 0; return arr.map((v) => (s += v)); }
+function sparkline(values, highlightFrom) {
+  const w = 220, h = 36, svg = el("svg", { viewBox: `0 0 ${w} ${h}`, width: "100%", height: h, "aria-hidden": "true", preserveAspectRatio: "none" });
+  const max = Math.max(...values) || 1;
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * (w - 8) + 4, h - 4 - (v / max) * (h - 8)]);
+  const d = (p) => p.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1)).join("");
+  el("path", { d: d(pts.slice(0, highlightFrom + 1)), fill: "none", stroke: css("--axis"), "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }, svg);
+  el("path", { d: d(pts.slice(highlightFrom)), fill: "none", stroke: css("--s1"), "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }, svg);
+  return svg;
+}
+function renderTiles(d) {
+  const box = document.getElementById("tiles");
+  box.replaceChildren();
+  const n = d.thisMonthly.length;
+  const thisTotal = d.thisMonthly.reduce((a, b) => a + b, 0);
+  const lastSame = d.lastMonthly.slice(0, n).reduce((a, b) => a + b, 0);
+  const change = lastSame ? (thisTotal - lastSame) / lastSame : null;
+  const tiles = [
+    { hero: true, label: "Attendance so far this year", value: fmt(thisTotal), delta: change, vs: "same months last year", spark: [...d.lastMonthly, ...d.thisMonthly] },
+    { label: "Performances", value: String(d.performances), note: "Jul 1 to Oct 31" },
+    { label: "Volunteer hours", value: fmt(d.volunteerHours), note: `${pct(d.volunteerHours / d.volunteerGoal)} of the ${fmt(d.volunteerGoal)} hour goal` },
+    { label: "Sponsor cash received", value: money(d.cash), note: `${money(d.commit)} committed` },
+  ];
+  for (const t of tiles) {
+    const div = document.createElement("div"); div.className = "tile" + (t.hero ? " hero" : "");
+    const l = document.createElement("p"); l.className = "label"; l.textContent = t.label; div.appendChild(l);
+    const v = document.createElement("p"); v.className = "value"; v.textContent = t.value; div.appendChild(v);
+    const dl = document.createElement("p"); dl.className = "delta";
+    if (t.delta !== undefined) {
+      if (t.delta === null) dl.textContent = "New this year";
+      else {
+        const up = t.delta >= 0;
+        const a = document.createElement("span"); a.className = "arrow"; a.textContent = (up ? "▲ " : "▼ ") + (up ? "+" : "") + pct(t.delta);
+        a.style.color = "var(--navy)";
+        dl.appendChild(a); dl.appendChild(document.createTextNode("compared with " + t.vs));
+      }
+    } else dl.textContent = t.note;
+    div.appendChild(dl);
+    if (t.spark) div.appendChild(sparkline(t.spark, d.lastMonthly.length - 1));
+    box.appendChild(div);
+  }
+}
+
+// ---------- Cumulative attendance (line) ----------
+function renderPace(d) {
+  const card = document.getElementById("card-pace"), host = document.getElementById("chart-pace");
+  host.replaceChildren();
+  const W = width(host), H = W < 520 ? 240 : 300, m = { t: 16, r: W < 520 ? 70 : 110, b: 30, l: 48 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Running total of attendance by month, this fiscal year compared with last" }, host);
+  const last = cumulative(d.lastMonthly), now = cumulative(d.thisMonthly);
+  const max = niceMax(Math.max(...last, ...now));
+  const x = (i) => m.l + (i / 11) * (W - m.l - m.r), y = (v) => H - m.b - (v / max) * (H - m.t - m.b);
+  for (let k = 0; k <= 4; k++) {
+    const v = (max / 4) * k;
+    el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: css("--grid"), "stroke-width": 1 }, svg);
+    text(svg, m.l - 8, y(v) + 4, compact(v), { "text-anchor": "end" });
+  }
+  MONTHS.forEach((mo, i) => { if (W > 520 || i % 2 === 0) text(svg, x(i), H - 8, mo, { "text-anchor": "middle" }); });
+  const series = [
+    { name: "This year", vals: now, color: css("--s1") },
+    { name: "Last year", vals: last, color: css("--s2") },
+  ];
+  legend(document.getElementById("legend-pace"), series.map((s) => ({ name: s.name, color: s.color, kind: "line" })));
+  // Light wash under this year only.
+  const area = el("path", {
+    d: now.map((v, i) => (i ? "L" : "M") + x(i) + "," + y(v)).join("") + `L${x(now.length - 1)},${y(0)}L${x(0)},${y(0)}Z`,
+    fill: css("--s1"), opacity: 0.1,
+  }, svg);
+  for (const s of [...series].reverse()) {
+    const p = el("path", { d: s.vals.map((v, i) => (i ? "L" : "M") + x(i) + "," + y(v)).join(""), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    if (canAnimate()) {
+      const len = p.getTotalLength();
+      p.animate([{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }], { duration: 700, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    }
+    const i = s.vals.length - 1;
+    el("circle", { cx: x(i), cy: y(s.vals[i]), r: 4, fill: s.color, stroke: "#fff", "stroke-width": 2 }, svg);
+    text(svg, x(i) + 10, y(s.vals[i]) + 4, compact(s.vals[i]), { class: "ink" });
+  }
+  // The comparison point: last year at the same month.
+  const j = now.length - 1;
+  el("circle", { cx: x(j), cy: y(last[j]), r: 4, fill: css("--s2"), stroke: "#fff", "stroke-width": 2 }, svg);
+  // Crosshair that snaps to the nearest month.
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1, opacity: 0 }, svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent", tabindex: 0, "aria-label": "Move across to read each month" }, svg);
+  let focusIdx = j;
+  const show = (i, evt) => {
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1);
+    const rows = [];
+    if (i < now.length) rows.push({ value: fmt(now[i]), name: "This year", color: css("--s1") });
+    else rows.push({ value: "Not yet", name: "This year", color: css("--s1") });
+    rows.push({ value: fmt(last[i]), name: "Last year", color: css("--s2") });
+    showTip(evt, "Through end of " + MONTHS[i], rows);
+  };
+  hit.addEventListener("pointermove", (e) => {
+    const b = svg.getBoundingClientRect(); const px = ((e.clientX - b.left) / b.width) * W;
+    show(Math.max(0, Math.min(11, Math.round(((px - m.l) / (W - m.l - m.r)) * 11))), e);
+  });
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); hideTip(); });
+  hit.addEventListener("focus", (e) => show(focusIdx, e));
+  hit.addEventListener("blur", () => { cross.setAttribute("opacity", 0); hideTip(); });
+  hit.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      focusIdx = Math.max(0, Math.min(11, focusIdx + (e.key === "ArrowRight" ? 1 : -1)));
+      show(focusIdx, { type: "focus", target: hit });
+      e.preventDefault();
+    }
+  });
+  tableFor(card, "Running total of attendance", ["Through end of", "This year", "Last year"],
+    MONTHS.map((mo, i) => [mo, i < now.length ? fmt(now[i]) : "Not yet", fmt(last[i])]));
+}
+
+// ---------- City of residence (horizontal bars, one series) ----------
+function renderCity(d) {
+  const card = document.getElementById("card-city"), host = document.getElementById("chart-city");
+  host.replaceChildren();
+  const given = d.cities.reduce((s, c) => s + c[1], 0);
+  const rows = d.cities.map(([c, n]) => ({ name: c, n, share: n / given }));
+  const W = width(host), labelW = W < 420 ? 110 : 140, rowH = 30, gap = 8, extra = 54;
+  const H = rows.length * (rowH) + extra + 10;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Audience share by city of residence" }, host);
+  const maxShare = Math.max(...rows.map((r) => r.share));
+  const x0 = labelW, x1 = W - 48, sx = (v) => x0 + (v / maxShare) * (x1 - x0);
+  rows.forEach((r, i) => {
+    const yy = i * rowH + 4;
+    text(svg, labelW - 10, yy + 15, r.name, { "text-anchor": "end", class: "label" });
+    const p = el("path", { d: barPath(x0, sx(r.share), yy + 3, 18), fill: r.name === "Other cities" ? css("--q4") : css("--s1") }, svg);
+    grow(p);
+    hoverable(p, host, r.name, [{ value: pct(r.share), name: `of those who gave a city (${fmt(r.n)} people)`, color: css("--s1"), rect: true }]);
+    text(svg, sx(r.share) + 6, yy + 16, pct(r.share), { class: "ink" });
+  });
+  el("line", { x1: x0, x2: x0, y1: 0, y2: rows.length * rowH, stroke: css("--axis"), "stroke-width": 1 }, svg);
+  // Not given: separate, hatched, measured against everyone.
+  const total = given + d.notGiven, yy = rows.length * rowH + 22;
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", { id: "hatch-city", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 6, height: 6, fill: "#fff" }, pat);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: css("--missing"), "stroke-width": 3 }, pat);
+  el("line", { x1: 0, x2: W, y1: yy - 10, y2: yy - 10, stroke: css("--grid") }, svg);
+  text(svg, labelW - 10, yy + 15, "Not given", { "text-anchor": "end", class: "label" });
+  const share = d.notGiven / total;
+  const np = el("path", { d: barPath(x0, x0 + share * (x1 - x0), yy + 3, 18), fill: "url(#hatch-city)", stroke: css("--missing"), "stroke-width": 1 }, svg);
+  grow(np);
+  hoverable(np, host, "Not given", [{ value: pct(share), name: `of all audience members (${fmt(d.notGiven)} people)`, color: css("--missing"), rect: true, hatch: true }]);
+  text(svg, x0 + share * (x1 - x0) + 6, yy + 16, pct(share) + " of everyone", { class: "ink" });
+  tableFor(card, "Audience by city of residence", ["City", "People", "Share of those who gave a city"],
+    [...rows.map((r) => [r.name, fmt(r.n), pct(r.share)]), ["Not given", fmt(d.notGiven), pct(share) + " of everyone"]]);
+}
+
+// ---------- Demographic coverage (tall segmented bars) ----------
+function renderCoverage(d) {
+  const card = document.getElementById("card-coverage"), host = document.getElementById("chart-coverage");
+  host.replaceChildren();
+  const parts = [
+    { key: "answered", name: "Answered", color: css("--s1"), ink: "#fff" },
+    { key: "declined", name: "Declined to answer", color: css("--s2"), ink: "#fff" },
+    { key: "unknown", name: "Not asked or unknown", color: css("--missing"), ink: css("--navy"), hatch: true },
+  ];
+  legend(document.getElementById("legend-coverage"), parts.map((p) => ({ name: p.name, color: p.color, hatch: p.hatch })));
+  const W = width(host), rowH = 58, H = d.coverage.length * rowH;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Share of answered, declined, and unknown responses for each demographic question" }, host);
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", { id: "hatch-cov", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 7, height: 7, fill: "#e4e9ef" }, pat);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: css("--missing"), "stroke-width": 3 }, pat);
+  d.coverage.forEach(([q, ans, dec], i) => {
+    const unk = Math.max(0, 1 - ans - dec);
+    const vals = { answered: ans, declined: dec, unknown: unk };
+    const yy = i * rowH;
+    text(svg, 0, yy + 14, q, { class: "label" });
+    let x = 0;
+    const gapPx = 2, usable = W - gapPx * 2;
+    parts.forEach((p, pi) => {
+      const w = vals[p.key] * usable;
+      if (w <= 0) return;
+      const r = el("rect", { x, y: yy + 22, width: Math.max(0, w), height: 28, rx: 4, fill: p.hatch ? "url(#hatch-cov)" : p.color }, svg);
+      hoverable(r, host, q, [{ value: pct(vals[p.key]), name: p.name, color: p.color, rect: true, hatch: p.hatch }]);
+      if (w > 46) {
+        const t = text(svg, x + 8, yy + 41, pct(vals[p.key]), { class: "ink" });
+        t.style.fill = p.ink; t.style.pointerEvents = "none";
+      }
+      x += w + gapPx;
+    });
+  });
+  tableFor(card, "Demographic response coverage", ["Question", "Answered", "Declined", "Not asked or unknown"],
+    d.coverage.map(([q, a, dc]) => [q, pct(a), pct(dc), pct(Math.max(0, 1 - a - dc))]));
+}
+
+// ---------- Budget vs actual (bullet bars) ----------
+function renderBudget(d) {
+  const card = document.getElementById("card-budget"), host = document.getElementById("chart-budget");
+  host.replaceChildren();
+  const yearShare = 4 / 12; // four months into the fiscal year
+  const W = width(host), narrow = W < 560, labelW = narrow ? 0 : 210, rowH = narrow ? 64 : 44;
+  const statusW = narrow ? 0 : 140;
+  const H = d.budget.length * rowH + 24;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Budget and actual spending by line item" }, host);
+  const top = Math.max(...d.budget.map((b) => Math.max(b[1], b[2])));
+  const step = niceStep(top / 4), max = Math.ceil(top / step) * step;
+  const x0 = labelW, x1 = W - statusW - 16, sx = (v) => x0 + (v / max) * (x1 - x0);
+  for (let k = 0; k <= max / step; k++) {
+    const v = step * k, gx = sx(v);
+    el("line", { x1: gx, x2: gx, y1: 0, y2: H - 22, stroke: css("--grid") }, svg);
+    text(svg, gx, H - 6, v >= 1000 ? "$" + (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : "$" + v, { "text-anchor": k === 0 ? "start" : "middle" });
+  }
+  const tableRows = [];
+  d.budget.forEach(([name, budget, actual], i) => {
+    const yy = i * rowH + (narrow ? 22 : 8);
+    if (narrow) text(svg, 0, yy - 6, name, { class: "label" });
+    else text(svg, labelW - 12, yy + 17, name, { "text-anchor": "end", class: "label" });
+    const used = actual / budget;
+    const kind = used > 1 ? "bad" : used > yearShare + 0.25 ? "warn" : "good";
+    const words = kind === "bad" ? "Over budget" : kind === "warn" ? "Spending fast" : "On track";
+    el("path", { d: barPath(x0, sx(budget), yy + 4, 20), fill: css("--q2") }, svg);
+    const a = el("path", { d: barPath(x0, sx(Math.min(actual, max)), yy + 9, 10), fill: kind === "bad" ? css("--bad-mark") : css("--q6") }, svg);
+    grow(a);
+    el("line", { x1: sx(budget * yearShare), x2: sx(budget * yearShare), y1: yy, y2: yy + 28, stroke: css("--navy"), "stroke-width": 2 }, svg);
+    const hit = el("rect", { x: x0, y: yy, width: Math.max(sx(budget), sx(actual)) - x0, height: 28, fill: "transparent" }, svg);
+    hoverable(hit, host, name, [
+      { value: money(actual), name: "spent so far", color: css("--q6") },
+      { value: money(budget), name: "budget", color: css("--q2"), rect: true },
+      { value: pct(used), name: "of budget used", color: null },
+      { value: words, name: "", color: null },
+    ]);
+    if (!narrow) {
+      const fo = el("foreignObject", { x: W - statusW, y: yy + 2, width: statusW, height: 26 }, svg);
+      const div = document.createElement("div"); div.appendChild(statusLabel(kind, words)); fo.appendChild(div);
+    } else {
+      text(svg, W, yy - 6, pct(used) + " used, " + words.toLowerCase(), { "text-anchor": "end" });
+    }
+    tableRows.push([name, money(budget), money(actual), pct(used), words]);
+  });
+  tableFor(card, "Budget and actual spending", ["Line item", "Budget", "Spent so far", "Used", "Status"], tableRows);
+}
+
+// ---------- Goals (meters) ----------
+function renderGoals(d) {
+  const box = document.getElementById("goals");
+  box.replaceChildren();
+  const yearShare = 4 / 12;
+  const goals = [
+    { name: "Volunteer hours", now: d.volunteerHours, goal: d.volunteerGoal, f: fmt, unit: "hours" },
+    { name: "Sponsor cash received", now: d.cash, goal: d.sponsorGoal, f: money, unit: "", commit: d.commit },
+  ];
+  for (const g of goals) {
+    const wrap = document.createElement("div"); wrap.className = "meter";
+    const top = document.createElement("div"); top.className = "meter-top";
+    const l = document.createElement("span"); const b = document.createElement("b"); b.textContent = g.name; l.appendChild(b);
+    const r = document.createElement("span"); r.textContent = `${g.f(g.now)} of ${g.f(g.goal)}${g.unit ? " " + g.unit : ""}`;
+    top.append(l, r); wrap.appendChild(top);
+    const track = document.createElement("div"); track.className = "meter-track";
+    track.setAttribute("role", "meter"); track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", String(g.goal));
+    track.setAttribute("aria-valuenow", String(g.now)); track.setAttribute("aria-label", g.name);
+    if (g.commit) { const c = document.createElement("div"); c.className = "meter-commit"; c.style.width = Math.min(100, (g.commit / g.goal) * 100) + "%"; track.appendChild(c); }
+    const fill = document.createElement("div"); fill.className = "meter-fill"; fill.style.width = Math.min(100, (g.now / g.goal) * 100) + "%";
+    track.appendChild(fill);
+    const pace = document.createElement("div"); pace.className = "pace"; pace.style.left = yearShare * 100 + "%"; track.appendChild(pace);
+    if (canAnimate()) fill.animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 470, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    wrap.appendChild(track);
+    const foot = document.createElement("div"); foot.className = "meter-top"; foot.style.marginTop = "8px";
+    const share = g.now / g.goal;
+    foot.appendChild(statusLabel(share >= yearShare ? "good" : "warn", share >= yearShare ? "Ahead of pace" : "Behind pace"));
+    if (g.commit) { const c = document.createElement("span"); c.style.color = "var(--muted)"; c.textContent = `${money(g.commit)} committed`; foot.appendChild(c); }
+    wrap.appendChild(foot);
+    box.appendChild(wrap);
+  }
+  const note = document.createElement("p"); note.className = "sub"; note.style.margin = "0";
+  note.textContent = "The navy tick marks where an even pace would be four months into the year.";
+  box.appendChild(note);
+}
+
+// ---------- Rehearsal heat map (sequential) ----------
+function renderRehearsal() {
+  const card = document.getElementById("card-rehearsal"), host = document.getElementById("chart-rehearsal");
+  host.replaceChildren();
+  const grid = rehearsals(state.org);
+  const W = width(host), labelW = 58, top = 22, cols = 7;
+  const cell = Math.min(46, Math.floor((W - labelW - 8) / cols) - 3), gap = 3;
+  const H = top + WEEKS.length * (cell + gap) + 46;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Rehearsal attendance rate by day for each week" }, host);
+  const steps = ["--q1", "--q2", "--q3", "--q4", "--q5", "--q6"].map(css);
+  const bands = [0.6, 0.68, 0.76, 0.84, 0.92];
+  const color = (v) => steps[bands.filter((b) => v >= b).length];
+  DAYS.forEach((dname, di) => text(svg, labelW + di * (cell + gap) + cell / 2, 14, dname, { "text-anchor": "middle" }));
+  grid.forEach((row, wi) => {
+    const yy = top + wi * (cell + gap);
+    text(svg, labelW - 8, yy + cell / 2 + 4, WEEKS[wi], { "text-anchor": "end" });
+    row.forEach((v, di) => {
+      const xx = labelW + di * (cell + gap);
+      if (v === null) {
+        el("rect", { x: xx + 0.5, y: yy + 0.5, width: cell - 1, height: cell - 1, rx: 4, fill: "none", stroke: css("--grid") }, svg);
+        return;
+      }
+      const r = el("rect", { x: xx, y: yy, width: cell, height: cell, rx: 4, fill: color(v) }, svg);
+      r.classList.add("mark");
+      r.addEventListener("pointermove", (e) => { host.classList.add("dim"); r.classList.add("hot"); showTip(e, `${DAYS[di]}, week of ${WEEKS[wi]}`, [{ value: pct(v), name: "present", color: color(v), rect: true }]); });
+      r.addEventListener("pointerleave", () => { host.classList.remove("dim"); r.classList.remove("hot"); hideTip(); });
+    });
+  });
+  // Legend for the scale.
+  const ly = top + WEEKS.length * (cell + gap) + 16;
+  text(svg, labelW, ly + 12, "Fewer present", { "text-anchor": "start" });
+  const lx = labelW + 96;
+  steps.forEach((c, i) => el("rect", { x: lx + i * 28, y: ly, width: 26, height: 16, rx: 3, fill: c }, svg));
+  text(svg, lx + steps.length * 28 + 6, ly + 12, "More present", { "text-anchor": "start" });
+  const rows = [];
+  grid.forEach((row, wi) => row.forEach((v, di) => { if (v !== null) rows.push([`${DAYS[di]}, week of ${WEEKS[wi]}`, pct(v)]); }));
+  tableFor(card, "Rehearsal attendance rate", ["Rehearsal", "Present"], rows);
+}
+
+// ---------- Year over year (diverging bars) ----------
+function renderYoy(d) {
+  const card = document.getElementById("card-yoy"), host = document.getElementById("chart-yoy");
+  host.replaceChildren();
+  const W = width(host), rowH = 52, H = d.yoy.length * rowH + 10;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Change in attendance from last year by program" }, host);
+  const lim = Math.max(0.3, ...d.yoy.map((r) => Math.abs(r[1] ?? 0)));
+  const mid = W / 2, half = W / 2 - 44, sx = (v) => mid + (v / lim) * half;
+  el("line", { x1: mid, x2: mid, y1: 0, y2: H - 6, stroke: css("--div-mid"), "stroke-width": 2 }, svg);
+  d.yoy.forEach(([name, v], i) => {
+    const yy = i * rowH;
+    text(svg, 0, yy + 14, name, { class: "label" });
+    if (v === null) {
+      text(svg, mid + 8, yy + 38, "New this year", { class: "ink" });
+      return;
+    }
+    const pos = v >= 0;
+    const p = pos
+      ? el("path", { d: barPath(mid, sx(v), yy + 24, 18), fill: css("--div-pos") }, svg)
+      : el("path", { d: barPath(mid, mid + (mid - sx(v)), yy + 24, 18), fill: css("--div-neg"), transform: `translate(${2 * mid},0) scale(-1,1)` }, svg);
+    if (pos) grow(p);
+    hoverable(p, host, name, [{ value: (pos ? "+" : "") + pct(v), name: "compared with last year", color: pos ? css("--div-pos") : css("--div-neg"), rect: true }]);
+    text(svg, pos ? sx(v) + 6 : sx(v) - 6, yy + 38, (pos ? "+" : "") + pct(v), { class: "ink", "text-anchor": pos ? "start" : "end" });
+  });
+  tableFor(card, "Change in attendance from last year", ["Program", "Change"],
+    d.yoy.map(([n, v]) => [n, v === null ? "New" : (v >= 0 ? "+" : "") + pct(v)]));
+}
+
+// ---------- Palette card ----------
+function renderPalette() {
+  const names = ["Teal", "Gold", "Blue", "Orange", "Purple", "Pink"];
+  const ul = document.getElementById("swatches");
+  SERIES.forEach((v, i) => {
+    const li = document.createElement("li"); li.className = "swatch";
+    const s = document.createElement("span"); s.style.background = css(v); li.appendChild(s);
+    const p = document.createElement("p");
+    const b = document.createElement("b"); b.textContent = `${i + 1}. ${names[i]} `; p.appendChild(b);
+    const c = document.createElement("code"); c.textContent = css(v).toUpperCase(); p.appendChild(c);
+    li.appendChild(p); ul.appendChild(li);
+  });
+  const seq = document.getElementById("ramp-seq");
+  ["--q1", "--q2", "--q3", "--q4", "--q5", "--q6"].forEach((v) => { const s = document.createElement("span"); s.style.background = css(v); seq.appendChild(s); });
+  const div = document.getElementById("ramp-div");
+  ["#e0457f", "#ec8fb2", "#f5c9da", "#e6ebf1", "#b5e2df", "#5cb8b5", "#008f94"].forEach((c) => { const s = document.createElement("span"); s.style.background = c; div.appendChild(s); });
+  const st = document.getElementById("status-demo");
+  st.append(statusLabel("good", "On track"), statusLabel("warn", "Spending fast"), statusLabel("bad", "Over budget"));
+}
+
+// ---------- Wiring ----------
+function renderAll() {
+  const d = current();
+  renderTiles(d); renderPace(d); renderCity(d); renderCoverage(d); renderBudget(d); renderGoals(d); renderRehearsal(); renderYoy(d);
+}
+document.getElementById("org-chips").addEventListener("click", (e) => {
+  const btn = e.target.closest(".chip"); if (!btn) return;
+  document.querySelectorAll("#org-chips .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === btn)));
+  state.org = btn.dataset.org;
+  // Refetch keeps the frame: dim briefly, then redraw in place.
+  const board = document.getElementById("board");
+  board.classList.add("loading");
+  setTimeout(() => { renderAll(); board.classList.remove("loading"); }, reduceMotion ? 0 : 180);
+});
+document.getElementById("period").addEventListener("change", (e) => { state.period = e.target.value; renderAll(); });
+renderPalette();
+renderAll();
+let resizeTimer;
+new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderAll, 120); }).observe(document.querySelector("main"));
+window.addEventListener("scroll", hideTip, { passive: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+import type { CSSProperties } from "react";
+
+export const brandFonts = ["HelveticaNeue", "AvenirNext", "SourceSans3", "NunitoSans", "Geist"] as const;
+
+export const brandFontLabels: Record<(typeof brandFonts)[number], string> = {
+  HelveticaNeue: "Helvetica Neue",
+  AvenirNext: "Avenir Next",
+  SourceSans3: "Source Sans 3",
+  NunitoSans: "Nunito Sans",
+  Geist: "Geist",
+};
+
+const fontVars: Record<string, string> = {
+  HelveticaNeue: 'var(--font-arimo), "Helvetica Neue", Helvetica, Arial, sans-serif',
+  AvenirNext: '"Avenir Next", Avenir, var(--font-nunito), sans-serif',
+  SourceSans3: "var(--font-source-sans)",
+  NunitoSans: "var(--font-nunito)",
+  Geist: "var(--font-geist)",
+};
+
+export type BrandTheme = {
+  id: string;
+  name: string;
+  tenantId: string | null;
+  primary: string;
+  primaryForeground: string;
+  highlight: string;
+  accent: string;
+  success: string;
+  surface: string;
+  surfaceForeground: string;
+  foreground: string;
+  chartColor: string;
+  headingFont: string;
+  bodyFont: string;
+  categoricalPalette: string[];
+  sequentialPalette: string[];
+  divergingPalette: string[];
+};
+
+export const defaultThemeId = "44444444-4444-4444-8444-444444444441";
+
+export const defaultTheme: BrandTheme = {
+  id: defaultThemeId,
+  name: "VolunTime",
+  tenantId: null,
+  primary: "#001836",
+  primaryForeground: "#FFFFFF",
+  highlight: "#D4AC59",
+  accent: "#2A6F97",
+  success: "#4EBFAE",
+  surface: "#FFFFFF",
+  surfaceForeground: "#001836",
+  foreground: "#001836",
+  chartColor: "#001836",
+  headingFont: "HelveticaNeue",
+  bodyFont: "NunitoSans",
+  categoricalPalette: ["#001836", "#D4AC59", "#2A6F97", "#4EBFAE", "#C17B4A", "#6B7C93"],
+  sequentialPalette: ["#F4F0E6", "#E8D7A8", "#D4AC59", "#8A6E2F", "#3D3014"],
+  divergingPalette: ["#8B3A2A", "#C17B4A", "#E8C9A8", "#F7F4EE", "#A8C4D4", "#2A6F97", "#001836"],
+};
+
+const hexColor = /^#[0-9A-Fa-f]{6}$/;
+export const chartColorCount = 10;
+
+export function brandCss(theme: BrandTheme | null) {
+  const declarations = Object.entries(brandStyle(theme))
+    .map(([key, value]) => `${key}:${value};`)
+    .join("");
+  return declarations ? `:root:not(.dark){${declarations}}` : "";
+}
+
+export function brandStyle(theme: BrandTheme | null): CSSProperties {
+  if (!theme) return {};
+  const colors = [
+    theme.primary,
+    theme.primaryForeground,
+    theme.highlight,
+    theme.accent,
+    theme.success,
+    theme.surface,
+    theme.surfaceForeground,
+    theme.foreground,
+    theme.chartColor,
+  ];
+  if (!colors.every((color) => hexColor.test(color))) return {};
+
+  const chartVars = Object.fromEntries(
+    Array.from({ length: chartColorCount }, (_, index) => [`--chart-${index + 1}`, theme.chartColor]),
+  );
+
+  return {
+    "--primary": theme.primary,
+    "--primary-foreground": theme.primaryForeground,
+    "--ring": theme.primary,
+    "--sidebar": theme.primary,
+    "--sidebar-foreground": theme.primaryForeground,
+    "--sidebar-primary": theme.highlight,
+    "--sidebar-primary-foreground": theme.primary,
+    "--sidebar-accent": `color-mix(in oklch, ${theme.primaryForeground} 12%, transparent)`,
+    "--sidebar-accent-foreground": theme.primaryForeground,
+    "--sidebar-border": `color-mix(in oklch, ${theme.primaryForeground} 14%, transparent)`,
+    "--sidebar-ring": theme.primaryForeground,
+    "--accent": "#edf1f6",
+    "--accent-foreground": theme.foreground,
+    "--brand-accent": "#0e6e73",
+    "--highlight": theme.highlight,
+    "--edge": theme.highlight,
+    "--gold": theme.highlight,
+    "--success": theme.success,
+    "--background": "#f4f6f9",
+    "--card": theme.surface,
+    "--popover": theme.surface,
+    "--foreground": theme.foreground,
+    "--card-foreground": theme.surfaceForeground,
+    "--popover-foreground": theme.surfaceForeground,
+    "--muted": "#edf1f6",
+    "--muted-foreground": "#4a5a70",
+    "--secondary": "#f4f6f9",
+    "--secondary-foreground": theme.foreground,
+    "--border": "#d6dde7",
+    "--input": "#d6dde7",
+    "--font-sans": fontVars[theme.bodyFont] ?? "var(--font-geist)",
+    "--font-heading": fontVars[theme.headingFont] ?? "var(--font-geist)",
+    "--caswj-navy": theme.primary,
+    "--caswj-gold": theme.highlight,
+    "--caswj-paper": theme.surface,
+    "--caswj-fill-brand": theme.primary,
+    "--caswj-on-brand": theme.primaryForeground,
+    "--caswj-fill-strong": theme.primary,
+    "--caswj-on-strong": theme.primaryForeground,
+    "--caswj-on-accent": theme.primary,
+    "--caswj-fill-action": theme.primary,
+    "--caswj-fill-action-hover": theme.primary,
+    "--caswj-on-action": theme.primaryForeground,
+    ...chartVars,
+  } as CSSProperties;
+}
+
+export function chartColor(index: number) {
+  return `var(--chart-${Math.min(Math.max(index, 0), chartColorCount - 1) + 1})`;
+}
+
+export const brandKinds = ["mark", "wordmark", "wordmarkOnLight"] as const;
+export type BrandKind = (typeof brandKinds)[number];
+
+const brandFields = {
+  mark: "markUrl",
+  wordmark: "wordmarkUrl",
+  wordmarkOnLight: "wordmarkOnLightUrl",
+} as const;
+
+export function isBrandKind(value: string): value is BrandKind {
+  return value === "mark" || value === "wordmark" || value === "wordmarkOnLight";
+}
+
+export function brandField(kind: BrandKind) {
+  return brandFields[kind];
+}
+
+export function isVercelBlobUrl(url: string) {
+  try {
+    const { hostname } = new URL(url);
+    return hostname === "blob.vercel-storage.com" || hostname.endsWith(".blob.vercel-storage.com");
+  } catch {
+    return url.startsWith("orgs/");
+  }
+}
+
+function blobPathname(storedUrl: string) {
+  if (!isVercelBlobUrl(storedUrl)) return null;
+  try {
+    return new URL(storedUrl).pathname.replace(/^\/+/, "");
+  } catch {
+    return storedUrl;
+  }
+}
+
+export function isOwnedBrandBlob(tenantId: string, storedUrl: string) {
+  return blobPathname(storedUrl)?.startsWith(`orgs/${tenantId}/`) ?? false;
+}
+
+export function isOwnedAvatarBlob(userId: string, storedUrl: string) {
+  return blobPathname(storedUrl)?.startsWith(`avatars/${userId}/`) ?? false;
+}
+
+export function brandAssetSrc(kind: BrandKind, storedUrl: string | null) {
+  if (!storedUrl) return null;
+  if (storedUrl.startsWith("/") || (/^https?:\/\//i.test(storedUrl) && !isVercelBlobUrl(storedUrl))) return storedUrl;
+  return `/brand/${kind}?v=${encodeURIComponent(storedUrl)}`;
+}
+
+export function publicLogoSrc(storedUrl: string | null) {
+  if (!storedUrl) return null;
+  if (storedUrl.startsWith("https://") || storedUrl.startsWith("http://") || storedUrl.startsWith("/")) return storedUrl;
+  return null;
+}
+
+export function wordmarkSrc(
+  tenant: { wordmarkUrl: string | null; wordmarkOnLightUrl: string | null } | null,
+  surface: "dark" | "light",
+) {
+  if (!tenant) return null;
+  const preferred = surface === "dark" ? tenant.wordmarkUrl : tenant.wordmarkOnLightUrl;
+  const fallback = surface === "dark" ? tenant.wordmarkOnLightUrl : tenant.wordmarkUrl;
+  const preferredKind = surface === "dark" ? "wordmark" : "wordmarkOnLight";
+  const fallbackKind = surface === "dark" ? "wordmarkOnLight" : "wordmark";
+  return brandAssetSrc(preferredKind, preferred) ?? brandAssetSrc(fallbackKind, fallback);
+}
+
+export function paletteJson(colors: string[]) {
+  return JSON.stringify(colors);
+}

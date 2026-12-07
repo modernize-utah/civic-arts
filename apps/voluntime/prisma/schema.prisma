@@ -1,0 +1,742 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes", "postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [citext]
+}
+
+model User {
+  id                         String                   @id(map: "PK_User") @default(uuid()) @db.Uuid
+  /// Stored lowercase. The initial migration rejects any other casing.
+  username                   String                   @unique(map: "IX_User_username")
+  /// Stored lowercase. The initial migration rejects any other casing.
+  email                      String                   @unique(map: "IX_User_email")
+  /// Portal person id / ID-token sub when synced from an external authority.
+  externalId                 String?                  @unique(map: "IX_User_externalId")
+  passwordHash               String
+  createdAt                  DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt                  DateTime                 @updatedAt @db.Timestamptz(6)
+  /// User-level flag. Not a membership role.
+  isSuperAdmin               Boolean                  @default(false)
+  /// When true, the user must set a new password before using the app.
+  mustChangePassword         Boolean                  @default(false)
+  collectiveTimeEntries      CollectiveTimeEntry[]    @relation("CollectiveTimeEntryRecordedBy")
+  organizationMemberships      OrganizationMembership[]
+  feedback                   Feedback[]
+  feedbackActionsTaken       FeedbackAction[]         @relation("FeedbackActionTakenBy")
+  Guest                      Guest?
+  invitationsSent            Invitation[]             @relation("InvitationInvitedBy")
+  connectionsCreated         MemberConnection[]       @relation("MemberConnectionCreatedBy")
+  connectionsAsUserA         MemberConnection[]       @relation("MemberConnectionUserA")
+  connectionsAsUserB         MemberConnection[]       @relation("MemberConnectionUserB")
+  tenantApiKeysCreated TenantApiKey[]
+  tenantMemberships    TenantMembership[]
+  passwordResetCodes         PasswordResetCode[]
+  platformApiKeysCreated     PlatformApiKey[]
+  ownedProjects              Project[]                @relation("ProjectOwner")
+  editableProjects           ProjectEditor[]
+  refreshTokens              RefreshToken[]
+  profile                    UserProfile?
+  timeEntriesEntered         UserTimeEntry[]          @relation("UserTimeEntryEnteredBy")
+  timeEntries                UserTimeEntry[]          @relation("UserTimeEntryHoursFor")
+  VolunteerNeed              VolunteerNeed[]
+  VolunteerSignup            VolunteerSignup[]
+  accessRequests             AccessRequest[]          @relation("AccessRequestUser")
+  accessReviews              AccessRequest[]          @relation("AccessRequestReviewedBy")
+}
+
+model UserProfile {
+  id           String  @id(map: "PK_UserProfile") @default(uuid()) @db.Uuid
+  userId       String  @unique(map: "IX_UserProfile_userId") @db.Uuid
+  firstName    String
+  lastName     String
+  displayName  String?
+  timezone     String  @default("UTC")
+  phone        String?
+  notes        String?
+  zipCode      String?
+  memberNumber String?
+  avatarUrl    String?
+  /// User description in Markdown.
+  description  String?
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_UserProfile_User_userId")
+}
+
+/// System roles have a null tenantId. Custom roles belong to one tenant.
+/// The initial migration seeds MEMBER, VOLUNTEER, and ADMIN.
+model Role {
+  id                      String                   @id(map: "PK_Role") @default(uuid()) @db.Uuid
+  code                    String
+  name                    String
+  tenantId          String?                  @db.Uuid
+  isSystem                Boolean                  @default(false)
+  /// organization, assigned_groups, or self.
+  scope                   String                   @default("organization")
+  /// External system of record id when roles are synced.
+  externalId              String?
+  organizationMemberships   OrganizationMembership[]
+  invitations             Invitation[]
+  tenant                  Tenant?            @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Role_Tenant_tenantId")
+  tenantMemberships TenantMembership[]
+  permissions             RolePermission[]
+  accessRequests          AccessRequest[]
+
+  @@unique([code], map: "Role_system_code_key", where: raw("(\"tenantId\" IS NULL)"))
+  @@unique([tenantId, code], map: "Role_org_code_key", where: raw("(\"tenantId\" IS NOT NULL)"))
+  @@unique([tenantId, externalId], map: "Role_org_externalId_key", where: raw("(\"tenantId\" IS NOT NULL AND \"externalId\" IS NOT NULL)"))
+  @@index([tenantId], map: "IX_Role_tenantId")
+}
+
+model RolePermission {
+  id         String  @id(map: "PK_RolePermission") @default(uuid()) @db.Uuid
+  roleId     String  @db.Uuid
+  permission String
+  allowed    Boolean @default(true)
+  role       Role    @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_RolePermission_Role_roleId")
+
+  @@unique([roleId, permission], map: "IX_RolePermission_roleId_permission")
+  @@index([roleId], map: "IX_RolePermission_roleId")
+}
+
+model Tenant {
+  id                    String                   @id(map: "PK_Tenant") @default(uuid()) @db.Uuid
+  name                  String
+  /// Volunteer, Professional, or Paid.
+  defaultRateType       String                   @default("Volunteer")
+  /// Org settings. Known fields are defined by TenantPreferences.
+  preferences           Json                     @default("{\"allowTimeEntryEditing\": false}")
+  accentImageUrl        String?
+  markUrl               String?
+  wordmarkUrl           String?
+  themeId               String                   @default(dbgenerated("'44444444-4444-4444-8444-444444444441'::uuid")) @db.Uuid
+  wordmarkOnLightUrl    String?
+  /// Tenant about information in Markdown.
+  description           String?
+  websiteUrl            String?
+  publicSlug            String?                  @unique(map: "IX_Tenant_publicSlug", where: raw("(\"publicSlug\" IS NOT NULL)"))
+  slug                  String?                  @unique(map: "IX_Tenant_slug", where: raw("(slug IS NOT NULL)")) @db.Citext
+  /// Portal society external id when this tenant is synced from the portal.
+  externalId                String?
+  /// Portal OAuth client id (c + 20 hex).
+  portalClientId            String?
+  /// AES-GCM ciphertext for portal client secret.
+  portalClientSecretEnc     String?
+  /// AES-GCM ciphertext for portal API token (caswj_at_…).
+  portalApiTokenEnc         String?
+  /// AES-GCM ciphertext for portal webhook signing secret (caswj_wh_…).
+  portalWebhookSecretEnc    String?
+  portalLastPulledAt        DateTime?                @db.Timestamptz(6)
+  collectiveTimeEntries CollectiveTimeEntry[]
+  organizations           Organization[]
+  emailTemplates        EmailTemplate[]
+  feedback              Feedback[]
+  hourlyRates           HourlyRate[]
+  invitations           Invitation[]
+  connections           MemberConnection[]
+  theme                 Theme                    @relation("TenantTheme", fields: [themeId], references: [id], onUpdate: NoAction, map: "FK_Tenant_Theme_themeId")
+  apiKeys               TenantApiKey[]
+  memberships           TenantMembership[]
+  projects              Project[]
+  reports               Report[]
+  reportTemplates       ReportTemplate[]
+  roles                 Role[]
+  tags                  Tag[]
+  taskCategories        TaskCategory[]
+  themes                Theme[]                  @relation("TenantThemes")
+  timeEntries           UserTimeEntry[]
+  VolunteerNeed         VolunteerNeed[]
+  accessRequests        AccessRequest[]
+
+  @@unique([externalId], map: "IX_Tenant_externalId", where: raw("(\"externalId\" IS NOT NULL)"))
+  @@index([themeId], map: "IX_Tenant_themeId")
+}
+
+model TenantMembership {
+  id                      String       @id(map: "PK_TenantMembership") @default(uuid()) @db.Uuid
+  userId                  String       @db.Uuid
+  tenantId          String       @db.Uuid
+  roleId                  String       @db.Uuid
+  joinedAt                DateTime     @default(now()) @db.Timestamptz(6)
+  isActive                Boolean      @default(true)
+  professionalBillingRate Decimal?     @db.Decimal(10, 2)
+  /// Volunteer, Professional, or Paid. Paid and Professional require professionalBillingRate.
+  rateType                String       @default("Volunteer")
+  primaryOrganizationId     String?      @db.Uuid
+  /// Description of the user for this organization in Markdown.
+  memberDescription      String?
+  /// Title of the user for this organization.
+  title            String?
+  /// The organization's private notes about this person. Only people with manage_members see them.
+  notes                   String?
+  primaryOrganization       Organization?  @relation("PrimaryOrganization", fields: [primaryOrganizationId], references: [id], onUpdate: NoAction, map: "FK_TenantMembership_Organization_primaryOrganizationId")
+  tenant                  Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TenantMembership_Tenant_tenantId")
+  role                    Role         @relation(fields: [roleId], references: [id], onUpdate: NoAction, map: "FK_TenantMembership_Role_roleId")
+  user                    User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TenantMembership_User_userId")
+
+  @@unique([userId, tenantId], map: "IX_TenantMembership_userId_tenantId")
+  @@index([tenantId], map: "IX_TenantMembership_tenantId")
+  @@index([primaryOrganizationId], map: "IX_TenantMembership_primaryOrganizationId")
+  @@index([roleId], map: "IX_TenantMembership_roleId")
+}
+
+model Organization {
+  id                    String                   @id(map: "PK_Organization") @default(uuid()) @db.Uuid
+  tenantId        String                   @db.Uuid
+  name                  String                   @db.Citext
+  /// External system of record id when organizations are synced.
+  externalId            String?
+  collectiveTimeEntries CollectiveTimeEntry[]
+  tenant                Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Organization_Tenant_tenantId")
+  memberships           OrganizationMembership[]
+  invitations           Invitation[]
+  primaryMemberships    TenantMembership[] @relation("PrimaryOrganization")
+  projects              Project[]
+  timeEntries           UserTimeEntry[]
+  VolunteerNeed         VolunteerNeed[]
+
+  @@unique([tenantId, name], map: "IX_Organization_tenantId_name")
+  @@unique([tenantId, externalId], map: "Organization_org_externalId_key", where: raw("(\"externalId\" IS NOT NULL)"))
+}
+
+model OrganizationMembership {
+  id           String     @id(map: "PK_OrganizationMembership") @default(uuid()) @db.Uuid
+  userId       String     @db.Uuid
+  organizationId String     @db.Uuid
+  roleId       String     @db.Uuid
+  joinedAt     DateTime   @default(now()) @db.Timestamptz(6)
+  /// Position title from portal (e.g. Chair) when held.
+  title        String?
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_OrganizationMembership_Organization_organizationId")
+  role         Role       @relation(fields: [roleId], references: [id], onUpdate: NoAction, map: "FK_OrganizationMembership_Role_roleId")
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_OrganizationMembership_User_userId")
+
+  @@unique([userId, organizationId], map: "IX_OrganizationMembership_userId_organizationId")
+  @@index([organizationId], map: "IX_OrganizationMembership_organizationId")
+  @@index([roleId], map: "IX_OrganizationMembership_roleId")
+}
+
+model Tag {
+  id                      String                   @id(map: "PK_Tag") @default(uuid()) @db.Uuid
+  tenantId          String                   @db.Uuid
+  name                    String                   @db.Citext
+  isArchived              Boolean                  @default(false)
+  collectiveTimeEntryTags CollectiveTimeEntryTag[]
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Tag_Tenant_tenantId")
+  userTimeEntryTags       UserTimeEntryTag[]
+
+  @@unique([tenantId, name], map: "IX_Tag_tenantId_name")
+}
+
+model TaskCategory {
+  id                    String                @id(map: "PK_TaskCategory") @default(uuid()) @db.Uuid
+  tenantId        String                @db.Uuid
+  name                  String                @db.Citext
+  collectiveTimeEntries CollectiveTimeEntry[]
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TaskCategory_Tenant_tenantId")
+  userTimeEntries       UserTimeEntry[]
+  VolunteerNeed         VolunteerNeed[]
+
+  @@unique([tenantId, name], map: "IX_TaskCategory_tenantId_name")
+}
+
+model Project {
+  id                    String                @id(map: "PK_Project") @default(uuid()) @db.Uuid
+  tenantId        String                @db.Uuid
+  organizationId          String?               @db.Uuid
+  ownerUserId           String                @db.Uuid
+  title                 String                @db.Citext
+  description           String?
+  /// Public, Private, Tenant, or Organization.
+  accessType            String
+  startDate             DateTime?             @db.Date
+  endDate               DateTime?             @db.Date
+  isActive              Boolean               @default(true)
+  /// Project or Event.
+  projectType           String                @default("Project")
+  collectiveTimeEntries CollectiveTimeEntry[]
+  organization          Organization?           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Project_Organization_organizationId")
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Project_Tenant_tenantId")
+  owner                 User                  @relation("ProjectOwner", fields: [ownerUserId], references: [id], onUpdate: NoAction, map: "FK_Project_User_ownerUserId")
+  editors               ProjectEditor[]
+  userTimeEntries       UserTimeEntry[]
+  VolunteerNeed         VolunteerNeed[]
+
+  @@unique([tenantId, title], map: "IX_Project_tenantId_title")
+  @@index([organizationId], map: "IX_Project_organizationId")
+  @@index([ownerUserId], map: "IX_Project_ownerUserId")
+}
+
+model UserTimeEntry {
+  id              String             @id(map: "PK_UserTimeEntry") @default(uuid()) @db.Uuid
+  userId          String             @db.Uuid
+  tenantId  String             @db.Uuid
+  organizationId    String?            @db.Uuid
+  mode            TimeEntryMode
+  startedAt       DateTime?          @db.Timestamptz(6)
+  endedAt         DateTime?          @db.Timestamptz(6)
+  durationMinutes Int?
+  occurredOn      DateTime           @db.Date
+  description     String?
+  createdAt       DateTime           @default(now()) @db.Timestamptz(6)
+  enteredByUserId String             @default(dbgenerated("'00000000-0000-0000-0000-000000000000'::uuid")) @db.Uuid
+  hourlyRate      Decimal            @default(0.0) @db.Decimal(10, 2)
+  inKindValue     Decimal?           @db.Decimal(12, 2)
+  projectId       String?            @db.Uuid
+  taskCategoryId  String?            @db.Uuid
+  /// Unique when set. Idempotent import key.
+  sourceRef       String?            @unique(map: "IX_UserTimeEntry_sourceRef")
+  hourlyRateId    String?            @db.Uuid
+  organization  Organization?        @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "FK_UserTimeEntry_Organization_organizationId")
+  rate            HourlyRate?        @relation(fields: [hourlyRateId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "FK_UserTimeEntry_HourlyRate_hourlyRateId")
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onUpdate: NoAction, map: "FK_UserTimeEntry_Tenant_tenantId")
+  project         Project?           @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "FK_UserTimeEntry_Project_projectId")
+  taskCategory    TaskCategory?      @relation(fields: [taskCategoryId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "FK_UserTimeEntry_TaskCategory_taskCategoryId")
+  enteredBy       User               @relation("UserTimeEntryEnteredBy", fields: [enteredByUserId], references: [id], onUpdate: NoAction, map: "FK_UserTimeEntry_User_enteredByUserId")
+  user            User               @relation("UserTimeEntryHoursFor", fields: [userId], references: [id], onUpdate: NoAction, map: "FK_UserTimeEntry_User_userId")
+  tags            UserTimeEntryTag[]
+
+  @@index([organizationId], map: "IX_UserTimeEntry_organizationId")
+  @@index([enteredByUserId], map: "IX_UserTimeEntry_enteredByUserId")
+  @@index([tenantId, occurredOn], map: "IX_UserTimeEntry_tenantId_occurredOn")
+  @@index([projectId], map: "IX_UserTimeEntry_projectId")
+  @@index([taskCategoryId], map: "IX_UserTimeEntry_taskCategoryId")
+  @@index([userId, occurredOn], map: "IX_UserTimeEntry_userId_occurredOn")
+  @@index([hourlyRateId], map: "IX_UserTimeEntry_hourlyRateId")
+}
+
+model CollectiveTimeEntry {
+  id               String                   @id(map: "PK_CollectiveTimeEntry") @default(uuid()) @db.Uuid
+  recordedByUserId String                   @db.Uuid
+  tenantId   String                   @db.Uuid
+  organizationId     String?                  @db.Uuid
+  startedAt        DateTime                 @db.Timestamptz(6)
+  endedAt          DateTime                 @db.Timestamptz(6)
+  participantCount Int
+  description      String?
+  createdAt        DateTime                 @default(now()) @db.Timestamptz(6)
+  hourlyRate       Decimal                  @default(0.0) @db.Decimal(10, 2)
+  inKindValue      Decimal                  @default(0.0) @db.Decimal(12, 2)
+  projectId        String                   @default(dbgenerated("'00000000-0000-0000-0000-000000000000'::uuid")) @db.Uuid
+  taskCategoryId   String                   @default(dbgenerated("'00000000-0000-0000-0000-000000000000'::uuid")) @db.Uuid
+  hourlyRateId     String?                  @db.Uuid
+  organization   Organization?              @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "FK_CollectiveTimeEntry_Organization_organizationId")
+  rate             HourlyRate?              @relation(fields: [hourlyRateId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "FK_CollectiveTimeEntry_HourlyRate_hourlyRateId")
+  tenant           Tenant             @relation(fields: [tenantId], references: [id], onUpdate: NoAction, map: "FK_CollectiveTimeEntry_Tenant_tenantId")
+  project          Project                  @relation(fields: [projectId], references: [id], onUpdate: NoAction, map: "FK_CollectiveTimeEntry_Project_projectId")
+  taskCategory     TaskCategory             @relation(fields: [taskCategoryId], references: [id], onUpdate: NoAction, map: "FK_CollectiveTimeEntry_TaskCategory_taskCategoryId")
+  recordedBy       User                     @relation("CollectiveTimeEntryRecordedBy", fields: [recordedByUserId], references: [id], onUpdate: NoAction, map: "FK_CollectiveTimeEntry_User_recordedByUserId")
+  tags             CollectiveTimeEntryTag[]
+
+  @@index([organizationId], map: "IX_CollectiveTimeEntry_organizationId")
+  @@index([tenantId, startedAt], map: "IX_CollectiveTimeEntry_tenantId_startedAt")
+  @@index([projectId], map: "IX_CollectiveTimeEntry_projectId")
+  @@index([recordedByUserId], map: "IX_CollectiveTimeEntry_recordedByUserId")
+  @@index([taskCategoryId], map: "IX_CollectiveTimeEntry_taskCategoryId")
+  @@index([hourlyRateId], map: "IX_CollectiveTimeEntry_hourlyRateId")
+}
+
+model RefreshToken {
+  id        String    @id(map: "PK_RefreshToken") @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique(map: "IX_RefreshToken_tokenHash")
+  expiresAt DateTime  @db.Timestamptz(6)
+  revokedAt DateTime? @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_RefreshToken_User_userId")
+
+  @@index([userId], map: "IX_RefreshToken_userId")
+}
+
+/// Pending invite to an organization, or to one of its organizations when organizationId is set.
+/// Partial unique indexes in the migration allow one pending invite per email and target.
+model Invitation {
+  id              String       @id(map: "PK_Invitation") @default(uuid()) @db.Uuid
+  /// Stored lowercase. The migration rejects any other casing.
+  email           String
+  tenantId  String       @db.Uuid
+  organizationId    String?      @db.Uuid
+  roleId          String       @db.Uuid
+  codeHash        String       @unique(map: "IX_Invitation_codeHash")
+  invitedByUserId String       @db.Uuid
+  expiresAt       DateTime     @db.Timestamptz(6)
+  acceptedAt      DateTime?    @db.Timestamptz(6)
+  revokedAt       DateTime?    @db.Timestamptz(6)
+  createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+  firstName       String?
+  lastName        String?
+  username        String?
+  organization  Organization?  @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Invitation_Organization_organizationId")
+  tenant          Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Invitation_Tenant_tenantId")
+  role            Role         @relation(fields: [roleId], references: [id], onUpdate: NoAction, map: "FK_Invitation_Role_roleId")
+  invitedBy       User         @relation("InvitationInvitedBy", fields: [invitedByUserId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Invitation_User_invitedByUserId")
+
+  @@unique([email, organizationId], map: "Invitation_pending_department_key", where: raw("((\"organizationId\" IS NOT NULL) AND (\"acceptedAt\" IS NULL) AND (\"revokedAt\" IS NULL))"))
+  @@unique([email, tenantId], map: "Invitation_pending_org_key", where: raw("((\"organizationId\" IS NULL) AND (\"acceptedAt\" IS NULL) AND (\"revokedAt\" IS NULL))"))
+  @@index([organizationId], map: "IX_Invitation_organizationId")
+  @@index([email], map: "IX_Invitation_email")
+  @@index([invitedByUserId], map: "IX_Invitation_invitedByUserId")
+  @@index([tenantId], map: "IX_Invitation_tenantId")
+  @@index([roleId], map: "IX_Invitation_roleId")
+}
+
+model PasswordResetCode {
+  id             String    @id(map: "PK_PasswordResetCode") @default(uuid()) @db.Uuid
+  userId         String    @db.Uuid
+  codeHash       String    @unique(map: "IX_PasswordResetCode_codeHash")
+  expiresAt      DateTime  @db.Timestamptz(6)
+  usedAt         DateTime? @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+  /// Wrong guesses while this code was active. The code stops working after five.
+  failedAttempts Int       @default(0)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_PasswordResetCode_User_userId")
+
+  @@index([userId], map: "IX_PasswordResetCode_userId")
+}
+
+/// Fixed-window counters for auth rate limits. key is a hash, so no email or IP is stored.
+model RateLimit {
+  key         String   @id(map: "PK_RateLimit")
+  windowStart DateTime @db.Timestamptz(6)
+  count       Int
+}
+
+model CollectiveTimeEntryTag {
+  collectiveTimeEntryId String              @db.Uuid
+  tagId                 String              @db.Uuid
+  collectiveTimeEntry   CollectiveTimeEntry @relation(fields: [collectiveTimeEntryId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_CollectiveTimeEntryTag_CollectiveTimeEntry_collectiveTimeEn~")
+  tag                   Tag                 @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_CollectiveTimeEntryTag_Tag_tagId")
+
+  @@id([collectiveTimeEntryId, tagId], map: "PK_CollectiveTimeEntryTag")
+  @@index([tagId], map: "IX_CollectiveTimeEntryTag_tagId")
+}
+
+model ProjectEditor {
+  projectId String  @db.Uuid
+  userId    String  @db.Uuid
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ProjectEditor_Project_projectId")
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ProjectEditor_User_userId")
+
+  @@id([projectId, userId], map: "PK_ProjectEditor")
+  @@index([userId], map: "IX_ProjectEditor_userId")
+}
+
+model UserTimeEntryTag {
+  userTimeEntryId String        @db.Uuid
+  tagId           String        @db.Uuid
+  tag             Tag           @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_UserTimeEntryTag_Tag_tagId")
+  userTimeEntry   UserTimeEntry @relation(fields: [userTimeEntryId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_UserTimeEntryTag_UserTimeEntry_userTimeEntryId")
+
+  @@id([userTimeEntryId, tagId], map: "PK_UserTimeEntryTag")
+  @@index([tagId], map: "IX_UserTimeEntryTag_tagId")
+}
+
+model HourlyRate {
+  id                    String                @id(map: "PK_HourlyRate") @default(uuid()) @db.Uuid
+  tenantId        String                @db.Uuid
+  /// Volunteer, Professional, or Paid. Paid hours are gross pay, not in-kind.
+  type                  String
+  name                  String                @db.Citext
+  perHourRate           Decimal               @db.Decimal(10, 2)
+  isDefault             Boolean               @default(false)
+  isArchived            Boolean               @default(false)
+  /// Optional citation for where this rate comes from.
+  source                String?
+  collectiveTimeEntries CollectiveTimeEntry[]
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_HourlyRate_Tenant_tenantId")
+  userTimeEntries       UserTimeEntry[]
+
+  @@unique([tenantId], map: "HourlyRate_default_volunteer_key", where: raw("((\"isDefault\" = true) AND (type = 'Volunteer'::text))"))
+  @@unique([tenantId, name], map: "IX_HourlyRate_tenantId_name")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Theme {
+  id                    String         @id(map: "PK_Theme") @default(uuid()) @db.Uuid
+  name                  String         @unique(map: "Theme_global_name_key", where: raw("(\"tenantId\" IS NULL)"))
+  tenantId        String?        @db.Uuid
+  primary               String
+  primaryForeground     String
+  highlight             String
+  accent                String
+  success               String
+  surface               String
+  surfaceForeground     String
+  foreground            String
+  headingFont           String
+  bodyFont              String
+  categoricalPalette    String
+  sequentialPalette     String
+  divergingPalette      String
+  chartColor            String
+  assignedTenants Tenant[] @relation("TenantTheme")
+  tenant                Tenant?  @relation("TenantThemes", fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Theme_Tenant_tenantId")
+
+  @@unique([tenantId, name], map: "Theme_organization_name_key", where: raw("(\"tenantId\" IS NOT NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Feedback {
+  id                    String           @id(map: "PK_Feedback") @default(uuid()) @db.Uuid
+  userId                String           @db.Uuid
+  tenantId        String?          @db.Uuid
+  type                  String
+  priority              String
+  area                  String
+  title                 String
+  description           String
+  screenshotUrls        Json
+  status                String           @default("Pending")
+  createdAt             DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime         @db.Timestamptz(6)
+  linearIssueId         String?          @unique(map: "IX_Feedback_linearIssueId", where: raw("(\"linearIssueId\" IS NOT NULL)"))
+  linearIssueIdentifier String?
+  ticketUrl             String?
+  tenant                Tenant?    @relation(fields: [tenantId], references: [id], onUpdate: NoAction, map: "FK_Feedback_Tenant_tenantId")
+  user                  User             @relation(fields: [userId], references: [id], onUpdate: NoAction, map: "FK_Feedback_User_userId")
+  actions               FeedbackAction[]
+
+  @@index([createdAt], map: "IX_Feedback_createdAt")
+  @@index([tenantId], map: "IX_Feedback_tenantId")
+  @@index([status], map: "IX_Feedback_status")
+  @@index([userId], map: "IX_Feedback_userId")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model FeedbackAction {
+  id             String   @id(map: "PK_FeedbackAction") @default(uuid()) @db.Uuid
+  feedbackId     String   @db.Uuid
+  previousStatus String
+  updatedStatus  String
+  updatedAt      DateTime @db.Timestamptz(6)
+  description    String
+  takenByUserId  String?  @db.Uuid
+  ticketUrl      String?
+  feedback       Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_FeedbackAction_Feedback_feedbackId")
+  takenBy        User?    @relation("FeedbackActionTakenBy", fields: [takenByUserId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "FK_FeedbackAction_User_takenByUserId")
+
+  @@index([feedbackId], map: "IX_FeedbackAction_feedbackId")
+  @@index([takenByUserId], map: "IX_FeedbackAction_takenByUserId")
+}
+
+model TenantApiKey {
+  id              String       @id(map: "PK_TenantApiKey") @db.Uuid
+  tenantId  String       @db.Uuid
+  name            String
+  prefix          String
+  keyHash         String       @unique(map: "IX_TenantApiKey_keyHash")
+  scopes          String
+  createdByUserId String       @db.Uuid
+  createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+  lastUsedAt      DateTime?    @db.Timestamptz(6)
+  expiresAt       DateTime?    @db.Timestamptz(6)
+  revokedAt       DateTime?    @db.Timestamptz(6)
+  tenant          Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_TenantApiKey_Tenant_tenantId")
+  createdBy       User         @relation(fields: [createdByUserId], references: [id], onUpdate: NoAction, map: "FK_TenantApiKey_User_createdByUserId")
+
+  @@index([createdByUserId], map: "IX_TenantApiKey_createdByUserId")
+  @@index([tenantId], map: "IX_TenantApiKey_tenantId")
+  @@index([prefix], map: "IX_TenantApiKey_prefix")
+}
+
+model PlatformApiKey {
+  id              String    @id(map: "PK_PlatformApiKey") @db.Uuid
+  name            String
+  prefix          String
+  keyHash         String    @unique(map: "IX_PlatformApiKey_keyHash")
+  scopes          String
+  createdByUserId String    @db.Uuid
+  createdAt       DateTime  @default(now()) @db.Timestamptz(6)
+  lastUsedAt      DateTime? @db.Timestamptz(6)
+  expiresAt       DateTime? @db.Timestamptz(6)
+  revokedAt       DateTime? @db.Timestamptz(6)
+  createdBy       User      @relation(fields: [createdByUserId], references: [id], onUpdate: NoAction, map: "FK_PlatformApiKey_User_createdByUserId")
+
+  @@index([createdByUserId], map: "IX_PlatformApiKey_createdByUserId")
+  @@index([prefix], map: "IX_PlatformApiKey_prefix")
+}
+
+/// One relationship between two members of a tenant. userAId is the lower id. relationship is how user B relates to user A.
+model MemberConnection {
+  id              String       @id(map: "PK_MemberConnection") @db.Uuid
+  tenantId  String       @db.Uuid
+  userAId         String       @db.Uuid
+  userBId         String       @db.Uuid
+  relationship    String
+  createdByUserId String       @db.Uuid
+  createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+  tenant          Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_MemberConnection_Tenant_tenantId")
+  createdBy       User         @relation("MemberConnectionCreatedBy", fields: [createdByUserId], references: [id], onUpdate: NoAction, map: "FK_MemberConnection_User_createdByUserId")
+  userA           User         @relation("MemberConnectionUserA", fields: [userAId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_MemberConnection_User_userAId")
+  userB           User         @relation("MemberConnectionUserB", fields: [userBId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_MemberConnection_User_userBId")
+
+  @@unique([tenantId, userAId, userBId], map: "MemberConnection_pair_key")
+  @@index([createdByUserId], map: "IX_MemberConnection_createdByUserId")
+  @@index([userAId], map: "IX_MemberConnection_userAId")
+  @@index([userBId], map: "IX_MemberConnection_userBId")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// A named report design. layout is the card grid. filters is the saved report query.
+model Report {
+  id             String       @id(map: "PK_Report") @db.Uuid
+  tenantId String       @db.Uuid
+  name           String       @db.Citext
+  isDefault      Boolean      @default(false)
+  isDashboard    Boolean      @default(false)
+  layout         Json         @default("{\"version\": 1, \"cards\": []}")
+  filters        Json         @default("{}")
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime     @default(now()) @db.Timestamptz(6)
+  tenant         Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Report_Tenant_tenantId")
+
+  @@unique([tenantId, name], map: "IX_Report_tenantId_name")
+  @@unique([tenantId], map: "Report_one_default", where: raw("(\"isDefault\" = true)"))
+  @@unique([tenantId], map: "Report_one_dashboard", where: raw("(\"isDashboard\" = true)"))
+}
+
+/// A tenant's copy of one transactional email. `for` is fixed at seed; `template` is sanitized TipTap HTML.
+model EmailTemplate {
+  id             String       @id(map: "PK_EmailTemplate") @db.Uuid
+  tenantId String       @db.Uuid
+  name           String
+  version        Int          @default(1)
+  for            String
+  subject        String
+  heading        String
+  preview        String
+  template       String
+  isEnabled      Boolean      @default(true)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime     @default(now()) @db.Timestamptz(6)
+  tenant         Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_EmailTemplate_Tenant_tenantId")
+
+  @@unique([tenantId, for], map: "EmailTemplate_organization_for")
+}
+
+/// A reusable card layout. A null tenantId is a global template. An organization row with baseTemplateId replaces that global for one tenant.
+model ReportTemplate {
+  id             String           @id(map: "PK_ReportTemplate") @db.Uuid
+  tenantId String?          @db.Uuid
+  /// summary, people, groups, or staff on a global template.
+  key            String?
+  name           String           @db.Citext
+  layout         Json             @default("{\"version\": 1, \"cards\": []}")
+  baseTemplateId String?          @db.Uuid
+  createdAt      DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime         @default(now()) @db.Timestamptz(6)
+  baseTemplate   ReportTemplate?  @relation("ReportTemplateBase", fields: [baseTemplateId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ReportTemplate_ReportTemplate_baseTemplateId")
+  overrides      ReportTemplate[] @relation("ReportTemplateBase")
+  tenant   Tenant?    @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_ReportTemplate_Tenant_tenantId")
+
+  @@unique([key], map: "ReportTemplate_global_key", where: raw("(\"tenantId\" IS NULL AND \"key\" IS NOT NULL)"))
+  @@unique([name], map: "ReportTemplate_global_name", where: raw("(\"tenantId\" IS NULL)"))
+  @@unique([tenantId, baseTemplateId], map: "ReportTemplate_override", where: raw("(\"baseTemplateId\" IS NOT NULL)"))
+  @@unique([tenantId, name], map: "ReportTemplate_org_name", where: raw("(\"tenantId\" IS NOT NULL)"))
+  @@index([baseTemplateId], map: "IX_ReportTemplate_baseTemplateId")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Guest {
+  id              String            @id(map: "PK_Guest") @db.Uuid
+  name            String
+  email           String            @unique(map: "IX_Guest_email")
+  phone           String
+  userId          String?           @unique(map: "Guest_user", where: raw("(\"userId\" IS NOT NULL)")) @db.Uuid
+  User            User?             @relation(fields: [userId], references: [id], onUpdate: NoAction, map: "FK_Guest_User_userId")
+  VolunteerSignup VolunteerSignup[]
+  AccessRequest   AccessRequest[]
+}
+
+model AccessRequest {
+  id                     String         @id(map: "PK_AccessRequest") @default(uuid()) @db.Uuid
+  tenantId         String         @db.Uuid
+  userId                 String?        @db.Uuid
+  guestId                String?        @db.Uuid
+  requestedRoleId        String?        @db.Uuid
+  requestedOrganizationIds Json           @default("[]")
+  message                String?
+  status                 String         @default("pending")
+  reviewedByUserId       String?        @db.Uuid
+  reviewedAt             DateTime?      @db.Timestamptz(6)
+  volunteerNeedId        String?        @db.Uuid
+  createdAt              DateTime       @default(now()) @db.Timestamptz(6)
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AccessRequest_Tenant_tenantId")
+  user                   User?          @relation("AccessRequestUser", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_AccessRequest_User_userId")
+  guest                  Guest?         @relation(fields: [guestId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "FK_AccessRequest_Guest_guestId")
+  requestedRole          Role?          @relation(fields: [requestedRoleId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "FK_AccessRequest_Role_requestedRoleId")
+  reviewedBy             User?          @relation("AccessRequestReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "FK_AccessRequest_User_reviewedByUserId")
+  volunteerNeed          VolunteerNeed? @relation(fields: [volunteerNeedId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "FK_AccessRequest_VolunteerNeed_volunteerNeedId")
+
+  @@index([tenantId], map: "IX_AccessRequest_tenantId")
+  @@index([userId], map: "IX_AccessRequest_userId")
+  @@index([status], map: "IX_AccessRequest_status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model VolunteerNeed {
+  id              String            @id(map: "PK_VolunteerNeed") @db.Uuid
+  tenantId  String            @db.Uuid
+  createdByUserId String            @db.Uuid
+  publicToken     String            @unique(map: "IX_VolunteerNeed_publicToken")
+  name            String            @db.Citext
+  description     String?
+  type            String
+  countNeeded     Int
+  countVetted     Int               @default(0)
+  startDate       DateTime?         @db.Date
+  endDate         DateTime?         @db.Date
+  requiredBy      DateTime?         @db.Timestamptz(6)
+  allowPublic     Boolean           @default(false)
+  requireVetting  Boolean           @default(false)
+  questions       Json              @default("{\"items\": [], \"version\": 1}")
+  projectId       String?           @db.Uuid
+  taskCategoryId  String?           @db.Uuid
+  organizationId    String?           @db.Uuid
+  createdAt       DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime          @default(now()) @db.Timestamptz(6)
+  /// draft, pending_approval, published, or rejected.
+  status          String            @default("published")
+  organization   Organization?       @relation(fields: [organizationId], references: [id], onUpdate: NoAction, map: "FK_VolunteerNeed_Organization_organizationId")
+  Tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_VolunteerNeed_Tenant_tenantId")
+  Project         Project?          @relation(fields: [projectId], references: [id], onUpdate: NoAction, map: "FK_VolunteerNeed_Project_projectId")
+  TaskCategory    TaskCategory?     @relation(fields: [taskCategoryId], references: [id], onUpdate: NoAction, map: "FK_VolunteerNeed_TaskCategory_taskCategoryId")
+  User            User              @relation(fields: [createdByUserId], references: [id], onUpdate: NoAction, map: "FK_VolunteerNeed_User_createdByUserId")
+  VolunteerSignup VolunteerSignup[]
+  AccessRequest   AccessRequest[]
+
+  @@index([createdByUserId], map: "IX_VolunteerNeed_createdByUserId")
+  @@index([organizationId], map: "IX_VolunteerNeed_organizationId")
+  @@index([tenantId], map: "IX_VolunteerNeed_tenantId")
+  @@index([projectId], map: "IX_VolunteerNeed_projectId")
+  @@index([taskCategoryId], map: "IX_VolunteerNeed_taskCategoryId")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model VolunteerSignup {
+  id              String        @id(map: "PK_VolunteerSignup") @db.Uuid
+  volunteerNeedId String        @db.Uuid
+  userId          String?       @db.Uuid
+  guestId         String?       @db.Uuid
+  comment         String?
+  answers         Json          @default("[]")
+  passed          Boolean       @default(false)
+  vetted          Boolean       @default(false)
+  createdAt       DateTime      @default(now()) @db.Timestamptz(6)
+  Guest           Guest?        @relation(fields: [guestId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "FK_VolunteerSignup_Guest_guestId")
+  User            User?         @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "FK_VolunteerSignup_User_userId")
+  VolunteerNeed   VolunteerNeed @relation(fields: [volunteerNeedId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_VolunteerSignup_VolunteerNeed_volunteerNeedId")
+
+  @@unique([volunteerNeedId, guestId], map: "VolunteerSignup_need_guest", where: raw("(\"guestId\" IS NOT NULL)"))
+  @@unique([volunteerNeedId, userId], map: "VolunteerSignup_need_user", where: raw("(\"userId\" IS NOT NULL)"))
+  @@index([guestId], map: "IX_VolunteerSignup_guestId")
+  @@index([userId], map: "IX_VolunteerSignup_userId")
+}
+
+enum TimeEntryMode {
+  Punch
+  Duration
+  Total
+}

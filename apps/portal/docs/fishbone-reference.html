@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategic Session Fishbone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@500;700&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  color-scheme: light;
+  --paper:#FFFFFF; --grid:#EDF1F6; --surface:#FFFFFF; --ink:#001836; --ink-soft:#4A5A70;
+  --bone:#001836; --line:#D6DDE7; --focus:#0E6E73; --danger:#B3261E; --ghost:#F4F6F9;
+  --pink:#FF5E9F; --gold:#D4AC59; --teal:#4EBFAE; --teal-deep:#0E6E73;
+  --band: radial-gradient(circle at 8% 50%, #FF5E9F 0, transparent 38%), radial-gradient(circle at 34% 40%, #FF9A4D 0, transparent 36%), radial-gradient(circle at 58% 60%, #0E6E73 0, transparent 38%), radial-gradient(circle at 80% 40%, #4EBFAE 0, transparent 36%), radial-gradient(circle at 100% 55%, #C6E05A 0, transparent 34%), linear-gradient(90deg, #FF5E9F, #FF9A4D, #0E6E73, #4EBFAE, #C6E05A);
+  --display:"Helvetica Neue", Helvetica, Arimo, Arial, sans-serif;
+  --body:"Avenir Next", Avenir, "Nunito Sans", system-ui, sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; min-height:100vh; font-family:var(--body); color:var(--ink); background:var(--paper);
+}
+.band{height:12px;background:var(--band)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Top bar */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 24px;}
+.bar .actions{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-left:auto;flex:none}
+.bar .actions .btn{white-space:nowrap}
+.date-in{flex:none}
+.titlewrap{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;flex:1 1 300px;min-width:0}
+.title-in{font-family:var(--display);font-weight:800;font-size:1.35rem;flex:1 1 auto;min-width:0;max-width:26ch;width:auto;border:1.5px dashed transparent;background:transparent;border-radius:6px;padding:4px 6px;margin-left:-6px}
+.title-in:hover,.title-in:focus{border-color:var(--line)}
+.title-in::placeholder{color:var(--ink-soft)}
+.date-in{border:1.5px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 8px;font-size:.9rem;color:var(--ink)}
+.sr{position:absolute;left:-9999px}
+.peer-tag{position:absolute;top:-11px;right:4px;z-index:5;font-size:.7rem;font-weight:700;color:#fff;padding:1px 7px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.note{position:relative}
+.adder{position:relative}
+.bar .spacer{flex:1}
+.people{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.85rem}
+.chip .dot{width:14px;height:14px;border-radius:50%;flex:none}
+button.chip{cursor:pointer}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:.9rem}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:.85rem;color:var(--ink-soft);padding:0 24px 8px}
+.status:empty{display:none}
+
+/* Board */
+.scroller{position:relative;overflow:hidden;height:max(480px, calc(100vh - 190px));padding:0;margin:0 24px;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;background:var(--paper)}
+.scroller.panning{cursor:grabbing;user-select:none}
+.scroller .note,.scroller input,.scroller textarea{cursor:auto}
+.board{position:absolute;left:0;top:0;transform-origin:0 0;padding:48px}
+.zoomctl{position:absolute;right:14px;bottom:14px;z-index:10;display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 4px 14px rgba(0,24,54,.12);cursor:default}
+.zoomctl button{min-width:34px;height:32px;padding:0 8px;border:none;background:transparent;border-radius:6px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.zoomctl button:hover{background:var(--ghost)}
+.zoomctl .hint{font-size:.75rem;color:var(--ink-soft);padding:0 8px 0 6px;white-space:nowrap}
+@media (hover:none){.zoomctl .hint{display:none}}
+.board{
+  display:grid; min-width:max-content; align-items:stretch;
+  grid-template-rows:minmax(150px,auto) 54px minmax(150px,auto); column-gap:0;
+}
+.foot{margin:0 24px 24px;border-top:1px solid #D6DDE7;padding-top:12px;font-size:.82rem;line-height:1.45;color:var(--ink-soft)}
+.foot-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px}
+.motto{margin-top:14px;background:#001836;border-radius:8px;padding:10px 16px;font-family:var(--display);font-weight:800;font-size:1rem;display:flex;flex-wrap:wrap;gap:4px 14px}
+.m1{color:#FF5E9F}.m2{color:#D4AC59}.m3{color:#4EBFAE}
+.tail{grid-row:2;grid-column:1;align-self:center;width:184px;height:271px;margin:-108.5px 0;position:relative;z-index:2;pointer-events:none}
+.tail svg{width:100%;height:100%;overflow:visible}
+.tail path{stroke:none}
+.spine{grid-row:2;align-self:center;height:12px;background:#001836;border-radius:6px;margin-left:-40px;margin-right:-30px;position:relative;z-index:1}
+.head{
+  grid-row:2; align-self:center; position:relative; z-index:2;
+  width:340px; height:240px; margin:-93px 0 -93px -4px;
+}
+.head svg{position:absolute;inset:0;width:100%;height:100%}
+.head .body{fill:var(--bone)}
+.head .gill{fill:none;stroke:#FFFFFF;stroke-opacity:.55;stroke-width:2.5;stroke-linecap:round}
+.head .mouth{fill:none;stroke:var(--paper);stroke-opacity:.75;stroke-width:3;stroke-linecap:round}
+.head .eye{fill:var(--paper)}
+.head .pupil{fill:var(--bone)}
+.head label{position:absolute;left:-9999px}
+.head textarea{
+  position:absolute;left:28px;top:50%;transform:translateY(-50%);width:200px;height:auto;max-height:190px;overflow-y:auto;z-index:1;resize:none;
+  background:transparent;border:none;color:#FFFFFF;font-family:var(--display);font-weight:700;
+  font-size:1.1rem;line-height:1.25;padding:6px;border-radius:6px
+}
+.head textarea::placeholder{color:#FFFFFF;opacity:.75}
+.head textarea:focus-visible{outline-color:var(--paper)}
+
+.bone{position:relative;width:360px;min-height:270px;padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.bone.top{grid-row:1;justify-content:flex-start;padding-bottom:22px}
+.bone.bottom{grid-row:3;justify-content:flex-end;padding-top:22px}
+.bone .rib{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.bone .rib line{stroke:var(--bone);stroke-width:3.5;stroke-linecap:round}
+.bone > *:not(.rib){position:relative;z-index:1}
+.bone.bottom .cat{order:3}
+.bone.bottom .notes{order:1}
+.bone.bottom .adder{order:2}
+
+.cat{display:none;align-items:center;gap:6px}
+.bone.editing > .cat{display:block;position:absolute;left:0;top:0;z-index:5;height:30px;transform-origin:center}
+.bone.editing > .cat .icon{display:none}
+.bone.editing > .cat input{
+  width:100%;height:30px;padding:0 10px;border:2px solid var(--bone);border-left:6px solid var(--accent);border-radius:4px;
+  background:#fff;color:var(--ink);font-family:var(--display);font-size:.88rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  box-shadow:0 4px 14px rgba(0,24,54,.18)
+}
+.bone.editing > .cat input::placeholder{text-transform:uppercase;color:var(--ink-soft);font-weight:500}
+.bone > button.tag{
+  position:absolute;left:0;top:0;z-index:3;height:28px;padding:0 12px;border:none;border-radius:4px;
+  background:var(--bone);color:#fff;font-family:var(--display);font-weight:700;font-size:.88rem;line-height:28px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:6px solid var(--accent);
+  text-transform:uppercase;letter-spacing:.04em;
+  transform-origin:center;visibility:hidden
+}
+.bone > button.tag.empty{background:var(--surface);color:var(--ink-soft);outline:1.5px dashed var(--ink-soft);outline-offset:-1.5px}
+.bone > button.tag:hover{filter:brightness(1.15)}
+.bone.editing > button.tag,.bone.editing > button.bone-x{visibility:hidden !important}
+.cat input{
+  flex:1;min-width:0;font-family:var(--display);font-weight:700;font-size:1.05rem;
+  background:var(--surface);border:2px solid var(--bone);border-top:8px solid var(--accent, var(--bone));border-radius:10px;padding:6px 10px
+}
+.cat input::placeholder{color:var(--ink-soft);font-weight:500}
+.icon{border:none;background:transparent;cursor:pointer;color:var(--ink-soft);width:30px;height:30px;border-radius:6px;font-size:1.1rem;line-height:1;flex:none}
+.icon:hover{color:var(--danger);background:var(--surface)}
+
+.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.bone .note,.bone .adder{width:170px}
+.note{background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:6px;padding:7px 8px 7px 10px;font-size:.92rem;line-height:1.35}
+.note .meta{position:absolute;top:-12px;right:8px;z-index:3;display:flex;align-items:center;gap:2px;font-size:.72rem;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 4px;box-shadow:0 2px 6px rgba(0,24,54,.12)}
+.note .meta:has(.acts:empty){display:none}
+.note:not(:hover):not(:focus-within) .meta{pointer-events:none;opacity:0}
+@media (hover:none){.note .meta{opacity:1;pointer-events:auto}}
+.note.editing .meta{position:static;margin-top:4px;background:none;border:none;box-shadow:none;padding:0;opacity:1;pointer-events:auto}
+.note .meta .who{display:none}
+.note .meta .acts{margin-left:auto;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.note:hover .acts,.note:focus-within .acts{opacity:1}
+@media (hover:none){.note .meta .acts{opacity:1}}
+.note .meta button{border:none;background:none;cursor:pointer;color:var(--ink-soft);font-size:.75rem;padding:2px 4px;border-radius:4px}
+.note .meta button:hover{color:var(--ink);text-decoration:underline}
+.note textarea{width:100%;min-height:54px;border:1px solid var(--line);border-radius:4px;padding:4px;background:var(--ghost);resize:vertical}
+.note .text{white-space:pre-wrap;word-wrap:break-word}
+
+.adder{display:flex;gap:6px;align-items:flex-start}
+.adder textarea{
+  flex:1;min-height:38px;height:38px;resize:none;border:1.5px dashed var(--ink-soft);border-radius:6px;
+  background:var(--ghost);padding:8px;font-size:.88rem
+}
+.adder textarea:focus{height:70px;border-style:solid;border-color:var(--me, var(--focus))}
+.adder button{height:38px;padding:0 12px;border-radius:6px;border:none;background:var(--bone);color:var(--paper);font-weight:700;cursor:pointer}
+
+.bone.ghost .rib line{stroke:var(--ink-soft);stroke-dasharray:8 8}
+.bone.ghost > .ghostbtn{
+  position:absolute;left:0;top:0;height:28px;padding:0 12px;border:1.5px dashed var(--ink-soft);background:var(--surface);border-radius:4px;
+  cursor:pointer;font-family:var(--display);font-weight:700;font-size:.88rem;line-height:25px;color:var(--ink-soft);white-space:nowrap;
+  transform-origin:center;visibility:hidden
+}
+.bone > button.bone-x{
+  position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:26px;height:26px;padding:0;border-radius:50%;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);font-size:16px;line-height:1;cursor:pointer;z-index:4;
+  opacity:0;transition:opacity .15s;visibility:hidden
+}
+.bone:hover > button.bone-x,.bone:focus-within > button.bone-x{opacity:1}
+@media (hover:none){.bone > button.bone-x{opacity:1}}
+.bone > button.bone-x:hover,.bone > button.bone-x:focus-visible{color:#fff;background:var(--danger);border-color:var(--danger)}
+.ghostbtn:hover{color:var(--ink);border-color:var(--ink)}
+
+/* Dialog */
+.overlay{position:fixed;inset:0;background:rgba(10,16,30,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay[hidden]{display:none}
+.card{background:var(--surface);color:var(--ink);border-radius:14px;padding:26px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.card h2{font-family:var(--display);font-weight:800;font-size:1.5rem;margin:0 0 6px}
+.card p{margin:0 0 18px;color:var(--ink-soft);line-height:1.45}
+.card label.lbl{display:block;font-weight:700;margin:14px 0 6px;font-size:.92rem}
+.card input[type=text]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--ghost)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches label{position:relative;cursor:pointer}
+.swatches input{position:absolute;opacity:0;width:1px;height:1px}
+.swatches span{display:block;width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid var(--surface);box-shadow:0 0 0 2px transparent}
+.swatches input:checked + span{box-shadow:0 0 0 3px var(--ink)}
+.swatches label.taken{cursor:not-allowed}
+.swatches label.taken span{opacity:.22;filter:grayscale(1);background-image:linear-gradient(135deg,transparent 46%,#001836 46%,#001836 54%,transparent 54%)}
+.swatch-note{font-size:.8rem;color:var(--ink-soft);margin-top:8px}
+.swatches input:focus-visible + span{outline:3px solid var(--focus);outline-offset:3px}
+.card .row{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.err{color:var(--danger);font-size:.85rem;min-height:1.2em;margin-top:8px}
+
+.menu{position:relative}
+.menu .pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;min-width:180px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.menu .pop[hidden]{display:none}
+.menu .pop button{border:none;background:none;text-align:left;padding:9px 10px;border-radius:6px;cursor:pointer}
+.menu .pop button:hover{background:var(--ghost)}
+.menu .pop hr{border:none;border-top:1px solid var(--line);margin:4px 2px}
+.menu .pop button.warn{color:var(--danger)}
+.card.lib{width:min(640px,100%);max-height:85vh;display:flex;flex-direction:column}
+.lib input[type=search]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--ghost)}
+.lib ul{list-style:none;margin:14px 0 0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:80px}
+.lib li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.lib li .info{flex:1;min-width:0}
+.lib li h3{margin:0;font-family:var(--display);font-size:1.02rem;font-weight:700}
+.lib li .m{font-size:.8rem;color:var(--ink-soft);margin-top:3px}
+.lib li .p{font-size:.86rem;margin-top:6px;overflow-wrap:anywhere}
+.lib li .acts{display:flex;gap:6px;flex:none}
+.lib li .acts .btn{padding:6px 10px;font-size:.82rem}
+.lib li.current{border-color:var(--ink)}
+.lib .empty{color:var(--ink-soft);padding:18px 2px;margin:0}
+.choice-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:22px}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<header class="bar">
+  <div class="titlewrap">
+    <label class="sr" for="titleInput">Session title</label>
+    <input id="titleInput" class="title-in" data-key="title" maxlength="80" placeholder="Name this session">
+    <label class="sr" for="dateInput">Session date</label>
+    <input id="dateInput" class="date-in" data-key="date" type="date">
+  </div>
+  <div class="actions">
+  <div class="people" id="people" aria-label="People here now"></div>
+  <button class="chip" id="meChip" type="button" title="Change your name or color" hidden></button>
+  <button class="btn" id="addBone" type="button">Add a bone</button>
+  <div class="menu">
+    <button class="btn" id="diagBtn" type="button" aria-haspopup="true" aria-expanded="false">Diagrams</button>
+    <div class="pop" id="diagPop" hidden>
+      <button type="button" data-act="save">Save this diagram</button>
+      <button type="button" data-act="browse">Find a saved diagram</button>
+      <hr>
+      <button type="button" data-act="clear" class="warn">Clear the board</button>
+    </div>
+  </div>
+  <div class="menu">
+    <button class="btn solid" id="exportBtn" type="button" aria-haspopup="true" aria-expanded="false">Export</button>
+    <div class="pop" id="exportPop" hidden>
+      <button type="button" data-fmt="png">Download as PNG image</button>
+      <button type="button" data-fmt="pdf">Download as PDF</button>
+    </div>
+  </div>
+  </div>
+</header>
+<div class="status" id="status" role="status" aria-live="polite">Connecting to the shared board…</div>
+
+<main class="scroller" aria-label="Fishbone board. Drag empty space to pan, scroll to zoom.">
+  <div class="board" id="board"></div>
+  <div class="zoomctl" role="toolbar" aria-label="Zoom">
+    <span class="hint">Drag to pan, scroll to zoom</span>
+    <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+    <button type="button" id="zoomReset" aria-label="Reset zoom to 100%">100%</button>
+    <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+    <button type="button" id="zoomFit">Fit</button>
+  </div>
+</main>
+<footer class="foot">
+  <div class="motto"><span class="m1">Dream Boldly.</span><span class="m2">Awaken Creativity.</span><span class="m3">Inspire Together.</span></div>
+</footer>
+
+<div class="overlay" id="libOverlay" hidden>
+  <div class="card lib" role="dialog" aria-modal="true" aria-labelledby="libTitle">
+    <h2 id="libTitle">Saved diagrams</h2>
+    <p>Search by title, date, problem statement, bone, or note. Opening one replaces what's on the board for everyone.</p>
+    <label class="sr" for="libSearch">Search saved diagrams</label>
+    <input type="search" id="libSearch" placeholder="Search saved diagrams" autocomplete="off">
+    <ul id="libList"></ul>
+    <div class="row"><button class="btn" type="button" id="libClose">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="choiceOverlay" hidden>
+  <div class="card" role="alertdialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choiceText">
+    <h2 id="choiceTitle"></h2>
+    <p id="choiceText"></p>
+    <div class="choice-btns" id="choiceBtns"></div>
+  </div>
+</div>
+
+<div class="overlay" id="joinOverlay" hidden>
+  <form class="card" id="joinForm">
+    <h2>Join the session</h2>
+    <p>Your name and color go on every note you add, so the group can see whose idea is whose.</p>
+    <label class="lbl" for="nameInput">Your name</label>
+    <input type="text" id="nameInput" maxlength="40" autocomplete="name" required>
+    <span class="lbl" style="display:block;font-weight:700;margin:16px 0 8px;font-size:.92rem">Your color</span>
+    <div class="swatches" id="swatches" role="radiogroup" aria-label="Your color"></div>
+    <div class="swatch-note">Colors already in use are greyed out.</div>
+    <div class="err" id="joinErr"></div>
+    <div class="row">
+      <button class="btn" type="button" id="joinCancel" hidden>Cancel</button>
+      <button class="btn solid" type="submit">Join</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function(){
+  const ACCENTS = ["#FF5E9F","#D4AC59","#4EBFAE","#0E6E73"];
+  const COLORS = ["#2E86DE","#10AC84","#EE5253","#F79F1F","#8E44AD","#00A8B5","#E84393","#6C5CE7","#7F8C2D","#B9770E"];
+  const $ = s => document.querySelector(s);
+  const boardEl = $("#board"), statusEl = $("#status");
+
+  // ---------- local identity ----------
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  let me = null;
+  try { me = JSON.parse(lsGet("fishbone.me") || "null"); } catch(e){ me = null; }
+  let localId = lsGet("fishbone.localId");
+  if(!localId){ localId = "l" + Math.random().toString(36).slice(2,10); lsSet("fishbone.localId", localId); }
+  let uid = localId;
+
+  // ---------- state ----------
+  let db = null, room = null, downloads = null, userCap = null;
+  let bones = [], notes = [], problem = "", peers = [];
+  let session = {title:"", date:"", savedId:""}, sessionExists = false;
+  let savedList = [], working = false;
+  let readOnly = false, editingNote = null, editingBone = null;
+  let loaded = {bones:false, notes:false, meta:false};
+
+  // ---------- join dialog ----------
+  const sw = $("#swatches");
+  let colorClaims = {}, claimsLoaded = false;
+  // Who holds each color: a saved claim, someone here now, or notes already written in it.
+  function takenColors(){
+    const t = {};
+    notes.forEach(n => { if(n.uid && n.uid !== uid && COLORS.includes(n.color)) t[n.color] = n.name || "someone"; });
+    peers.forEach(p => { const pr = p.presence || {}; if(!p.isMe && COLORS.includes(pr.color)) t[pr.color] = String(pr.name || "someone").slice(0,40); });
+    Object.keys(colorClaims).forEach(c => { const cl = colorClaims[c]; if(cl.uid && cl.uid !== uid) t[c] = cl.name || "someone"; });
+    return t;
+  }
+  function renderSwatches(){
+    const taken = takenColors();
+    const current = (sw.querySelector("input:checked")||{}).value || (me && me.color);
+    sw.innerHTML = "";
+    COLORS.forEach((c,i) => {
+      const l = document.createElement("label");
+      const who = taken[c];
+      l.className = who ? "taken" : "";
+      l.innerHTML = `<input type="radio" name="color" value="${c}"><span style="--c:${c}"></span>`;
+      const r = l.querySelector("input");
+      r.disabled = !!who;
+      r.setAttribute("aria-label", who ? `Color ${i+1}, taken by ${who}` : `Color ${i+1}`);
+      l.title = who ? `Taken by ${who}` : "Available";
+      if(c === current && !who) r.checked = true;
+      sw.appendChild(l);
+    });
+    if(!sw.querySelector("input:checked")){
+      const free = Array.from(sw.querySelectorAll("input:not(:disabled)"));
+      if(free.length) free[Math.floor(Math.random()*free.length)].checked = true;
+    }
+    if(!sw.querySelector("input:not(:disabled)")) $("#joinErr").textContent = "Every color is in use. Ask someone who has left to free theirs, or ask the organizer to add more colors.";
+  }
+  function openJoin(isChange, msg){
+    $("#nameInput").value = me ? me.name : "";
+    sw.innerHTML = "";
+    renderSwatches();
+    $("#joinCancel").hidden = !isChange;
+    $("#joinErr").textContent = msg || "";
+    $("#joinOverlay").hidden = false;
+    setTimeout(() => $("#nameInput").focus(), 30);
+  }
+  async function claimColor(color, name){
+    if(!db || readOnly) return {ok:true};
+    const ref = db.doc("colors/" + color.slice(1));
+    try{
+      const lease = await ref.acquire({holder: uid, ttlMs: 4000});
+      if(!lease.acquired) return {ok:false, msg:"Someone is picking that color right now. Choose another."};
+      const snap = await ref.get();
+      const d = snap.exists ? snap.data() : null;
+      if(d && d.uid && d.uid !== uid) return {ok:false, msg:`That color was just taken by ${d.name || "someone"}. Choose another.`};
+      await ref.set({uid, name, t: Date.now()});
+      return {ok:true};
+    }catch(e){ return {ok:false, msg:"Your color didn't save. Check your connection and try again."}; }
+  }
+  async function releaseColor(color){
+    if(!db || readOnly || !color) return;
+    const cl = colorClaims[color];
+    if(cl && cl.uid === uid){ try{ await db.doc("colors/" + color.slice(1)).delete(); }catch(e){} }
+  }
+  let joining = false;
+  $("#joinForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if(joining) return;
+    const name = $("#nameInput").value.trim().slice(0,40);
+    const color = (sw.querySelector("input:checked:not(:disabled)")||{}).value;
+    if(!name){ $("#joinErr").textContent = "Type your name to join."; return; }
+    if(!color){ $("#joinErr").textContent = "Pick a color to join."; return; }
+    if(takenColors()[color]){ $("#joinErr").textContent = "That color is taken. Choose another."; renderSwatches(); return; }
+    joining = true;
+    const res = await claimColor(color, name);
+    joining = false;
+    if(!res.ok){ $("#joinErr").textContent = res.msg; renderSwatches(); return; }
+    const old = me && me.color;
+    me = {name, color}; lsSet("fishbone.me", JSON.stringify(me));
+    if(old && old !== color) releaseColor(old);
+    $("#joinOverlay").hidden = true;
+    updateMe(); render();
+  });
+  $("#joinCancel").addEventListener("click", () => $("#joinOverlay").hidden = true);
+  $("#meChip").addEventListener("click", () => openJoin(true));
+  // A returning person keeps their color if it's still free; otherwise they pick a new one.
+  let checkedMine = false;
+  async function checkMyColor(){
+    if(checkedMine || !claimsLoaded || !loaded.notes || !me || !db || readOnly) return;
+    checkedMine = true;
+    const who = takenColors()[me.color];
+    if(who){ openJoin(false, `${who} is using your color now. Pick a new one to keep going.`); return; }
+    const cl = colorClaims[me.color];
+    if(!cl || cl.uid !== uid){
+      const res = await claimColor(me.color, me.name);
+      if(!res.ok) openJoin(false, res.msg);
+    }
+  }
+
+  function updateMe(){
+    const chip = $("#meChip");
+    if(!me){ chip.hidden = true; return; }
+    chip.hidden = false;
+    chip.innerHTML = `<span class="dot" style="background:${me.color}"></span><span></span>`;
+    chip.lastChild.textContent = me.name + " (you)";
+    document.documentElement.style.setProperty("--me", me.color);
+    sendPresence();
+  }
+
+  // ---------- live presence: who is where ----------
+  let myFocus = null, typing = false, typingTimer = null;
+  function sendPresence(){
+    if(!room || !me) return;
+    room.presence({name: me.name, color: me.color, focus: myFocus, typing}).catch(()=>{});
+  }
+  document.addEventListener("focusin", e => {
+    const k = e.target && e.target.dataset ? e.target.dataset.key : null;
+    if(k && k !== myFocus){ myFocus = k; typing = false; sendPresence(); }
+  });
+  document.addEventListener("focusout", () => {
+    setTimeout(() => {
+      const a = document.activeElement;
+      const k = a && a.dataset ? a.dataset.key || null : null;
+      if(k !== myFocus){ myFocus = k; typing = false; sendPresence(); }
+    }, 0);
+  });
+  document.addEventListener("input", e => {
+    if(!(e.target && e.target.dataset && e.target.dataset.key)) return;
+    if(!typing){ typing = true; sendPresence(); }
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => { typing = false; sendPresence(); }, 1500);
+  });
+  function applyPeerFocus(){
+    document.querySelectorAll(".peer-tag").forEach(t => t.remove());
+    document.querySelectorAll("[data-key]").forEach(el => el.style.boxShadow = "");
+    const groups = {};
+    peers.forEach(p => {
+      const pr = p.presence || {};
+      if(p.isMe || typeof pr.focus !== "string" || !pr.name) return;
+      (groups[pr.focus] = groups[pr.focus] || []).push(pr);
+    });
+    Object.keys(groups).forEach(key => {
+      let el = null;
+      try{ el = document.querySelector(`[data-key="${CSS.escape(key)}"]`); }catch(e){ return; }
+      if(!el) return;
+      if(el.offsetParent === null){ const bn = el.closest(".bone"); const t = bn && bn.querySelector(":scope > .tag"); if(t) el = t; }
+      const list = groups[key];
+      const col = c => COLORS.includes(c) ? c : "#4A5A70";
+      el.style.boxShadow = list.map((pr,i) => `0 0 0 ${3+i*3}px ${col(pr.color)}`).join(",");
+      const tag = document.createElement("span");
+      tag.className = "peer-tag";
+      tag.style.background = col(list[0].color);
+      const names = list.map(pr => String(pr.name).slice(0,24)).join(", ");
+      tag.textContent = list.some(pr => pr.typing === true) ? names + " typing…" : names;
+      const host = el.parentElement;
+      if(host){ if(getComputedStyle(host).position === "static") host.style.position = "relative"; host.appendChild(tag); }
+    });
+  }
+
+  // ---------- session title and date ----------
+  const titleIn = $("#titleInput"), dateIn = $("#dateInput");
+  function showSession(){
+    if(document.activeElement !== titleIn) titleIn.value = session.title || "";
+    if(document.activeElement !== dateIn) dateIn.value = session.date || "";
+    document.title = session.title || "Strategy Session Fishbone";
+    titleIn.readOnly = readOnly; dateIn.readOnly = readOnly;
+  }
+  async function saveSession(field, val){
+    if(!db || readOnly || (session[field]||"") === val) return;
+    const ref = db.doc("board/session");
+    try{
+      if(sessionExists) await ref.update({[field]: val});
+      else await ref.set(Object.assign({title:"", date:""}, session, {[field]: val}));
+    }catch(e){ failWrite(e); }
+  }
+  titleIn.addEventListener("blur", () => saveSession("title", titleIn.value.trim().slice(0,80)));
+  titleIn.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); titleIn.blur(); } });
+  dateIn.addEventListener("change", () => saveSession("date", dateIn.value));
+  function sessionDateLabel(){
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(session.date || "");
+    const d = m ? new Date(+m[1], +m[2]-1, +m[3]) : new Date();
+    return d.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+  }
+
+  // ---------- rendering ----------
+  function sortedBones(){ return bones.slice().sort((a,b) => ((a.order||0)-(b.order||0)) || ((a.t||0)-(b.t||0)) || (a.id < b.id ? -1 : 1)); }
+  function notesFor(id){ return notes.filter(n => n.cat === id).sort((a,b) => (a.t||0)-(b.t||0)); }
+
+  // Head (340 x 240) and tail (110 x 150) traced from the Figma file "CASWJ Fishbone Head and Tail".
+  // Navy head and tail, matching the latest Figma edits; the rainbow lives in the spine.
+  // m = [a, b, c, d] is an optional rotation/scale matrix from Figma (x' = a*x + c*y + dx, y' = b*x + d*y + dy).
+  function parsePath(d, dx, dy, m){
+    const t = d.match(/[MCLZ]|-?\d*\.?\d+(?:e-?\d+)?/gi), out = []; let i = 0;
+    const [ma, mb, mc, md] = m || [1, 0, 0, 1];
+    while(i < t.length){
+      const c = t[i++].toUpperCase(), n = (c === "M" || c === "L") ? 2 : c === "C" ? 6 : 0, a = [c];
+      for(let k=0;k<n;k+=2){ const x = parseFloat(t[i++]), y = parseFloat(t[i++]); a.push(ma*x + mc*y + dx, mb*x + md*y + dy); }
+      out.push(a);
+    }
+    return out;
+  }
+  const FIN_FLOW = ["#C6E05A","#4EBFAE","#0E6E73","#FF9A4D","#FF5E9F"];
+  const HEAD_SHAPE = parsePath("M 21.4653 0 C 93.6667 0 188 31.3623 269.2917 98.1777 C 284.9028 114.5406 284.9028 125.4493 269.2917 141.8123 C 228.3125 179.9925 151.2014 231.5 79 231.5 C 64.3646 231.5 6.5 235 6.5 183.5 C 6.5 155.4624 21.4653 131.5 13 112 C 4.5347 92.5 0 31.3623 0 31.3623 C 0 10.9086 6.8299 0 21.4653 0 Z", 0, 1);
+  const HEAD_DETAILS = [
+    {cmds: parsePath("M 9.4518 8.3265 C 25.0409 -13.1031 46.5355 11.3108 57.3537 31.1842 C 73.581 61.8975 86.3314 95.4776 103.6405 111.7376 C 78.7587 95.4776 31.8863 78.4672 15.3271 61.4465 C -1.232 44.4259 -6.1373 29.7561 9.4518 8.3265 Z", 2.96, 179.83, [0.809, -0.588, 0.588, 0.809]), fill:"#FFFFFF", op:0.13}
+  ];
+  const TAIL_SHAPE = parsePath("M 172.0753 121.7607 C 133.2753 101.8873 105.0571 63.9473 75.0753 27.814 C 55.6753 4.3273 25.6935 -8.3193 9.8208 6.134 C -7.8156 22.394 1.0026 54.914 15.1117 78.4007 C 25.6935 96.4673 41.5662 109.114 48.6208 121.7607 C 41.5662 134.4073 25.6935 147.054 15.1117 165.1207 C 1.0026 188.6073 -7.8156 221.1273 9.8208 237.3873 C 25.6935 251.8407 55.6753 239.194 75.0753 215.7073 C 105.0571 179.574 133.2753 141.634 172.0753 121.7607 Z", 11.34, 13.74);
+  const TAIL_DETAILS = [
+    {cmds: parsePath("M 0 2.9695 C 14.1091 -6.0638 37.0364 6.5828 54.6727 26.4562 C 81.1273 57.1695 109.3454 87.8828 137.5636 104.1428 C 97 87.8828 63.4909 58.9762 38.8 35.4895 C 22.9273 21.0362 10.5818 12.0028 0 2.9695 Z", 26.45, 24.13), fill:"#FFFFFF", op:0.13},
+    {cmds: parsePath("M 0 95.7533 C 21.1636 97.56 44.0909 74.0733 65.2545 50.5867 C 89.9455 25.2933 111.1091 9.0333 139.3273 0 C 104.0545 21.68 88.1818 52.3933 58.2 83.1067 C 37.0364 104.7867 14.1091 112.0133 0 95.7533 Z", 24.69, 142.73), fill:"#FFFFFF", op:0.12}
+  ];
+  function detailsSVG(list){
+    return list.map(d => d.fill
+      ? `<path d="${cmdsToD(d.cmds)}" fill="${d.fill}" fill-opacity="${d.op}"/>`
+      : `<path d="${cmdsToD(d.cmds)}" fill="none" stroke="${d.stroke}" stroke-width="${d.sw}" stroke-opacity="${d.op}" stroke-linecap="round"/>`).join("");
+  }
+  // The brand gradient, plus a deeper version tinted toward navy so white text on the head stays readable.
+  const FIN_BRIGHT = ["#FF5E9F","#FF9A4D","#4EBFAE","#0E6E73","#C6E05A"];
+  const FIN_DEEP = FIN_BRIGHT.map(c => { const n = [0,24,54], v = [1,3,5].map(i => parseInt(c.substr(i,2),16)); return "#" + v.map((x,i) => Math.round(x*0.55 + n[i]*0.45).toString(16).padStart(2,"0")).join(""); });
+  function gradStops(pal){ return pal.map((c,i) => `<stop offset="${i/(pal.length-1)}" stop-color="${c}"/>`).join(""); }
+  function placeCmds(cmds, ox, oy, sx, sy){ return cmds.map(c => c[0] === "Z" ? ["Z"] : [c[0], ...c.slice(1).map((v,i) => i%2===0 ? ox+v*sx : oy+v*sy)]); }
+  function cmdsToD(cmds){ return cmds.map(c => c[0] + (c.length > 1 ? " " + c.slice(1).map(v => +v.toFixed(2)).join(" ") : "")).join(" "); }
+
+  function ribSVG(top){
+    return `<svg class="rib" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="${top?20:99}" y1="${top?2:0}" x2="${top?99:20}" y2="${top?100:98}" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+
+  function render(){
+    const list = sortedBones();
+    const slots = list.length + 1; // +1 ghost
+    const cols = Math.max(1, Math.ceil(slots/2));
+    boardEl.style.gridTemplateColumns = `184px repeat(${cols}, auto) auto`;
+
+    const active = document.activeElement;
+    const keep = active && active.dataset && active.dataset.key ? {key: active.dataset.key, val: active.value, s: active.selectionStart, e: active.selectionEnd} : null;
+
+    boardEl.innerHTML = "";
+    const tail = document.createElement("div");
+    tail.className = "tail";
+    tail.innerHTML = `<svg viewBox="0 0 184 271" aria-hidden="true"><path d="${cmdsToD(TAIL_SHAPE)}" fill="#001836"/>${detailsSVG(TAIL_DETAILS)}</svg>`;
+    boardEl.appendChild(tail);
+
+    const spine = document.createElement("div");
+    spine.className = "spine";
+    spine.style.gridColumn = `2 / ${cols+2}`;
+    boardEl.appendChild(spine);
+
+    list.forEach((b,i) => boardEl.appendChild(boneEl(b,i)));
+
+    // ghost slot
+    const gi = list.length;
+    const g = document.createElement("section");
+    g.className = "bone ghost " + (gi%2===0 ? "top" : "bottom");
+    g.style.gridColumn = String(Math.floor(gi/2)+2);
+    g.innerHTML = `<button class="ghostbtn" type="button">+ Add a bone</button>`;
+    g.querySelector("button").disabled = readOnly;
+    g.querySelector("button").addEventListener("click", addBone);
+    boardEl.appendChild(g);
+
+    // head
+    const head = document.createElement("div");
+    head.className = "head";
+    head.style.gridColumn = String(cols+2);
+    head.innerHTML = `<svg viewBox="0 0 340 240" aria-hidden="true"><path d="${cmdsToD(HEAD_SHAPE)}" fill="#001836"/>${detailsSVG(HEAD_DETAILS)}</svg>
+      <label for="problem">Goal or problem</label>
+      <textarea id="problem" data-key="problem" maxlength="200" placeholder="What is the goal or problem?"></textarea>`;
+    const ta = head.querySelector("textarea");
+    ta.value = problem; ta.readOnly = readOnly;
+    // Size the box to its text so the text block sits in the vertical middle of the head.
+    const fit = () => {
+      const empty = !ta.value;
+      if(empty) ta.value = ta.placeholder;
+      ta.style.height = "auto";
+      ta.style.height = Math.min(ta.scrollHeight + 2, 180) + "px";
+      if(empty) ta.value = "";
+    };
+    ta.addEventListener("input", fit);
+    requestAnimationFrame(fit);
+    ta.addEventListener("blur", () => saveProblem(ta.value));
+    ta.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); ta.blur(); } });
+    boardEl.appendChild(head);
+
+    if(keep){
+      const el = boardEl.querySelector(`[data-key="${CSS.escape(keep.key)}"]`);
+      if(el){ el.value = keep.val; el.focus(); try{ el.setSelectionRange(keep.s, keep.e); }catch(e){} }
+    }
+    applyPeerFocus();
+    positionTags();
+    if(typeof view !== "undefined" && !viewTouched && !fittedOnce){
+      if(loaded.bones && loaded.notes) fittedOnce = true;
+      requestAnimationFrame(fitView);
+    }
+  }
+
+  // Bone names sit on their rib as rotated tags, reading downward like a classic fishbone.
+  function ribGeom(bone){
+    const w = bone.offsetWidth, h = bone.offsetHeight, top = bone.classList.contains("top");
+    const P = top ? {x:0.20*w, y:0.02*h} : {x:0.99*w, y:0};
+    const Q = top ? {x:0.99*w, y:h} : {x:0.20*w, y:0.98*h};
+    const len = Math.hypot(Q.x-P.x, Q.y-P.y) || 1;
+    return {P, Q, len, u:{x:(Q.x-P.x)/len, y:(Q.y-P.y)/len}, top};
+  }
+  function ribXAt(r, y){ return r.P.x + (r.Q.x - r.P.x) * (y - r.P.y) / ((r.Q.y - r.P.y) || 1); }
+  // Each note (and the add box) sits centered on the rib at its own height, so they step along the bone.
+  function fanNotes(bone, r, span){
+    const ul = bone.querySelector(":scope > .notes"), adder = bone.querySelector(":scope > .adder");
+    const want = Math.round(span) + "px";
+    if(r.top){ if(ul && ul.style.marginTop !== want) ul.style.marginTop = want; }
+    else if(adder && !adder.hidden){ if(adder.style.marginBottom !== want) adder.style.marginBottom = want; }
+    else if(ul && ul.style.marginBottom !== want) ul.style.marginBottom = want;
+    const br = bone.getBoundingClientRect(), S = view.s || 1;
+    const els = [...(ul ? ul.children : []), ...(adder && !adder.hidden ? [adder] : [])];
+    els.forEach(el => {
+      const cur = parseFloat(el.dataset.tx || "0");
+      const er = el.getBoundingClientRect(), ew = er.width / S, eh = er.height / S;
+      const cy = (er.top - br.top) / S + eh/2;
+      const baseLeft = (er.left - br.left) / S - cur;
+      const want = ribXAt(r, cy) - ew/2;
+      // Keep cards inside their own bone column so they never slide under the head or the next bone.
+      const clamped = Math.max(0, Math.min(want, bone.offsetWidth - ew - 6));
+      const tx = Math.round(clamped - baseLeft);
+      if(Math.abs(tx - cur) > 0.5){ el.dataset.tx = String(tx); el.style.transform = `translateX(${tx}px)`; }
+    });
+  }
+  let positioning = false;
+  function positionTags(){
+    if(positioning) return;
+    positioning = true;
+    for(let pass = 0; pass < 3; pass++){
+    boardEl.querySelectorAll(".bone:not(.ghost)").forEach(bone => {
+      const tag = bone.querySelector(":scope > .tag"); if(!tag) return;
+      const r = ribGeom(bone);
+      tag.style.transform = "none"; tag.style.width = "auto";
+      // Measure the label text directly; a button squeezed near the bone's edge under-reports its width.
+      const mctx = positionTags.ctx || (positionTags.ctx = document.createElement("canvas").getContext("2d"));
+      const cs = getComputedStyle(tag);
+      mctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      mctx.letterSpacing = "0.04em";
+      const textW = mctx.measureText((tag.textContent || "").toUpperCase()).width + (tag.textContent || "").length * 0.6;
+      const L = Math.min(Math.ceil(textW) + 34, r.len - 30);
+      tag.style.width = L + "px";
+      const extra = tag.scrollWidth - tag.clientWidth;
+      const Lfit = extra > 1 ? Math.min(L + extra + 2, r.len - 30) : L;
+      const off = 12 + Lfit/2;
+      const c = r.top ? {x:r.P.x + r.u.x*off, y:r.P.y + r.u.y*off} : {x:r.Q.x - r.u.x*off, y:r.Q.y - r.u.y*off};
+      let ang = Math.atan2(r.u.y, r.u.x) * 180 / Math.PI;
+      if(ang > 90) ang -= 180; else if(ang < -90) ang += 180; // keep labels upright
+      tag.style.width = Lfit + "px";      tag.style.left = c.x + "px"; tag.style.top = c.y + "px";
+      tag.style.transform = `translate(-50%,-50%) rotate(${ang}deg)`;
+      tag.style.visibility = "visible";
+      // While renaming, the text box takes the tag's place on the rib, at the same angle.
+      if(bone.classList.contains("editing")){
+        const cat = bone.querySelector(":scope > .cat");
+        if(cat){
+          const Le = Math.max(Lfit, Math.min(230, r.len - 30)), offE = 12 + Le/2;
+          const ce = r.top ? {x:r.P.x + r.u.x*offE, y:r.P.y + r.u.y*offE} : {x:r.Q.x - r.u.x*offE, y:r.Q.y - r.u.y*offE};
+          cat.style.width = Le + "px"; cat.style.left = ce.x + "px"; cat.style.top = ce.y + "px";
+          cat.style.transform = `translate(-50%,-50%) rotate(${ang}deg)`;
+        }
+      }
+      fanNotes(bone, r, (12 + Lfit + 14) * r.u.y + 6);
+      const xb = bone.querySelector(":scope > .bone-x");
+      if(xb){
+        const xp = r.top ? {x:r.P.x - r.u.x*18, y:r.P.y - r.u.y*18} : {x:r.Q.x + r.u.x*18, y:r.Q.y + r.u.y*18};
+        xb.style.left = xp.x + "px"; xb.style.top = xp.y + "px"; xb.style.visibility = "visible";
+      }
+    });
+    boardEl.querySelectorAll(".bone.ghost").forEach(bone => {
+      const btn = bone.querySelector(":scope > .ghostbtn"); if(!btn) return;
+      const r = ribGeom(bone);
+      btn.style.transform = "none"; btn.style.left = "0px"; btn.style.top = "0px";
+      const L = Math.min(btn.offsetWidth, r.len - 30), off = 12 + L/2;
+      const c = r.top ? {x:r.P.x + r.u.x*off, y:r.P.y + r.u.y*off} : {x:r.Q.x - r.u.x*off, y:r.Q.y - r.u.y*off};
+      let ang = Math.atan2(r.u.y, r.u.x) * 180 / Math.PI;
+      if(ang > 90) ang -= 180; else if(ang < -90) ang += 180;
+      btn.style.left = c.x + "px"; btn.style.top = c.y + "px";
+      btn.style.transform = `translate(-50%,-50%) rotate(${ang}deg)`;
+      btn.style.visibility = "visible";
+    });
+    }
+    positioning = false;
+  }
+  if(window.ResizeObserver) new ResizeObserver(() => positionTags()).observe(boardEl);
+
+  // ---------- pan and zoom ----------
+  // The board sits in a fixed window: drag empty space to pan, scroll (or pinch) to zoom.
+  const scroller = document.querySelector(".scroller");
+  const view = {x:24, y:24, s:1};
+  let viewTouched = false, fittedOnce = false;
+  function applyView(){
+    boardEl.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
+    const zr = document.getElementById("zoomReset"); if(zr) zr.textContent = Math.round(view.s * 100) + "%";
+  }
+  function fitView(){
+    const vw = scroller.clientWidth, vh = scroller.clientHeight, bw = boardEl.offsetWidth, bh = boardEl.offsetHeight;
+    if(!bw || !bh) return;
+    view.s = Math.max(0.25, Math.min(1, vw / bw, vh / bh));
+    view.x = (vw - bw * view.s) / 2; view.y = (vh - bh * view.s) / 2;
+    applyView();
+  }
+  function zoomAt(px, py, factor){
+    const s2 = Math.min(2, Math.max(0.25, view.s * factor)), k = s2 / view.s;
+    view.x = px - (px - view.x) * k; view.y = py - (py - view.y) * k; view.s = s2;
+    applyView();
+  }
+  function zoomCenter(factor){ zoomAt(scroller.clientWidth / 2, scroller.clientHeight / 2, factor); viewTouched = true; }
+  scroller.addEventListener("wheel", e => {
+    e.preventDefault();
+    const r = scroller.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+    viewTouched = true;
+  }, {passive:false});
+  const NO_PAN = "input,textarea,button,select,a,label,.note,.tag,.ghostbtn,.adder,.cat,.zoomctl";
+  const pointers = new Map(); let panStart = null, pinchStart = null;
+  scroller.addEventListener("pointerdown", e => {
+    if(e.target.closest(NO_PAN)) return;
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    scroller.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pointers.size === 1){ panStart = {x:e.clientX, y:e.clientY, vx:view.x, vy:view.y}; scroller.classList.add("panning"); }
+    else if(pointers.size === 2){ const [a,b] = [...pointers.values()]; pinchStart = {d:Math.hypot(a.x-b.x, a.y-b.y) || 1, s:view.s}; panStart = null; }
+  });
+  scroller.addEventListener("pointermove", e => {
+    if(!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pointers.size === 2 && pinchStart){
+      const [a,b] = [...pointers.values()], d = Math.hypot(a.x-b.x, a.y-b.y), r = scroller.getBoundingClientRect();
+      zoomAt((a.x+b.x)/2 - r.left, (a.y+b.y)/2 - r.top, (pinchStart.s * d / pinchStart.d) / view.s);
+    } else if(panStart){
+      view.x = panStart.vx + e.clientX - panStart.x; view.y = panStart.vy + e.clientY - panStart.y; applyView();
+    }
+    viewTouched = true;
+  });
+  const endPointer = e => {
+    pointers.delete(e.pointerId);
+    if(pointers.size < 2) pinchStart = null;
+    if(!pointers.size){ panStart = null; scroller.classList.remove("panning"); }
+  };
+  scroller.addEventListener("pointerup", endPointer);
+  scroller.addEventListener("pointercancel", endPointer);
+  // Keyboard users: never let the browser scroll the window; pan so the focused field is in view.
+  scroller.addEventListener("scroll", () => { scroller.scrollLeft = 0; scroller.scrollTop = 0; });
+  document.addEventListener("focusin", e => {
+    if(!scroller.contains(e.target) || e.target.closest(".zoomctl")) return;
+    const r = e.target.getBoundingClientRect(), sr = scroller.getBoundingClientRect(); let dx = 0, dy = 0;
+    if(r.left < sr.left + 24) dx = sr.left + 24 - r.left; else if(r.right > sr.right - 24) dx = sr.right - 24 - r.right;
+    if(r.top < sr.top + 24) dy = sr.top + 24 - r.top; else if(r.bottom > sr.bottom - 24) dy = sr.bottom - 24 - r.bottom;
+    if(dx || dy){ view.x += dx; view.y += dy; applyView(); }
+  });
+  document.getElementById("zoomIn").addEventListener("click", () => zoomCenter(1.2));
+  document.getElementById("zoomOut").addEventListener("click", () => zoomCenter(1/1.2));
+  document.getElementById("zoomReset").addEventListener("click", () => zoomCenter(1 / view.s));
+  document.getElementById("zoomFit").addEventListener("click", () => { fitView(); viewTouched = true; });
+  window.addEventListener("resize", () => { if(!viewTouched) fitView(); });
+  applyView();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => positionTags());
+
+  function boneEl(b,i){
+    const top = i%2===0;
+    const s = document.createElement("section");
+    s.className = "bone " + (top ? "top" : "bottom");
+    s.style.setProperty("--accent", ACCENTS[i % ACCENTS.length]);
+    s.style.gridColumn = String(Math.floor(i/2)+2);
+    if(editingBone === b.id) s.classList.add("editing");
+    s.innerHTML = ribSVG(top) + `
+      <button class="tag${b.name ? "" : " empty"}" type="button" title="Rename this bone"></button>
+      <button class="bone-x" type="button" title="Delete this bone" aria-label="Delete this bone">×</button>
+      <div class="cat">
+        <input type="text" maxlength="40" placeholder="Name this bone" aria-label="Category name" data-key="cat-${b.id}">
+        <button class="icon" type="button" title="Remove this bone" aria-label="Remove this bone">×</button>
+      </div>
+      <ul class="notes"></ul>
+      <div class="adder">
+        <textarea maxlength="280" placeholder="Add a note" aria-label="Add a note to this bone" data-key="add-${b.id}"></textarea>
+        <button type="button">Add</button>
+      </div>`;
+    const name = s.querySelector(".cat input");
+    name.value = b.name || ""; name.readOnly = readOnly;
+    const tagBtn = s.querySelector(":scope > .tag");
+    const xBtn = s.querySelector(":scope > .bone-x");
+    xBtn.hidden = readOnly;
+    xBtn.setAttribute("aria-label", b.name ? `Delete the ${b.name} bone` : "Delete this unnamed bone");
+    xBtn.addEventListener("click", e => { e.stopPropagation(); removeBone(b); });
+    tagBtn.textContent = b.name || "Name this bone";
+    tagBtn.setAttribute("aria-label", (b.name ? `Bone: ${b.name}.` : "Unnamed bone.") + (readOnly ? "" : " Rename this bone"));
+    tagBtn.addEventListener("click", () => {
+      if(readOnly) return;
+      editingBone = b.id; s.classList.add("editing"); positionTags(); name.focus(); name.select();
+    });
+    name.addEventListener("blur", () => {
+      setTimeout(() => {
+        if(s.contains(document.activeElement)) return;
+        if(editingBone === b.id) editingBone = null;
+        s.classList.remove("editing"); positionTags();
+      }, 120);
+      renameBone(b.id, name.value);
+    });
+    name.addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); name.blur(); } });
+    s.querySelector(".cat .icon").addEventListener("click", () => removeBone(b));
+    s.querySelector(".cat .icon").hidden = readOnly;
+
+    const ul = s.querySelector(".notes");
+    notesFor(b.id).forEach(n => ul.appendChild(noteEl(n)));
+
+    const adder = s.querySelector(".adder");
+    const ta = adder.querySelector("textarea");
+    const go = () => addNote(b.id, ta);
+    adder.querySelector("button").addEventListener("click", go);
+    ta.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); go(); } });
+    adder.hidden = readOnly;
+    return s;
+  }
+
+  function noteEl(n){
+    const li = document.createElement("li");
+    li.className = "note";
+    li.style.setProperty("--c", n.color || "#888");
+    const mine = n.uid === uid;
+    if(editingNote === n.id){
+      li.classList.add("editing");
+      li.innerHTML = `<textarea maxlength="280" aria-label="Edit note" data-key="edit-${n.id}"></textarea>
+        <div class="meta"><span class="who"></span><span class="acts" style="opacity:1"><button type="button" data-a="save">Save</button><button type="button" data-a="cancel">Cancel</button></span></div>`;
+      const ta = li.querySelector("textarea"); ta.value = n.text;
+      li.querySelector('[data-a="save"]').addEventListener("click", () => saveNote(n, ta.value));
+      li.querySelector('[data-a="cancel"]').addEventListener("click", () => { editingNote = null; render(); });
+      ta.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); saveNote(n, ta.value); } if(e.key==="Escape"){ editingNote=null; render(); } });
+      setTimeout(() => ta.focus(), 0);
+    } else {
+      li.innerHTML = `<div class="text"></div><div class="meta"><span class="who"></span><span class="acts"></span></div>`;
+      li.querySelector(".text").textContent = n.text;
+      const acts = li.querySelector(".acts");
+      if(!readOnly && mine){
+        const e = document.createElement("button"); e.type="button"; e.textContent="Edit";
+        e.addEventListener("click", () => { editingNote = n.id; render(); });
+        acts.appendChild(e);
+      }
+      if(!readOnly){
+        const d = document.createElement("button"); d.type="button"; d.textContent="Delete";
+        d.addEventListener("click", () => deleteNote(n, mine));
+        acts.appendChild(d);
+      }
+    }
+    li.querySelector(".who").textContent = "";
+    li.title = "Added by " + (n.name || "someone");
+    li.setAttribute("aria-label", `Note by ${n.name || "someone"}: ${n.text}`);
+    return li;
+  }
+
+  function renderPeople(){
+    const el = $("#people"); el.innerHTML = "";
+    const others = peers.filter(p => !p.isMe && p.presence && p.presence.name);
+    others.forEach(p => {
+      const c = document.createElement("span"); c.className = "chip";
+      const dot = document.createElement("span"); dot.className = "dot";
+      dot.style.background = COLORS.includes(p.presence.color) ? p.presence.color : "#888";
+      const t = document.createElement("span"); t.textContent = String(p.presence.name).slice(0,40);
+      c.append(dot,t); el.appendChild(c);
+    });
+  }
+
+  function setStatus(msg){ statusEl.textContent = msg || ""; }
+
+  // ---------- writes ----------
+  function needJoin(){ if(!me){ openJoin(false); return true; } return false; }
+  function failWrite(e){
+    if(e && e.code === "invalid_argument"){ readOnly = true; setStatus("You can view this board but not edit it. Ask the organizer for Contributor access."); render(); return; }
+    if(e && e.code === "quota_exceeded"){ setStatus("The board is full. Remove some notes before adding more."); return; }
+    setStatus("That change didn't save. Check your connection and try again.");
+  }
+  async function addBone(){
+    if(!db || readOnly || needJoin()) return;
+    const max = bones.reduce((m,b) => Math.max(m, b.order||0), 0);
+    try{
+      const ref = db.collection("bones").doc();
+      editingBone = ref.id;
+      await ref.set({name:"", order:max+1, t:Date.now()});
+      setTimeout(() => { const el = boardEl.querySelector(`[data-key="cat-${ref.id}"]`); if(el) el.focus(); }, 60);
+    }catch(e){ failWrite(e); }
+  }
+  async function renameBone(id, val){
+    const b = bones.find(x => x.id === id); val = val.trim().slice(0,40);
+    if(!db || readOnly || !b || b.name === val) return;
+    try{ await db.doc("bones/"+id).update({name:val}); }catch(e){ failWrite(e); }
+  }
+  async function removeBone(b){
+    if(!db || readOnly) return;
+    const count = notesFor(b.id).length;
+    const label = b.name ? `"${b.name}"` : "this unnamed bone";
+    const ch = await askChoice(`Delete ${label}?`,
+      count ? `This also deletes its ${count} note${count>1?"s":""} for everyone on the board. It can't be undone unless the diagram was saved.` : "This removes the bone for everyone on the board.",
+      [{k:"cancel", label:"Cancel"}, {k:"del", label:"Delete bone", solid:true}]);
+    if(ch !== "del") return;
+    try{
+      for(const n of notesFor(b.id)){ await db.doc("notes/"+n.id).delete(); }
+      await db.doc("bones/"+b.id).delete();
+    }catch(e){ failWrite(e); }
+  }
+  async function saveProblem(val){
+    val = val.trim().slice(0,200);
+    if(!db || readOnly || val === problem) return;
+    try{ await db.doc("board/meta").set({problem:val}); }catch(e){ failWrite(e); }
+  }
+  async function addNote(cat, ta){
+    const text = ta.value.trim();
+    if(!text || !db || readOnly || needJoin()) return;
+    ta.value = "";
+    try{ await db.collection("notes").add({cat, text:text.slice(0,280), name:me.name, color:me.color, uid, t:Date.now()}); }
+    catch(e){ ta.value = text; failWrite(e); }
+  }
+  async function saveNote(n, val){
+    val = val.trim(); editingNote = null;
+    if(!val || val === n.text){ render(); return; }
+    try{ await db.doc("notes/"+n.id).update({text:val.slice(0,280)}); }catch(e){ failWrite(e); render(); }
+  }
+  async function deleteNote(n, mine){
+    if(!db || readOnly) return;
+    if(!mine && !confirm(`Delete ${n.name || "someone"}'s note?`)) return;
+    try{ await db.doc("notes/"+n.id).delete(); }catch(e){ failWrite(e); }
+  }
+
+  $("#addBone").addEventListener("click", addBone);
+
+  // ---------- export ----------
+  const exportBtn = $("#exportBtn"), pop = $("#exportPop");
+  exportBtn.addEventListener("click", () => { const open = pop.hidden; pop.hidden = !open; exportBtn.setAttribute("aria-expanded", String(open)); const dp = document.getElementById("diagPop"); if(dp) dp.hidden = true; });
+  document.addEventListener("click", e => { if(!e.target.closest(".menu")){ document.querySelectorAll(".menu .pop").forEach(p => p.hidden = true); document.querySelectorAll(".menu > .btn").forEach(b => b.setAttribute("aria-expanded","false")); } });
+
+  // ---------- diagrams: save, find, clear ----------
+  const diagBtn = $("#diagBtn"), diagPop = $("#diagPop");
+  diagBtn.addEventListener("click", () => { const open = diagPop.hidden; diagPop.hidden = !open; diagBtn.setAttribute("aria-expanded", String(open)); pop.hidden = true; });
+  diagPop.addEventListener("click", e => {
+    const b = e.target.closest("button[data-act]"); if(!b) return;
+    diagPop.hidden = true; diagBtn.setAttribute("aria-expanded","false");
+    if(b.dataset.act === "save") saveDiagram();
+    if(b.dataset.act === "browse") openLibrary();
+    if(b.dataset.act === "clear") clearFlow();
+  });
+
+  let flashTimer = null;
+  function flash(msg){ setStatus(msg); clearTimeout(flashTimer); flashTimer = setTimeout(() => { if(statusEl.textContent === msg) setStatus(""); }, 5000); }
+
+  function askChoice(title, text, buttons){
+    return new Promise(resolve => {
+      $("#choiceTitle").textContent = title;
+      $("#choiceText").textContent = text;
+      const box = $("#choiceBtns"); box.innerHTML = "";
+      const done = k => { $("#choiceOverlay").hidden = true; document.removeEventListener("keydown", esc); resolve(k); };
+      const esc = e => { if(e.key === "Escape") done("cancel"); };
+      document.addEventListener("keydown", esc);
+      buttons.forEach(b => {
+        const el = document.createElement("button");
+        el.type = "button"; el.className = "btn" + (b.solid ? " solid" : ""); el.textContent = b.label;
+        el.addEventListener("click", () => done(b.k));
+        box.appendChild(el);
+      });
+      $("#choiceOverlay").hidden = false;
+      setTimeout(() => { const f = box.querySelector(".solid") || box.firstChild; if(f) f.focus(); }, 30);
+    });
+  }
+
+  function currentProblem(){ const el = document.getElementById("problem"); return el ? el.value.trim().slice(0,200) : problem; }
+  function boardHasContent(){ return bones.length > 0 || notes.length > 0 || !!currentProblem() || !!(titleIn.value.trim() || session.title); }
+  function snapshotBoard(){
+    return {
+      title: (titleIn.value.trim() || session.title || "").slice(0,80),
+      date: session.date || "",
+      problem: currentProblem(),
+      bones: sortedBones().map(b => ({id:b.id, name:String(b.name||"").slice(0,40), order:+b.order||0, t:+b.t||0})),
+      notes: notes.map(n => ({id:n.id, cat:n.cat, text:String(n.text||"").slice(0,280), name:String(n.name||"").slice(0,40), color:n.color, uid:n.uid||"", t:+n.t||0}))
+    };
+  }
+  async function saveDiagram(){
+    if(!db || readOnly){ flash("Saving needs edit access to the board."); return false; }
+    if(needJoin()) return false;
+    if(!boardHasContent()){ flash("There's nothing on the board to save yet."); return false; }
+    const body = Object.assign(snapshotBoard(), {savedAt: Date.now(), savedBy: me.name});
+    try{
+      let id = session.savedId;
+      if(id && savedList.some(s => s.id === id)){ await db.doc("saved/" + id).set(body); }
+      else { const ref = db.collection("saved").doc(); await ref.set(body); id = ref.id; await saveSession("savedId", id); }
+      flash(`Saved "${body.title || "Untitled diagram"}".`);
+      return true;
+    }catch(e){ failWrite(e); return false; }
+  }
+  // Removes everything on the live board. Saved diagrams are untouched.
+  async function wipeBoard(){
+    for(const n of notes.slice()) await db.doc("notes/" + n.id).delete();
+    for(const b of bones.slice()) await db.doc("bones/" + b.id).delete();
+    await db.doc("board/meta").set({problem:""});
+    await db.doc("board/session").set({title:"", date:"", savedId:"", seeded:false});
+    for(const c of Object.keys(colorClaims)) await db.doc("colors/" + c.slice(1)).delete();
+    problem = ""; const pe = document.getElementById("problem"); if(pe) pe.value = "";
+    titleIn.value = ""; dateIn.value = "";
+    if(me) await claimColor(me.color, me.name);
+  }
+  // A new or freshly cleared board starts with six unnamed bones. A short lease keeps two people
+  // opening an empty board at the same moment from both adding them.
+  let seeding = false;
+  async function markSeeded(){
+    const ref = db.doc("board/session"), s = await ref.get();
+    if(s.exists) await ref.update({seeded:true}); else await ref.set({title:"", date:"", savedId:"", seeded:true});
+  }
+  async function seedBones(){
+    if(seeding || !db || readOnly) return;
+    seeding = true;
+    try{
+      const lock = await db.doc("board/seedlock").acquire({holder: uid, ttlMs: 8000});
+      if(!lock.acquired) return;
+      const s = await db.doc("board/session").get();
+      if(s.exists && s.data().seeded) return;
+      const existing = await db.collection("bones").get();
+      if(!existing.empty){ await markSeeded(); return; }
+      const t0 = Date.now();
+      for(let k=0;k<6;k++) await db.collection("bones").doc().set({name:"", order:k+1, t:t0+k});
+      await markSeeded();
+    }catch(e){ /* the board still works without the starter bones */ }
+    finally{ seeding = false; }
+  }
+  async function clearFlow(){
+    if(!db || readOnly){ flash("Clearing needs edit access to the board."); return; }
+    if(working) return;
+    if(!boardHasContent()){ flash("The board is already clear."); return; }
+    const ch = await askChoice("Clear the board?",
+      "This removes every bone, note, the problem statement, title, and date for everyone on the board. Saved diagrams stay saved. Anything not saved can't be brought back.",
+      [{k:"cancel", label:"Cancel"}, {k:"clear", label:"Clear without saving"}, {k:"save", label:"Save, then clear", solid:true}]);
+    if(ch !== "save" && ch !== "clear") return;
+    if(ch === "save" && !(await saveDiagram())) return;
+    working = true; setStatus("Clearing the board…");
+    try{ await wipeBoard(); while(seeding) await new Promise(r => setTimeout(r, 100)); await seedBones(); flash("The board is clear and ready for a new session."); }
+    catch(e){ failWrite(e); }
+    working = false;
+  }
+
+  const ID_OK = /^[A-Za-z0-9_-]{1,100}$/;
+  async function openSaved(s){
+    if(!db || readOnly){ flash("Opening a diagram needs edit access to the board."); return; }
+    if(working) return;
+    const name = s.title || "Untitled diagram";
+    if(boardHasContent() && session.savedId !== s.id){
+      $("#libOverlay").hidden = true;
+      const ch = await askChoice(`Open "${name}"?`, "This replaces what's on the board now, for everyone. Save the current board first if you want to keep it.",
+        [{k:"cancel", label:"Cancel"}, {k:"open", label:"Open without saving"}, {k:"save", label:"Save current, then open", solid:true}]);
+      if(ch !== "save" && ch !== "open") return;
+      if(ch === "save" && !(await saveDiagram())) return;
+    } else if(session.savedId === s.id){
+      $("#libOverlay").hidden = true;
+      const ch = await askChoice(`Reopen "${name}"?`, "This board was opened from this saved copy. Reopening it throws away any changes made since it was last saved.",
+        [{k:"cancel", label:"Cancel"}, {k:"open", label:"Reopen saved copy", solid:true}]);
+      if(ch !== "open") return;
+    }
+    $("#libOverlay").hidden = true;
+    working = true; setStatus(`Opening "${name}"…`);
+    try{
+      await wipeBoard();
+      const boneIds = {};
+      for(const b of (Array.isArray(s.bones) ? s.bones : [])){
+        const ref = ID_OK.test(b.id) ? db.doc("bones/" + b.id) : db.collection("bones").doc();
+        boneIds[b.id] = ref.id;
+        await ref.set({name:String(b.name||"").slice(0,40), order:+b.order||0, t:+b.t||0});
+      }
+      for(const n of (Array.isArray(s.notes) ? s.notes : [])){
+        if(!boneIds[n.cat]) continue;
+        const ref = ID_OK.test(n.id) ? db.doc("notes/" + n.id) : db.collection("notes").doc();
+        await ref.set({cat:boneIds[n.cat], text:String(n.text||"").slice(0,280), name:String(n.name||"").slice(0,40), color:COLORS.includes(n.color) ? n.color : "#888888", uid:String(n.uid||""), t:+n.t||0});
+      }
+      await db.doc("board/meta").set({problem:String(s.problem||"").slice(0,200)});
+      await db.doc("board/session").set({title:String(s.title||"").slice(0,80), date:typeof s.date === "string" ? s.date : "", savedId:s.id, seeded:true});
+      problem = String(s.problem||"").slice(0,200); render();
+      flash(`Opened "${name}". Use Save this diagram to keep any changes.`);
+    }catch(e){ failWrite(e); }
+    working = false;
+  }
+  async function deleteSaved(s){
+    const name = s.title || "Untitled diagram";
+    $("#libOverlay").hidden = true;
+    const ch = await askChoice(`Delete "${name}"?`, "This permanently removes the saved copy for everyone. The live board isn't affected.",
+      [{k:"cancel", label:"Cancel"}, {k:"del", label:"Delete saved copy", solid:true}]);
+    if(ch === "del"){
+      try{ await db.doc("saved/" + s.id).delete(); if(session.savedId === s.id) await saveSession("savedId", ""); flash(`Deleted "${name}".`); }
+      catch(e){ failWrite(e); }
+    }
+    openLibrary();
+  }
+
+  function fmtDate(d){
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+    return m ? new Date(+m[1], +m[2]-1, +m[3]).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}) : "";
+  }
+  function renderLibrary(){
+    const ul = $("#libList"); ul.innerHTML = "";
+    const q = $("#libSearch").value.trim().toLowerCase();
+    const items = savedList.slice().sort((a,b) => (b.savedAt||0) - (a.savedAt||0)).filter(s => {
+      if(!q) return true;
+      const hay = [s.title, s.problem, s.date, fmtDate(s.date), s.savedBy,
+        ...(Array.isArray(s.bones) ? s.bones.map(b => b.name) : []),
+        ...(Array.isArray(s.notes) ? s.notes.map(n => n.text + " " + n.name) : [])].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+    if(!db){ ul.innerHTML = `<li class="empty" style="border:none">Saved diagrams load once the board connects.</li>`; return; }
+    if(!items.length){
+      const li = document.createElement("li"); li.className = "empty"; li.style.border = "none";
+      li.textContent = savedList.length ? "No saved diagrams match that search." : "No saved diagrams yet. Use Save this diagram to keep the current board.";
+      ul.appendChild(li); return;
+    }
+    items.forEach(s => {
+      const li = document.createElement("li");
+      if(s.id === session.savedId) li.className = "current";
+      const nb = Array.isArray(s.bones) ? s.bones.length : 0, nn = Array.isArray(s.notes) ? s.notes.length : 0;
+      const savedOn = s.savedAt ? new Date(s.savedAt).toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+      li.innerHTML = `<div class="info"><h3></h3><div class="m"></div><div class="p"></div></div><div class="acts"><button class="btn solid" type="button" data-a="open">Open</button><button class="btn" type="button" data-a="del">Delete</button></div>`;
+      li.querySelector("h3").textContent = (s.title || "Untitled diagram") + (s.id === session.savedId ? " (on the board now)" : "");
+      li.querySelector(".m").textContent = [fmtDate(s.date) || "No session date", `${nb} bone${nb===1?"":"s"}, ${nn} note${nn===1?"":"s"}`, savedOn ? `saved ${savedOn}${s.savedBy ? " by " + String(s.savedBy).slice(0,40) : ""}` : ""].filter(Boolean).join(", ");
+      li.querySelector(".p").textContent = s.problem ? String(s.problem).slice(0,200) : "";
+      li.querySelector('[data-a="open"]').addEventListener("click", () => openSaved(s));
+      li.querySelector('[data-a="del"]').addEventListener("click", () => deleteSaved(s));
+      li.querySelector('[data-a="open"]').disabled = readOnly;
+      li.querySelector('[data-a="del"]').hidden = readOnly;
+      ul.appendChild(li);
+    });
+  }
+  function openLibrary(){
+    $("#libOverlay").hidden = false;
+    renderLibrary();
+    setTimeout(() => $("#libSearch").focus(), 30);
+  }
+  $("#libSearch").addEventListener("input", renderLibrary);
+  $("#libClose").addEventListener("click", () => $("#libOverlay").hidden = true);
+  $("#libOverlay").addEventListener("keydown", e => { if(e.key === "Escape") $("#libOverlay").hidden = true; });
+  pop.addEventListener("click", e => { const b = e.target.closest("button[data-fmt]"); if(b){ pop.hidden = true; doExport(b.dataset.fmt); } });
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function wrap(text, max){
+    const words = String(text).split(/\s+/); const lines = []; let cur = "";
+    words.forEach(w => {
+      while(w.length > max){ if(cur){ lines.push(cur); cur=""; } lines.push(w.slice(0,max)); w = w.slice(max); }
+      if((cur + " " + w).trim().length > max){ lines.push(cur); cur = w; } else cur = (cur + " " + w).trim();
+    });
+    if(cur) lines.push(cur);
+    return lines.length ? lines : [""];
+  }
+
+  // Lays out the fishbone once and draws it through a renderer, so the PNG (via SVG)
+  // and the PDF (drawn directly, with real text) always match.
+  // Everyone who wrote a note, plus anyone on the board right now, with their color.
+  function participantsList(){
+    const m = {};
+    const add = (name, color, n) => {
+      name = String(name || "Someone").slice(0,40); const k = name.toLowerCase() + "|" + color;
+      if(!m[k]) m[k] = {name, color: COLORS.includes(color) ? color : "#888888", count: 0};
+      m[k].count += n;
+    };
+    notes.forEach(n => add(n.name, n.color, 1));
+    if(typeof peers !== "undefined") peers.forEach(p => { const pr = p.presence || {}; if(pr.name) add(pr.name, pr.color, 0); });
+    if(typeof me !== "undefined" && me) add(me.name, me.color, 0);
+    return Object.values(m).sort((a,b) => a.name.localeCompare(b.name));
+  }
+
+  function drawFishbone(g){
+    const all = sortedBones();
+    const list = all.filter(b => (b.name||"").trim() || notesFor(b.id).length);
+    const liveProblem = document.getElementById("problem");
+    const probText = liveProblem ? liveProblem.value.trim() : problem;
+    const INK = "#001836", SOFT = "#4A5A70", PAPER = "#FFFFFF", EDGE = "#C9D1DD";
+    const colW = 360, pad = 40, tailW = 184, headW = 340, lineH = 17, noteGap = 10, catH = 0, noteW = 170, tagT = 26;
+    const cols = Math.max(1, Math.ceil(list.length/2));
+    const blocks = list.map(b => {
+      const ns = notesFor(b.id).map(n => ({n, lines: wrap(n.text, 23)}));
+      const span = (Math.min(String(b.name || "Unnamed bone").length * 10 + 30, 240) + 26) * 0.75 + 10;
+      const h = span + 16 + ns.reduce((s,x) => s + x.lines.length*lineH + 12 + noteGap, 0);
+      return {b, ns, h, accent: all.indexOf(b)};
+    });
+    const topH = Math.max(190, ...blocks.filter((_,i)=>i%2===0).map(x=>x.h), 0) + 30;
+    const botH = Math.max(190, ...blocks.filter((_,i)=>i%2===1).map(x=>x.h), 0) + 30;
+    const mastH = 36, titleH = 50 + mastH;
+    const spineY = pad + titleH + topH;
+    const W = pad*2 + tailW + cols*colW + headW;
+    const ppl = participantsList();
+    const pCol = 250, pPer = Math.max(1, Math.floor((W - pad*2) / pCol)), pRows = Math.ceil(ppl.length / pPer);
+    const partY = spineY + botH + 10;
+    const partH = ppl.length ? 34 + pRows*24 + 16 : 0;
+    const footY = partY + partH + 10;
+    const H = footY + 66;
+    const x0 = pad + tailW;
+    const spineEnd = x0 + cols*colW;
+    g.begin(W, H);
+    g.rect({x:0, y:0, w:W, h:H, fill:PAPER});
+    g.band({x:0, y:0, w:W, h:14});
+    // masthead
+    g.text({x:pad, y:pad+8, s:"Cultural Arts Society of West Jordan", size:14, bold:true, fill:INK});
+    g.text({x:W-pad, y:pad+8, s:"wjarts.org", size:12, fill:SOFT, align:"right"});
+    g.line({x1:pad, y1:pad+18, x2:W-pad, y2:pad+18, stroke:"#D6DDE7", sw:1});
+    const liveTitle = titleIn.value.trim() || session.title || "Strategy session fishbone";
+    g.text({x:pad, y:pad+mastH+22, s:liveTitle, size:22, bold:true, fill:INK});
+    g.text({x:pad, y:pad+mastH+42, s:sessionDateLabel(), size:13, fill:SOFT});
+    // participants
+    if(ppl.length){
+      g.text({x:pad, y:partY+20, s:"Participants", size:16, bold:true, fill:INK});
+      ppl.forEach((p,i) => {
+        const cx = pad + (i % pPer)*pCol, cy = partY + 44 + Math.floor(i / pPer)*24;
+        g.circle({cx:cx+7, cy:cy-4, r:6, fill:p.color});
+        g.runs({x:cx+20, y:cy, size:13, bold:true, runs:[{s:p.name.length > 22 ? p.name.slice(0,21) + "..." : p.name, fill:INK}, {s:`${p.count} note${p.count===1?"":"s"}`, fill:SOFT}]});
+      });
+    }
+    // footer, per CASWJ Print
+    g.line({x1:pad, y1:footY, x2:W-pad, y2:footY, stroke:"#D6DDE7", sw:1});
+    g.rect({x:pad, y:footY+12, w:W-pad*2, h:36, r:8, fill:INK});
+    g.runs({x:pad+16, y:footY+36, size:16, bold:true, runs:[{s:"Dream Boldly.", fill:"#FF5E9F"},{s:"Awaken Creativity.", fill:"#D4AC59"},{s:"Inspire Together.", fill:"#4EBFAE"}]});
+    // tail and spine
+    g.rect({x:pad+tailW-40, y:spineY-6, w:spineEnd-(pad+tailW)+76, h:12, r:6, fill:INK});
+    g.path({cmds: placeCmds(TAIL_SHAPE, pad, spineY-135.5, 1, 1), fill:INK});
+    TAIL_DETAILS.forEach(d => g.path(Object.assign({}, d, {cmds: placeCmds(d.cmds, pad, spineY-135.5, 1, 1)})));
+    // head: same shape as the board, stretched taller when the problem statement is long
+    const pl = wrap(probText || "Goal or problem not set", 16).slice(0,8);
+    const hh = Math.max(240, pl.length*22 + 110), hx = spineEnd - 4, hy = spineY - hh/2, sy = hh/240;
+    g.path({cmds: placeCmds(HEAD_SHAPE, hx, hy, 1, sy), fill:INK});
+    HEAD_DETAILS.forEach(d => g.path(Object.assign({}, d, {cmds: placeCmds(d.cmds, hx, hy, 1, sy)})));
+    const py = spineY - (pl.length-1)*11 + 6.5;
+    pl.forEach((l,i) => g.text({x:hx+34, y:py+i*22, s:l, size:18, bold:true, fill:PAPER}));
+    // bones
+    blocks.forEach((blk,i) => {
+      const top = i%2===0, c = Math.floor(i/2);
+      const bx = x0 + c*colW;
+      const rx1 = bx+72, rx2 = bx+colW-8;
+      const rib = y1 => g.line({x1:rx1, y1, x2:rx2, y2:spineY, stroke:INK, sw:3.5, cap:true});
+      const ribX = (y1, y) => rx1 + (rx2-rx1)*(y-y1)/(spineY-y1);
+      const noteX = (y1, cy) => Math.max(bx, Math.min(ribX(y1, cy) - noteW/2, bx + colW - noteW - 6));
+      let tagSpan = 0;
+      const tagOn = (y1, draw) => {
+        // P is the upper end of the rib, Q the lower; u points down the rib.
+        const P = top ? {x:rx1, y:y1} : {x:rx2, y:spineY}, Q = top ? {x:rx2, y:spineY} : {x:rx1, y:y1};
+        const len = Math.hypot(Q.x-P.x, Q.y-P.y), u = {x:(Q.x-P.x)/len, y:(Q.y-P.y)/len}, n = {x:-u.y, y:u.x};
+        let label = (blk.b.name || "Unnamed bone").toUpperCase();
+        const maxText = len - 64;
+        while(label.length > 3 && g.measure(label, 14, true) > maxText) label = label.slice(0, -2).trimEnd() + "…";
+        const L = g.measure(label, 14, true) + 30, off = 12 + L/2;
+        tagSpan = (12 + L + 14) * u.y + 6;
+        if(!draw) return;
+        const c = top ? {x:P.x + u.x*off, y:P.y + u.y*off} : {x:Q.x - u.x*off, y:Q.y - u.y*off};
+        const corner = (a, b) => [c.x + u.x*a + n.x*b, c.y + u.y*a + n.y*b];
+        g.poly({pts:[corner(-L/2,-tagT/2), corner(L/2,-tagT/2), corner(L/2,tagT/2), corner(-L/2,tagT/2)], fill:INK});
+        const capA = top ? -L/2 : L/2 - 6, capB = top ? -L/2 + 6 : L/2;
+        g.poly({pts:[corner(capA,-tagT/2), corner(capB,-tagT/2), corner(capB,tagT/2), corner(capA,tagT/2)], fill:ACCENTS[blk.accent % ACCENTS.length]});
+        const tu = u.x < 0 ? {x:-u.x, y:-u.y} : u; // keep labels upright
+        g.rtext({cx:c.x + u.x*(top ? 3 : -3), cy:c.y + u.y*(top ? 3 : -3), ux:tu.x, uy:tu.y, s:label, size:14, bold:true, fill:PAPER});
+      };
+      if(top){
+        const y1 = spineY - topH + 10;
+        rib(y1); tagOn(y1, false);
+        let y = y1 + tagSpan + 4;
+        blk.ns.forEach(x => { const h = x.lines.length*lineH + 12; noteBox(noteX(y1, y + h/2), y, x); y += h + noteGap; });
+        tagOn(y1, true);
+      } else {
+        const y1 = spineY + botH - 10;
+        rib(y1); tagOn(y1, false);
+        let y = y1 - tagSpan - 4;
+        blk.ns.slice().reverse().forEach(x => { const h = x.lines.length*lineH + 12; y -= h; noteBox(noteX(y1, y + h/2), y, x); y -= noteGap; });
+        tagOn(y1, true);
+      }
+    });
+    return g.end();
+
+    function catBox(x,y,name,i){
+      const w = 230;
+      g.rect({x, y, w, h:catH-4, r:8, fill:PAPER, stroke:INK, sw:2});
+      g.rect({x:x+1, y:y+1, w:w-2, h:6, r:3, fill:ACCENTS[i % ACCENTS.length]});
+      g.text({x:x+10, y:y+21, s:name || "Unnamed bone", size:15, bold:true, fill:INK});
+    }
+    function noteBox(x,y,item){
+      const h = item.lines.length*lineH + 12, col = COLORS.includes(item.n.color) ? item.n.color : "#888888";
+      g.rect({x, y, w:noteW, h, r:5, fill:PAPER, stroke:EDGE, sw:1});
+      g.rect({x, y, w:8, h, r:2, fill:col});
+      item.lines.forEach((l,j) => g.text({x:x+16, y:y+17+j*lineH, s:l, size:13, fill:INK}));
+    }
+  }
+
+  const BAND = ["#FF5E9F","#FF9A4D","#0E6E73","#4EBFAE","#C6E05A"];
+  function svgRenderer(){
+    const F = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+    let o = "", W = 0, H = 0, gid = 0;
+    return {
+      begin(w,h){ W = w; H = h; o = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="band" x1="0" x2="1" y1="0" y2="0">${BAND.map((c,i)=>`<stop offset="${i/(BAND.length-1)}" stop-color="${c}"/>`).join("")}</linearGradient></defs>`; },
+      rect(a){ o += `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="${a.r||0}" fill="${a.fill||"none"}"${a.op!=null?` fill-opacity="${a.op}"`:""}${a.stroke?` stroke="${a.stroke}" stroke-width="${a.sw||1}"`:""}/>`; },
+      band(a){ o += `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="${a.round?a.h/2:0}" fill="url(#band)"/>`; },
+      line(a){ o += `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${a.stroke}" stroke-width="${a.sw}"${a.cap?' stroke-linecap="round"':""}/>`; },
+      poly(a){ o += `<polygon points="${a.pts.map(p=>p.join(",")).join(" ")}" fill="${a.fill||"none"}"${a.stroke?` stroke="${a.stroke}" stroke-width="${a.sw}" stroke-linejoin="round"`:""}/>`; },
+      circle(a){ o += `<circle cx="${a.cx}" cy="${a.cy}" r="${a.r}" fill="${a.fill}"/>`; },
+      path(a){
+        if(a.grad){
+          const id = "g" + (++gid), v = a.dir === "x" ? 'x1="0" y1="0" x2="1" y2="0"' : 'x1="0" y1="0" x2="0.3" y2="1"';
+          o += `<defs><linearGradient id="${id}" ${v}>${gradStops(a.grad)}</linearGradient></defs><path d="${cmdsToD(a.cmds)}" fill="url(#${id})"/>`;
+          return;
+        }
+        const op = a.op != null ? a.op : 1;
+        o += `<path d="${cmdsToD(a.cmds)}" fill="${a.fill||"none"}"${a.fill?` fill-opacity="${op}"`:""}${a.stroke?` stroke="${a.stroke}" stroke-width="${a.sw||1}" stroke-opacity="${op}" stroke-linecap="round"`:""}/>`;
+      },
+      text(a){ o += `<text x="${a.x}" y="${a.y}" font-family="${F}" font-size="${a.size}"${a.bold?' font-weight="700"':""}${a.align==="right"?' text-anchor="end"':""} fill="${a.fill}">${esc(a.s)}</text>`; },
+      runs(a){ o += `<text x="${a.x}" y="${a.y}" font-family="${F}" font-size="${a.size}"${a.bold?' font-weight="700"':""} xml:space="preserve">${a.runs.map((r,i) => `<tspan fill="${r.fill}">${esc((i?"   ":"") + r.s)}</tspan>`).join("")}</text>`; },
+      measure(s, size, bold){ return String(s).length * size * (bold ? 0.6 : 0.54); },
+      rtext(a){ const ang = Math.atan2(a.uy, a.ux) * 180 / Math.PI; o += `<text transform="translate(${a.cx} ${a.cy}) rotate(${ang})" x="0" y="${a.size*0.36}" text-anchor="middle" font-family="${F}" font-size="${a.size}"${a.bold?' font-weight="700"':""} fill="${a.fill}">${esc(a.s)}</text>`; },
+      end(){ return {svg: o + "</svg>", W, H}; }
+    };
+  }
+  function buildSVG(){ return drawFishbone(svgRenderer()); }
+
+  // PDF text must fit the standard PDF fonts; swap common typographic characters for plain ones.
+  function pdfSafe(s){
+    return String(s).replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/\u2026/g,"...")
+      .replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
+  }
+  function pdfRenderer(){
+    let pdf = null;
+    const mix = (a,b,t) => { const pa = [1,3,5].map(i=>parseInt(a.substr(i,2),16)), pb = [1,3,5].map(i=>parseInt(b.substr(i,2),16)); return pa.map((v,i)=>Math.round(v+(pb[i]-v)*t)); };
+    const bandAt = t => { const seg = Math.min(BAND.length-2, Math.floor(t*(BAND.length-1))); return mix(BAND[seg], BAND[seg+1], t*(BAND.length-1)-seg); };
+    const palAt = (pal, t) => { const seg = Math.min(pal.length-2, Math.floor(t*(pal.length-1))); return mix(pal[seg], pal[seg+1], t*(pal.length-1)-seg); };
+    return {
+      begin(w,h){ pdf = new window.jspdf.jsPDF({orientation: w>h ? "landscape" : "portrait", unit:"pt", format:[w,h], compress:true}); pdf.setLineJoin("round"); },
+      rect(a){
+        const style = a.fill && a.stroke ? "FD" : a.fill ? "F" : "S";
+        const useOp = a.op != null && a.op < 1;
+        if(useOp){ pdf.saveGraphicsState(); pdf.setGState(new pdf.GState({opacity:a.op})); }
+        if(a.fill) pdf.setFillColor(a.fill);
+        if(a.stroke){ pdf.setDrawColor(a.stroke); pdf.setLineWidth(a.sw||1); }
+        if(a.r) pdf.roundedRect(a.x, a.y, a.w, a.h, a.r, a.r, style); else pdf.rect(a.x, a.y, a.w, a.h, style);
+        if(useOp) pdf.restoreGraphicsState();
+      },
+      band(a){
+        const n = Math.max(40, Math.round(a.w/6)), sw = a.w/n;
+        for(let i=0;i<n;i++){ const c = bandAt((i+0.5)/n); pdf.setFillColor(c[0],c[1],c[2]); pdf.rect(a.x+i*sw, a.y, sw+0.6, a.h, "F"); }
+        if(a.round){
+          const c0 = bandAt(0), c1 = bandAt(1), r = a.h/2;
+          pdf.setFillColor(c0[0],c0[1],c0[2]); pdf.circle(a.x, a.y+r, r, "F");
+          pdf.setFillColor(c1[0],c1[1],c1[2]); pdf.circle(a.x+a.w, a.y+r, r, "F");
+        }
+      },
+      line(a){ pdf.setDrawColor(a.stroke); pdf.setLineWidth(a.sw); pdf.setLineCap(a.cap ? "round" : "butt"); pdf.line(a.x1, a.y1, a.x2, a.y2); },
+      poly(a){
+        const [sx,sy] = a.pts[0], d = [];
+        for(let i=1;i<a.pts.length;i++) d.push([a.pts[i][0]-a.pts[i-1][0], a.pts[i][1]-a.pts[i-1][1]]);
+        if(a.fill) pdf.setFillColor(a.fill);
+        if(a.stroke){ pdf.setDrawColor(a.stroke); pdf.setLineWidth(a.sw); }
+        pdf.lines(d, sx, sy, [1,1], a.fill ? (a.stroke ? "FD" : "F") : "S", true);
+      },
+      circle(a){ pdf.setFillColor(a.fill); pdf.circle(a.cx, a.cy, a.r, "F"); },
+      path(a){
+        let cx = a.cmds[0][1], cy = a.cmds[0][2]; const sx = cx, sy0 = cy, segs = []; let closed = false;
+        a.cmds.slice(1).forEach(c => {
+          if(c[0] === "C"){ segs.push([c[1]-cx, c[2]-cy, c[3]-cx, c[4]-cy, c[5]-cx, c[6]-cy]); cx = c[5]; cy = c[6]; }
+          else if(c[0] === "L"){ segs.push([c[1]-cx, c[2]-cy]); cx = c[1]; cy = c[2]; }
+          else if(c[0] === "Z") closed = true;
+        });
+        if(a.grad){
+          // Clip to the shape, then paint thin diagonal-ish color bands top to bottom.
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          a.cmds.forEach(c => { for(let i=1;i<c.length;i+=2){ x0 = Math.min(x0,c[i]); x1 = Math.max(x1,c[i]); y0 = Math.min(y0,c[i+1]); y1 = Math.max(y1,c[i+1]); } });
+          pdf.saveGraphicsState();
+          pdf.lines(segs, sx, sy0, [1,1], null, closed);
+          pdf.clip(); pdf.discardPath();
+          const n = 70;
+          if(a.dir === "x"){
+            const step = (x1-x0)/n;
+            for(let i=0;i<n;i++){ const c = palAt(a.grad, (i+0.5)/n); pdf.setFillColor(c[0],c[1],c[2]); pdf.rect(x0+i*step, y0-2, step+0.8, y1-y0+4, "F"); }
+          } else {
+            const step = (y1-y0)/n;
+            for(let i=0;i<n;i++){ const c = palAt(a.grad, (i+0.5)/n); pdf.setFillColor(c[0],c[1],c[2]); pdf.rect(x0-2, y0+i*step, x1-x0+4, step+0.8, "F"); }
+          }
+          pdf.restoreGraphicsState();
+          return;
+        }
+        const useOp = a.op != null && a.op < 1;
+        if(useOp){ pdf.saveGraphicsState(); pdf.setGState(new pdf.GState({opacity:a.op, "stroke-opacity":a.op})); }
+        if(a.fill) pdf.setFillColor(a.fill);
+        if(a.stroke){ pdf.setDrawColor(a.stroke); pdf.setLineWidth(a.sw||1); pdf.setLineCap("round"); }
+        pdf.lines(segs, sx, sy0, [1,1], a.fill ? (a.stroke ? "FD" : "F") : "S", closed);
+        if(useOp) pdf.restoreGraphicsState();
+      },
+      text(a){ pdf.setFont("helvetica", a.bold ? "bold" : "normal"); pdf.setFontSize(a.size); pdf.setTextColor(a.fill); pdf.text(pdfSafe(a.s), a.x, a.y, a.align === "right" ? {align:"right"} : undefined); },
+      runs(a){
+        pdf.setFont("helvetica", a.bold ? "bold" : "normal"); pdf.setFontSize(a.size);
+        let x = a.x;
+        a.runs.forEach((r,i) => { const s = (i ? "   " : "") + pdfSafe(r.s); pdf.setTextColor(r.fill); pdf.text(s, x, a.y); x += pdf.getTextWidth(s); });
+      },
+      measure(s, size, bold){ pdf.setFont("helvetica", bold ? "bold" : "normal"); pdf.setFontSize(size); return pdf.getTextWidth(pdfSafe(s)); },
+      rtext(a){
+        pdf.setFont("helvetica", a.bold ? "bold" : "normal"); pdf.setFontSize(a.size); pdf.setTextColor(a.fill);
+        const s = pdfSafe(a.s), w = pdf.getTextWidth(s), n = {x:-a.uy, y:a.ux}, b = a.size*0.36;
+        const x = a.cx - a.ux*w/2 + n.x*b, y = a.cy - a.uy*w/2 + n.y*b;
+        pdf.text(s, x, y, {angle: -Math.atan2(a.uy, a.ux) * 180 / Math.PI});
+      },
+      end(){ return pdf; }
+    };
+  }
+  function buildPDF(){ return drawFishbone(pdfRenderer()); }
+
+  function svgToCanvas(svg, W, H){
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = 2, c = document.createElement("canvas");
+        c.width = W*scale; c.height = H*scale;
+        const ctx = c.getContext("2d"); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0);
+        res(c);
+      };
+      img.onerror = () => rej(new Error("render"));
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
+  }
+
+  async function doExport(fmt){
+    if(!downloads){ setStatus("Downloads aren't available in this view. Open the board in claude.ai to export."); return; }
+    try{
+      const t0 = new Date();
+      const today = `${t0.getFullYear()}-${String(t0.getMonth()+1).padStart(2,"0")}-${String(t0.getDate()).padStart(2,"0")}`;
+      const stamp = /^\d{4}-\d{2}-\d{2}$/.test(session.date || "") ? session.date : today;
+      const rawTitle = titleIn.value.trim() || session.title || "Strategy session fishbone";
+      const safeTitle = rawTitle.replace(/[\\/:*?"<>|#%&{}$!'@+`=]/g, "").replace(/\s+/g, " ").trim().slice(0,80) || "Strategy session fishbone";
+      const base = `${safeTitle} ${stamp}`;
+      let blob, filename;
+      if(fmt === "png"){
+        const {svg, W, H} = buildSVG();
+        const canvas = await svgToCanvas(svg, W, H);
+        blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+        filename = `${base}.png`;
+      } else {
+        if(!window.jspdf){ setStatus("The PDF tool didn't load. Try PNG instead, or reload the page."); return; }
+        const pdf = buildPDF();
+        blob = pdf.output("blob");
+        filename = `${base}.pdf`;
+      }
+      await downloads.save({filename, data: blob});
+      setStatus("");
+    }catch(e){
+      if(e && e.code === "declined") return;
+      if(e && e.code === "rate_limited"){ setStatus("A download prompt is already open. Finish that one first."); return; }
+      setStatus("The export didn't finish. Try again in a moment.");
+    }
+  }
+
+  // ---------- init ----------
+  render(); updateMe();
+  if(!me) openJoin(false);
+
+  (async function init(){
+    if(!window.claude || !window.claude.use){ setStatus("Open this board from its claude.ai link to work together live."); readOnly = true; render(); return; }
+    claude.use("downloads").then(d => { downloads = d; });
+    claude.use("room").then(r => {
+      room = r; if(!room) return;
+      room.onPeers(ch => { peers = ch.peers.slice(); renderPeople(); applyPeerFocus(); if(!$("#joinOverlay").hidden) renderSwatches(); }, () => {});
+      updateMe();
+    });
+    userCap = await claude.use("user");
+    if(userCap){
+      try{ const id = await userCap.id(); if(id) uid = id; }catch(e){}
+      try{ const can = await userCap.can("data.write"); if(can === false){ readOnly = true; } }catch(e){}
+    }
+    db = await claude.use("db");
+    if(!db){ setStatus("Sign in to claude.ai to see and edit the shared board."); readOnly = true; render(); return; }
+    if(readOnly) setStatus("You can view this board but not edit it. Ask the organizer for Contributor access.");
+
+    const timer = setTimeout(() => { if(!(loaded.bones && loaded.notes)) setStatus("The shared board can't be reached yet. It will appear once the connection comes back."); }, 10000);
+    function checkLoaded(){ if(loaded.bones && loaded.notes && loaded.meta){ clearTimeout(timer); if(!readOnly) setStatus(""); } }
+    const onErr = e => { clearTimeout(timer); setStatus(e && e.code === "revoked" ? "" : "The live connection to the board stopped. Reload the page to reconnect."); };
+
+    db.collection("bones").onSnapshot(s => {
+      bones = s.docs.map(d => Object.assign({id:d.id}, d.data()));
+      if(!s.metadata.fromCache){ loaded.bones = true; if(!bones.length && !readOnly) seedBones(); }
+      checkLoaded(); render();
+    }, onErr);
+    db.collection("notes").onSnapshot(s => {
+      notes = s.docs.map(d => Object.assign({id:d.id}, d.data()));
+      if(!s.metadata.fromCache){ loaded.notes = true; checkMyColor(); } checkLoaded(); render();
+    }, onErr);
+    showSession();
+    db.collection("saved").onSnapshot(s => {
+      savedList = s.docs.map(d => Object.assign({}, d.data(), {id:d.id}));
+      if(!$("#libOverlay").hidden) renderLibrary();
+    }, onErr);
+    db.collection("colors").onSnapshot(s => {
+      const m = {};
+      s.docs.forEach(d => { const v = d.data() || {}; const c = "#" + d.id; if(COLORS.includes(c) && typeof v.uid === "string") m[c] = {uid: v.uid, name: typeof v.name === "string" ? v.name.slice(0,40) : ""}; });
+      colorClaims = m;
+      if(!s.metadata.fromCache){ claimsLoaded = true; checkMyColor(); }
+      if(!$("#joinOverlay").hidden) renderSwatches();
+    }, onErr);
+    db.doc("board/session").onSnapshot(s => {
+      sessionExists = s.exists;
+      const d = s.exists ? s.data() : {};
+      session = {title: typeof d.title === "string" ? d.title : "", date: typeof d.date === "string" ? d.date : "", savedId: typeof d.savedId === "string" ? d.savedId : ""};
+      showSession();
+    }, onErr);
+    db.doc("board/meta").onSnapshot(s => {
+      const p = s.exists ? (s.data().problem || "") : "";
+      if(p !== problem){ problem = p; render(); }
+      if(!s.metadata.fromCache) loaded.meta = true; checkLoaded();
+    }, onErr);
+  })();
+})();
+</script>
+</body>
+</html>
