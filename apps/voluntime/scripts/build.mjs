@@ -16,4 +16,5 @@ function run(command, args) {
 }
 
 run("prisma", ["generate", "--config", "prisma7.config.ts"]);
+run("tsx", ["emails/render.ts"]);
 run("next", ["build"]);
