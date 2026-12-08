@@ -3,6 +3,7 @@ import { portalPath } from "@/lib/origins";
 export type NavItem = { href: string; label: string };
 
 export const navItems: NavItem[] = [
+  { href: "/tenants", label: "Tenants" },
   { href: "/organizations", label: "Organizations" },
   { href: "/people", label: "People" },
   { href: "/profiles", label: "Profiles" },

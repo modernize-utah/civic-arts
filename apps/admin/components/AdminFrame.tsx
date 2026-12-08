@@ -1,7 +1,7 @@
 "use client";
 
 import { AppShell, Button, type NavLinkProps, type SideNavEntry } from "@mc/ui";
-import { Building2, Contact, LogOut, MapPin, Plug, Rocket, Shield, Upload, UserRound, Users, Eye, CalendarRange, type LucideIcon } from "lucide-react";
+import { Building2, Contact, LogOut, MapPin, Palette, Plug, Rocket, Shield, Upload, UserRound, Users, Eye, CalendarRange, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/(public)/sign-in/actions";
@@ -9,6 +9,7 @@ import { Wordmark } from "@/components/Wordmark";
 import { isCurrent, navItems } from "@/lib/nav";
 
 const ICONS: Record<string, LucideIcon> = {
+  "/tenants": Palette,
   "/organizations": Building2,
   "/people": Users,
   "/profiles": UserRound,

@@ -2,6 +2,7 @@ import { put } from "@vercel/blob";
 import { readSession } from "@mc/auth";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { DirectoryError, callDirectoryRpc, ensureDirectoryPerson, isDirectoryTable, loadAccess, runDirectory } from "./directory";
 import { prisma } from "./prisma";
 
 
@@ -125,7 +126,18 @@ class Query {
     }>)[this.table];
   }
 
-  private async run(): Promise<{ data: unknown; error: { message: string } | null }> {
+  private async run(): Promise<{ data: unknown; error: { message: string; code?: string } | null }> {
+    if (isDirectoryTable(this.table)) {
+      return runDirectory(await actorId(), {
+        table: this.table,
+        action: this.action,
+        filters: this.filters,
+        ordering: this.ordering,
+        take: this.take,
+        one: this.one,
+        payload: this.payload,
+      });
+    }
     const model = this.model();
     if (!model) return { data: this.one ? null : [], error: null };
     try {
@@ -153,6 +165,11 @@ class Query {
   }
 }
 
+async function actorId() {
+  const session = await currentSession();
+  return session?.sub ?? null;
+}
+
 async function currentSession() {
   const jar = await cookies();
   return readSession({
@@ -165,43 +182,7 @@ async function currentSession() {
 export const getAccess = cache(async (): Promise<any> => {
   const session = await currentSession();
   if (!session) return null;
-  const person = await prisma.people.findFirst({
-    where: { OR: [{ auth_user_id: session.sub }, { email: session.email }] },
-  });
-  if (!person) return null;
-  if (!person.auth_user_id) {
-    await prisma.people.update({ where: { id: person.id }, data: { auth_user_id: session.sub } });
-  }
-  const membershipRows = await prisma.memberships.findMany({ where: { person_id: person.id } });
-  const orgIds = membershipRows.map((row) => row.organization_id);
-  const roleIds = membershipRows.map((row) => row.role_id);
-  const [orgs, roles] = await Promise.all([
-    prisma.organizations.findMany({ where: { id: { in: orgIds } } }),
-    prisma.roles.findMany({ where: { id: { in: roleIds } } }),
-  ]);
-  const memberships = membershipRows.map((row) => {
-    const org = orgs.find((item) => item.id === row.organization_id);
-    const role = roles.find((item) => item.id === row.role_id);
-    return { organization: org?.name ?? "", short_name: org?.short_name ?? "", role: role?.name ?? "" };
-  });
-  const isAdmin = memberships.some((item) => item.role === "Administrator");
-  return {
-    person_id: person.id,
-    display_name: person.display_name,
-    email: person.email,
-    is_admin: isAdmin,
-    reads_all_orgs: isAdmin,
-    sees_reports: true,
-    sees_finance: isAdmin,
-    sees_combined: isAdmin,
-    sees_onboarding: isAdmin,
-    sees_checkins: true,
-    sees_annual: true,
-    sees_staff_review: isAdmin,
-    sees_board: isAdmin,
-    viewing: null,
-    memberships,
-  };
+  return loadAccess(session.sub);
 });
 
 const rpcHandlers: Record<string, (args: Row) => Promise<unknown>> = {
@@ -261,6 +242,15 @@ const client = {
     return new Query(table);
   },
   async rpc(name: string, args: Row = {}) {
+    try {
+      const actor = await actorId();
+      const directory = await callDirectoryRpc(actor, name, args);
+      if (directory !== undefined) return { data: directory, error: null };
+    } catch (error) {
+      if (error instanceof DirectoryError || name !== "my_access") {
+        return { data: null, error: { message: error instanceof Error ? error.message : "Request failed", code: error instanceof DirectoryError ? error.code : undefined } };
+      }
+    }
     const handler = rpcHandlers[name];
     if (!handler) return { data: [], error: null };
     try {
@@ -278,16 +268,5 @@ export function createClient(..._args: unknown[]): any {
 }
 
 export async function ensurePerson(input: { subject: string; email: string; name: string }) {
-  const existing = await prisma.people.findFirst({
-    where: { OR: [{ auth_user_id: input.subject }, { email: input.email }] },
-  });
-  if (existing) {
-    if (existing.auth_user_id !== input.subject) {
-      return prisma.people.update({ where: { id: existing.id }, data: { auth_user_id: input.subject } });
-    }
-    return existing;
-  }
-  return prisma.people.create({
-    data: { auth_user_id: input.subject, email: input.email, display_name: input.name || input.email },
-  });
+  return ensureDirectoryPerson(input);
 }

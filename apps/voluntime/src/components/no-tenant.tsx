@@ -3,6 +3,7 @@
 import { BuildingIcon } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@mc/ui";
+import { adminTenantHref } from "@/lib/admin-origin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@mc/ui";
 import { useWorkspace } from "@/hooks/use-workspace";
 
@@ -39,7 +40,7 @@ export function NoTenant() {
         </div>
         <CardTitle className="text-xl font-semibold">Set up your tenant</CardTitle>
         <CardDescription>
-          Create the tenant you log time for, or{" "}
+          Create the tenant you log time for in Admin, or{" "}
           <Link href="/accept" className="font-medium">
             accept an invite
           </Link>{" "}
@@ -47,9 +48,9 @@ export function NoTenant() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Link href="/tenant/new" className={buttonVariants({ size: "lg" })}>
+        <a href={adminTenantHref()} className={buttonVariants({ size: "lg" })}>
           Create tenant
-        </Link>
+        </a>
       </CardContent>
     </Card>
   );

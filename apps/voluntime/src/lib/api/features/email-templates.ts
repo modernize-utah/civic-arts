@@ -79,7 +79,7 @@ export function defaultEmailTemplateRows(now = new Date()) {
 }
 
 /** Adds any default template the tenant is missing. */
-async function ensureSeeded(tenantId: string) {
+export async function ensureDefaultEmailTemplates(tenantId: string) {
   const existing = await prisma.emailTemplate.findMany({ where: { tenantId }, select: { for: true } });
   const have = new Set(existing.map((row) => row.for));
   const missing = defaultEmailTemplateRows().filter((row) => !have.has(row.for));
@@ -98,7 +98,7 @@ async function find(tenantId: string, templateId: string) {
 
 export async function listEmailTemplates(access: Access, tenantId: string) {
   await access.requireTenant(tenantId, false);
-  await ensureSeeded(tenantId);
+  await ensureDefaultEmailTemplates(tenantId);
   const rows = await prisma.emailTemplate.findMany({ where: { tenantId } });
   const order = (row: Row) => emailTemplateFors.indexOf(kindOf(row));
   const items = rows.sort((a, b) => order(a) - order(b)).map(emailTemplateJson);

@@ -1,9 +1,9 @@
 import { getMyTenant } from "@mc/brand/server";
 import { Button } from "@mc/ui";
 import Link from "next/link";
-import { deleteTenantAction, updateTenantAction } from "@/app/actions";
+import { deleteTenantAction, updateTenantAction } from "@/app/(tenants)/actions";
 import { TenantForm } from "@/components/TenantForm";
-import { currentUser } from "@/lib/session";
+import { currentTenantUser } from "@/lib/tenant-session";
 
 export default async function EditTenantPage({
   params,
@@ -14,13 +14,13 @@ export default async function EditTenantPage({
 }) {
   const { id } = await params;
   const query = await searchParams;
-  const user = await currentUser();
+  const user = await currentTenantUser();
   const tenant = await getMyTenant(user.id, id);
   return (
     <main className="mx-auto grid max-w-5xl gap-6 px-6 py-12">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-heading text-4xl">{tenant.name}</h1>
-        <Link href="/" className="text-sm underline">All tenants</Link>
+        <Link href="/tenants" className="text-sm underline">All tenants</Link>
       </div>
       {query.saved ? <p>Saved.</p> : null}
       {query.error ? <p className="border-l-4 border-pink bg-pink/10 px-3 py-2">{query.error}</p> : null}

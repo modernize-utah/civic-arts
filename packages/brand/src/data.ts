@@ -1,11 +1,16 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
-import { prisma } from "./prisma";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
 import { defaultTheme, defaultThemeId, paletteJson, publicLogoSrc, type BrandKind, type BrandTheme } from "./theme";
 
 const hex = /^#[0-9A-Fa-f]{6}$/;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const adminRoleId = "22222222-2222-4222-8222-222222222222";
+const volunteerRate = "35.47";
+
+type Db = ReturnType<typeof getDb>;
 
 export type TenantInput = {
   name: string;
@@ -31,7 +36,7 @@ export type TenantRecord = TenantInput & {
   wordmarkOnLightUrl: string | null;
 };
 
-function themeFromRow(row: {
+type ThemeRow = {
   id: string;
   name: string;
   tenantId: string | null;
@@ -49,7 +54,9 @@ function themeFromRow(row: {
   categoricalPalette: string;
   sequentialPalette: string;
   divergingPalette: string;
-}): BrandTheme {
+};
+
+function themeFromRow(row: ThemeRow): BrandTheme {
   const parse = (value: string) => {
     try {
       const parsed = JSON.parse(value) as unknown;
@@ -96,100 +103,8 @@ function colors(input: TenantInput) {
   if (input.websiteUrl && !/^https?:\/\//i.test(input.websiteUrl)) throw new Error("Website must start with http:// or https://.");
 }
 
-async function membership(userId: string, tenantId: string) {
-  const row = await prisma.tenantMembership.findFirst({
-    where: { userId, tenantId, isActive: true },
-    include: { tenant: { include: { theme: true } } },
-  });
-  if (!row) throw new Error("That tenant is not yours.");
-  return row;
-}
-
-export async function ensureVoluntimeUser(input: { subject: string; email: string; name: string }) {
-  const email = input.email.trim().toLowerCase();
-  const existing = await prisma.user.findFirst({ where: { OR: [{ externalId: input.subject }, { email }] } });
-  if (!existing) {
-    throw new Error("This account is not linked. Accounts are created in the auth service.");
-  }
-  if (existing.externalId === input.subject) return existing;
-  return prisma.user.update({ where: { id: existing.id }, data: { externalId: input.subject } });
-}
-
-export async function listMyTenants(userId: string): Promise<TenantRecord[]> {
-  const rows = await prisma.tenantMembership.findMany({
-    where: { userId, isActive: true },
-    include: { tenant: { include: { theme: true } } },
-    orderBy: { joinedAt: "asc" },
-  });
-  return rows.map((row) => toRecord(row.tenant));
-}
-
-export async function getMyTenant(userId: string, tenantId: string) {
-  const row = await membership(userId, tenantId);
-  return toRecord(row.tenant);
-}
-
-export async function createMyTenant(userId: string, input: TenantInput) {
-  colors(input);
-  const admin = await prisma.role.findFirst({ where: { code: "ADMIN", tenantId: null } });
-  if (!admin) throw new Error("The admin role is not available.");
-  const tenant = await prisma.tenant.create({
-    data: {
-      name: input.name.trim(),
-      slug: input.slug || null,
-      description: input.description || null,
-      websiteUrl: input.websiteUrl || null,
-      defaultRateType: "Volunteer",
-      theme: { connect: { id: defaultThemeId } },
-      hourlyRates: { create: { type: "Volunteer", name: "Volunteer", perHourRate: 35.47, isDefault: true } },
-      memberships: { create: { userId, roleId: admin.id, rateType: "Volunteer", isActive: true } },
-    },
-    include: { theme: true },
-  });
-  return saveTheme(tenant.id, tenant.theme, input);
-}
-
-export async function updateMyTenant(userId: string, tenantId: string, input: TenantInput) {
-  colors(input);
-  const row = await membership(userId, tenantId);
-  await prisma.tenant.update({
-    where: { id: tenantId },
-    data: {
-      name: input.name.trim(),
-      slug: input.slug || null,
-      description: input.description || null,
-      websiteUrl: input.websiteUrl || null,
-    },
-  });
-  return saveTheme(tenantId, row.tenant.theme, input);
-}
-
-export async function deleteMyTenant(userId: string, tenantId: string) {
-  await membership(userId, tenantId);
-  await prisma.tenant.delete({ where: { id: tenantId } });
-}
-
-export async function uploadMyLogo(userId: string, tenantId: string, kind: BrandKind, file: File) {
-  await membership(userId, tenantId);
-  if (!(file instanceof File) || file.size === 0) throw new Error("Choose an image to upload.");
-  if (file.size > 4 * 1024 * 1024) throw new Error("Image must be 4 MB or smaller.");
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) throw new Error("Blob storage is not configured.");
-  const blob = await put(`orgs/${tenantId}/${kind}-${randomUUID()}`, file, {
-    access: "public",
-    token,
-    addRandomSuffix: false,
-  });
-  const field = kind === "mark" ? "markUrl" : kind === "wordmark" ? "wordmarkUrl" : "wordmarkOnLightUrl";
-  await prisma.tenant.update({ where: { id: tenantId }, data: { [field]: blob.url } });
-}
-
-async function saveTheme(
-  tenantId: string,
-  current: { id: string; tenantId: string | null },
-  input: TenantInput,
-) {
-  const data = {
+function themeData(input: Pick<TenantInput, "name" | "primary" | "primaryForeground" | "highlight" | "accent" | "success" | "surface" | "surfaceForeground" | "foreground" | "headingFont" | "bodyFont">) {
+  return {
     name: input.name.trim(),
     primary: input.primary,
     primaryForeground: input.primaryForeground,
@@ -206,17 +121,154 @@ async function saveTheme(
     sequentialPalette: paletteJson(defaultTheme.sequentialPalette),
     divergingPalette: paletteJson(defaultTheme.divergingPalette),
   };
+}
+
+async function ensureDefaultTheme(db: Db) {
+  const existing = await db.orm.platform.Theme.where((row) => row.id.eq(defaultThemeId)).first();
+  if (existing) return;
+  await db.orm.platform.Theme.create({ id: defaultThemeId, ...themeData(defaultTheme) });
+}
+
+async function ensureAdminRole(db: Db) {
+  const existing = await db.orm.platform.Role.where((row) => and(row.code.eq("ADMIN"), row.tenantId.isNull())).first();
+  if (existing) return existing;
+  return db.orm.platform.Role.create({
+    id: adminRoleId,
+    code: "ADMIN",
+    name: "Admin",
+    isSystem: true,
+    scope: "organization",
+  });
+}
+
+async function requireMembership(userId: string, tenantId: string) {
+  const row = await getDb()
+    .orm.platform.TenantMembership.where((membership) => and(membership.userId.eq(userId), membership.tenantId.eq(tenantId), membership.isActive.eq(true)))
+    .first();
+  if (!row) throw new Error("That tenant is not yours.");
+  return row;
+}
+
+export async function ensureVoluntimeUser(input: { subject: string; email: string; name: string }) {
+  const byId = await getDb().orm.auth.User.where((row) => row.id.eq(input.subject)).first();
+  if (byId) return { id: byId.id };
+  const email = input.email.trim().toLowerCase();
+  const byEmail = email ? await getDb().orm.auth.User.where((row) => row.email.eq(email)).first() : null;
+  if (!byEmail) throw new Error("This account is not linked. Accounts are created in the auth service.");
+  return { id: byEmail.id };
+}
+
+export async function listMyTenants(userId: string): Promise<TenantRecord[]> {
+  const memberships = await getDb()
+    .orm.platform.TenantMembership.where((row) => and(row.userId.eq(userId), row.isActive.eq(true)))
+    .orderBy((row) => row.joinedAt.asc())
+    .all();
+  const tenants: TenantRecord[] = [];
+  for (const membership of memberships) {
+    const tenant = await ownedTenant(membership.tenantId);
+    if (tenant) tenants.push(toRecord(tenant));
+  }
+  return tenants;
+}
+
+export async function getMyTenant(userId: string, tenantId: string) {
+  await requireMembership(userId, tenantId);
+  const tenant = await ownedTenant(tenantId);
+  if (!tenant) throw new Error("That tenant is not yours.");
+  return toRecord(tenant);
+}
+
+export async function createMyTenant(userId: string, input: TenantInput) {
+  colors(input);
+  const db = getDb();
+  await ensureDefaultTheme(db);
+  const admin = await ensureAdminRole(db);
+  const tenantId = await db.transaction(async (tx) => {
+    const tenant = await tx.orm.platform.Tenant.create({
+      name: input.name.trim(),
+      slug: input.slug || null,
+      description: input.description || null,
+      websiteUrl: input.websiteUrl || null,
+      defaultRateType: "Volunteer",
+      themeId: defaultThemeId,
+    });
+    await tx.orm.platform.TenantMembership.create({
+      userId,
+      tenantId: tenant.id,
+      roleId: admin.id,
+      rateType: "Volunteer",
+      isActive: true,
+    });
+    await tx.orm.voluntime.HourlyRate.create({
+      tenantId: tenant.id,
+      type: "Volunteer",
+      name: "Volunteer",
+      perHourRate: volunteerRate,
+      isDefault: true,
+    });
+    return tenant.id;
+  });
+  const created = await ownedTenant(tenantId);
+  if (!created?.theme) throw new Error("That tenant is not yours.");
+  return saveTheme(tenantId, created.theme, input);
+}
+
+export async function updateMyTenant(userId: string, tenantId: string, input: TenantInput) {
+  colors(input);
+  await requireMembership(userId, tenantId);
+  const current = await ownedTenant(tenantId);
+  if (!current?.theme) throw new Error("That tenant is not yours.");
+  await getDb()
+    .orm.platform.Tenant.where((row) => row.id.eq(tenantId))
+    .update({
+      name: input.name.trim(),
+      slug: input.slug || null,
+      description: input.description || null,
+      websiteUrl: input.websiteUrl || null,
+    });
+  return saveTheme(tenantId, current.theme, input);
+}
+
+export async function deleteMyTenant(userId: string, tenantId: string) {
+  await requireMembership(userId, tenantId);
+  await getDb().orm.platform.Tenant.where((row) => row.id.eq(tenantId)).delete();
+}
+
+export async function uploadMyLogo(userId: string, tenantId: string, kind: BrandKind, file: File) {
+  await requireMembership(userId, tenantId);
+  if (!(file instanceof File) || file.size === 0) throw new Error("Choose an image to upload.");
+  if (file.size > 4 * 1024 * 1024) throw new Error("Image must be 4 MB or smaller.");
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) throw new Error("Blob storage is not configured.");
+  const blob = await put(`orgs/${tenantId}/${kind}-${randomUUID()}`, file, {
+    access: "public",
+    token,
+    addRandomSuffix: false,
+  });
+  const field = kind === "mark" ? "markUrl" : kind === "wordmark" ? "wordmarkUrl" : "wordmarkOnLightUrl";
+  await getDb()
+    .orm.platform.Tenant.where((row) => row.id.eq(tenantId))
+    .update({ [field]: blob.url });
+}
+
+async function saveTheme(tenantId: string, current: { id: string; tenantId: string | null }, input: TenantInput) {
+  const data = themeData(input);
   if (current.tenantId === tenantId) {
-    await prisma.theme.update({ where: { id: current.id }, data });
+    await getDb().orm.platform.Theme.where((row) => row.id.eq(current.id)).update(data);
   } else {
-    const theme = await prisma.theme.create({ data: { ...data, tenantId } });
-    await prisma.tenant.update({ where: { id: tenantId }, data: { themeId: theme.id } });
+    const theme = await getDb().orm.platform.Theme.create({ ...data, tenantId });
+    await getDb().orm.platform.Tenant.where((row) => row.id.eq(tenantId)).update({ themeId: theme.id });
   }
   return getOwned(tenantId);
 }
 
+async function ownedTenant(tenantId: string) {
+  return getDb().orm.platform.Tenant.where((row) => row.id.eq(tenantId)).include("theme").first();
+}
+
 async function getOwned(tenantId: string) {
-  const tenant = await prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, include: { theme: true } });
+  const tenant = await ownedTenant(tenantId);
+  if (!tenant?.theme) throw new Error("That tenant is not yours.");
   return toRecord(tenant);
 }
 
@@ -229,24 +281,25 @@ function toRecord(tenant: {
   markUrl: string | null;
   wordmarkUrl: string | null;
   wordmarkOnLightUrl: string | null;
-  theme: Parameters<typeof themeFromRow>[0];
+  theme: ThemeRow;
 }): TenantRecord {
+  const theme = themeFromRow(tenant.theme);
   return {
     id: tenant.id,
     name: tenant.name,
     slug: tenant.slug ?? "",
     description: tenant.description ?? "",
     websiteUrl: tenant.websiteUrl ?? "",
-    primary: tenant.theme.primary,
-    primaryForeground: tenant.theme.primaryForeground,
-    highlight: tenant.theme.highlight,
-    accent: tenant.theme.accent,
-    success: tenant.theme.success,
-    surface: tenant.theme.surface,
-    surfaceForeground: tenant.theme.surfaceForeground,
-    foreground: tenant.theme.foreground,
-    headingFont: tenant.theme.headingFont,
-    bodyFont: tenant.theme.bodyFont,
+    primary: theme.primary,
+    primaryForeground: theme.primaryForeground,
+    highlight: theme.highlight,
+    accent: theme.accent,
+    success: theme.success,
+    surface: theme.surface,
+    surfaceForeground: theme.surfaceForeground,
+    foreground: theme.foreground,
+    headingFont: theme.headingFont,
+    bodyFont: theme.bodyFont,
     markUrl: tenant.markUrl,
     wordmarkUrl: tenant.wordmarkUrl,
     wordmarkOnLightUrl: tenant.wordmarkOnLightUrl,
@@ -254,21 +307,19 @@ function toRecord(tenant: {
 }
 
 export async function brandForSubject(subject: string) {
-  const user = await prisma.user.findFirst({ where: { externalId: subject } });
-  if (!user) return emptyBrand();
-  const row = await prisma.tenantMembership.findFirst({
-    where: { userId: user.id, isActive: true },
-    include: { tenant: { include: { theme: true } } },
-    orderBy: { joinedAt: "asc" },
-  });
-  if (!row) return emptyBrand();
-  const theme = themeFromRow(row.tenant.theme);
+  const membership = await getDb()
+    .orm.platform.TenantMembership.where((row) => and(row.userId.eq(subject), row.isActive.eq(true)))
+    .orderBy((row) => row.joinedAt.asc())
+    .first();
+  if (!membership) return emptyBrand();
+  const tenant = await ownedTenant(membership.tenantId);
+  if (!tenant?.theme) return emptyBrand();
   return {
     css: "",
-    theme,
-    mark: publicLogoSrc(row.tenant.markUrl),
-    wordmark: publicLogoSrc(row.tenant.wordmarkUrl),
-    wordmarkOnLight: publicLogoSrc(row.tenant.wordmarkOnLightUrl),
+    theme: themeFromRow(tenant.theme),
+    mark: publicLogoSrc(tenant.markUrl),
+    wordmark: publicLogoSrc(tenant.wordmarkUrl),
+    wordmarkOnLight: publicLogoSrc(tenant.wordmarkOnLightUrl),
   };
 }
 

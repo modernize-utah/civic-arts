@@ -13,6 +13,7 @@ import {
   label,
   logIn,
   missingId,
+  plantTenantSlug,
   remove,
   signUp,
   suite,
@@ -201,12 +202,7 @@ describe("users / workspace", suite, () => {
     const first = await createJson(owner.accessToken, "/tenants", { name: label("Workspace A") });
     const second = await createJson(owner.accessToken, "/tenants", { name: label("Workspace B") });
     const slug = `ws${Date.now().toString(36)}`;
-    const launched = await callApi(`/tenants/${first.id}`, {
-      method: "PATCH",
-      token: owner.accessToken,
-      body: { slug },
-    });
-    assert.equal(launched.status, 200);
+    await plantTenantSlug(first.id, slug);
 
     await joinOrg(owner.accessToken, first.id, member, { role: "MEMBER" });
     await createJson(owner.accessToken, `/tenants/${first.id}/memberships`, {

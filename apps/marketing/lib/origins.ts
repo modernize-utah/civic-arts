@@ -1,3 +1,3 @@
-export function tenantOrigin() {
-  return process.env.NEXT_PUBLIC_TENANT_ORIGIN ?? "http://localhost:3007";
+export function adminOrigin() {
+  return process.env.NEXT_PUBLIC_ADMIN_ORIGIN ?? "http://localhost:3005";
 }

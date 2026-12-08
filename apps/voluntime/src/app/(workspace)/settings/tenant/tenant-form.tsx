@@ -2,7 +2,8 @@
 
 import { useActionState, useRef, useState } from "react";
 import { XIcon } from "lucide-react";
-import { updateTenantSettingsAction, updateTenantSlugAction } from "@/app/actions/tenants";
+import { updateTenantSettingsAction } from "@/app/actions/tenants";
+import { adminTenantHref } from "@/lib/admin-origin";
 import { Field, FormMessage } from "@/components/field";
 import { SubmitButton } from "@/components/submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@mc/ui";
@@ -49,62 +50,29 @@ function originHost(origin: string) {
 
 function LaunchCard() {
   const tenant = useTenant();
-  const { isTenantHost, appOrigin = "" } = useWorkspace();
-  const [slug, setSlug] = useState(tenant.slug ?? "");
-  const [result, action] = useActionState(updateTenantSlugAction.bind(null, tenant.id), null);
-  const previewSlug = slug.trim().toLowerCase();
+  const { isTenantHost, appOrigin = "", isAdmin } = useWorkspace();
   const hostLabel = originHost(appOrigin);
-
-  if (isTenantHost) {
-    const currentSlug = tenant.slug ?? previewSlug;
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>White-label address</CardTitle>
-          <CardDescription>
-            This tenant is launched on its own address. Manage subdomain settings from the main {hostLabel} workspace.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm font-medium">{tenantAddress(appOrigin, currentSlug)}</p>
-        </CardContent>
-      </Card>
-    );
-  }
+  const currentSlug = tenant.slug ?? "";
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Launch white-label address</CardTitle>
+        <CardTitle>White-label address</CardTitle>
         <CardDescription>
-          Choose a subdomain so volunteers and staff can sign in directly at your tenant&apos;s address. Leave blank to unpublish.
+          {isTenantHost
+            ? `This tenant is launched on its own address. The subdomain is managed in Admin, not from ${hostLabel}.`
+            : "The subdomain volunteers and staff use is managed in Admin."}
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <form action={action} className="grid gap-4">
-          <Field
-            label="Subdomain slug"
-            htmlFor="slug"
-            hint={
-              previewSlug
-                ? `Preview: ${tenantAddress(appOrigin, previewSlug)}`
-                : `Your tenant will only be accessible from ${appOrigin}.`
-            }
-          >
-            <Input
-              id="slug"
-              name="slug"
-              value={slug}
-              onChange={(event) => setSlug(event.target.value)}
-              placeholder="caswj"
-              className="h-9"
-            />
-          </Field>
-          <div className="flex items-end justify-between gap-3">
-            <FormMessage result={result} />
-            <SubmitButton className="h-9 ml-auto">Save address</SubmitButton>
-          </div>
-        </form>
+      <CardContent className="grid gap-3">
+        <p className="text-sm font-medium">
+          {currentSlug ? tenantAddress(appOrigin, currentSlug) : `Only available from ${appOrigin}.`}
+        </p>
+        {isAdmin ? (
+          <a href={adminTenantHref(tenant.id)} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+            Edit the address in Admin
+          </a>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -152,9 +120,6 @@ function TenantFields() {
           </Field>
           <Field label={`${copy.taskCategory} label`} htmlFor="labelTaskCategory">
             <Input id="labelTaskCategory" name="labelTaskCategory" required defaultValue={labels.taskCategory} className="h-9" />
-          </Field>
-          <Field label="Public openings slug" htmlFor="publicSlug" hint="Share /openings/{slug} on your website.">
-            <Input id="publicSlug" name="publicSlug" defaultValue={tenant.publicSlug ?? ""} className="h-9" />
           </Field>
           <FeedbackNotifyField defaultIds={tenant.preferences.feedbackNotifyUserIds ?? []} />
           <div className="flex items-end justify-between gap-3 sm:col-span-2">

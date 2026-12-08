@@ -1,8 +1,8 @@
 import { buttonVariants } from "@mc/ui";
-import { tenantOrigin } from "@/lib/origins";
+import { adminOrigin } from "@/lib/origins";
 
 export default function HomePage() {
-  const tenant = tenantOrigin();
+  const admin = adminOrigin();
   return (
     <main className="mx-auto grid max-w-3xl gap-8 px-6 py-16">
       <p className="text-sm font-semibold tracking-wide text-muted-foreground">Civic Arts</p>
@@ -17,8 +17,8 @@ export default function HomePage() {
         <li>An address at your-name.voluntime.civic-arts.org.</li>
       </ul>
       <div className="flex flex-wrap gap-3">
-        <a className={buttonVariants()} href={`${tenant}/auth/start?intent=signup`}>Get started</a>
-        <a className={buttonVariants({ variant: "outline" })} href={`${tenant}/auth/start`}>Log in</a>
+        <a className={buttonVariants()} href={`${admin}/auth/start?intent=signup`}>Get started</a>
+        <a className={buttonVariants({ variant: "outline" })} href={`${admin}/auth/start`}>Log in</a>
       </div>
     </main>
   );

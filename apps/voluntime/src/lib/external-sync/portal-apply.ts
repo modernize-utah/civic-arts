@@ -61,7 +61,6 @@ export async function applyPortalDirectory(
       where: { id: tenantId },
       data: {
         externalId: society.id,
-        name: society.name,
       },
     });
   }

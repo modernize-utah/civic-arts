@@ -1,17 +1,17 @@
 import { listMyTenants } from "@mc/brand/server";
 import { Button } from "@mc/ui";
 import Link from "next/link";
-import { signOutAction } from "@/app/actions";
-import { currentUser } from "@/lib/session";
+import { signOut } from "@/app/(public)/sign-in/actions";
+import { currentTenantUser } from "@/lib/tenant-session";
 
 export default async function TenantListPage() {
-  const user = await currentUser();
+  const user = await currentTenantUser();
   const tenants = await listMyTenants(user.id);
   return (
     <main className="mx-auto grid max-w-3xl gap-6 px-6 py-12">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-heading text-4xl">Your tenants</h1>
-        <form action={signOutAction}>
+        <form action={signOut}>
           <Button type="submit" variant="outline">Sign out</Button>
         </form>
       </div>

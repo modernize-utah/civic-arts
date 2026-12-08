@@ -1,7 +1,0 @@
-@import "tailwindcss";
-@import "@mc/ui/styles.css";
-@source "../../../packages/ui/src";
-
-body {
-  font-family: var(--font-sans);
-}

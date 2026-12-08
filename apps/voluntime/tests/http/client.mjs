@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
+import { jwtVerify } from "jose";
 import pg from "pg";
 import { apiBaseUrl, databaseUrl, linearSinkUrl, mailSinkUrl } from "./fixture.mjs";
 
@@ -244,6 +245,10 @@ export function defaultPreferences(overrides = {}) {
       NeedDecided: true,
       VolunteerMessage: true,
     },
+    portalOrigin: null,
+    portalDirectoryCron: null,
+    portalSignIn: false,
+    portalDirectorySync: false,
     ...overrides,
   };
 }
@@ -554,7 +559,51 @@ export async function countSuperAdmins() {
   });
 }
 
+async function userIdFromToken(token) {
+  const signingKey = process.env.JWT_SIGNING_KEY;
+  if (!signingKey) throw new Error("JWT_SIGNING_KEY is not set.");
+  const { payload } = await jwtVerify(token, new TextEncoder().encode(signingKey), {
+    issuer: process.env.JWT_ISSUER,
+    audience: process.env.JWT_AUDIENCE,
+  });
+  if (!payload.sub) throw new Error("Access token has no subject.");
+  return payload.sub;
+}
+
+/** Plants a tenant the API no longer creates. Admin owns tenant creation. */
+export async function plantTenant(token, name) {
+  const userId = await userIdFromToken(token);
+  const id = randomUUID();
+  const role = await queryDatabase(`SELECT id FROM "Role" WHERE code = 'ADMIN' AND "tenantId" IS NULL LIMIT 1`);
+  assert.equal(role.rowCount, 1, "The system ADMIN role is missing.");
+  await queryDatabase(
+    `INSERT INTO "Tenant" (id, name, "themeId") VALUES ($1::uuid, $2, $3::uuid)`,
+    [id, name, clockedInThemeId],
+  );
+  await queryDatabase(
+    `INSERT INTO "HourlyRate" (id, "tenantId", type, name, "perHourRate", "isDefault")
+     VALUES ($1::uuid, $2::uuid, 'Volunteer', 'Volunteer', 35.47, true)`,
+    [randomUUID(), id],
+  );
+  await queryDatabase(
+    `INSERT INTO "TenantMembership" (id, "userId", "tenantId", "roleId", "rateType", "isActive")
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'Volunteer', true)`,
+    [randomUUID(), userId, id, role.rows[0].id],
+  );
+  const response = await callApi(`/tenants/${id}`, { token });
+  assertStatus(response, 200);
+  const { portal: _portal, ...tenant } = response.json;
+  return tenant;
+}
+
+export async function plantTenantSlug(tenantId, slug) {
+  await queryDatabase(`UPDATE "Tenant" SET slug = $2 WHERE id = $1::uuid`, [tenantId, slug]);
+}
+
 export async function createJson(token, path, body, status = 201) {
+  if (path === "/tenants" && status === 201) {
+    return plantTenant(token, body.name);
+  }
   const response = await callApi(path, { method: "POST", token, body });
   assertStatus(response, status);
   return response.json;

@@ -1,10 +1,8 @@
 "use server";
 
-import { sessionCookieName } from "@mc/auth";
 import { createMyTenant, deleteMyTenant, updateMyTenant, uploadMyLogo, type TenantInput } from "@mc/brand/server";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/session";
+import { currentTenantUser } from "@/lib/tenant-session";
 
 function inputFrom(formData: FormData): TenantInput {
   const read = (key: string) => String(formData.get(key) ?? "").trim();
@@ -27,7 +25,7 @@ function inputFrom(formData: FormData): TenantInput {
 }
 
 export async function createTenantAction(formData: FormData) {
-  const user = await currentUser();
+  const user = await currentTenantUser();
   let tenantId = "";
   try {
     const tenant = await createMyTenant(user.id, inputFrom(formData));
@@ -39,7 +37,7 @@ export async function createTenantAction(formData: FormData) {
 }
 
 export async function updateTenantAction(tenantId: string, formData: FormData) {
-  const user = await currentUser();
+  const user = await currentTenantUser();
   try {
     await updateMyTenant(user.id, tenantId, inputFrom(formData));
     const file = formData.get("logo");
@@ -54,13 +52,7 @@ export async function updateTenantAction(tenantId: string, formData: FormData) {
 }
 
 export async function deleteTenantAction(tenantId: string) {
-  const user = await currentUser();
+  const user = await currentTenantUser();
   await deleteMyTenant(user.id, tenantId);
-  redirect("/");
-}
-
-export async function signOutAction() {
-  const jar = await cookies();
-  jar.delete({ name: sessionCookieName(), path: "/" });
-  redirect("/auth/start");
+  redirect("/tenants");
 }

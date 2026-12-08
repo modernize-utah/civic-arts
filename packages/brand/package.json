@@ -12,10 +12,12 @@
   },
   "dependencies": {
     "@mc/auth": "workspace:*",
+    "@mc/db": "workspace:*",
     "@prisma/client": "^6.19.0",
+    "@prisma/orm-postgres": "8.0.0-rc.25",
     "@vercel/blob": "^2.2.0",
     "bcryptjs": "^3.0.2",
-    "next": "16.4.1",
+    "next": "16.5.1",
     "react": "19.3.0",
     "server-only": "^0.0.1"
   },

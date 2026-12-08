@@ -1,7 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { Access } from "@/lib/api/access";
-import { guard, transaction, type Db } from "@/lib/api/db";
-import { conflict, forbidden, notFound, validation } from "@/lib/api/errors";
+import { transaction, type Db } from "@/lib/api/db";
+import { forbidden, validation } from "@/lib/api/errors";
 import { parseGuid } from "@/lib/api/guid";
 import {
     Body,
@@ -21,10 +21,9 @@ import {
     requireString,
     roundMoney,
 } from "@/lib/api/json";
-import { defaultEmailTemplateRows } from "@/lib/api/features/email-templates";
+import { ensureDefaultEmailTemplates } from "@/lib/api/features/email-templates";
 import { defaultVolunteerRate } from "@/lib/api/features/hourly-rates";
-import { roleId } from "@/lib/api/features/memberships";
-import { clockedInThemeId, themeJson, type ThemeJson } from "@/lib/api/features/themes";
+import { themeJson, type ThemeJson } from "@/lib/api/features/themes";
 import {
   defaultEmailSettings,
   isTimeEmailFrequency,
@@ -34,7 +33,6 @@ import {
 import { isValidCronExpression } from "@/lib/external-sync/cron";
 import { defaultEntityLabels, type EntityLabels } from "@/lib/labels";
 import { isValidTenantSlug, reservedTenantSlugs } from "@/lib/portal";
-import { isOwnedBrandBlob, isVercelBlobUrl } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
 
 export type TenantPreferences = {
@@ -437,32 +435,6 @@ export function parseUpdateTenant(body: Body): UpdateTenantRequest {
   return request;
 }
 
-export async function createTenant(access: Access, request: NameRequest) {
-  const caller = access.requireHuman();
-  if (access.tenantSlug) {
-    await access.pinnedTenant();
-    forbidden();
-  }
-
-  const adminRoleId = await roleId("ADMIN");
-  const tenant = await guard(
-    prisma.tenant.create({
-      data: {
-        name: request.name,
-        defaultRateType: "Volunteer",
-        theme: { connect: { id: clockedInThemeId } },
-        hourlyRates: { create: { type: "Volunteer", name: "Volunteer", perHourRate: 35.47, isDefault: true } },
-        emailTemplates: { create: defaultEmailTemplateRows().map((row) => ({ id: crypto.randomUUID(), ...row })) },
-        memberships: {
-          create: { userId: caller.id, roleId: adminRoleId, rateType: "Volunteer", isActive: true },
-        },
-      },
-      include: themeInclude,
-    }),
-  );
-  return tenantJson(tenant, 35.47);
-}
-
 export async function listTenants(access: Access, params: URLSearchParams) {
   const paging = page(params);
   const pinned = await access.pinnedTenant();
@@ -502,22 +474,35 @@ export async function listTenants(access: Access, params: URLSearchParams) {
 
 export async function getTenant(access: Access, tenantId: string) {
   const tenant = await access.requireTenant(tenantId, false);
+  await ensureDefaultEmailTemplates(tenantId);
   return tenantJson(tenant, (await defaultVolunteerRate(tenantId)).rate);
+}
+
+const identityManaged = "Name, address, description, website, logos, and theme are managed in Admin.";
+
+function requestsIdentity(request: UpdateTenantRequest) {
+  return (
+    request.name.set ||
+    request.slug.set ||
+    request.themeId.set ||
+    request.wordmarkUrl.set ||
+    request.wordmarkOnLightUrl.set ||
+    request.markUrl.set ||
+    request.accentImageUrl.set ||
+    request.description.set ||
+    request.websiteUrl.set ||
+    request.publicSlug.set
+  );
 }
 
 export async function updateTenant(access: Access, tenantId: string, request: UpdateTenantRequest) {
   await access.requireTenantAdmin(tenantId);
-  for (const [key, change] of [
-    ["markUrl", request.markUrl],
-    ["wordmarkUrl", request.wordmarkUrl],
-    ["wordmarkOnLightUrl", request.wordmarkOnLightUrl],
-  ] as const) {
-    if (change.set && change.value && isVercelBlobUrl(change.value) && !isOwnedBrandBlob(tenantId, change.value)) {
-      validation(`${key} must be an image uploaded for this tenant.`);
-    }
-  }
   if (request.slug.set && access.tenantSlug) {
     forbidden();
+  }
+  const operational = request.volunteerHourlyRate.set || request.defaultRateType.set || request.preferences.set;
+  if (requestsIdentity(request) && !operational) {
+    validation(identityManaged);
   }
 
   const tenant = await transaction(async (tx) => {
@@ -525,21 +510,6 @@ export async function updateTenant(access: Access, tenantId: string, request: Up
       where: { id: tenantId },
       select: { preferences: true },
     });
-    const currentPrefs = readPreferences(current.preferences);
-    if (
-      portalDirectorySyncEnabled(currentPrefs) &&
-      (request.name.set || request.description.set || request.websiteUrl.set)
-    ) {
-      validation("Tenant details are managed by an external system for this tenant.");
-    }
-    if (request.themeId.set) {
-      const theme = await tx.theme.findFirst({
-        where: { id: request.themeId.value, OR: [{ tenantId: null }, { tenantId }] },
-      });
-      if (!theme) {
-        notFound();
-      }
-    }
 
     if (request.preferences.set) {
       await assertNotifyUsers(tx, tenantId, request.preferences.value.feedbackNotifyUserIds);
@@ -564,17 +534,7 @@ export async function updateTenant(access: Access, tenantId: string, request: Up
     await tx.tenant.update({
       where: { id: tenantId },
       data: {
-        name: request.name.set ? request.name.value : undefined,
-        slug: request.slug.set ? request.slug.value : undefined,
         defaultRateType: request.defaultRateType.set ? request.defaultRateType.value : undefined,
-        themeId: request.themeId.set ? request.themeId.value : undefined,
-        wordmarkUrl: request.wordmarkUrl.set ? request.wordmarkUrl.value : undefined,
-        wordmarkOnLightUrl: request.wordmarkOnLightUrl.set ? request.wordmarkOnLightUrl.value : undefined,
-        markUrl: request.markUrl.set ? request.markUrl.value : undefined,
-        accentImageUrl: request.accentImageUrl.set ? request.accentImageUrl.value : undefined,
-        description: request.description.set ? request.description.value : undefined,
-        websiteUrl: request.websiteUrl.set ? request.websiteUrl.value : undefined,
-        publicSlug: request.publicSlug.set ? request.publicSlug.value : undefined,
         preferences: nextPreferences,
       },
     });
@@ -613,19 +573,6 @@ async function assertNotifyUsers(db: Db, tenantId: string, userIds: string[]) {
   if (active !== unique.length) {
     validation("feedbackNotifyUserIds must be active users in this tenant.");
   }
-}
-
-export async function deleteTenant(access: Access, tenantId: string) {
-  access.requireHuman();
-  await access.requireTenantAdmin(tenantId);
-  const referenced =
-    (await prisma.userTimeEntry.count({ where: { tenantId } })) > 0 ||
-    (await prisma.collectiveTimeEntry.count({ where: { tenantId } })) > 0;
-  if (referenced) {
-    conflict("Delete the time entries first.");
-  }
-
-  await guard(prisma.tenant.delete({ where: { id: tenantId } }));
 }
 
 export type { ThemeJson };

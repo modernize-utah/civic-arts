@@ -11,11 +11,11 @@ import {
   defaultPreferences,
   createJson,
   grantSuperAdmin,
+  plantTenantSlug,
   label,
   logIn,
   missingId,
   identity,
-  remove,
   signUp,
   suite,
   waitForEmails,
@@ -81,7 +81,7 @@ describe("tenants", suite, () => {
     assertError(missing, 404, "not_found", "Not found.");
   });
 
-  test("patch updates rates, labels, and theme, and members cannot patch", async () => {
+  test("patch updates rates and labels, and members cannot patch", async () => {
     const forbidden = await callApi(`/tenants/${ctx.org.id}`, {
       method: "PATCH",
       token: ctx.member.accessToken,
@@ -101,41 +101,48 @@ describe("tenants", suite, () => {
     assertError(empty, 400, "validation_error", "Provide at least one field to update.");
     assertError(rate, 400, "validation_error", "volunteerHourlyRate must be greater than zero.");
 
-    const name = label("Renamed org");
     const labels = {
       tenant: "Org",
       project: "Project / Event",
       organization: "Group",
       taskCategory: "Task Category",
     };
-    const defaultThemeId = "44444444-4444-4444-8444-444444444441";
+    const identity = await callApi(`/tenants/${ctx.org.id}`, {
+      method: "PATCH",
+      token: ctx.admin.accessToken,
+      body: { name: label("Renamed org") },
+    });
+    assertError(identity, 400, "validation_error", "Name, address, description, website, logos, and theme are managed in Admin.");
     const updated = await callApi(`/tenants/${ctx.org.id}`, {
       method: "PATCH",
       token: ctx.admin.accessToken,
       body: {
-        name,
+        name: label("Ignored name"),
         volunteerHourlyRate: 40,
         defaultRateType: "Professional",
-        themeId: defaultThemeId,
+        themeId: "44444444-4444-4444-8444-444444444441",
         wordmarkUrl: "https://example.com/wordmark.svg",
         wordmarkOnLightUrl: "https://example.com/wordmark-on-light.svg",
         preferences: { allowTimeEntryEditing: false, entityLabels: labels },
       },
     });
     assert.equal(updated.status, 200);
-    assert.equal(updated.json.name, name);
+    assert.equal(updated.json.name, ctx.name);
     assertMoney(updated.json.volunteerHourlyRate, 40);
     assert.equal(updated.json.defaultRateType, "Professional");
-    assert.equal(updated.json.themeId, defaultThemeId);
-    assert.equal(updated.json.theme.name, "VolunTime");
-    assert.equal(updated.json.wordmarkUrl, "https://example.com/wordmark.svg");
-    assert.equal(updated.json.wordmarkOnLightUrl, "https://example.com/wordmark-on-light.svg");
+    assert.equal(updated.json.themeId, ctx.org.themeId);
+    assert.equal(updated.json.wordmarkUrl, null);
+    assert.equal(updated.json.wordmarkOnLightUrl, null);
     assert.deepEqual(updated.json.preferences, {
       allowTimeEntryEditing: false,
       allowVolunteersToAddVolunteers: false,
       entityLabels: labels,
       feedbackNotifyUserIds: [],
       emailSettings: defaultPreferences().emailSettings,
+      portalOrigin: null,
+      portalDirectoryCron: null,
+      portalSignIn: false,
+      portalDirectorySync: false,
     });
 
     const globals = await callApi(`/tenants/${ctx.org.id}/themes`, { token: ctx.member.accessToken });
@@ -175,32 +182,12 @@ describe("tenants", suite, () => {
     assert.deepEqual(reset.json.preferences, defaultPreferences({ entityLabels: labels }));
   });
 
-  test("delete fails while time entries remain and succeeds after they are gone", async () => {
+  test("delete is refused because Admin owns the tenant", async () => {
     const org = await createJson(ctx.admin.accessToken, "/tenants", { name: label("Doomed org") });
-    const category = await createJson(ctx.admin.accessToken, `/tenants/${org.id}/task-categories`, {
-      name: label("Category"),
-    });
-    const project = await createJson(ctx.admin.accessToken, `/tenants/${org.id}/projects`, {
-      title: label("Project"),
-      accessType: "Public",
-    });
-    await createJson(ctx.admin.accessToken, "/time/duration", {
-      tenantId: org.id,
-      projectId: project.id,
-      taskCategoryId: category.id,
-      durationMinutes: 30,
-      occurredOn: "2026-10-02",
-    });
     const blocked = await callApi(`/tenants/${org.id}`, { method: "DELETE", token: ctx.admin.accessToken });
-    assertError(blocked, 409, "conflict", "Delete the time entries first.");
-    const entries = await callApi(`/users/${ctx.admin.user.id}/time-entries`, {
-      token: ctx.admin.accessToken,
-      query: { tenantId: org.id },
-    });
-    await remove(ctx.admin.accessToken, `/time-entries/${entries.json.items[0].id}`);
-    await remove(ctx.admin.accessToken, `/tenants/${org.id}`);
-    const missing = await callApi(`/tenants/${org.id}`, { token: ctx.admin.accessToken });
-    assertError(missing, 404, "not_found", "Not found.");
+    assertError(blocked, 403, "forbidden", "Forbidden.");
+    const still = await callApi(`/tenants/${org.id}`, { token: ctx.admin.accessToken });
+    assert.equal(still.status, 200);
   });
 
   test("validates tenant slug and pins requests with x-voluntime-tenant", async () => {
@@ -232,28 +219,14 @@ describe("tenants", suite, () => {
       );
     }
 
-    const launched = await callApi(`/tenants/${orgA.id}`, {
-      method: "PATCH",
-      token: ctx.admin.accessToken,
-      body: { slug: slugA.toUpperCase() },
-    });
-    assert.equal(launched.status, 200, launched.text);
-    assert.equal(launched.json.slug, slugA);
-
-    const duplicate = await callApi(`/tenants/${orgB.id}`, {
+    const refused = await callApi(`/tenants/${orgA.id}`, {
       method: "PATCH",
       token: ctx.admin.accessToken,
       body: { slug: slugA },
     });
-    assertError(duplicate, 409, "conflict", "That value is already in use.");
-
-    const launchedB = await callApi(`/tenants/${orgB.id}`, {
-      method: "PATCH",
-      token: ctx.admin.accessToken,
-      body: { slug: slugB },
-    });
-    assert.equal(launchedB.status, 200, launchedB.text);
-    assert.equal(launchedB.json.slug, slugB);
+    assertError(refused, 400, "validation_error", "Name, address, description, website, logos, and theme are managed in Admin.");
+    await plantTenantSlug(orgA.id, slugA);
+    await plantTenantSlug(orgB.id, slugB);
 
     const listedPinned = await callApi("/tenants", {
       token: ctx.admin.accessToken,
@@ -373,7 +346,6 @@ describe("tenants", suite, () => {
       token: ctx.admin.accessToken,
       body: { slug: null },
     });
-    assert.equal(cleared.status, 200, cleared.text);
-    assert.equal(cleared.json.slug, null);
+    assertError(cleared, 400, "validation_error", "Name, address, description, website, logos, and theme are managed in Admin.");
   });
 });

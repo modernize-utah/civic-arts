@@ -1,4 +1,4 @@
-import { createTenantAction } from "@/app/actions";
+import { createTenantAction } from "@/app/(tenants)/actions";
 import { TenantForm } from "@/components/TenantForm";
 
 export default async function NewTenantPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {

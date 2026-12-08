@@ -13,7 +13,6 @@ function clientsFor(env: string): Client[] {
       { clientId: "portal", name: "Portal", redirectUris: ["https://portal.civic-arts.org/auth/callback"] },
       { clientId: "admin", name: "Admin", redirectUris: ["https://admin.civic-arts.org/auth/callback"] },
       { clientId: "voluntime", name: "Voluntime", redirectUris: ["https://voluntime.civic-arts.org/auth/callback"] },
-      { clientId: "tenant", name: "Tenant", redirectUris: ["https://tenant.civic-arts.org/auth/callback"] },
     ];
   }
   if (env === "staging") {
@@ -21,14 +20,12 @@ function clientsFor(env: string): Client[] {
       { clientId: "portal", name: "Portal", redirectUris: ["https://portal.civic-arts.dev/auth/callback"] },
       { clientId: "admin", name: "Admin", redirectUris: ["https://admin.civic-arts.dev/auth/callback"] },
       { clientId: "voluntime", name: "Voluntime", redirectUris: ["https://voluntime.civic-arts.dev/auth/callback"] },
-      { clientId: "tenant", name: "Tenant", redirectUris: ["https://tenant.civic-arts.dev/auth/callback"] },
     ];
   }
   return [
     { clientId: "portal", name: "Portal", redirectUris: ["http://localhost:3000/auth/callback", "http://localhost:3004/auth/callback"] },
     { clientId: "admin", name: "Admin", redirectUris: ["http://localhost:3005/auth/callback"] },
     { clientId: "voluntime", name: "Voluntime", redirectUris: ["http://localhost:3025/auth/callback"] },
-    { clientId: "tenant", name: "Tenant", redirectUris: ["http://localhost:3007/auth/callback"] },
   ];
 }
 

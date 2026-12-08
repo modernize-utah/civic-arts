@@ -4,14 +4,13 @@ One PostgreSQL database, four namespaces, one writer per entity. Other apps may 
 
 Marketing and the design system manage no entities.
 
-The contract in `packages/db` currently emits only the `auth` namespace. Platform, Voluntime, and portal entities below are the intended shared schema. They still live in each app's own schema until those namespaces are added.
+The generated contract in `packages/db` includes the `auth`, `platform`, `portal`, and `voluntime` namespaces. The shared migration is `migrations/app/20261207T1933_create_shared_schema`. It is applied to the local database `postgresql://postgres@127.0.0.1:5438/master_community`. That database started empty. Live Voluntime and portal rows were not copied. Admin tenant writes and brand reads go through `@mc/db`: tenant identity and theme in `platform`, the founding membership on `auth.User`, and the default volunteer hourly rate in `voluntime`. Admin directory screens for organizations, people, roles, memberships, permissions, and allowed emails also go through `@mc/db` platform models. Portal operations and Voluntime still use their own clients.
 
-Portal and admin still contain copied action files for some of the same screens. This document follows the nav split: admin for directory and configuration, portal for operations.
+`Tenant.preferences` and `Tenant.defaultRateType` are the remaining Voluntime writes on an otherwise admin-owned tenant row. `AuditEvent` is append-only from any app.
 
 ```mermaid
 flowchart LR
   authApp[auth]
-  tenantApp[tenant]
   adminApp[admin]
   portalApp[portal]
   voluntimeApp[voluntime]
@@ -20,13 +19,11 @@ flowchart LR
   portalNs[portal namespace]
   voluntimeNs[voluntime namespace]
   authApp --> authNs
-  tenantApp --> platformNs
   adminApp --> platformNs
   portalApp --> portalNs
   voluntimeApp --> voluntimeNs
+  voluntimeApp -->|"later membership, invitation, rates, preferences"| platformNs
 ```
-
-`AuditEvent` is the exception to a single screen. It is one platform table. Each app appends a row for a change it makes.
 
 ## Auth app
 
@@ -52,22 +49,20 @@ Namespace: `auth`. The auth app is the only writer. `User` is the one global per
 
 These `oauth*` models are Better Auth. Portal service clients, their OAuth codes and tokens, and webhooks are platform records written by admin.
 
-## Tenant app
-
-Namespace: `platform`. The tenant app writes branding.
-
-| Entity | What it writes |
-| --- | --- |
-| Tenant | Name, slug, description, website, and logos |
-| Theme | Design-system color and font tokens for that tenant |
-
-Creating a tenant also inserts that person's founding `TenantMembership` and the default `HourlyRate`. Voluntime manages both of those afterward.
-
-The tenant app currently creates a local `User` and `UserProfile` so it can run before the databases are unified. In this schema, `User` stays with the auth app and `UserProfile` stays with admin.
+`ensureVoluntimeUser` loads the existing `auth.User` by the session subject, then by email. It does not create a `User` or a `UserProfile`. Membership `userId` is that auth user id.
 
 ## Admin app
 
-Namespace: `platform`. Directory and configuration that moved to the admin nav.
+Namespace: `platform`. Admin is the only app that writes this namespace, except the Voluntime exceptions below.
+
+Tenant screens live in the admin app, outside the staff layout. A signed-in person lists, creates, edits, and deletes their own tenants, and uploads the mark and wordmarks. Directory routes stay behind `access.is_admin`.
+
+| Entity | What it writes |
+| --- | --- |
+| Tenant | Name, slug, public slug, description, website, and logos |
+| Theme | Design-system color and font tokens for that tenant |
+
+Creating a tenant also inserts that person's founding `TenantMembership` and the default volunteer `HourlyRate` (35.47). Voluntime manages later changes to both.
 
 | Entity | Current table |
 | --- | --- |
@@ -107,6 +102,8 @@ Namespace: `platform`. Directory and configuration that moved to the admin nav.
 `ImportBatch` and `ImportRow` here are the people and contact imports. Reporting, enrollment, budget, volunteer, and calendar imports stay with portal.
 
 Onboarding and `Position` stay with portal.
+
+Some admin directory screens still call portal operation actions, and some portal operation screens still call directory action modules. Those files stay until the screens that import them move. Each app keeps its own sign-in actions.
 
 ## Portal app
 
@@ -162,7 +159,9 @@ These live in the `app` schema and support the portal screens above.
 
 ## Voluntime app
 
-Namespace: `voluntime`, plus two platform entities Voluntime keeps writing.
+Namespace: `voluntime`, plus the platform exceptions in this section.
+
+Voluntime does not create or delete a tenant, and it does not write tenant name, slug, public slug, description, website, logos, or theme. When a tenant has no email templates, Voluntime inserts the defaults the first time that tenant is opened.
 
 | Entity | Namespace |
 | --- | --- |
@@ -190,9 +189,13 @@ Namespace: `voluntime`, plus two platform entities Voluntime keeps writing.
 | Invitation | platform |
 | TenantMembership | platform |
 
-`HourlyRate` includes the default rate the tenant app inserts when it creates a tenant. Later rate changes belong to Voluntime.
+`HourlyRate` includes later rate changes, including the default volunteer rate. Admin inserts that default row when it creates the tenant.
 
-`TenantMembership` includes the founding row the tenant app inserts. Later membership changes belong to Voluntime.
+`TenantMembership` includes later membership changes. Admin inserts the founding row when it creates the tenant.
+
+`Invitation` changes stay with Voluntime.
+
+Voluntime also writes `Tenant.preferences` and `Tenant.defaultRateType`.
 
 ## AuditEvent
 

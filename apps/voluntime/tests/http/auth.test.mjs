@@ -11,6 +11,7 @@ import {
   joinOrg,
   label,
   logIn,
+  plantTenantSlug,
   signUp,
   suite,
   waitForCode,
@@ -254,8 +255,7 @@ describe("auth / forgot password", suite, () => {
     const outsider = await signUp("resetoutsider");
     const org = await createJson(admin.accessToken, "/tenants", { name: label("Reset tenant") });
     const slug = `reset-${Date.now().toString(36)}`;
-    const launched = await callApi(`/tenants/${org.id}`, { method: "PATCH", token: admin.accessToken, body: { slug } });
-    assert.equal(launched.status, 200, launched.text);
+    await plantTenantSlug(org.id, slug);
     await joinOrg(admin.accessToken, org.id, member);
 
     const templates = await callApi(`/tenants/${org.id}/email-templates`, { token: admin.accessToken });

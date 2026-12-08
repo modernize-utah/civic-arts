@@ -5,6 +5,7 @@ import { listCollective } from "@/lib/api/features/collective";
 import { listTenantInvitations } from "@/lib/api/features/invitations";
 import { loadLookups } from "@/lib/api/features/lookups";
 import { listOrgMemberships } from "@/lib/api/features/memberships";
+import { ensureDefaultEmailTemplates } from "@/lib/api/features/email-templates";
 import { listTenants } from "@/lib/api/features/tenants";
 import { report } from "@/lib/api/features/reports";
 import { listTimeEntries } from "@/lib/api/features/time-entries";
@@ -67,6 +68,7 @@ export const getWorkspace = cache(async () => {
   const tenant = pinned.pinned
     ? (tenants.find((item) => item.id === pinned.tenant?.id) ?? null)
     : (tenants.find((item) => item.id === stored) ?? tenants[0] ?? null);
+  if (tenant) await ensureDefaultEmailTemplates(tenant.id);
   const role = tenant ? await access.tenantRole(tenant.id) : null;
   const permissions = tenant ? [...(await access.permissionsFor(tenant.id))] : [];
   const isAdmin = tenant

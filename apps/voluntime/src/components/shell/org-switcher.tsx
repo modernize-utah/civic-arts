@@ -5,6 +5,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { switchTenantAction } from "@/app/actions/tenants";
+import { adminTenantHref } from "@/lib/admin-origin";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,7 +62,7 @@ export function OrgSwitcher() {
           ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/tenant/new" />}>
+        <DropdownMenuItem render={<a href={adminTenantHref()} />}>
           <PlusIcon />
           New tenant
         </DropdownMenuItem>

@@ -19,7 +19,7 @@ export function registerTenantTools(server: McpServer) {
   tool(
     server,
     "update_tenant",
-    "Update an tenant. Pass a JSON object with fields such as name, description, websiteUrl, volunteerHourlyRate, defaultRateType, preferences, and themeId.",
+    "Update volunteer settings for a tenant: preferences, defaultRateType, and volunteerHourlyRate. Name, address, logos, and theme are managed in Admin.",
     { tenantId: guid, body: z.string() },
     ({ tenantId, body }) => updateTenant(mcpAccess(), tenantId, parseUpdateTenant(jsonBody(body))),
   );
