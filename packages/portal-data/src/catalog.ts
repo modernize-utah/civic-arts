@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { and } from "@prisma/orm-postgres/orm-client";
+import { aggregateHandlers } from "./aggregates";
 import type { Actor, Handler, Row } from "./procedure-context";
 import { ProcedureError, blank, context, integer, organizationFor, requireAdmin, requireReports, requireTenant, today } from "./procedure-context";
 
@@ -285,8 +286,8 @@ export const catalogHandlers: Record<string, Handler> = {
     await actor.db.orm.portal.SeasonEvent.where((row) => row.id.eq(String(args.p_event ?? ""))).update({ status, updatedById: actor.actorId });
     return null;
   },
-  season_event_people: empty("season_event_people"),
-  import_season_events: empty("import_season_events"),
+  season_event_people: aggregateHandlers.season_event_people,
+  import_season_events: aggregateHandlers.import_season_events,
   dismiss_season_import: async (actorId) => {
     await context(actorId);
     return null;
@@ -425,10 +426,10 @@ export const catalogHandlers: Record<string, Handler> = {
     });
     return approval.id;
   },
-  org_budget_summary: empty("org_budget_summary"),
+  org_budget_summary: aggregateHandlers.org_budget_summary,
   import_volunteer_hours: empty("import_volunteer_hours"),
-  volunteer_totals: empty("volunteer_totals"),
-  item_totals: empty("item_totals"),
+  volunteer_totals: aggregateHandlers.volunteer_totals,
+  item_totals: aggregateHandlers.item_totals,
   save_enrollment_count: async (actorId, args) => {
     const actor = await context(actorId);
     const organization = await requireReports(actor, String(args.p_org ?? ""), "enter");
@@ -598,19 +599,19 @@ export const catalogHandlers: Record<string, Handler> = {
     });
     return null;
   },
-  board_roll_call: empty("board_roll_call"),
-  my_board_actions: empty("my_board_actions"),
+  board_roll_call: aggregateHandlers.board_roll_call,
+  my_board_actions: aggregateHandlers.my_board_actions,
   my_meeting_access: async (actorId) => {
     const actor = await context(actorId);
     return { is_admin: actor.isAdmin };
   },
-  meeting_names: empty("meeting_names"),
-  meeting_people: empty("meeting_people"),
+  meeting_names: aggregateHandlers.meeting_names,
+  meeting_people: aggregateHandlers.meeting_people,
   record_minutes_vote: async (actorId) => {
     await context(actorId);
     return null;
   },
-  review_people: empty("review_people"),
+  review_people: aggregateHandlers.review_people,
   set_feedback_status: async (actorId, args) => {
     const actor = await context(actorId);
     requireAdmin(actor);
