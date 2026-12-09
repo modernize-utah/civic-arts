@@ -308,7 +308,7 @@ async function claimDeliveries(actor: Actor, admin: boolean, key: string | null)
     if (!stored || stored !== key) throw new ProcedureError("not_allowed", "42501");
   } else requireAdmin(actor);
   const deliveries = await actor.db.orm.platform.WebhookDelivery.where((row) => row.status.eq("pending")).all();
-  const claimed = [];
+  const claimed: typeof deliveries = [];
   for (const delivery of deliveries.filter((row) => !row.claimedAt)) {
     await actor.db.orm.platform.WebhookDelivery.where((row) => row.id.eq(delivery.id)).update({ claimedAt: new Date(), status: "claimed" });
     claimed.push(delivery);

@@ -215,7 +215,7 @@ async function orgChoices(actor: Actor) {
   const tenantId = actor.tenantId;
   if (!tenantId) return [];
   const organizations = (await actor.db.orm.platform.Organization.where((row) => row.tenantId.eq(tenantId)).all()).filter((row) => row.active);
-  const visible = [];
+  const visible: { id: string; name: string; short_name: string; can_enter: boolean; can_approve: boolean; can_submit: boolean; window_state: string }[] = [];
   for (const organization of organizations) {
     if (!(await canSeeReports(actor, organization.id))) continue;
     visible.push({
@@ -234,7 +234,7 @@ async function orgChoices(actor: Actor) {
 async function people(actor: Actor, organizationId: string) {
   await requireReports(actor, organizationId, "see");
   const memberships = await actor.db.orm.platform.OrganizationMembership.where((row) => row.organizationId.eq(organizationId)).all();
-  const rows = [];
+  const rows: { id: string; display_name: string; email: string }[] = [];
   for (const membership of memberships) {
     const user = await actor.db.orm.auth.User.where((row) => row.id.eq(membership.userId)).first();
     if (user) rows.push({ id: user.id, display_name: user.name, email: user.email });
@@ -305,7 +305,7 @@ export const reportHandlers: Record<string, Handler> = {
     const actor = await context(actorId);
     const { report, yearRow } = await annualReport(actor, String(args.p_org ?? ""), integer(args.p_year) ?? 0);
     const cards = (await actor.db.orm.portal.BoardScorecard.where((row) => row.organizationId.eq(report.organizationId)).all()).filter((row) => row.yearId === yearRow.id);
-    const scores = [];
+    const scores: { id: string; updatedAt: Date; criterionKey: string; score: number; scorecardId: string }[] = [];
     for (const card of cards) scores.push(...(await actor.db.orm.portal.BoardScore.where((row) => row.scorecardId.eq(card.id)).all()));
     return { scores, funding_percent: report.fundingPercent };
   },

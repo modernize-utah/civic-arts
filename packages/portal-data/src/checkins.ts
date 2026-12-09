@@ -269,7 +269,7 @@ async function checkinPeople(actorId: string | null, args: Row) {
     ...events.map((row) => row.actorUserId),
     ...photos.map((row) => row.addedById),
   ]);
-  const people = [];
+  const people: { id: string; display_name: string }[] = [];
   for (const id of ids) {
     const user = await actor.db.orm.auth.User.where((row) => row.id.eq(id)).first();
     if (user) people.push({ id: user.id, display_name: user.name });
@@ -284,7 +284,7 @@ async function myCheckinOrgs(actorId: string | null) {
   const organizations = (await actor.db.orm.platform.Organization.where((row) => row.tenantId.eq(tenantId)).all()).filter(
     (row) => row.active && row.kind === "ao",
   );
-  const visible = [];
+  const visible: { id: string; name: string; short_name: string; can_enter: boolean; can_submit: boolean }[] = [];
   for (const organization of organizations) {
     if (!(await canSeeReports(actor, organization.id))) continue;
     visible.push({
@@ -312,7 +312,7 @@ async function checkinMonths(actorId: string | null, args: Row) {
     const start = monthStart(checkin.year, checkin.month);
     if (start < cursor) cursor = start;
   }
-  const months = [];
+  const months: { year: number; month: number; due_on: string; status: string; submitted_at: Date | null; checkin_id: string | null }[] = [];
   while (cursor <= end) {
     const [yearText, monthText] = cursor.split("-");
     const year = Number(yearText);
@@ -366,7 +366,7 @@ function dayString(value: unknown) {
 async function myCheckinReminders(actorId: string | null) {
   const actor = await context(actorId);
   const organizations = await myCheckinOrgs(actorId);
-  const reminders = [];
+  const reminders: { organization_id: string; short_name: string; year: number; month: number; due_on: string; status: string }[] = [];
   for (const organization of organizations) {
     const months = await checkinMonths(actorId, { p_org: organization.id });
     for (const month of months) {

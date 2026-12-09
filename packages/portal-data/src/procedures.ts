@@ -135,7 +135,21 @@ async function profileCards(actorId: string | null, args: Row) {
   const actor = await context(actorId);
   const person = args.p_person ? String(args.p_person) : null;
   const profiles = await actor.db.orm.platform.UserProfile.all();
-  const rows = [];
+  const rows: {
+    person_id: string;
+    display_name: string;
+    is_sample: boolean;
+    organizations: string[];
+    photo_path: string | null;
+    bio: string | null;
+    day_job: string | null;
+    why_arts: string | null;
+    fun_fact: string | null;
+    pending_photo_path: string | null;
+    pending_status: string | null;
+    decline_reason: string | null;
+    updated_at: Date | null;
+  }[] = [];
   for (const profile of profiles) {
     if (person && profile.userId !== person) continue;
     if (!actor.isAdmin && profile.userId !== actor.actorId && person) continue;
@@ -146,7 +160,7 @@ async function profileCards(actorId: string | null, args: Row) {
       person_id: profile.userId,
       display_name: profile.displayName || user.name,
       is_sample: Boolean(user.isSample),
-      organizations: [],
+      organizations: [] as string[],
       photo_path: profile.photoPath,
       bio: profile.bio,
       day_job: profile.dayJob,
@@ -165,7 +179,7 @@ async function profilePhotosWaiting(actorId: string | null) {
   const actor = await context(actorId);
   requireAdmin(actor);
   const profiles = (await actor.db.orm.platform.UserProfile.all()).filter((row) => row.pendingStatus === "waiting");
-  const rows = [];
+  const rows: { person_id: string; display_name: string; pending_photo_path: string | null; updated_at: Date }[] = [];
   for (const profile of profiles) {
     const user = await actor.db.orm.auth.User.where((row) => row.id.eq(profile.userId)).first();
     rows.push({
