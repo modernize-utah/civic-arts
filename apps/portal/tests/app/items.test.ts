@@ -107,9 +107,9 @@ test("3. unsaved typing for an item is stored under the shared prefix, so sign-o
   assert.ok(itemStoreKey(DRAFT_PREFIX, "abc").startsWith(DRAFT_PREFIX));
 });
 
-test("12. the Venues page is in the menu for administrators only", () => {
-  const venues = navLinks().find((n) => n.href.endsWith("/venues"));
-  assert.equal(venues?.label, "Venues");
-  assert.equal(venues?.onlyIf, "admin");
-  assert.equal(new URL(venues!.href).pathname, "/venues");
+test("12. venues are managed in Admin, so the portal menu links there instead", () => {
+  assert.equal(navLinks().some((item) => item.href.endsWith("/venues")), false);
+  const admin = navLinks().find((item) => item.label === "Admin");
+  assert.equal(admin?.onlyIf, "admin");
+  assert.equal(new URL(admin!.href).pathname, "/");
 });

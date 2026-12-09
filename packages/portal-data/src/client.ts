@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { DirectoryError, callDirectoryRpc, ensureDirectoryPerson, isDirectoryTable, loadAccess, runDirectory } from "./directory";
 import { isOperationTable, runOperation } from "./operations";
+import { callProcedure } from "./procedures";
+import { ProcedureError } from "./procedure-context";
 
 
 type Row = Record<string, unknown>;
@@ -203,9 +205,18 @@ const client = {
       const actor = await actorId();
       const directory = await callDirectoryRpc(actor, name, args);
       if (directory !== undefined) return { data: directory, error: null };
+      const procedure = await callProcedure(actor, name, args);
+      if (procedure !== undefined) return { data: procedure, error: null };
+      if (name !== "my_access") return { data: null, error: { message: "unknown_procedure", code: "P0001" } };
     } catch (error) {
-      if (error instanceof DirectoryError || name !== "my_access") {
-        return { data: null, error: { message: error instanceof Error ? error.message : "Request failed", code: error instanceof DirectoryError ? error.code : undefined } };
+      if (error instanceof DirectoryError || error instanceof ProcedureError || name !== "my_access") {
+        return {
+          data: null,
+          error: {
+            message: error instanceof Error ? error.message : "Request failed",
+            code: error instanceof DirectoryError || error instanceof ProcedureError ? error.code : undefined,
+          },
+        };
       }
     }
     const handler = rpcHandlers[name];

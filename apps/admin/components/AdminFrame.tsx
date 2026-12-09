@@ -1,12 +1,12 @@
 "use client";
 
 import { AppShell, Button, type NavLinkProps, type SideNavEntry } from "@mc/ui";
-import { Building2, Contact, LogOut, MapPin, Palette, Plug, Rocket, Shield, Upload, UserRound, Users, Eye, CalendarRange, type LucideIcon } from "lucide-react";
+import { Building2, Contact, LogOut, MapPin, Palette, Plug, Rocket, Shield, Upload, UserRound, Users, Eye, CalendarRange, LayoutDashboard, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/(public)/sign-in/actions";
 import { Wordmark } from "@/components/Wordmark";
-import { isCurrent, navItems } from "@/lib/nav";
+import { isCurrent, isGroup, navItems, type NavItem } from "@/lib/nav";
 
 const ICONS: Record<string, LucideIcon> = {
   "/tenants": Palette,
@@ -21,6 +21,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/venues": MapPin,
   "/launch": Rocket,
   "/view-as": Eye,
+  "/": LayoutDashboard,
 };
 
 function renderLink({ href, className, children, ...props }: NavLinkProps) {
@@ -38,17 +39,28 @@ function renderLink({ href, className, children, ...props }: NavLinkProps) {
   );
 }
 
+function toItem(item: NavItem, pathname: string) {
+  const path = item.href.startsWith("http") ? new URL(item.href).pathname : item.href;
+  const Icon = ICONS[path] ?? Building2;
+  return {
+    id: item.href,
+    href: item.href,
+    label: item.label,
+    current: isCurrent(pathname, item.href),
+    icon: <Icon className="size-5" aria-hidden />,
+  };
+}
+
 export function AdminFrame({ personName, wordmarkUrl, markUrl, children }: { personName: string; wordmarkUrl?: string | null; markUrl?: string | null; children: React.ReactNode }) {
   const pathname = usePathname();
-  const items: SideNavEntry[] = navItems.map((item) => {
-    const path = item.href.startsWith("http") ? "" : item.href;
-    const Icon = ICONS[path] ?? Building2;
+  const items: SideNavEntry[] = navItems.map((entry) => {
+    if (!isGroup(entry)) return toItem(entry, pathname);
+    const Icon = entry.id === "directory" ? Users : Rocket;
     return {
-      id: item.href,
-      href: item.href,
-      label: item.label,
-      current: isCurrent(pathname, item.href),
+      id: entry.id,
+      label: entry.label,
       icon: <Icon className="size-5" aria-hidden />,
+      items: entry.items.map((item) => toItem(item, pathname)),
     };
   });
 

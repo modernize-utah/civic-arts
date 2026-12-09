@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  BarChart3, Building2, CalendarCheck, CalendarDays, CalendarRange, CircleHelp, CircleUserRound, ClipboardCheck,
-  ClipboardList, Clock, Contact, FileText, Gauge, Gavel, HandCoins, History, Home, Landmark, ListChecks, LogOut,
-  MapPin, MessageSquare, MessageSquarePlus, Plug, Receipt, Rocket, Scale, Shield, Upload, UserRound, Users,
+  BarChart3, CalendarCheck, CalendarDays, CircleHelp, CircleUserRound, ClipboardCheck,
+  ClipboardList, Clock, FileText, Gauge, Gavel, HandCoins, History, Home, Landmark, LayoutDashboard, ListChecks, LogOut,
+  MessageSquare, MessageSquarePlus, Receipt, Scale,
   type LucideIcon,
 } from "lucide-react";
 import { signOut } from "@/app/(public)/sign-in/actions";
@@ -21,10 +21,9 @@ import { Footer } from "./Footer";
 import { ViewAsBanner } from "./ViewAsBanner";
 
 const ICONS: Record<string, LucideIcon> = {
-  "/": Home, "/organizations": Building2, "/people": Users, "/profiles": UserRound, "/contacts": Contact, "/reporting": ClipboardList,
+  "/": Home, "/profiles": CircleUserRound, "/reporting": ClipboardList,
   "/budgets": HandCoins, "/volunteers": Clock, "/checkins": CalendarCheck, "/annual": FileText, "/review": ClipboardCheck, "/board": Scale, "/summary": BarChart3,
-  "/metrics": Gauge, "/onboarding": ListChecks, "/roles": Shield, "/imports": Upload, "/periods": CalendarRange,
-  "/venues": MapPin, "/launch": Rocket, "/services": Plug, "/feedback": MessageSquare, "/help": CircleHelp, "/releases": History,
+  "/metrics": Gauge, "/onboarding": ListChecks, "/feedback": MessageSquare, "/help": CircleHelp, "/releases": History,
   "/meetings": Gavel, "/calendar": CalendarDays, "/finance-forms": Receipt,
 };
 
@@ -37,6 +36,13 @@ function clearReportDrafts() {
 }
 
 function renderLink({ href, className, children, ...props }: NavLinkProps) {
+  if (href.startsWith("http")) {
+    return (
+      <a href={href} className={className} {...props}>
+        {children}
+      </a>
+    );
+  }
   return (
     <Link href={href} className={className} {...props}>
       {children}
@@ -110,13 +116,14 @@ export function PortalFrame({
 
   const allowed = (item: NavItem) => (item.onlyIf ? shows[item.onlyIf] : true);
   const toItem = (item: NavItem) => {
-    const itemPath = pathOf(item.href);
-    const current = isCurrent(pathname, itemPath) && !(itemPath === "/profiles" && isCurrent(pathname, pathOf(myProfile)));
-    const Icon = item.href === myProfile ? CircleUserRound : ICONS[itemPath] ?? FileText;
+    const href = item.label === "My profile" ? myProfile : item.href;
+    const itemPath = pathOf(href);
+    const current = href.startsWith("http") ? false : isCurrent(pathname, itemPath);
+    const Icon = item.label === "Admin" ? LayoutDashboard : item.label === "My profile" ? CircleUserRound : ICONS[itemPath] ?? FileText;
     const count = item.href === "/feedback" ? totalCount(feedbackCounts) : 0;
     return {
-      id: item.href,
-      href: item.href,
+      id: href,
+      href,
       label: item.label,
       name: count > 0 ? feedbackLabel(feedbackCounts) : undefined,
       current,
@@ -130,11 +137,7 @@ export function PortalFrame({
   };
 
   const items: SideNavEntry[] = navItems.flatMap((entry): SideNavEntry[] => {
-    if (!isGroup(entry)) {
-      const links = allowed(entry) ? [toItem(entry)] : [];
-      if (pathOf(entry.href) === "/profiles") links.push(toItem({ href: myProfile, label: "My profile" }));
-      return links;
-    }
+    if (!isGroup(entry)) return allowed(entry) ? [toItem(entry)] : [];
     const groupItems = entry.items.filter(allowed).map(toItem);
     return groupItems.length > 0 ? [{ id: entry.id, label: entry.label, icon: <Landmark className="size-5" aria-hidden />, items: groupItems }] : [];
   });

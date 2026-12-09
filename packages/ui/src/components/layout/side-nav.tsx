@@ -150,15 +150,20 @@ export function SideNav({
         inert={!desktop && !open ? true : undefined}
         data-collapsed={collapsed ? "true" : "false"}
         className={cn(
-          "group/nav fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-foreground outline-none transition-transform duration-200 motion-reduce:transition-none md:static md:z-auto md:max-w-none md:translate-x-0",
+          "group/nav fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-foreground outline-none transition-transform duration-200 motion-reduce:transition-none md:relative md:z-30 md:max-w-none md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
           collapsed ? "md:w-16" : "md:w-72",
           className,
         )}
       >
-        <div className="flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border px-3">
+        <div
+          className={cn(
+            "flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border px-3",
+            collapsed ? "md:justify-center md:px-2" : onCollapsedChange && "md:pr-8",
+          )}
+        >
           <div className={cn("min-w-0 flex-1", collapsed && mark && "md:hidden", collapsed && !mark && "md:sr-only")}>{brand}</div>
-          {mark ? <div className={cn("hidden min-w-0 justify-center", collapsed && "md:flex md:flex-1")}>{mark}</div> : null}
+          {mark ? <div className={cn("hidden min-w-0 justify-center", collapsed && "md:flex md:flex-1 md:justify-center")}>{mark}</div> : null}
           <button
             type="button"
             className="inline-flex size-11 items-center justify-center rounded-md hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none md:hidden"
@@ -167,18 +172,20 @@ export function SideNav({
           >
             <X className="size-5" aria-hidden />
           </button>
-          {onCollapsedChange ? (
-            <button
-              type="button"
-              className="hidden size-11 items-center justify-center rounded-md hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none md:inline-flex"
-              aria-pressed={collapsed}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              onClick={() => onCollapsedChange(!collapsed)}
-            >
-              {collapsed ? <PanelLeftOpen className="size-5" aria-hidden /> : <PanelLeftClose className="size-5" aria-hidden />}
-            </button>
-          ) : null}
         </div>
+        {onCollapsedChange ? (
+          <button
+            type="button"
+            className="absolute top-2 -right-6 z-10 hidden size-12 items-center justify-center md:inline-flex"
+            aria-pressed={collapsed}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => onCollapsedChange(!collapsed)}
+          >
+            <span className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-[0_2px_6px_rgb(0_24_54/0.25)] transition-transform hover:bg-muted active:scale-95">
+              {collapsed ? <PanelLeftOpen className="size-[18px]" aria-hidden /> : <PanelLeftClose className="size-[18px]" aria-hidden />}
+            </span>
+          </button>
+        ) : null}
         <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
           {items.map((entry) => {
             if (!isSideNavGroup(entry)) {
@@ -189,7 +196,7 @@ export function SideNav({
                   collapsed={collapsed}
                   renderLink={renderLink}
                   onNavigate={navigate}
-                  className={cn(itemClass, entry.current && "bg-sidebar-accent font-semibold")}
+                  className={cn(itemClass, collapsed && "md:justify-center md:px-0", entry.current && "bg-sidebar-accent font-semibold")}
                 />
               );
             }
@@ -204,7 +211,7 @@ export function SideNav({
                   collapsed={iconOnly}
                   renderLink={renderLink}
                   onNavigate={navigate}
-                  className={cn(itemClass, item.current && "bg-sidebar-accent font-semibold")}
+                  className={cn(itemClass, iconOnly && "md:justify-center md:px-0", item.current && "bg-sidebar-accent font-semibold")}
                 />
               ));
             if (collapsed) {
@@ -242,7 +249,7 @@ export function SideNav({
             );
           })}
         </div>
-        {footer ? <div className={cn("shrink-0 border-t border-sidebar-border p-3", collapsed && "md:px-2")}>{footer}</div> : null}
+        {footer ? <div className={cn("shrink-0 border-t border-sidebar-border p-3", collapsed && "md:flex md:justify-center md:px-2")}>{footer}</div> : null}
       </nav>
     </>
   );

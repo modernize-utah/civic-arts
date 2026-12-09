@@ -20,10 +20,7 @@ export const navLinks = (entries: NavEntry[] = navItems): NavItem[] => entries.f
 // Phase 1 sections, plus approved Phase 2 pages. Later phases add items here once approved.
 export const navItems: NavEntry[] = [
   { href: "/", label: "Home" },
-  { href: adminPath("/organizations"), label: "Organizations" },
-  { href: adminPath("/people"), label: "People" },
-  { href: adminPath("/profiles"), label: "Profiles" },
-  { href: adminPath("/contacts"), label: "Contacts" },
+  { href: adminPath("/profiles"), label: "My profile" },
   // Step 14: the season calendar, for administrators, CASWJ staff and AO leaders.
   { href: "/calendar", label: "Calendar", onlyIf: "calendar" },
   { href: "/reporting", label: "Reporting", onlyIf: "reports" },
@@ -44,12 +41,8 @@ export const navItems: NavEntry[] = [
   { href: "/summary", label: "Annual summary", onlyIf: "summary" },
   { href: "/metrics", label: "Metrics" },
   { href: "/onboarding", label: "Onboarding", onlyIf: "onboarding" },
-  { href: adminPath("/roles"), label: "Roles" },
-  { href: adminPath("/imports"), label: "Imports", onlyIf: "admin" },
-  { href: adminPath("/services"), label: "Services", onlyIf: "admin" },
-  { href: adminPath("/periods"), label: "Reporting periods", onlyIf: "admin" },
-  { href: adminPath("/venues"), label: "Venues", onlyIf: "admin" },
-  { href: adminPath("/launch"), label: "Launch", onlyIf: "admin" },
+  // Directory, imports, services, periods, venues, and launch live in Admin.
+  { href: adminPath("/"), label: "Admin", onlyIf: "admin" },
   // Email reminders Part 1: everyone sees their own reminder emails; administrators see all and the settings.
   { href: "/reminders", label: "Reminders" },
   // Email reminders Part 2: everyone sets their own reminders.

@@ -3,6 +3,7 @@
 import {
   BarChart3Icon,
   BookOpenIcon,
+  Building2Icon,
   Code2Icon,
   HandHeartIcon,
   LayoutDashboardIcon,
@@ -22,6 +23,7 @@ import { OrgFavicon } from "@/components/shell/org-favicon";
 import { OrgSwitcher } from "@/components/shell/org-switcher";
 import { TimerChip } from "@/components/shell/timer-chip";
 import { UserMenu } from "@/components/shell/user-menu";
+import { adminTenantHref } from "@/lib/admin-origin";
 import { brandCss } from "@/lib/brand";
 import { orgMarkIcon } from "@/lib/favicon";
 import type { Tenant } from "@/lib/types";
@@ -72,6 +74,13 @@ const sections: { id: string; label: string; pin?: "end"; links: NavItem[] }[] =
 ];
 
 function renderLink({ href, className, children, ...props }: NavLinkProps) {
+  if (href.startsWith("http")) {
+    return (
+      <a href={href} className={className} {...props}>
+        {children}
+      </a>
+    );
+  }
   return (
     <Link href={href} className={className} {...props}>
       {children}
@@ -126,13 +135,26 @@ export function AppShell({
       label: section.label,
       pin: section.pin,
       collapsible: false as const,
-      items: section.links.map((link) => ({
-        id: link.href,
-        href: link.href,
-        label: link.label,
-        current: pathname === link.href || pathname.startsWith(`${link.href}/`),
-        icon: <link.icon className="size-5" aria-hidden />,
-      })),
+      items: [
+        ...section.links.map((link) => ({
+          id: link.href,
+          href: link.href,
+          label: link.label,
+          current: pathname === link.href || pathname.startsWith(`${link.href}/`),
+          icon: <link.icon className="size-5" aria-hidden />,
+        })),
+        ...(section.id === "manage" && isAdmin
+          ? [
+              {
+                id: "admin",
+                href: tenant ? adminTenantHref(tenant.id) : adminTenantHref().replace(/\/new$/, ""),
+                label: "Admin",
+                current: false,
+                icon: <Building2Icon className="size-5" aria-hidden />,
+              },
+            ]
+          : []),
+      ],
     }));
 
   const frame = wide || locked ? "max-w-none gap-4 overflow-hidden p-4 sm:p-6" : "max-w-[1140px] gap-6 px-6 py-10 sm:px-12";

@@ -12,3 +12,4 @@ src/generated
 
 *storybook.log
 storybook-static
+.prisma/

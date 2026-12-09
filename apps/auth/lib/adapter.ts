@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createAdapterFactory } from "@better-auth/core/db/adapter";
 import type { AdapterFactoryCustomizeAdapterCreator, DBTransactionAdapter, JoinConfig, Where } from "@better-auth/core/db/adapter";
 import { getDb } from "@mc/db";
@@ -130,6 +131,27 @@ function valuesOf(input: Record<string, unknown>) {
   return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined));
 }
 
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const arrayFieldsByModel: Record<string, string[]> = {
+  oauthaccesstoken: ["resources", "requestedUserInfoClaims", "scopes"],
+  oauthrefreshtoken: ["resources", "requestedUserInfoClaims", "scopes"],
+  oauthconsent: ["resources", "requestedUserInfoClaims", "scopes"],
+  oauthclient: ["contacts", "redirectUris", "grantTypes", "responseTypes", "postLogoutRedirectUris", "scopes", "clientCredentialsScopes"],
+};
+
+function withDatabaseIds(model: string, data: Record<string, unknown>) {
+  const next = { ...data };
+  if (model.toLowerCase() !== "ratelimit") {
+    const id = next.id;
+    if (typeof id === "string" && !uuidPattern.test(id)) next.id = randomUUID();
+  }
+  for (const field of arrayFieldsByModel[model.toLowerCase()] ?? []) {
+    if (next[field] == null) next[field] = [];
+  }
+  return next;
+}
+
 function withJoin(query: AuthCollection, join: JoinConfig | undefined) {
   if (!join) return query;
   let next = query;
@@ -169,7 +191,7 @@ function createAuthAdapter(client: () => AuthDatabase, inTransaction = false) {
         select?: string[];
       }) {
         const query = select?.length ? collection(client(), model).select(...select) : collection(client(), model);
-        return query.create(valuesOf(data));
+        return query.create(withDatabaseIds(model, valuesOf(data)));
       },
       async findOne({
         model,
