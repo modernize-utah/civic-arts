@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/lib/prisma-types";
 import { Access } from "@/lib/api/access";
 import { forbidden } from "@/lib/api/errors";
 import { cents, hoursFromMinutes, inKindFromMinutes, queryDate, queryUuids } from "@/lib/api/json";
@@ -470,7 +470,7 @@ export async function csv(access: Access, tenantId: string, params: URLSearchPar
       Number(entry.hourlyRate) === 0 ? "" : entry.hourlyRate.toFixed(2),
       entry.inKindValue === null ? "" : entry.inKindValue.toFixed(2),
       entry.tags
-        .map((row) => row.tag.name)
+        .map((row: any) => row.tag.name)
         .sort(ordinal)
         .join(", "),
       personLabel(entry.enteredBy),

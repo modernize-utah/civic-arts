@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/lib/prisma-types";
 import { ApiError } from "@/lib/api/errors";
 import { hoursFromMinutes } from "@/lib/api/json";
 import { sendEmail } from "@/lib/api/mail";
@@ -168,7 +168,7 @@ async function sendLoggedTimeDigest(
       email: entry.user.email,
       firstName: entry.user.profile?.firstName || "there",
       minutes: 0,
-      dates: [],
+      dates: [] as Date[],
     };
     current.minutes += entry.durationMinutes;
     current.dates.push(entry.occurredOn);

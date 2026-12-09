@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/lib/prisma-types";
 import { Access } from "@/lib/api/access";
 import { guard, lockTenant, transaction } from "@/lib/api/db";
 import { ApiError, conflict, forbidden, notFound, validation } from "@/lib/api/errors";

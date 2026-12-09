@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/lib/prisma-types";
 import { Access, Account, accountInclude } from "@/lib/api/access";
 import { volunteerConnectedTenantIds, volunteerConnectedTo } from "@/lib/api/features/connections";
 import { readPreferences } from "@/lib/api/features/tenants";
@@ -57,24 +57,24 @@ async function unclassifiedIdFilter(tenantId?: string, userId?: string): Promise
   const rows = tenantId
     ? userId
       ? await prisma.$queryRaw<{ id: string }[]>`
-          SELECT id FROM "UserTimeEntry"
+          SELECT id FROM voluntime.user_time_entry
           WHERE "tenantId" = ${tenantId}::uuid
             AND "userId" = ${userId}::uuid
             AND "projectId" IS NULL AND "taskCategoryId" IS NULL AND "organizationId" IS NULL
             AND "endedAt" IS NOT NULL`
       : await prisma.$queryRaw<{ id: string }[]>`
-          SELECT id FROM "UserTimeEntry"
+          SELECT id FROM voluntime.user_time_entry
           WHERE "tenantId" = ${tenantId}::uuid
             AND "projectId" IS NULL AND "taskCategoryId" IS NULL AND "organizationId" IS NULL
             AND "endedAt" IS NOT NULL`
     : userId
       ? await prisma.$queryRaw<{ id: string }[]>`
-          SELECT id FROM "UserTimeEntry"
+          SELECT id FROM voluntime.user_time_entry
           WHERE "userId" = ${userId}::uuid
             AND "projectId" IS NULL AND "taskCategoryId" IS NULL AND "organizationId" IS NULL
             AND "endedAt" IS NOT NULL`
       : await prisma.$queryRaw<{ id: string }[]>`
-          SELECT id FROM "UserTimeEntry"
+          SELECT id FROM voluntime.user_time_entry
           WHERE "projectId" IS NULL AND "taskCategoryId" IS NULL AND "organizationId" IS NULL
             AND "endedAt" IS NOT NULL`;
   const ids = rows.map((row) => row.id);
@@ -108,7 +108,7 @@ function timeEntryJson(entry: EntryRow) {
     inKindValue: entry.inKindValue === null ? null : Number(entry.inKindValue),
     createdAt: entry.createdAt.toISOString(),
     sourceRef: entry.sourceRef,
-    tagIds: entry.tags.map((row) => row.tagId).sort(),
+    tagIds: entry.tags.map((row: any) => row.tagId).sort(),
   };
 }
 
@@ -875,7 +875,7 @@ export async function updateTimeEntry(access: Access, entryId: string, request: 
   let rateType = "Volunteer";
   let inKindValue = existing.inKindValue === null ? null : Number(existing.inKindValue);
   if (tenantId !== existing.tenantId) {
-    if (tagIds === null && existing.tags.some((row) => row.tag.tenantId !== tenantId)) {
+    if (tagIds === null && existing.tags.some((row: any) => row.tag.tenantId !== tenantId)) {
       validation("A tag does not belong to this tenant.");
     }
   }

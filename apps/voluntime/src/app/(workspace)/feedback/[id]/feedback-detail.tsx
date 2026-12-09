@@ -644,7 +644,7 @@ function ActionTimeline({ feedback }: { feedback: Feedback }) {
           {formatWhen(feedback.createdAt)}
         </span>
       </li>
-      {feedback.actions.map((action) => {
+      {feedback.actions.map((action: any) => {
         const isComment = action.previousStatus === action.updatedStatus;
         const statusOption = feedbackOption(feedbackStatuses, action.updatedStatus as FeedbackStatus);
         const actor = action.takenBy ? action.takenBy.displayName || action.takenBy.username : "Linear";

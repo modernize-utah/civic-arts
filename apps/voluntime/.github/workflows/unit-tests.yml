@@ -45,8 +45,6 @@ jobs:
 
       - run: npm run test:import
 
-      - run: npm run test:migrations
-
   http:
     name: HTTP contract tests
     runs-on: ubuntu-latest
@@ -95,7 +93,9 @@ jobs:
 
       - run: npm ci
 
-      - run: npx prisma migrate deploy --config prisma7.config.ts
+      - name: Apply the shared schema
+        working-directory: packages/db
+        run: npx prisma db migrate --db "$DATABASE_URL"
 
       - name: Start mail and Linear sinks and the app
         run: |

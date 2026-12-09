@@ -11,6 +11,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (p) => readFileSync(join(root, p), "utf8");
 
 async function productionDb() {
+  throw new Error("Portal SQL migrations were removed. The shared schema lives in packages/db.");
   const db = new PGlite();
   await db.exec(read("tests/db/database-stub.sql"));
   const dir = join(root, "sql/migrations");
@@ -80,6 +81,7 @@ test("production start creates only the approved records", async () => {
 // Production is the former CASWJ Web Software Tools database (Dillon 2026-11-10): its two clashing
 // tables move to "legacy", the portal goes in, and the agenda tables keep their public-key access.
 test("production sequence on the tools database keeps the agenda builder's access", async () => {
+  throw new Error("Portal SQL migrations were removed. The shared schema lives in packages/db.");
   const db = new PGlite();
   await db.exec(read("tests/db/database-stub.sql"));
   const tools = ["agenda_items", "agenda_sections", "agendas", "event_tasks", "events", "goals", "performances",

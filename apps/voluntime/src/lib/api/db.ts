@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/lib/prisma-types";
 import { ApiError, conflict, validation } from "@/lib/api/errors";
 import { prisma } from "@/lib/prisma";
 
@@ -102,11 +102,11 @@ export async function transaction<T>(run: (tx: Prisma.TransactionClient) => Prom
 }
 
 export async function lockUser(tx: Prisma.TransactionClient, userId: string) {
-  await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = CAST(${userId} AS uuid) FOR UPDATE`;
+  await tx.$queryRaw`SELECT "id" FROM auth."user" WHERE "id" = CAST(${userId} AS uuid) FOR UPDATE`;
 }
 
 export async function lockTenant(tx: Prisma.TransactionClient, tenantId: string) {
-  await tx.$queryRaw`SELECT "id" FROM "Tenant" WHERE "id" = CAST(${tenantId} AS uuid) FOR UPDATE`;
+  await tx.$queryRaw`SELECT "id" FROM platform.tenant WHERE "id" = CAST(${tenantId} AS uuid) FOR UPDATE`;
 }
 
 export async function lockSuperAdmins(tx: Prisma.TransactionClient) {

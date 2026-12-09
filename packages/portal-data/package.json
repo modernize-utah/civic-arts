@@ -6,15 +6,10 @@
     ".": "./src/index.ts",
     "./browser": "./src/browser-client.ts"
   },
-  "scripts": {
-    "db:generate": "prisma generate",
-    "postinstall": "DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:5432/civic_arts} prisma generate"
-  },
   "dependencies": {
     "@mc/auth": "workspace:*",
     "@mc/db": "workspace:*",
-    "@prisma/orm-postgres": "8.0.0-rc.25",
-    "@prisma/client": "^6.19.0",
+    "@prisma/orm-postgres": "8.0.0-rc.28",
     "@vercel/blob": "^2.2.0",
     "next": "16.5.1",
     "react": "19.3.0",
@@ -24,7 +19,6 @@
     "@mc/config": "workspace:*",
     "@types/node": "^22",
     "@types/react": "^19.3.0",
-    "prisma": "^6.19.0",
     "typescript": "^5"
   }
 }

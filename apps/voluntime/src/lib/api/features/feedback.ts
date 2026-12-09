@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/lib/prisma-types";
 import { Access } from "@/lib/api/access";
 import { guard } from "@/lib/api/db";
 import { fail, forbidden, notFound, unauthorized, validation } from "@/lib/api/errors";
@@ -127,7 +127,7 @@ function feedbackJson(feedback: FeedbackRow, includeActions: boolean) {
     user: personJson(feedback.user),
     tenant: feedback.tenant ? { id: feedback.tenant.id, name: feedback.tenant.name } : null,
     actions: includeActions
-      ? (feedback.actions ?? []).map((action) => ({
+      ? (feedback.actions ?? []).map((action: any) => ({
           id: action.id,
           feedbackId: action.feedbackId,
           previousStatus: action.previousStatus,

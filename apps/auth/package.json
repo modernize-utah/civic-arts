@@ -7,18 +7,15 @@
     "build": "next build",
     "start": "next start --port 3002",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit",
-    "db:generate": "prisma generate",
-    "postinstall": "DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:5432/civic_arts} prisma generate"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@better-auth/core": "1.7.29",
     "@better-auth/oauth-provider": "1.7.29",
     "@mc/db": "workspace:*",
     "@mc/brand": "workspace:*",
-    "@prisma/orm-postgres": "8.0.0-rc.25",
+    "@prisma/orm-postgres": "8.0.0-rc.28",
     "@mc/ui": "workspace:*",
-    "@prisma/client": "^6.19.0",
     "better-auth": "^1.3.34",
     "next": "16.5.1",
     "react": "19.3.0",
@@ -30,7 +27,6 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "prisma": "^6.19.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

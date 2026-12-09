@@ -13,7 +13,6 @@
     "@mc/brand": "workspace:*",
     "@mc/portal-data": "workspace:*",
     "@mc/ui": "workspace:*",
-    "@prisma/client": "^6.19.0",
     "@tiptap/extension-list": "3.32.2",
     "@tiptap/pm": "3.32.2",
     "@tiptap/react": "3.32.2",

@@ -56,7 +56,7 @@ Next.js (App Router, server actions) on Vercel; PostgreSQL; sign-in through Bett
 3. Every table in the public schema has the zz_view_as_guard trigger (writes refused during a read-only View as) and an audit trigger. Add both to every new table; tests/db fail if one is missing.
 4. Nothing is deleted: rows are ended, retired, or archived, and history tables keep every change.
 5. Dev holds sample data only. WJYT data is counts only, never youth records or names.
-6. Migrations live in sql/migrations/. Database tests apply every file in that folder, in name order, onto an in-memory Postgres.
+6. The shared schema lives in packages/db. A new database is created with `prisma db migrate` from that package.
 
 ## Tests and checks
 

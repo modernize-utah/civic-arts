@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/lib/prisma-types";
 import { Access } from "@/lib/api/access";
 import { guard, transaction } from "@/lib/api/db";
 import { sendEmail } from "@/lib/api/mail";
@@ -602,7 +602,7 @@ export async function signUpForNeed(
       where: { publicToken: token, allowPublic: true, status: "published", ...(tenantId ? { tenantId } : {}) },
     });
     if (!need) notFound();
-    await tx.$queryRaw`SELECT "id" FROM "VolunteerNeed" WHERE "id" = CAST(${need.id} AS uuid) FOR UPDATE`;
+    await tx.$queryRaw`SELECT "id" FROM voluntime.volunteer_need WHERE "id" = CAST(${need.id} AS uuid) FOR UPDATE`;
     const locked = await tx.volunteerNeed.findUniqueOrThrow({ where: { id: need.id } });
     rejectClosed(locked);
     const graded = grade(questionsFrom(locked.questions), request.answers);
@@ -687,7 +687,7 @@ async function changeVetting(access: Access, needId: string, signupId: string, v
   if (!need) notFound();
   await access.requireTenant(need.tenantId, true);
   await transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "VolunteerNeed" WHERE "id" = CAST(${need.id} AS uuid) FOR UPDATE`;
+    await tx.$queryRaw`SELECT "id" FROM voluntime.volunteer_need WHERE "id" = CAST(${need.id} AS uuid) FOR UPDATE`;
     const locked = await tx.volunteerNeed.findUniqueOrThrow({ where: { id: need.id } });
     const signup = await tx.volunteerSignup.findFirst({ where: { id: signupId, volunteerNeedId: need.id } });
     if (!signup) notFound();
@@ -716,7 +716,7 @@ export async function deleteSignup(access: Access, needId: string, signupId: str
   if (!need) notFound();
   await access.requireTenant(need.tenantId, true);
   await transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "VolunteerNeed" WHERE "id" = CAST(${need.id} AS uuid) FOR UPDATE`;
+    await tx.$queryRaw`SELECT "id" FROM voluntime.volunteer_need WHERE "id" = CAST(${need.id} AS uuid) FOR UPDATE`;
     const locked = await tx.volunteerNeed.findUniqueOrThrow({ where: { id: need.id } });
     const signup = await tx.volunteerSignup.findFirst({ where: { id: signupId, volunteerNeedId: need.id } });
     if (!signup) notFound();

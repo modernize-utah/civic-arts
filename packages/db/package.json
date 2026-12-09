@@ -12,8 +12,8 @@
     "postinstall": "prisma contract emit"
   },
   "dependencies": {
-    "@prisma/orm-postgres": "8.0.0-rc.25",
-    "@prisma/orm-postgres-contrib": "8.0.0-rc.25",
+    "@prisma/orm-postgres": "8.0.0-rc.28",
+    "@prisma/orm-postgres-contrib": "8.0.0-rc.28",
     "temporal-polyfill": "^1.0.8",
     "dotenv": "^18.0.8",
     "pg": "^8.23.1"
@@ -21,7 +21,7 @@
   "devDependencies": {
     "@mc/config": "workspace:*",
     "@types/pg": "^8.23.1",
-    "prisma": "8.0.0-rc.36",
+    "prisma": "8.0.0-rc.42",
     "typescript": "^5.9.0"
   }
 }

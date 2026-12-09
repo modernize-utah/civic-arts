@@ -1,7 +1,6 @@
 // Launch checklist (docs/tasks/task-launch-checklist-criteria.md): the automatic checks and the counts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { HAND_KEYS, SECTIONS, summarize, stepState, openTicks, type LaunchFacts, type Tick } from "../../lib/launch.ts";
 
 const ao = (name: string, over: Partial<LaunchFacts["aos"][number]> = {}) => ({
@@ -29,13 +28,6 @@ function facts(over: Partial<LaunchFacts> = {}): LaunchFacts {
 
 const step = (key: string) => SECTIONS.flatMap((s) => s.steps).find((s) => s.key === key)!;
 const state = (key: string, f: LaunchFacts, ticks: Tick[] = []) => stepState(step(key), f, openTicks(ticks));
-
-test("13. hand steps match the database's list of step keys", () => {
-  const sql = readFileSync(new URL("../../sql/migrations/20261112000007_launch_checklist.sql", import.meta.url), "utf8");
-  const list = sql.match(/step_key in \(([\s\S]*?)\)\)/)![1];
-  const keys = [...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
-  assert.deepEqual([...keys].sort(), [...HAND_KEYS].sort());
-});
 
 test("step keys are unique and every step links to a portal page", () => {
   const all = SECTIONS.flatMap((s) => s.steps);

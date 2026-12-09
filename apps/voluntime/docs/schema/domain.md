@@ -1,6 +1,6 @@
 # VolunTime domain schema
 
-This document describes the VolunTime domain. Next.js is the only backend and uses Prisma with PostgreSQL. Prisma owns migrations in `prisma/migrations`; `prisma/schema.prisma` defines modeled objects and migration SQL preserves additional database constraints and reference data. This document does not define HTTP routes.
+This document describes the VolunTime domain. The shared schema lives in `packages/db`. This document does not define HTTP routes.
 
 Next.js server actions and REST routes use the same feature services. Users and refresh tokens live in PostgreSQL. Existing databases adopt Prisma without recreating tables; see the [adoption runbook](../ops/prisma-adoption.md).
 
@@ -667,8 +667,8 @@ A user entry always has an tenant. `organizationId` is empty for tenant-level ti
 
 ## Prisma Migrations
 
-- Prisma owns DDL. Edit [prisma/schema.prisma](../../prisma/schema.prisma), create a migration with `npm run db:migrate -- --name describe_change`, and review the SQL before applying it elsewhere with `npm run db:deploy`.
-- Add SQL explicitly for CHECK constraints and reference-data changes. Preserve existing mapped constraint/index names and partial-index predicates. Generate client types with `npm run db:generate`; do not overwrite the owned schema through routine introspection.
+- Schema changes belong in `packages/db`. Plan them with `prisma migration plan` and apply them with `prisma db migrate`.
+- Add SQL explicitly for CHECK constraints and reference-data changes. Preserve existing mapped constraint/index names and partial-index predicates. Do not overwrite the owned schema through routine introspection.
 - `DATABASE_URL` is the only database connection setting. Environment selection uses `APP_ENV`.
 - Existing EF-managed databases must pass baseline verification first. Leave the inactive EF migration-history schema intact; never run two DDL owners concurrently.
 - Use UUID primary keys and `timestamptz` for instants.

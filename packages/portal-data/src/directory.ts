@@ -286,7 +286,7 @@ function portalAccess(personId: string, allowed: Row[], emailVerified: boolean) 
 async function loadOverview(tenantId: string | null) {
   const [people, memberships, allowed] = await Promise.all([loadPeople(tenantId), loadMemberships(tenantId), loadAllowed(tenantId)]);
   const today = new Date().toISOString().slice(0, 10);
-  const rows = [];
+  const rows: Record<string, unknown>[] = [];
   for (const person of people) {
     const user = await getDb().orm.auth.User.where((row) => row.id.eq(String(person.id))).first();
     rows.push({
@@ -513,7 +513,7 @@ export async function loadAccess(actorId: string) {
   const roles = await loadRoles(tenantId);
   const mine = memberships.filter((row) => row.person_id === actorId);
   const tenantMemberships = await db.orm.platform.TenantMembership.where((row) => and(row.userId.eq(actorId), row.isActive.eq(true))).all();
-  const tenantRoles = [];
+  const tenantRoles: Array<{ code: string | null; name: string }> = [];
   for (const membership of tenantMemberships) {
     const role = await db.orm.platform.Role.where((row) => row.id.eq(membership.roleId)).first();
     if (role) tenantRoles.push(role);
@@ -703,7 +703,7 @@ async function personHistory(actorId: string, personId: string) {
   if (!tenantId) return [];
   const events = await getDb().orm.platform.AuditEvent.where((row) => row.tenantId.eq(tenantId)).orderBy((row) => row.occurredAt.desc()).all();
   const mine = events.filter((event) => event.recordId === personId || (event.after as Row | null)?.person_id === personId);
-  const rows = [];
+  const rows: Record<string, unknown>[] = [];
   for (const event of mine) {
     const actor = event.actorUserId ? await getDb().orm.auth.User.where((row) => row.id.eq(event.actorUserId!)).first() : null;
     rows.push({

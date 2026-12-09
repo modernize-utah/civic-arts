@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/lib/prisma-types";
 import { Access } from "@/lib/api/access";
 import { guard } from "@/lib/api/db";
 import { notFound, validation } from "@/lib/api/errors";
@@ -43,7 +43,7 @@ function collectiveJson(entry: CollectiveRow) {
     hourlyRate: Number(entry.hourlyRate),
     inKindValue: Number(entry.inKindValue),
     createdAt: entry.createdAt.toISOString(),
-    tagIds: entry.tags.map((row) => row.tagId).sort(),
+    tagIds: entry.tags.map((row: any) => row.tagId).sort(),
   };
 }
 

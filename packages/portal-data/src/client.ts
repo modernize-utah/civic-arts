@@ -3,7 +3,7 @@ import { readSession } from "@mc/auth";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { DirectoryError, callDirectoryRpc, ensureDirectoryPerson, isDirectoryTable, loadAccess, runDirectory } from "./directory";
-import { prisma } from "./prisma";
+import { isOperationTable, runOperation } from "./operations";
 
 
 type Row = Record<string, unknown>;
@@ -105,63 +105,20 @@ class Query {
     return this.run().then(resolve, reject);
   }
 
-  private where() {
-    const where: Record<string, unknown> = {};
-    for (const filter of this.filters) {
-      if (filter.op === "eq" || filter.op === "is") where[filter.field] = filter.value;
-      else if (filter.op === "in") where[filter.field] = { in: filter.value };
-      else if (filter.op === "neq") where[filter.field] = { not: filter.value };
-      else if (filter.op === "contains") where[filter.field] = { contains: String(filter.value).replace(/%/g, "") };
-      else where[filter.field] = { [filter.op]: filter.value };
-    }
-    return where;
-  }
-
-  private model() {
-    return (prisma as unknown as Record<string, {
-      findMany: (args: unknown) => Promise<Row[]>;
-      create: (args: unknown) => Promise<Row>;
-      updateMany: (args: unknown) => Promise<unknown>;
-      deleteMany: (args: unknown) => Promise<unknown>;
-    }>)[this.table];
-  }
-
   private async run(): Promise<{ data: unknown; error: { message: string; code?: string } | null }> {
-    if (isDirectoryTable(this.table)) {
-      return runDirectory(await actorId(), {
-        table: this.table,
-        action: this.action,
-        filters: this.filters,
-        ordering: this.ordering,
-        take: this.take,
-        one: this.one,
-        payload: this.payload,
-      });
-    }
-    const model = this.model();
-    if (!model) return { data: this.one ? null : [], error: null };
-    try {
-      if (this.action === "select") {
-        const rows = await model.findMany({
-          where: this.where(),
-          orderBy: this.ordering.map((item) => ({ [item.field]: item.direction })),
-          take: this.take,
-        });
-        return { data: this.one ? (rows[0] ?? null) : rows, error: null };
-      }
-      if (this.action === "insert") {
-        const data = await model.create({ data: this.payload });
-        return { data, error: null };
-      }
-      if (this.action === "update") {
-        await model.updateMany({ where: this.where(), data: this.payload });
-        return { data: this.payload, error: null };
-      }
-      await model.deleteMany({ where: this.where() });
-      return { data: null, error: null };
-    } catch (error) {
-      return { data: null, error: { message: error instanceof Error ? error.message : "Query failed" } };
-    }
+    const request = {
+      table: this.table,
+      action: this.action,
+      filters: this.filters,
+      ordering: this.ordering,
+      take: this.take,
+      one: this.one,
+      payload: this.payload,
+    };
+    const actor = await actorId();
+    if (isDirectoryTable(this.table)) return runDirectory(actor, request);
+    if (isOperationTable(this.table)) return runOperation(actor, request);
+    return { data: this.one ? null : [], error: null };
   }
 }
 

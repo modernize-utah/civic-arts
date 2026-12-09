@@ -201,7 +201,7 @@ function SessionRow({
         </p>
       </div>
       <div className="hidden w-44 shrink-0 flex-wrap gap-1 @3xl:flex">
-        {session.tagIds.map((id) => (
+        {session.tagIds.map((id: string) => (
           <Badge key={id} variant="outline" className="font-normal">
             {names.tag.get(id) ?? "tag"}
           </Badge>

@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
     "access_request": {
       "model": "AccessRequest",
@@ -30970,12 +30970,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "allowed_email_userId_idx_a489d58a"
+                    "name": "allowed_email_registeredById_idx_6884310c"
                   },
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "userId"
+                      "registeredById"
                     ],
                     "namespaceId": "platform",
                     "tableName": "allowed_email"
@@ -30990,11 +30989,12 @@
                 },
                 {
                   "index": {
-                    "name": "allowed_email_registeredById_idx_6884310c"
+                    "name": "allowed_email_userId_idx_a489d58a"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "registeredById"
+                      "userId"
                     ],
                     "namespaceId": "platform",
                     "tableName": "allowed_email"
@@ -31113,25 +31113,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "audit_event_tenantId_idx_c93ed4f1"
-                  },
-                  "source": {
-                    "columns": [
-                      "tenantId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "audit_event"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
                     "name": "audit_event_actorUserId_idx_96dac96c"
                   },
                   "source": {
@@ -31166,6 +31147,25 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "organization"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "audit_event_tenantId_idx_c93ed4f1"
+                  },
+                  "source": {
+                    "columns": [
+                      "tenantId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "audit_event"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -31287,6 +31287,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "contact_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "contact"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "contact_organizationId_idx_2e17ef41"
                   },
                   "onDelete": "cascade",
@@ -31322,25 +31341,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "import_batch"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "contact_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "contact"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -31475,26 +31475,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "import_batch_organizationId_idx_2e17ef41"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "organizationId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "import_batch"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
                     "name": "import_batch_createdById_idx_8bf640ed"
                   },
                   "source": {
@@ -31529,6 +31509,26 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "import_batch_organizationId_idx_2e17ef41"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "organizationId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "import_batch"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "organization"
                   }
                 }
               ],
@@ -31750,12 +31750,12 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "invitation_tenantId_idx_c93ed4f1"
+                    "name": "invitation_invitedByUserId_idx_ad3f61d3"
                   },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "tenantId"
+                      "invitedByUserId"
                     ],
                     "namespaceId": "platform",
                     "tableName": "invitation"
@@ -31764,8 +31764,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -31809,12 +31809,12 @@
                 },
                 {
                   "index": {
-                    "name": "invitation_invitedByUserId_idx_ad3f61d3"
+                    "name": "invitation_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "invitedByUserId"
+                      "tenantId"
                     ],
                     "namespaceId": "platform",
                     "tableName": "invitation"
@@ -31823,8 +31823,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -32152,11 +32152,11 @@
                 },
                 {
                   "index": {
-                    "name": "org_document_uploadedById_idx_b92fad21"
+                    "name": "org_document_removedById_idx_5401d03e"
                   },
                   "source": {
                     "columns": [
-                      "uploadedById"
+                      "removedById"
                     ],
                     "namespaceId": "platform",
                     "tableName": "org_document"
@@ -32171,11 +32171,11 @@
                 },
                 {
                   "index": {
-                    "name": "org_document_removedById_idx_5401d03e"
+                    "name": "org_document_uploadedById_idx_b92fad21"
                   },
                   "source": {
                     "columns": [
-                      "removedById"
+                      "uploadedById"
                     ],
                     "namespaceId": "platform",
                     "tableName": "org_document"
@@ -32231,14 +32231,14 @@
               "uniques": [
                 {
                   "columns": [
-                    "storagePath"
+                    "organizationId",
+                    "documentKey",
+                    "version"
                   ]
                 },
                 {
                   "columns": [
-                    "organizationId",
-                    "documentKey",
-                    "version"
+                    "storagePath"
                   ]
                 }
               ]
@@ -32371,26 +32371,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "organizationId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "org_profile"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
                     "name": "org_profile_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -32426,6 +32406,26 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "organizationId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "org_profile"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "organization"
                   }
                 }
               ],
@@ -32536,6 +32536,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "org_profile_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "org_profile_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "org_profile_history_organizationId_idx_2e17ef41"
                   },
                   "onDelete": "cascade",
@@ -32552,25 +32571,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "org_profile_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "org_profile_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -32811,26 +32811,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "organization_membership_userId_idx_a489d58a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "organization_membership"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
                     "name": "organization_membership_createdById_idx_8bf640ed"
                   },
                   "source": {
@@ -32885,6 +32865,26 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "role"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "organization_membership_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "organization_membership"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 }
               ],
@@ -33041,12 +33041,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "reporting_period_tenantId_idx_c93ed4f1"
+                    "name": "reporting_period_createdById_idx_8bf640ed"
                   },
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "tenantId"
+                      "createdById"
                     ],
                     "namespaceId": "platform",
                     "tableName": "reporting_period"
@@ -33055,8 +33054,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -33080,11 +33079,12 @@
                 },
                 {
                   "index": {
-                    "name": "reporting_period_createdById_idx_8bf640ed"
+                    "name": "reporting_period_tenantId_idx_c93ed4f1"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "createdById"
+                      "tenantId"
                     ],
                     "namespaceId": "platform",
                     "tableName": "reporting_period"
@@ -33093,8 +33093,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -33313,26 +33313,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "role_permission_roleId_idx_ffccc9a4"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "roleId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "role_permission"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "role"
-                  }
-                },
-                {
-                  "index": {
                     "name": "role_permission_permissionKey_idx_23fec224"
                   },
                   "onDelete": "cascade",
@@ -33349,6 +33329,26 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "permission"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "role_permission_roleId_idx_ffccc9a4"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "roleId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "role_permission"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "role"
                   }
                 }
               ],
@@ -33858,6 +33858,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "service_client_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "service_client"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "service_client_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -33874,25 +33893,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "service_client_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "service_client"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -34581,12 +34581,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "tenant_membership_userId_idx_a489d58a"
+                    "name": "tenant_membership_primaryOrganizationId_idx_5eee5292"
                   },
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "userId"
+                      "primaryOrganizationId"
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant_membership"
@@ -34595,8 +34594,27 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "platform",
+                    "tableName": "organization"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "tenant_membership_roleId_idx_ffccc9a4"
+                  },
+                  "source": {
+                    "columns": [
+                      "roleId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "tenant_membership"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "role"
                   }
                 },
                 {
@@ -34621,11 +34639,12 @@
                 },
                 {
                   "index": {
-                    "name": "tenant_membership_roleId_idx_ffccc9a4"
+                    "name": "tenant_membership_userId_idx_a489d58a"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "roleId"
+                      "userId"
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant_membership"
@@ -34634,27 +34653,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "platform",
-                    "tableName": "role"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "tenant_membership_primaryOrganizationId_idx_5eee5292"
-                  },
-                  "source": {
-                    "columns": [
-                      "primaryOrganizationId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant_membership"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 }
               ],
@@ -35019,28 +35019,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "unique": [
-                      "userId"
-                    ]
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "user_profile"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
                     "name": "user_profile_photoReviewedById_idx_f7976bc3"
                   },
                   "source": {
@@ -35065,6 +35043,28 @@
                   "source": {
                     "columns": [
                       "updatedById"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "user_profile"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "userId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
                     ],
                     "namespaceId": "platform",
                     "tableName": "user_profile"
@@ -35202,6 +35202,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "venue_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "venue"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "venue_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -35218,25 +35237,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "venue_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "venue"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -35350,6 +35350,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "venue_setup_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "venue_setup"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "venue_setup_venueId_idx_b49e8dab"
                   },
                   "onDelete": "cascade",
@@ -35366,25 +35385,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "venue"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "venue_setup_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "venue_setup"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -35515,26 +35515,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "view_as_session_tenantId_idx_c93ed4f1"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "tenantId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "view_as_session"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
                     "name": "view_as_session_adminId_idx_530179db"
                   },
                   "source": {
@@ -35550,44 +35530,6 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "view_as_session_personId_idx_e5e06b80"
-                  },
-                  "source": {
-                    "columns": [
-                      "personId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "view_as_session"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "view_as_session_roleId_idx_ffccc9a4"
-                  },
-                  "source": {
-                    "columns": [
-                      "roleId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "view_as_session"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "role"
                   }
                 },
                 {
@@ -35611,6 +35553,25 @@
                 },
                 {
                   "index": {
+                    "name": "view_as_session_personId_idx_e5e06b80"
+                  },
+                  "source": {
+                    "columns": [
+                      "personId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "view_as_session"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "view_as_session_positionId_idx_f0417710"
                   },
                   "source": {
@@ -35626,6 +35587,45 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "position"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "view_as_session_roleId_idx_ffccc9a4"
+                  },
+                  "source": {
+                    "columns": [
+                      "roleId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "view_as_session"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "role"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "view_as_session_tenantId_idx_c93ed4f1"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tenantId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "view_as_session"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -36011,25 +36011,6 @@
                 },
                 {
                   "index": {
-                    "name": "webhook_subscription_organizationId_idx_2e17ef41"
-                  },
-                  "source": {
-                    "columns": [
-                      "organizationId"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "webhook_subscription"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
                     "name": "webhook_subscription_createdById_idx_8bf640ed"
                   },
                   "source": {
@@ -36045,6 +36026,25 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "webhook_subscription_organizationId_idx_2e17ef41"
+                  },
+                  "source": {
+                    "columns": [
+                      "organizationId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "webhook_subscription"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "organization"
                   }
                 }
               ],
@@ -36157,25 +36157,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "annual_final_organizationId_idx_2e17ef41"
-                  },
-                  "source": {
-                    "columns": [
-                      "organizationId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "annual_final"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
                     "name": "annual_final_finalizedById_idx_7e97fe52"
                   },
                   "source": {
@@ -36191,6 +36172,25 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "annual_final_organizationId_idx_2e17ef41"
+                  },
+                  "source": {
+                    "columns": [
+                      "organizationId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "annual_final"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "organization"
                   }
                 }
               ],
@@ -36397,44 +36397,6 @@
                 },
                 {
                   "index": {
-                    "name": "annual_report_yearId_idx_8f24be5e"
-                  },
-                  "source": {
-                    "columns": [
-                      "yearId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "annual_report"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_year"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "annual_report_submittedById_idx_89341c73"
-                  },
-                  "source": {
-                    "columns": [
-                      "submittedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "annual_report"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
                     "name": "annual_report_readyById_idx_f5445439"
                   },
                   "source": {
@@ -36469,6 +36431,44 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "annual_report_submittedById_idx_89341c73"
+                  },
+                  "source": {
+                    "columns": [
+                      "submittedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "annual_report"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "annual_report_yearId_idx_8f24be5e"
+                  },
+                  "source": {
+                    "columns": [
+                      "yearId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "annual_report"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_year"
                   }
                 }
               ],
@@ -36594,6 +36594,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "annual_report_event_actorUserId_idx_96dac96c"
+                  },
+                  "source": {
+                    "columns": [
+                      "actorUserId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "annual_report_event"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "annual_report_event_reportId_idx_d163019e"
                   },
                   "onDelete": "cascade",
@@ -36610,25 +36629,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "annual_report"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "annual_report_event_actorUserId_idx_96dac96c"
-                  },
-                  "source": {
-                    "columns": [
-                      "actorUserId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "annual_report_event"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -36785,26 +36785,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "board_action_item_meetingId_idx_ebb79f08"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "meetingId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "board_action_item"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "board_meeting"
-                  }
-                },
-                {
-                  "index": {
                     "name": "board_action_item_agendaItemId_idx_0b27bde7"
                   },
                   "source": {
@@ -36824,11 +36804,11 @@
                 },
                 {
                   "index": {
-                    "name": "board_action_item_ownerId_idx_e2d0c1ef"
+                    "name": "board_action_item_createdById_idx_8bf640ed"
                   },
                   "source": {
                     "columns": [
-                      "ownerId"
+                      "createdById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_action_item"
@@ -36862,11 +36842,31 @@
                 },
                 {
                   "index": {
-                    "name": "board_action_item_createdById_idx_8bf640ed"
+                    "name": "board_action_item_meetingId_idx_ebb79f08"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "meetingId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "board_action_item"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "board_meeting"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "board_action_item_ownerId_idx_e2d0c1ef"
                   },
                   "source": {
                     "columns": [
-                      "createdById"
+                      "ownerId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_action_item"
@@ -37092,6 +37092,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "board_agenda_item_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "board_agenda_item"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "board_agenda_item_meetingId_idx_ebb79f08"
                   },
                   "onDelete": "cascade",
@@ -37146,25 +37165,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "portal_feedback"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "board_agenda_item_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "board_agenda_item"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 },
                 {
@@ -37361,26 +37361,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "board_meeting_tenantId_idx_c93ed4f1"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "tenantId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "board_meeting"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
                     "name": "board_meeting_agendaApprovedById_idx_47f80a33"
                   },
                   "source": {
@@ -37415,6 +37395,26 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "board_meeting_tenantId_idx_c93ed4f1"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tenantId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "board_meeting"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 },
                 {
@@ -37553,12 +37553,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "board_meeting_document_meetingId_idx_ebb79f08"
+                    "name": "board_meeting_document_addedById_idx_e7278b5d"
                   },
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "meetingId"
+                      "addedById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_meeting_document"
@@ -37567,8 +37566,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "portal",
-                    "tableName": "board_meeting"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -37592,11 +37591,12 @@
                 },
                 {
                   "index": {
-                    "name": "board_meeting_document_addedById_idx_e7278b5d"
+                    "name": "board_meeting_document_meetingId_idx_ebb79f08"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "addedById"
+                      "meetingId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_meeting_document"
@@ -37605,8 +37605,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "portal",
+                    "tableName": "board_meeting"
                   }
                 },
                 {
@@ -37727,6 +37727,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "board_meeting_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "board_meeting_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "board_meeting_history_meetingId_idx_ebb79f08"
                   },
                   "onDelete": "cascade",
@@ -37743,25 +37762,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_meeting"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "board_meeting_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "board_meeting_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -37856,6 +37856,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "board_minutes_version_approvedById_idx_01ef8410"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "board_minutes_version"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "board_minutes_version_meetingId_idx_ebb79f08"
                   },
                   "onDelete": "cascade",
@@ -37881,25 +37900,6 @@
                   "source": {
                     "columns": [
                       "savedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "board_minutes_version"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "board_minutes_version_approvedById_idx_01ef8410"
-                  },
-                  "source": {
-                    "columns": [
-                      "approvedById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_minutes_version"
@@ -38060,11 +38060,11 @@
                 },
                 {
                   "index": {
-                    "name": "board_minutes_vote_seconderId_idx_b68c8d02"
+                    "name": "board_minutes_vote_recordedById_idx_6595df66"
                   },
                   "source": {
                     "columns": [
-                      "seconderId"
+                      "recordedById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_minutes_vote"
@@ -38079,11 +38079,11 @@
                 },
                 {
                   "index": {
-                    "name": "board_minutes_vote_recordedById_idx_6595df66"
+                    "name": "board_minutes_vote_seconderId_idx_b68c8d02"
                   },
                   "source": {
                     "columns": [
-                      "recordedById"
+                      "seconderId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_minutes_vote"
@@ -38159,6 +38159,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "board_minutes_vote_member_userId_idx_a489d58a"
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "board_minutes_vote_member"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "board_minutes_vote_member_voteId_idx_29e322ee"
                   },
                   "onDelete": "cascade",
@@ -38175,25 +38194,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_minutes_vote"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "board_minutes_vote_member_userId_idx_a489d58a"
-                  },
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "board_minutes_vote_member"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -38456,6 +38456,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "board_score_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "board_score_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "board_score_history_scorecardId_idx_c8033b1a"
                   },
                   "onDelete": "cascade",
@@ -38472,25 +38491,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "board_scorecard"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "board_score_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "board_score_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -38601,25 +38601,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "board_scorecard_organizationId_idx_2e17ef41"
-                  },
-                  "source": {
-                    "columns": [
-                      "organizationId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "board_scorecard"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
                     "name": "board_scorecard_memberId_idx_76b3c263"
                   },
                   "source": {
@@ -38635,6 +38616,25 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "board_scorecard_organizationId_idx_2e17ef41"
+                  },
+                  "source": {
+                    "columns": [
+                      "organizationId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "board_scorecard"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "organization"
                   }
                 }
               ],
@@ -38752,6 +38752,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "budget_approval_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "budget_approval"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "budget_approval_organizationId_idx_2e17ef41"
                   },
                   "source": {
@@ -38786,25 +38805,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "reporting_period"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "budget_approval_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "budget_approval"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -39059,6 +39059,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "budget_import_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "budget_import"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "budget_import_organizationId_idx_2e17ef41"
                   },
                   "source": {
@@ -39093,25 +39112,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "reporting_period"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "budget_import_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "budget_import"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -39563,6 +39563,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "calendar_partner_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "calendar_partner"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "calendar_partner_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -39579,25 +39598,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "calendar_partner_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "calendar_partner"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -39681,6 +39681,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "calendar_setting_updatedById_idx_d0517c24"
+                  },
+                  "source": {
+                    "columns": [
+                      "updatedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "calendar_setting"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "unique": [
                       "tenantId"
                     ]
@@ -39699,25 +39718,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "calendar_setting_updatedById_idx_d0517c24"
-                  },
-                  "source": {
-                    "columns": [
-                      "updatedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "calendar_setting"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -40095,6 +40095,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "checkin_event_actorUserId_idx_96dac96c"
+                  },
+                  "source": {
+                    "columns": [
+                      "actorUserId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "checkin_event"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "checkin_event_checkinId_idx_13b3f307"
                   },
                   "onDelete": "cascade",
@@ -40111,25 +40130,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "monthly_checkin"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "checkin_event_actorUserId_idx_96dac96c"
-                  },
-                  "source": {
-                    "columns": [
-                      "actorUserId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "checkin_event"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -40257,6 +40257,44 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "enrollment_count_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "enrollment_count"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "enrollment_count_metricId_idx_5e2fa977"
+                  },
+                  "source": {
+                    "columns": [
+                      "metricId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "enrollment_count"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "metric"
+                  }
+                },
+                {
+                  "index": {
                     "name": "enrollment_count_organizationId_idx_2e17ef41"
                   },
                   "source": {
@@ -40291,44 +40329,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "reporting_period"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "enrollment_count_metricId_idx_5e2fa977"
-                  },
-                  "source": {
-                    "columns": [
-                      "metricId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "enrollment_count"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "metric"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "enrollment_count_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "enrollment_count"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 },
                 {
@@ -40495,6 +40495,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "enrollment_count_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "enrollment_count_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "enrollment_count_history_countId_idx_825076b6"
                   },
                   "onDelete": "cascade",
@@ -40511,25 +40530,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "enrollment_count"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "enrollment_count_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "enrollment_count_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -40616,6 +40616,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "enrollment_import_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "enrollment_import"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "enrollment_import_organizationId_idx_2e17ef41"
                   },
                   "source": {
@@ -40650,25 +40669,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "reporting_period"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "enrollment_import_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "enrollment_import"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -40855,6 +40855,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "finance_form_link_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "finance_form_link"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "finance_form_link_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -40871,25 +40890,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "finance_form_link_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "finance_form_link"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 },
                 {
@@ -41624,6 +41624,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "item_value_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "item_value"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "item_value_itemId_idx_41357140"
                   },
                   "onDelete": "cascade",
@@ -41678,25 +41697,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "metric_version"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "item_value_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "item_value"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 },
                 {
@@ -41843,6 +41843,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "item_value_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "item_value_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "item_value_history_valueId_idx_ad9e9fbe"
                   },
                   "onDelete": "cascade",
@@ -41859,25 +41878,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "item_value"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "item_value_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "item_value_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -42003,6 +42003,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "metric_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "metric"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "metric_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -42019,25 +42038,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "metric_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "metric"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -42240,25 +42240,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "monthly_checkin_organizationId_idx_2e17ef41"
-                  },
-                  "source": {
-                    "columns": [
-                      "organizationId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "monthly_checkin"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
                     "name": "monthly_checkin_createdById_idx_8bf640ed"
                   },
                   "source": {
@@ -42274,6 +42255,25 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "monthly_checkin_organizationId_idx_2e17ef41"
+                  },
+                  "source": {
+                    "columns": [
+                      "organizationId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "monthly_checkin"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "organization"
                   }
                 },
                 {
@@ -42406,12 +42406,12 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "onboarding_completion_userId_idx_a489d58a"
+                    "name": "onboarding_completion_itemId_idx_41357140"
                   },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "userId"
+                      "itemId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "onboarding_completion"
@@ -42420,8 +42420,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "portal",
+                    "tableName": "onboarding_item"
                   }
                 },
                 {
@@ -42464,12 +42464,12 @@
                 },
                 {
                   "index": {
-                    "name": "onboarding_completion_itemId_idx_41357140"
+                    "name": "onboarding_completion_userId_idx_a489d58a"
                   },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "itemId"
+                      "userId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "onboarding_completion"
@@ -42478,8 +42478,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "portal",
-                    "tableName": "onboarding_item"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 }
               ],
@@ -42886,26 +42886,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "person_onboarding_group_userId_idx_a489d58a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "person_onboarding_group"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
                     "name": "person_onboarding_group_addedById_idx_e7278b5d"
                   },
                   "source": {
@@ -42961,6 +42941,26 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "organization"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "person_onboarding_group_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "person_onboarding_group"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 }
               ],
@@ -43056,26 +43056,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "person_onboarding_item_userId_idx_a489d58a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "person_onboarding_item"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
                     "name": "person_onboarding_item_addedById_idx_e7278b5d"
                   },
                   "source": {
@@ -43111,6 +43091,26 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "onboarding_item"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "person_onboarding_item_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "person_onboarding_item"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 }
               ],
@@ -43221,26 +43221,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "person_position_userId_idx_a489d58a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "person_position"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
                     "name": "person_position_createdById_idx_8bf640ed"
                   },
                   "source": {
@@ -43295,6 +43275,26 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "position"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "person_position_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "person_position"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 }
               ],
@@ -43604,6 +43604,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "portal_feedback_submittedById_idx_89341c73"
+                  },
+                  "source": {
+                    "columns": [
+                      "submittedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "portal_feedback"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "portal_feedback_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -43620,25 +43639,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "portal_feedback_submittedById_idx_89341c73"
-                  },
-                  "source": {
-                    "columns": [
-                      "submittedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "portal_feedback"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -43715,6 +43715,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "portal_feedback_reply_authorId_idx_e47547ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "authorId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "portal_feedback_reply"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "portal_feedback_reply_feedbackId_idx_1ce420e7"
                   },
                   "onDelete": "cascade",
@@ -43731,25 +43750,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "portal_feedback"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "portal_feedback_reply_authorId_idx_e47547ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "authorId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "portal_feedback_reply"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -43958,25 +43958,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "production_organizationId_idx_2e17ef41"
-                  },
-                  "source": {
-                    "columns": [
-                      "organizationId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "production"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
                     "name": "production_createdById_idx_8bf640ed"
                   },
                   "source": {
@@ -43992,6 +43973,25 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "production_organizationId_idx_2e17ef41"
+                  },
+                  "source": {
+                    "columns": [
+                      "organizationId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "production"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "organization"
                   }
                 },
                 {
@@ -44201,11 +44201,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "program_item_organizationId_idx_2e17ef41"
+                    "name": "program_item_cancelledById_idx_03ce7bea"
                   },
                   "source": {
                     "columns": [
-                      "organizationId"
+                      "cancelledById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "program_item"
@@ -44214,65 +44214,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "program_item_venueId_idx_b49e8dab"
-                  },
-                  "source": {
-                    "columns": [
-                      "venueId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "program_item"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "venue"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "program_item_setupId_idx_c5fa7936"
-                  },
-                  "source": {
-                    "columns": [
-                      "setupId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "program_item"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "venue_setup"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "program_item_productionId_idx_76cd023d"
-                  },
-                  "source": {
-                    "columns": [
-                      "productionId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "program_item"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "production"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -44296,11 +44239,11 @@
                 },
                 {
                   "index": {
-                    "name": "program_item_updatedById_idx_d0517c24"
+                    "name": "program_item_organizationId_idx_2e17ef41"
                   },
                   "source": {
                     "columns": [
-                      "updatedById"
+                      "organizationId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "program_item"
@@ -44309,17 +44252,17 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "platform",
+                    "tableName": "organization"
                   }
                 },
                 {
                   "index": {
-                    "name": "program_item_cancelledById_idx_03ce7bea"
+                    "name": "program_item_productionId_idx_76cd023d"
                   },
                   "source": {
                     "columns": [
-                      "cancelledById"
+                      "productionId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "program_item"
@@ -44328,8 +44271,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "portal",
+                    "tableName": "production"
                   }
                 },
                 {
@@ -44349,6 +44292,63 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "program_item_setupId_idx_c5fa7936"
+                  },
+                  "source": {
+                    "columns": [
+                      "setupId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "program_item"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "venue_setup"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "program_item_updatedById_idx_d0517c24"
+                  },
+                  "source": {
+                    "columns": [
+                      "updatedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "program_item"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "program_item_venueId_idx_b49e8dab"
+                  },
+                  "source": {
+                    "columns": [
+                      "venueId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "program_item"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "venue"
                   }
                 }
               ],
@@ -44505,6 +44505,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "program_item_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "program_item_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "program_item_history_itemId_idx_41357140"
                   },
                   "onDelete": "cascade",
@@ -44521,25 +44540,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "program_item"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "program_item_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "program_item_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -44716,11 +44716,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "reminder_log_userId_idx_a489d58a"
+                    "name": "reminder_log_organizationId_idx_2e17ef41"
                   },
                   "source": {
                     "columns": [
-                      "userId"
+                      "organizationId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "reminder_log"
@@ -44729,8 +44729,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "platform",
+                    "tableName": "organization"
                   }
                 },
                 {
@@ -44754,11 +44754,11 @@
                 },
                 {
                   "index": {
-                    "name": "reminder_log_organizationId_idx_2e17ef41"
+                    "name": "reminder_log_userId_idx_a489d58a"
                   },
                   "source": {
                     "columns": [
-                      "organizationId"
+                      "userId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "reminder_log"
@@ -44767,8 +44767,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -44964,28 +44964,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "unique": [
-                      "tenantId"
-                    ]
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "tenantId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "reminder_setting"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
                     "name": "reminder_setting_runKeySetById_idx_daa601d6"
                   },
                   "source": {
@@ -45020,6 +44998,28 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "tenantId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tenantId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "reminder_setting"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -45121,25 +45121,6 @@
                 },
                 {
                   "index": {
-                    "name": "reminder_tick_roleId_idx_ffccc9a4"
-                  },
-                  "source": {
-                    "columns": [
-                      "roleId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "reminder_tick"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "role"
-                  }
-                },
-                {
-                  "index": {
                     "name": "reminder_tick_positionId_idx_f0417710"
                   },
                   "source": {
@@ -45155,6 +45136,25 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "position"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "reminder_tick_roleId_idx_ffccc9a4"
+                  },
+                  "source": {
+                    "columns": [
+                      "roleId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "reminder_tick"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "role"
                   }
                 }
               ],
@@ -45299,12 +45299,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "report_answer_reportId_idx_d163019e"
+                    "name": "report_answer_createdById_idx_8bf640ed"
                   },
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "reportId"
+                      "createdById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_answer"
@@ -45313,8 +45312,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "portal",
-                    "tableName": "annual_report"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -45338,11 +45337,12 @@
                 },
                 {
                   "index": {
-                    "name": "report_answer_createdById_idx_8bf640ed"
+                    "name": "report_answer_reportId_idx_d163019e"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "createdById"
+                      "reportId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_answer"
@@ -45351,8 +45351,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "portal",
+                    "tableName": "annual_report"
                   }
                 },
                 {
@@ -45662,12 +45662,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "report_comment_reportId_idx_d163019e"
+                    "name": "report_comment_authorId_idx_e47547ed"
                   },
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "reportId"
+                      "authorId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_comment"
@@ -45676,8 +45675,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "portal",
-                    "tableName": "annual_report"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -45701,11 +45700,12 @@
                 },
                 {
                   "index": {
-                    "name": "report_comment_authorId_idx_e47547ed"
+                    "name": "report_comment_reportId_idx_d163019e"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "authorId"
+                      "reportId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_comment"
@@ -45714,8 +45714,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "portal",
+                    "tableName": "annual_report"
                   }
                 },
                 {
@@ -45832,6 +45832,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "report_comment_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_comment_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "report_comment_history_commentId_idx_b5a4f615"
                   },
                   "onDelete": "cascade",
@@ -45848,25 +45867,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_comment"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_comment_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_comment_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -45989,6 +45989,44 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "report_goal_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_goal"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "report_goal_metricId_idx_5e2fa977"
+                  },
+                  "source": {
+                    "columns": [
+                      "metricId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_goal"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "metric"
+                  }
+                },
+                {
+                  "index": {
                     "name": "report_goal_organizationId_idx_2e17ef41"
                   },
                   "source": {
@@ -46023,44 +46061,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "reporting_period"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_goal_metricId_idx_5e2fa977"
-                  },
-                  "source": {
-                    "columns": [
-                      "metricId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_goal"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "metric"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_goal_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_goal"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 },
                 {
@@ -46208,6 +46208,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "report_goal_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_goal_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "report_goal_history_goalId_idx_8733343e"
                   },
                   "onDelete": "cascade",
@@ -46224,25 +46243,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_goal"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_goal_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_goal_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -46379,11 +46379,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "report_photo_organizationId_idx_2e17ef41"
+                    "name": "report_photo_addedById_idx_e7278b5d"
                   },
                   "source": {
                     "columns": [
-                      "organizationId"
+                      "addedById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_photo"
@@ -46392,8 +46392,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -46417,11 +46417,30 @@
                 },
                 {
                   "index": {
-                    "name": "report_photo_addedById_idx_e7278b5d"
+                    "name": "report_photo_organizationId_idx_2e17ef41"
                   },
                   "source": {
                     "columns": [
-                      "addedById"
+                      "organizationId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_photo"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "organization"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "report_photo_removedById_idx_5401d03e"
+                  },
+                  "source": {
+                    "columns": [
+                      "removedById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_photo"
@@ -46441,25 +46460,6 @@
                   "source": {
                     "columns": [
                       "updatedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_photo"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_photo_removedById_idx_5401d03e"
-                  },
-                  "source": {
-                    "columns": [
-                      "removedById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_photo"
@@ -46664,6 +46664,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "report_question_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_question"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "report_question_yearId_idx_8f24be5e"
                   },
                   "onDelete": "cascade",
@@ -46680,25 +46699,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_year"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_question_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_question"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -46791,6 +46791,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "report_section_approval_approvedById_idx_01ef8410"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_section_approval"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "report_section_approval_reportId_idx_d163019e"
                   },
                   "onDelete": "cascade",
@@ -46807,25 +46826,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "annual_report"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_section_approval_approvedById_idx_01ef8410"
-                  },
-                  "source": {
-                    "columns": [
-                      "approvedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_section_approval"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -47070,6 +47070,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "report_submission_event_actorUserId_idx_96dac96c"
+                  },
+                  "source": {
+                    "columns": [
+                      "actorUserId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_submission_event"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "report_submission_event_submissionId_idx_89cd3f4e"
                   },
                   "onDelete": "cascade",
@@ -47086,25 +47105,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_submission"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_submission_event_actorUserId_idx_96dac96c"
-                  },
-                  "source": {
-                    "columns": [
-                      "actorUserId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_submission_event"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -47236,11 +47236,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "report_value_organizationId_idx_2e17ef41"
+                    "name": "report_value_createdById_idx_8bf640ed"
                   },
                   "source": {
                     "columns": [
-                      "organizationId"
+                      "createdById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_value"
@@ -47249,27 +47249,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "platform",
-                    "tableName": "organization"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_value_periodId_idx_f0176b8a"
-                  },
-                  "source": {
-                    "columns": [
-                      "periodId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_value"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "reporting_period"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -47312,11 +47293,11 @@
                 },
                 {
                   "index": {
-                    "name": "report_value_createdById_idx_8bf640ed"
+                    "name": "report_value_organizationId_idx_2e17ef41"
                   },
                   "source": {
                     "columns": [
-                      "createdById"
+                      "organizationId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_value"
@@ -47325,8 +47306,27 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "platform",
+                    "tableName": "organization"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "report_value_periodId_idx_f0176b8a"
+                  },
+                  "source": {
+                    "columns": [
+                      "periodId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_value"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "reporting_period"
                   }
                 },
                 {
@@ -47491,6 +47491,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "report_value_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "report_value_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "report_value_history_valueId_idx_ad9e9fbe"
                   },
                   "onDelete": "cascade",
@@ -47507,25 +47526,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "report_value"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "report_value_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "report_value_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -47934,6 +47934,44 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "season_event_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "season_event"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "season_event_importId_idx_60e258d5"
+                  },
+                  "source": {
+                    "columns": [
+                      "importId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "season_event"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "season_event_import"
+                  }
+                },
+                {
+                  "index": {
                     "name": "season_event_organizationId_idx_2e17ef41"
                   },
                   "source": {
@@ -47972,49 +48010,11 @@
                 },
                 {
                   "index": {
-                    "name": "season_event_venueId_idx_b49e8dab"
+                    "name": "season_event_removedById_idx_5401d03e"
                   },
                   "source": {
                     "columns": [
-                      "venueId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "season_event"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "venue"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "season_event_importId_idx_60e258d5"
-                  },
-                  "source": {
-                    "columns": [
-                      "importId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "season_event"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "season_event_import"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "season_event_createdById_idx_8bf640ed"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdById"
+                      "removedById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "season_event"
@@ -48048,11 +48048,11 @@
                 },
                 {
                   "index": {
-                    "name": "season_event_removedById_idx_5401d03e"
+                    "name": "season_event_venueId_idx_b49e8dab"
                   },
                   "source": {
                     "columns": [
-                      "removedById"
+                      "venueId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "season_event"
@@ -48061,8 +48061,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "platform",
+                    "tableName": "venue"
                   }
                 }
               ],
@@ -48198,6 +48198,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "season_event_history_changedById_idx_d6e6aadb"
+                  },
+                  "source": {
+                    "columns": [
+                      "changedById"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "season_event_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "season_event_history_eventId_idx_6a266d47"
                   },
                   "onDelete": "cascade",
@@ -48214,25 +48233,6 @@
                     ],
                     "namespaceId": "portal",
                     "tableName": "season_event"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "season_event_history_changedById_idx_d6e6aadb"
-                  },
-                  "source": {
-                    "columns": [
-                      "changedById"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "season_event_history"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -48336,12 +48336,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "season_event_import_tenantId_idx_c93ed4f1"
+                    "name": "season_event_import_dismissedById_idx_2aa6c68a"
                   },
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "tenantId"
+                      "dismissedById"
                     ],
                     "namespaceId": "portal",
                     "tableName": "season_event_import"
@@ -48350,8 +48349,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 },
                 {
@@ -48375,11 +48374,12 @@
                 },
                 {
                   "index": {
-                    "name": "season_event_import_dismissedById_idx_2aa6c68a"
+                    "name": "season_event_import_tenantId_idx_c93ed4f1"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "dismissedById"
+                      "tenantId"
                     ],
                     "namespaceId": "portal",
                     "tableName": "season_event_import"
@@ -48388,8 +48388,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -48665,6 +48665,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "volunteer_current_importId_idx_60e258d5"
+                  },
+                  "source": {
+                    "columns": [
+                      "importId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "volunteer_current"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "volunteer_import"
+                  }
+                },
+                {
+                  "index": {
                     "name": "volunteer_current_organizationId_idx_2e17ef41"
                   },
                   "onDelete": "cascade",
@@ -48700,25 +48719,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "reporting_period"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "volunteer_current_importId_idx_60e258d5"
-                  },
-                  "source": {
-                    "columns": [
-                      "importId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "volunteer_current"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "volunteer_import"
                   }
                 }
               ],
@@ -49021,25 +49021,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "volunteer_import_periodId_idx_f0176b8a"
-                  },
-                  "source": {
-                    "columns": [
-                      "periodId"
-                    ],
-                    "namespaceId": "portal",
-                    "tableName": "volunteer_import"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "reporting_period"
-                  }
-                },
-                {
-                  "index": {
                     "name": "volunteer_import_createdById_idx_8bf640ed"
                   },
                   "source": {
@@ -49055,6 +49036,25 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "volunteer_import_periodId_idx_f0176b8a"
+                  },
+                  "source": {
+                    "columns": [
+                      "periodId"
+                    ],
+                    "namespaceId": "portal",
+                    "tableName": "volunteer_import"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "reporting_period"
                   }
                 }
               ],
@@ -49242,6 +49242,63 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "access_request_guestId_idx_39c95865"
+                  },
+                  "source": {
+                    "columns": [
+                      "guestId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "access_request"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "guest"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "access_request_requestedRoleId_idx_0efbee49"
+                  },
+                  "source": {
+                    "columns": [
+                      "requestedRoleId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "access_request"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "role"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "access_request_reviewedByUserId_idx_e62d4e38"
+                  },
+                  "source": {
+                    "columns": [
+                      "reviewedByUserId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "access_request"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "access_request_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -49278,63 +49335,6 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "access_request_reviewedByUserId_idx_e62d4e38"
-                  },
-                  "source": {
-                    "columns": [
-                      "reviewedByUserId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "access_request"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "access_request_guestId_idx_39c95865"
-                  },
-                  "source": {
-                    "columns": [
-                      "guestId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "access_request"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "guest"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "access_request_requestedRoleId_idx_0efbee49"
-                  },
-                  "source": {
-                    "columns": [
-                      "requestedRoleId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "access_request"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "role"
                   }
                 },
                 {
@@ -49527,11 +49527,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "collective_time_entry_tenantId_idx_c93ed4f1"
+                    "name": "collective_time_entry_hourlyRateId_idx_5f821382"
                   },
                   "source": {
                     "columns": [
-                      "tenantId"
+                      "hourlyRateId"
                     ],
                     "namespaceId": "voluntime",
                     "tableName": "collective_time_entry"
@@ -49540,27 +49540,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "collective_time_entry_recordedByUserId_idx_29221a0d"
-                  },
-                  "source": {
-                    "columns": [
-                      "recordedByUserId"
-                    ],
                     "namespaceId": "voluntime",
-                    "tableName": "collective_time_entry"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
+                    "tableName": "hourly_rate"
                   }
                 },
                 {
@@ -49603,6 +49584,25 @@
                 },
                 {
                   "index": {
+                    "name": "collective_time_entry_recordedByUserId_idx_29221a0d"
+                  },
+                  "source": {
+                    "columns": [
+                      "recordedByUserId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "collective_time_entry"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "collective_time_entry_taskCategoryId_idx_8648df8f"
                   },
                   "source": {
@@ -49622,11 +49622,11 @@
                 },
                 {
                   "index": {
-                    "name": "collective_time_entry_hourlyRateId_idx_5f821382"
+                    "name": "collective_time_entry_tenantId_idx_c93ed4f1"
                   },
                   "source": {
                     "columns": [
-                      "hourlyRateId"
+                      "tenantId"
                     ],
                     "namespaceId": "voluntime",
                     "tableName": "collective_time_entry"
@@ -49635,8 +49635,8 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "voluntime",
-                    "tableName": "hourly_rate"
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -50432,6 +50432,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "member_connection_createdByUserId_idx_93e8a540"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdByUserId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "member_connection"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "member_connection_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -50478,25 +50497,6 @@
                   "source": {
                     "columns": [
                       "userBId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "member_connection"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "member_connection_createdByUserId_idx_93e8a540"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdByUserId"
                     ],
                     "namespaceId": "voluntime",
                     "tableName": "member_connection"
@@ -50749,26 +50749,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "project_tenantId_idx_c93ed4f1"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "tenantId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "project"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
                     "name": "project_organizationId_idx_2e17ef41"
                   },
                   "onDelete": "cascade",
@@ -50804,6 +50784,26 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "project_tenantId_idx_c93ed4f1"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tenantId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "project"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -51132,26 +51132,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "report_template_tenantId_idx_c93ed4f1"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "tenantId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "report_template"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
                     "name": "report_template_baseTemplateId_idx_25047ba0"
                   },
                   "onDelete": "cascade",
@@ -51168,6 +51148,26 @@
                     ],
                     "namespaceId": "voluntime",
                     "tableName": "report_template"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "report_template_tenantId_idx_c93ed4f1"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tenantId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "report_template"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -51448,6 +51448,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "tenant_api_key_createdByUserId_idx_93e8a540"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdByUserId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "tenant_api_key"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
                     "name": "tenant_api_key_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -51464,25 +51483,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "tenant_api_key_createdByUserId_idx_93e8a540"
-                  },
-                  "source": {
-                    "columns": [
-                      "createdByUserId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "tenant_api_key"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
                   }
                 }
               ],
@@ -51659,44 +51659,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "user_time_entry_tenantId_idx_c93ed4f1"
-                  },
-                  "source": {
-                    "columns": [
-                      "tenantId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "user_time_entry"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "user_time_entry_userId_idx_a489d58a"
-                  },
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "user_time_entry"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "auth",
-                    "tableName": "user"
-                  }
-                },
-                {
-                  "index": {
                     "name": "user_time_entry_enteredByUserId_idx_35b27bfc"
                   },
                   "source": {
@@ -51712,6 +51674,25 @@
                     ],
                     "namespaceId": "auth",
                     "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "user_time_entry_hourlyRateId_idx_5f821382"
+                  },
+                  "source": {
+                    "columns": [
+                      "hourlyRateId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "user_time_entry"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "hourly_rate"
                   }
                 },
                 {
@@ -51773,11 +51754,11 @@
                 },
                 {
                   "index": {
-                    "name": "user_time_entry_hourlyRateId_idx_5f821382"
+                    "name": "user_time_entry_tenantId_idx_c93ed4f1"
                   },
                   "source": {
                     "columns": [
-                      "hourlyRateId"
+                      "tenantId"
                     ],
                     "namespaceId": "voluntime",
                     "tableName": "user_time_entry"
@@ -51786,8 +51767,27 @@
                     "columns": [
                       "id"
                     ],
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "user_time_entry_userId_idx_a489d58a"
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "voluntime",
-                    "tableName": "hourly_rate"
+                    "tableName": "user_time_entry"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "auth",
+                    "tableName": "user"
                   }
                 }
               ],
@@ -51899,26 +51899,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "user_time_entry_tag_userTimeEntryId_idx_e497c0b9"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "userTimeEntryId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "user_time_entry_tag"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "user_time_entry"
-                  }
-                },
-                {
-                  "index": {
                     "name": "user_time_entry_tag_tagId_idx_86854244"
                   },
                   "onDelete": "cascade",
@@ -51935,6 +51915,26 @@
                     ],
                     "namespaceId": "voluntime",
                     "tableName": "tag"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "user_time_entry_tag_userTimeEntryId_idx_e497c0b9"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userTimeEntryId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "user_time_entry_tag"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "user_time_entry"
                   }
                 }
               ],
@@ -52111,26 +52111,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "volunteer_need_tenantId_idx_c93ed4f1"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "tenantId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "volunteer_need"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "platform",
-                    "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
                     "name": "volunteer_need_createdByUserId_idx_93e8a540"
                   },
                   "source": {
@@ -52203,6 +52183,26 @@
                     ],
                     "namespaceId": "voluntime",
                     "tableName": "task_category"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "volunteer_need_tenantId_idx_c93ed4f1"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tenantId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "volunteer_need"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "tenant"
                   }
                 }
               ],
@@ -52336,6 +52336,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "volunteer_signup_guestId_idx_39c95865"
+                  },
+                  "source": {
+                    "columns": [
+                      "guestId"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "volunteer_signup"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "voluntime",
+                    "tableName": "guest"
+                  }
+                },
+                {
+                  "index": {
                     "name": "volunteer_signup_tenantId_idx_c93ed4f1"
                   },
                   "onDelete": "cascade",
@@ -52352,26 +52371,6 @@
                     ],
                     "namespaceId": "platform",
                     "tableName": "tenant"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "volunteer_signup_volunteerNeedId_idx_7ad16e60"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "volunteerNeedId"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "volunteer_signup"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "voluntime",
-                    "tableName": "volunteer_need"
                   }
                 },
                 {
@@ -52395,11 +52394,12 @@
                 },
                 {
                   "index": {
-                    "name": "volunteer_signup_guestId_idx_39c95865"
+                    "name": "volunteer_signup_volunteerNeedId_idx_7ad16e60"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "guestId"
+                      "volunteerNeedId"
                     ],
                     "namespaceId": "voluntime",
                     "tableName": "volunteer_signup"
@@ -52409,7 +52409,7 @@
                       "id"
                     ],
                     "namespaceId": "voluntime",
-                    "tableName": "guest"
+                    "tableName": "volunteer_need"
                   }
                 }
               ],
@@ -52480,10 +52480,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7db71fbac195ae2c03e0412e900589a2c024e242c036ed28d0cbfd950f156d3c"
+    "storageHash": "4c5358d3cd6d22ff945c912759922dbdbd095a7212437178a49b45ef6f4cffb2"
   },
   "execution": {
-    "executionHash": "95127e5e5befffb2fe28354f24fb1ee532668d53c439f4fabd751a4dee28a176",
+    "executionHash": "b186e773ffbf4491084bae5a14509ceeb63970ca41766a96b878f1a7cf6de2cc",
     "mutations": {
       "defaults": [
         {
@@ -55128,37 +55128,28 @@
       ]
     }
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "jsonAggWithoutTruncation": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "outerReferencesInDerivedTables": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
   "extensions": {
     "citext": {
       "familyId": "sql",

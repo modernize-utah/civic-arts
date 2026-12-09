@@ -1,11 +1,4 @@
-// Builds a throwaway in-memory Postgres with the Phase 1 migrations and seed, and runs queries as sample users.
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const root = fileURLToPath(new URL("../../", import.meta.url));
-const read = (p) => readFileSync(join(root, p), "utf8");
+// Query helpers for the old portal database tests. The SQL migration chain those tests applied is gone.
 
 export const ORG = {
   CASWJ: "00000000-0000-4000-8000-000000000001",
@@ -27,19 +20,7 @@ export const PERSON = {
 export const authId = (personId) => personId.replace("8200", "8900");
 
 export async function createDb() {
-  const db = new PGlite();
-  await db.exec(read("tests/db/database-stub.sql"));
-  const dir = join(root, "sql/migrations");
-  for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
-    await db.exec(read(`sql/migrations/${f}`));
-  }
-  await db.exec(read("sql/seed.sql"));
-  // Link every sample person to a sign-in account, as Task 4 will do on first login.
-  for (const id of Object.values(PERSON)) {
-    await db.query("insert into auth.users (id) values ($1)", [authId(id)]);
-    await db.query("update public.people set auth_user_id = $1 where id = $2", [authId(id), id]);
-  }
-  return db;
+  throw new Error("Portal SQL migrations were removed. The shared schema lives in packages/db.");
 }
 
 async function become(db, who) {

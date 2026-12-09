@@ -19,11 +19,11 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'7db71fbac195ae2c03e0412e900589a2c024e242c036ed28d0cbfd950f156d3c'>;
+  StorageHashBase<'4c5358d3cd6d22ff945c912759922dbdbd095a7212437178a49b45ef6f4cffb2'>;
 export type ExecutionHash =
-  ExecutionHashBase<'95127e5e5befffb2fe28354f24fb1ee532668d53c439f4fabd751a4dee28a176'>;
+  ExecutionHashBase<'b186e773ffbf4491084bae5a14509ceeb63970ca41766a96b878f1a7cf6de2cc'>;
 export type ProfileHash =
-  ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
+  ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
 export type CodecTypes = PgTypes & CitextTypes;
 export type LaneCodecTypes = CodecTypes;
@@ -4895,7 +4895,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'allowed_email';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['registeredById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -4907,7 +4907,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'allowed_email';
-                    readonly columns: readonly ['registeredById'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -5019,18 +5019,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'audit_event';
-                    readonly columns: readonly ['tenantId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'audit_event';
                     readonly columns: readonly ['actorUserId'];
                   };
                   readonly target: {
@@ -5048,6 +5036,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'audit_event';
+                    readonly columns: readonly ['tenantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5167,6 +5167,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'contact';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'contact';
                     readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
@@ -5184,18 +5196,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'import_batch';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'contact';
-                    readonly columns: readonly ['createdById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5328,18 +5328,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'import_batch';
-                    readonly columns: readonly ['organizationId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'import_batch';
                     readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
@@ -5357,6 +5345,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
                     readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'import_batch';
+                    readonly columns: readonly ['organizationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5579,11 +5579,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'invitation';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['invitedByUserId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5615,11 +5615,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'invitation';
-                    readonly columns: readonly ['invitedByUserId'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5833,8 +5833,8 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
-                { readonly columns: readonly ['storagePath'] },
                 { readonly columns: readonly ['organizationId', 'documentKey', 'version'] },
+                { readonly columns: readonly ['storagePath'] },
               ];
               indexes: readonly [
                 {
@@ -5879,7 +5879,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'org_document';
-                    readonly columns: readonly ['uploadedById'];
+                    readonly columns: readonly ['removedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -5891,7 +5891,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'org_document';
-                    readonly columns: readonly ['removedById'];
+                    readonly columns: readonly ['uploadedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -6052,18 +6052,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'org_profile';
-                    readonly columns: readonly ['organizationId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'org_profile';
                     readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
@@ -6081,6 +6069,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
                     readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'org_profile';
+                    readonly columns: readonly ['organizationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6182,11 +6182,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'org_profile_history';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6194,11 +6194,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'org_profile_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6430,18 +6430,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'organization_membership';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization_membership';
                     readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
@@ -6471,6 +6459,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'role';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization_membership';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6596,11 +6596,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'reporting_period';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6620,11 +6620,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'reporting_period';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6816,24 +6816,24 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'role_permission';
-                    readonly columns: readonly ['roleId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'role';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'role_permission';
                     readonly columns: readonly ['permissionKey'];
                   };
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'permission';
                     readonly columns: readonly ['key'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'role_permission';
+                    readonly columns: readonly ['roleId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'role';
+                    readonly columns: readonly ['id'];
                   };
                 },
               ];
@@ -7255,11 +7255,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'service_client';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -7267,11 +7267,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'service_client';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -7851,23 +7851,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'tenant_membership';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant_membership';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['primaryOrganizationId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -7887,11 +7875,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'tenant_membership';
-                    readonly columns: readonly ['primaryOrganizationId'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
+                    readonly tableName: 'tenant';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant_membership';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8245,18 +8245,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'user_profile';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'user_profile';
                     readonly columns: readonly ['photoReviewedById'];
                   };
                   readonly target: {
@@ -8270,6 +8258,18 @@ type ContractBase = Omit<
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'user_profile';
                     readonly columns: readonly ['updatedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'user_profile';
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -8395,11 +8395,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'venue';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8407,11 +8407,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'venue';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8515,11 +8515,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'venue_setup';
-                    readonly columns: readonly ['venueId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'venue';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8527,11 +8527,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'venue_setup';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['venueId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'venue';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8679,47 +8679,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'view_as_session';
-                    readonly columns: readonly ['tenantId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'view_as_session';
                     readonly columns: readonly ['adminId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
                     readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'view_as_session';
-                    readonly columns: readonly ['personId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'view_as_session';
-                    readonly columns: readonly ['roleId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'role';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8739,11 +8703,47 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'view_as_session';
+                    readonly columns: readonly ['personId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'view_as_session';
                     readonly columns: readonly ['positionId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'position';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'view_as_session';
+                    readonly columns: readonly ['roleId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'role';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'view_as_session';
+                    readonly columns: readonly ['tenantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9048,11 +9048,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'webhook_subscription';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9060,11 +9060,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'webhook_subscription';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9172,11 +9172,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'annual_final';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['finalizedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9184,11 +9184,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'annual_final';
-                    readonly columns: readonly ['finalizedById'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9405,11 +9405,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'annual_report';
-                    readonly columns: readonly ['yearId'];
+                    readonly columns: readonly ['readyById'];
                   };
                   readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'report_year';
+                    readonly tableName: 'annual_report';
+                    readonly columns: readonly ['resultsUpdatedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9429,23 +9441,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'annual_report';
-                    readonly columns: readonly ['readyById'];
+                    readonly columns: readonly ['yearId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'annual_report';
-                    readonly columns: readonly ['resultsUpdatedById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly tableName: 'report_year';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9531,11 +9531,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'annual_report_event';
-                    readonly columns: readonly ['reportId'];
+                    readonly columns: readonly ['actorUserId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'annual_report';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9543,11 +9543,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'annual_report_event';
-                    readonly columns: readonly ['actorUserId'];
+                    readonly columns: readonly ['reportId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'annual_report';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9732,18 +9732,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_action_item';
-                    readonly columns: readonly ['meetingId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'board_meeting';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'board_action_item';
                     readonly columns: readonly ['agendaItemId'];
                   };
                   readonly target: {
@@ -9756,7 +9744,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_action_item';
-                    readonly columns: readonly ['ownerId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -9780,7 +9768,19 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_action_item';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['meetingId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'board_meeting';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'board_action_item';
+                    readonly columns: readonly ['ownerId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -9978,6 +9978,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_agenda_item';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'board_agenda_item';
                     readonly columns: readonly ['meetingId'];
                   };
                   readonly target: {
@@ -10007,18 +10019,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'portal_feedback';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'board_agenda_item';
-                    readonly columns: readonly ['createdById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -10206,18 +10206,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_meeting';
-                    readonly columns: readonly ['tenantId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'board_meeting';
                     readonly columns: readonly ['agendaApprovedById'];
                   };
                   readonly target: {
@@ -10235,6 +10223,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
                     readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'board_meeting';
+                    readonly columns: readonly ['tenantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -10351,11 +10351,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_meeting_document';
-                    readonly columns: readonly ['meetingId'];
+                    readonly columns: readonly ['addedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'board_meeting';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -10375,11 +10375,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_meeting_document';
-                    readonly columns: readonly ['addedById'];
+                    readonly columns: readonly ['meetingId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'board_meeting';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -10475,11 +10475,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_meeting_history';
-                    readonly columns: readonly ['meetingId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'board_meeting';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -10487,11 +10487,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_meeting_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['meetingId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'board_meeting';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -10590,6 +10590,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_minutes_version';
+                    readonly columns: readonly ['approvedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'board_minutes_version';
                     readonly columns: readonly ['meetingId'];
                   };
                   readonly target: {
@@ -10603,18 +10615,6 @@ type ContractBase = Omit<
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_minutes_version';
                     readonly columns: readonly ['savedById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'board_minutes_version';
-                    readonly columns: readonly ['approvedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -10752,7 +10752,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_minutes_vote';
-                    readonly columns: readonly ['seconderId'];
+                    readonly columns: readonly ['recordedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -10764,7 +10764,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_minutes_vote';
-                    readonly columns: readonly ['recordedById'];
+                    readonly columns: readonly ['seconderId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -10816,11 +10816,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_minutes_vote_member';
-                    readonly columns: readonly ['voteId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'board_minutes_vote';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -10828,11 +10828,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_minutes_vote_member';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['voteId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'board_minutes_vote';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11048,11 +11048,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_score_history';
-                    readonly columns: readonly ['scorecardId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'board_scorecard';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11060,11 +11060,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_score_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['scorecardId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'board_scorecard';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11189,11 +11189,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_scorecard';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['memberId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11201,11 +11201,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'board_scorecard';
-                    readonly columns: readonly ['memberId'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11323,6 +11323,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'budget_approval';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'budget_approval';
                     readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
@@ -11340,18 +11352,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'reporting_period';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'budget_approval';
-                    readonly columns: readonly ['createdById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11578,6 +11578,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'budget_import';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'budget_import';
                     readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
@@ -11595,18 +11607,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'reporting_period';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'budget_import';
-                    readonly columns: readonly ['createdById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11970,11 +11970,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'calendar_partner';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11982,11 +11982,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'calendar_partner';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12057,11 +12057,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'calendar_setting';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['updatedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12069,11 +12069,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'calendar_setting';
-                    readonly columns: readonly ['updatedById'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12398,11 +12398,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'checkin_event';
-                    readonly columns: readonly ['checkinId'];
+                    readonly columns: readonly ['actorUserId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'monthly_checkin';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12410,11 +12410,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'checkin_event';
-                    readonly columns: readonly ['actorUserId'];
+                    readonly columns: readonly ['checkinId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'monthly_checkin';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12573,23 +12573,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'enrollment_count';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'enrollment_count';
-                    readonly columns: readonly ['periodId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'reporting_period';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12609,11 +12597,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'enrollment_count';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'enrollment_count';
+                    readonly columns: readonly ['periodId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'reporting_period';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12735,11 +12735,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'enrollment_count_history';
-                    readonly columns: readonly ['countId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'enrollment_count';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12747,11 +12747,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'enrollment_count_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['countId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'enrollment_count';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12849,6 +12849,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'enrollment_import';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'enrollment_import';
                     readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
@@ -12866,18 +12878,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'reporting_period';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'enrollment_import';
-                    readonly columns: readonly ['createdById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13037,11 +13037,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'finance_form_link';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13049,11 +13049,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'finance_form_link';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13692,6 +13692,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'item_value';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'item_value';
                     readonly columns: readonly ['itemId'];
                   };
                   readonly target: {
@@ -13721,18 +13733,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'metric_version';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'item_value';
-                    readonly columns: readonly ['createdById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13842,11 +13842,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'item_value_history';
-                    readonly columns: readonly ['valueId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'item_value';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13854,11 +13854,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'item_value_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['valueId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'item_value';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13984,11 +13984,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'metric';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -13996,11 +13996,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'metric';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14194,11 +14194,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'monthly_checkin';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14206,11 +14206,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'monthly_checkin';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14327,11 +14327,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'onboarding_completion';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['itemId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'onboarding_item';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14363,11 +14363,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'onboarding_completion';
-                    readonly columns: readonly ['itemId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'onboarding_item';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14697,18 +14697,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'person_onboarding_group';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'person_onboarding_group';
                     readonly columns: readonly ['addedById'];
                   };
                   readonly target: {
@@ -14738,6 +14726,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'person_onboarding_group';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14817,18 +14817,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'person_onboarding_item';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'person_onboarding_item';
                     readonly columns: readonly ['addedById'];
                   };
                   readonly target: {
@@ -14846,6 +14834,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'onboarding_item';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'person_onboarding_item';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14956,18 +14956,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'person_position';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'person_position';
                     readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
@@ -14997,6 +14985,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'position';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'person_position';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15278,11 +15278,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'portal_feedback';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['submittedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15290,11 +15290,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'portal_feedback';
-                    readonly columns: readonly ['submittedById'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15368,11 +15368,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'portal_feedback_reply';
-                    readonly columns: readonly ['feedbackId'];
+                    readonly columns: readonly ['authorId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'portal_feedback';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15380,11 +15380,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'portal_feedback_reply';
-                    readonly columns: readonly ['authorId'];
+                    readonly columns: readonly ['feedbackId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'portal_feedback';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15581,11 +15581,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'production';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15593,11 +15593,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'production';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15840,47 +15840,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'program_item';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['cancelledById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'program_item';
-                    readonly columns: readonly ['venueId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'venue';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'program_item';
-                    readonly columns: readonly ['setupId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'venue_setup';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'program_item';
-                    readonly columns: readonly ['productionId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'production';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15900,11 +15864,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'program_item';
-                    readonly columns: readonly ['updatedById'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15912,11 +15876,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'program_item';
-                    readonly columns: readonly ['cancelledById'];
+                    readonly columns: readonly ['productionId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'production';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15929,6 +15893,42 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
                     readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'program_item';
+                    readonly columns: readonly ['setupId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'venue_setup';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'program_item';
+                    readonly columns: readonly ['updatedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'program_item';
+                    readonly columns: readonly ['venueId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'venue';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16020,11 +16020,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'program_item_history';
-                    readonly columns: readonly ['itemId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'program_item';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16032,11 +16032,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'program_item_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['itemId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'program_item';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16225,11 +16225,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'reminder_log';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16249,11 +16249,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'reminder_log';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16413,18 +16413,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'reminder_setting';
-                    readonly columns: readonly ['tenantId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'reminder_setting';
                     readonly columns: readonly ['runKeySetById'];
                   };
                   readonly target: {
@@ -16442,6 +16430,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
                     readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'reminder_setting';
+                    readonly columns: readonly ['tenantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16539,11 +16539,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'reminder_tick';
-                    readonly columns: readonly ['roleId'];
+                    readonly columns: readonly ['positionId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'role';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'position';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16551,11 +16551,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'reminder_tick';
-                    readonly columns: readonly ['positionId'];
+                    readonly columns: readonly ['roleId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'position';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'role';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16700,11 +16700,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_answer';
-                    readonly columns: readonly ['reportId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'annual_report';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -16724,11 +16724,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_answer';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['reportId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'annual_report';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17006,11 +17006,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_comment';
-                    readonly columns: readonly ['reportId'];
+                    readonly columns: readonly ['authorId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'annual_report';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17030,11 +17030,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_comment';
-                    readonly columns: readonly ['authorId'];
+                    readonly columns: readonly ['reportId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'annual_report';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17126,11 +17126,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_comment_history';
-                    readonly columns: readonly ['commentId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'report_comment';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17138,11 +17138,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_comment_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['commentId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'report_comment';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17287,23 +17287,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_goal';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'report_goal';
-                    readonly columns: readonly ['periodId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'reporting_period';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17323,11 +17311,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_goal';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'report_goal';
+                    readonly columns: readonly ['periodId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'reporting_period';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17437,11 +17437,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_goal_history';
-                    readonly columns: readonly ['goalId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'report_goal';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17449,11 +17449,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_goal_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['goalId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'report_goal';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17617,11 +17617,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_photo';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['addedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17641,7 +17641,19 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_photo';
-                    readonly columns: readonly ['addedById'];
+                    readonly columns: readonly ['organizationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'report_photo';
+                    readonly columns: readonly ['removedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -17654,18 +17666,6 @@ type ContractBase = Omit<
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_photo';
                     readonly columns: readonly ['updatedById'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'report_photo';
-                    readonly columns: readonly ['removedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -17822,11 +17822,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_question';
-                    readonly columns: readonly ['yearId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'report_year';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17834,11 +17834,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_question';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['yearId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'report_year';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17924,11 +17924,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_section_approval';
-                    readonly columns: readonly ['reportId'];
+                    readonly columns: readonly ['approvedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'annual_report';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -17936,11 +17936,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_section_approval';
-                    readonly columns: readonly ['approvedById'];
+                    readonly columns: readonly ['reportId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'annual_report';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18140,11 +18140,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_submission_event';
-                    readonly columns: readonly ['submissionId'];
+                    readonly columns: readonly ['actorUserId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'report_submission';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18152,11 +18152,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_submission_event';
-                    readonly columns: readonly ['actorUserId'];
+                    readonly columns: readonly ['submissionId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'report_submission';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18323,23 +18323,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_value';
-                    readonly columns: readonly ['organizationId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'organization';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'report_value';
-                    readonly columns: readonly ['periodId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'reporting_period';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18371,11 +18359,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_value';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'report_value';
+                    readonly columns: readonly ['periodId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'reporting_period';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18485,11 +18485,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_value_history';
-                    readonly columns: readonly ['valueId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'report_value';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18497,11 +18497,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'report_value_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['valueId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'report_value';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18918,6 +18918,30 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'season_event';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'season_event';
+                    readonly columns: readonly ['importId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'season_event_import';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'season_event';
                     readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
@@ -18942,31 +18966,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'season_event';
-                    readonly columns: readonly ['venueId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'venue';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'season_event';
-                    readonly columns: readonly ['importId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'season_event_import';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'season_event';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['removedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -18990,11 +18990,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'season_event';
-                    readonly columns: readonly ['removedById'];
+                    readonly columns: readonly ['venueId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'venue';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19080,11 +19080,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'season_event_history';
-                    readonly columns: readonly ['eventId'];
+                    readonly columns: readonly ['changedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'season_event';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19092,11 +19092,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'season_event_history';
-                    readonly columns: readonly ['changedById'];
+                    readonly columns: readonly ['eventId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'season_event';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19205,11 +19205,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'season_event_import';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['dismissedById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19229,11 +19229,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'season_event_import';
-                    readonly columns: readonly ['dismissedById'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19471,6 +19471,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'volunteer_current';
+                    readonly columns: readonly ['importId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'volunteer_import';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'portal' & NamespaceId;
+                    readonly tableName: 'volunteer_current';
                     readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
@@ -19488,18 +19500,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'platform' & NamespaceId;
                     readonly tableName: 'reporting_period';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'volunteer_current';
-                    readonly columns: readonly ['importId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'portal' & NamespaceId;
-                    readonly tableName: 'volunteer_import';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19768,11 +19768,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'volunteer_import';
-                    readonly columns: readonly ['periodId'];
+                    readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'reporting_period';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19780,11 +19780,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'portal' & NamespaceId;
                     readonly tableName: 'volunteer_import';
-                    readonly columns: readonly ['createdById'];
+                    readonly columns: readonly ['periodId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'reporting_period';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19984,11 +19984,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'access_request';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['guestId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'voluntime' & NamespaceId;
+                    readonly tableName: 'guest';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19996,11 +19996,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'access_request';
-                    readonly columns: readonly ['userId'];
+                    readonly columns: readonly ['requestedRoleId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'role';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -20020,11 +20020,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'access_request';
-                    readonly columns: readonly ['guestId'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'guest';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -20032,11 +20032,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'access_request';
-                    readonly columns: readonly ['requestedRoleId'];
+                    readonly columns: readonly ['userId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'role';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -20206,23 +20206,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'collective_time_entry';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['hourlyRateId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'collective_time_entry';
-                    readonly columns: readonly ['recordedByUserId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly tableName: 'hourly_rate';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -20254,6 +20242,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'collective_time_entry';
+                    readonly columns: readonly ['recordedByUserId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'voluntime' & NamespaceId;
+                    readonly tableName: 'collective_time_entry';
                     readonly columns: readonly ['taskCategoryId'];
                   };
                   readonly target: {
@@ -20266,11 +20266,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'collective_time_entry';
-                    readonly columns: readonly ['hourlyRateId'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'hourly_rate';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -20926,6 +20926,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'member_connection';
+                    readonly columns: readonly ['createdByUserId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'voluntime' & NamespaceId;
+                    readonly tableName: 'member_connection';
                     readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
@@ -20951,18 +20963,6 @@ type ContractBase = Omit<
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'member_connection';
                     readonly columns: readonly ['userBId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'member_connection';
-                    readonly columns: readonly ['createdByUserId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
@@ -21175,18 +21175,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'project';
-                    readonly columns: readonly ['tenantId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'project';
                     readonly columns: readonly ['organizationId'];
                   };
                   readonly target: {
@@ -21204,6 +21192,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
                     readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'voluntime' & NamespaceId;
+                    readonly tableName: 'project';
+                    readonly columns: readonly ['tenantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -21495,11 +21495,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'report_template';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['baseTemplateId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'voluntime' & NamespaceId;
+                    readonly tableName: 'report_template';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -21507,11 +21507,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'report_template';
-                    readonly columns: readonly ['baseTemplateId'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'report_template';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -21720,11 +21720,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'tenant_api_key';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['createdByUserId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -21732,11 +21732,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'tenant_api_key';
-                    readonly columns: readonly ['createdByUserId'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -21933,35 +21933,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'user_time_entry';
-                    readonly columns: readonly ['tenantId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'user_time_entry';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'auth' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'user_time_entry';
                     readonly columns: readonly ['enteredByUserId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'auth' & NamespaceId;
                     readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'voluntime' & NamespaceId;
+                    readonly tableName: 'user_time_entry';
+                    readonly columns: readonly ['hourlyRateId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'voluntime' & NamespaceId;
+                    readonly tableName: 'hourly_rate';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -22005,11 +21993,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'user_time_entry';
-                    readonly columns: readonly ['hourlyRateId'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'hourly_rate';
+                    readonly tableName: 'user_time_entry';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'auth' & NamespaceId;
+                    readonly tableName: 'user';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -22051,11 +22051,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'user_time_entry_tag';
-                    readonly columns: readonly ['userTimeEntryId'];
+                    readonly columns: readonly ['tagId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'user_time_entry';
+                    readonly tableName: 'tag';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -22063,11 +22063,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'user_time_entry_tag';
-                    readonly columns: readonly ['tagId'];
+                    readonly columns: readonly ['userTimeEntryId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'tag';
+                    readonly tableName: 'user_time_entry';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -22268,18 +22268,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'volunteer_need';
-                    readonly columns: readonly ['tenantId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'volunteer_need';
                     readonly columns: readonly ['createdByUserId'];
                   };
                   readonly target: {
@@ -22321,6 +22309,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'task_category';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'voluntime' & NamespaceId;
+                    readonly tableName: 'volunteer_need';
+                    readonly columns: readonly ['tenantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -22450,11 +22450,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'volunteer_signup';
-                    readonly columns: readonly ['tenantId'];
+                    readonly columns: readonly ['guestId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'platform' & NamespaceId;
-                    readonly tableName: 'tenant';
+                    readonly namespaceId: 'voluntime' & NamespaceId;
+                    readonly tableName: 'guest';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -22462,11 +22462,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'volunteer_signup';
-                    readonly columns: readonly ['volunteerNeedId'];
+                    readonly columns: readonly ['tenantId'];
                   };
                   readonly target: {
-                    readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'volunteer_need';
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'tenant';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -22486,11 +22486,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
                     readonly tableName: 'volunteer_signup';
-                    readonly columns: readonly ['guestId'];
+                    readonly columns: readonly ['volunteerNeedId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'voluntime' & NamespaceId;
-                    readonly tableName: 'guest';
+                    readonly tableName: 'volunteer_need';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -40997,37 +40997,28 @@ type ContractBase = Omit<
       };
     };
   };
-  readonly capabilities: {
-    readonly postgres: {
-      readonly distinctOn: true;
-      readonly forKeyShare: true;
-      readonly forNoKeyUpdate: true;
-      readonly jsonAgg: true;
-      readonly lateral: true;
-      readonly limit: true;
-      readonly orderBy: true;
-      readonly returning: true;
-    };
-    readonly sql: {
-      readonly checkConstraint: true;
-      readonly defaultInInsert: true;
-      readonly enums: true;
-      readonly forShare: true;
-      readonly forUpdate: true;
-      readonly insertOnConflictSkip: true;
-      readonly insertOnConflictTarget: true;
-      readonly insertOnConflictWithoutTarget: true;
-      readonly jsonAgg: true;
-      readonly jsonAggWithoutTruncation: true;
-      readonly lateral: true;
-      readonly lockNowait: true;
-      readonly lockOf: true;
-      readonly lockSkipLocked: true;
-      readonly outerReferencesInDerivedTables: true;
-      readonly returning: true;
-      readonly scalarList: true;
-    };
-  };
+  readonly requiredCapabilities: readonly (
+    | 'conn.interactiveTransactions'
+    | 'db.checkConstraint'
+    | 'db.defaultInInsert'
+    | 'db.distinctOn'
+    | 'db.forKeyShare'
+    | 'db.forNoKeyUpdate'
+    | 'db.forShare'
+    | 'db.forUpdate'
+    | 'db.insertOnConflictSkip'
+    | 'db.insertOnConflictTarget'
+    | 'db.insertOnConflictWithoutTarget'
+    | 'db.jsonAgg'
+    | 'db.jsonAggWithoutTruncation'
+    | 'db.lateral'
+    | 'db.lockNowait'
+    | 'db.lockOf'
+    | 'db.lockSkipLocked'
+    | 'db.outerReferencesInDerivedTables'
+    | 'db.returning'
+    | 'db.scalarList'
+  )[];
   readonly extensions: {
     readonly citext: {
       readonly familyId: 'sql';

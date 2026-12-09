@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@mc/ui", "@mc/auth", "@mc/portal-data", "@mc/brand"],
   poweredByHeader: false,
   // Task 4.6: the PDF tool runs on the server as is, and reads the official wordmark file for the cover.
-  serverExternalPackages: ["@prisma/client", "@react-pdf/renderer"],
+  serverExternalPackages: ["@react-pdf/renderer"],
   outputFileTracingIncludes: {
     "/board/**": ["./public/brand/caswj_text_white_transparent.svg"],
     // Help reads the guide files at request time (docs/tasks/task-help-criteria.md).

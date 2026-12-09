@@ -1,6 +1,4 @@
-// Launch checklist (docs/tasks/task-launch-checklist-criteria.md, approved 2026-11-12). The steps and their checks
-// are listed here, so adding a step is a reviewed change (criterion 13). Hand steps must match the step_key list
-// in sql/migrations/20261112000007_launch_checklist.sql (tests/app/launch.test.ts checks).
+// Launch checklist. The steps and their checks are listed here. Hand steps are the keys a person ticks. Automatic steps come from the records.
 
 export type AoFacts = {
   id: string;

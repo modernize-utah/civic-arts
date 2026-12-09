@@ -43,16 +43,16 @@ function storedKey(key: string) {
 /** Counts one attempt and fails once the window holds more than the limit. */
 export async function consumeRateLimit(rule: RateLimitRule) {
   const rows = await prisma.$queryRaw<{ count: number }[]>`
-    INSERT INTO "RateLimit" ("key", "windowStart", "count")
+    INSERT INTO auth.rate_limit ("key", "windowStart", "count")
     VALUES (${storedKey(rule.key)}, now(), 1)
     ON CONFLICT ("key") DO UPDATE SET
-      "count" = CASE WHEN "RateLimit"."windowStart" <= now() - ${rule.windowMs} * interval '1 millisecond'
-        THEN 1 ELSE "RateLimit"."count" + 1 END,
-      "windowStart" = CASE WHEN "RateLimit"."windowStart" <= now() - ${rule.windowMs} * interval '1 millisecond'
-        THEN now() ELSE "RateLimit"."windowStart" END
+      "count" = CASE WHEN auth.rate_limit."windowStart" <= now() - ${rule.windowMs} * interval '1 millisecond'
+        THEN 1 ELSE auth.rate_limit."count" + 1 END,
+      "windowStart" = CASE WHEN auth.rate_limit."windowStart" <= now() - ${rule.windowMs} * interval '1 millisecond'
+        THEN now() ELSE auth.rate_limit."windowStart" END
     RETURNING "count"`;
   if (Math.random() < 0.01) {
-    await prisma.$executeRaw`DELETE FROM "RateLimit" WHERE "windowStart" < now() - interval '1 day'`;
+    await prisma.$executeRaw`DELETE FROM auth.rate_limit WHERE "windowStart" < now() - interval '1 day'`;
   }
   if ((rows[0]?.count ?? 0) > rule.limit) {
     tooMany();

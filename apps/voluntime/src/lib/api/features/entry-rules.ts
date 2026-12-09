@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/lib/prisma-types";
 import { Access } from "@/lib/api/access";
 import { forbidden, notFound, validation } from "@/lib/api/errors";
 import { volunteerConnectedTo } from "@/lib/api/features/connections";
@@ -131,7 +131,7 @@ export async function assertProject(
     project.accessType === "Private" &&
     !access.isSuperAdmin &&
     project.ownerUserId !== workerId &&
-    project.editors.every((editor) => editor.userId !== workerId) &&
+    project.editors.every((editor: any) => editor.userId !== workerId) &&
     !access.canWrite(tenantId) &&
     !(await access.isOrgAdmin(tenantId))
   ) {

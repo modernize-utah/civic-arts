@@ -14,15 +14,13 @@ Next.js app with Tailwind CSS, shadcn/ui, and Prisma. Local, staging, and produc
 ```bash
 npm install
 cp .env.example .env
-docker compose up -d
-npm run db:deploy
-npm run db:generate
+pnpm --filter @mc/db exec prisma db migrate
 npm run dev
 ```
 
 Open [http://localhost:3025](http://localhost:3025).
 
-These setup commands are for an **empty database**. Existing EF-managed databases must follow the [Prisma adoption runbook](docs/ops/prisma-adoption.md) before `db:deploy`. Never reset an existing database to adopt Prisma.
+The database schema lives in `packages/db`. Apply it with `pnpm --filter @mc/db exec prisma db migrate` against an empty database.
 
 ## Environments
 
@@ -46,17 +44,13 @@ The Prisma schema uses the PostgreSQL provider and reads a `postgres://` or `pos
 
 ## Database
 
-One local Postgres database runs in Docker on port 5435. Prisma owns DDL and migration history. The schema is `prisma/schema.prisma`, connection settings are in `prisma7.config.ts`, and SQL migrations are in `prisma/migrations`.
+The shared schema is `packages/db`. A new database starts from that package's baseline:
 
 ```bash
-npm run db:status
-npm run db:migrate -- --name describe_change
-npm run db:generate
-APP_ENV=staging npm run db:deploy
-APP_ENV=production npm run db:deploy
+pnpm --filter @mc/db exec prisma db migrate
 ```
 
-`db:migrate` is restricted to local loopback databases. Review generated SQL and add explicit SQL for CHECK constraints or reference-data changes, which Prisma cannot infer. Commit migrations and apply them with `db:deploy` in a controlled release step before the compatible app release. Builds and installation generate client code but never migrate or baseline databases.
+Voluntime reads and writes through the shared schema. It does not generate its own database client.
 
 The baseline preserves the effective EF schema, 18 CHECK constraints, and required roles, themes, permissions, and report templates. Existing databases must pass adoption checks before recording it. Do not edit the baseline after any environment adopts it.
 
@@ -98,8 +92,6 @@ UPDATE "User" SET "isSuperAdmin" = true WHERE "email" = 'you@example.com';
 
 HTTP contract tests (`npm run test:http`) target Next.js. Use a disposable database and the mail/Linear sinks under `tests/http`; tests create and change records. `API_BASE_URL` overrides the default origin.
 
-`npm run test:migrations` needs an explicit `MIGRATION_TEST_DATABASE_URL` with permission to create disposable databases. It checks fresh deployment, adoption without data changes, drift rejection, and migration replay. CI runs it against an isolated PostgreSQL service.
-
 `npm run openapi` checks the maintained Next.js snapshot against route exports. After changing routes, `npm run openapi -- --write` reconciles paths; maintain request/response schemas in `src/lib/developer/openapi.json`.
 
 ## Deploy
@@ -113,7 +105,7 @@ Vercel sets `NODE_ENV=production` for both Production and Preview, so Next.js wo
 
 The **Staging views** Actions job runs after a successful non-production deployment of the `staging` branch. Vercel's GitHub integration must publish deployment statuses with an `environment_url`. The job checks out that deployment's commit, verifies `/health` reports the same commit, and runs Playwright against that deployment URL rather than the staging alias. Configure the repository secrets `VERCEL_AUTOMATION_BYPASS_SECRET` and `SEED_SUPERADMIN_PASSWORD` for these checks.
 
-Run `db:deploy` once per database in a serialized, controlled release step. Do not run migrations for arbitrary Preview branches against a shared staging database. See the [adoption and cutover runbook](docs/ops/prisma-adoption.md) before the first release of this change.
+Apply `packages/db` with `prisma db migrate` once per empty database. Do not replay an older migration history onto it.
 
 ## License
 

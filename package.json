@@ -9,12 +9,11 @@
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
-    "prisma": "8.0.0-rc.36",
+    "prisma": "8.0.0-rc.42",
     "turbo": "^2.6.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "@prisma/client",
       "@prisma/engines",
       "core-js",
       "esbuild",
