@@ -63,10 +63,10 @@ test("5. an import with problem rows shows Needs attention with its error", () =
   const b = state("budgets", f);
   assert.equal(b.status, "attention");
   assert.match(b.detail!, /Symphony: 3 rows with problems in wjs\.csv/);
-  const v = state("volunteers", facts({ volunteer_import: { rows_problem: 1, file: "clockify.csv" } }));
-  assert.equal(v.status, "attention");
-  assert.match(v.detail!, /1 row with problems/);
-  assert.equal(state("volunteers", facts({ volunteer_import: null })).status, "not_done");
+  const v = state("volunteers", facts());
+  assert.equal(v.status, "auto_done");
+  assert.match(v.detail!, /Logged in Voluntime/);
+  assert.equal(state("volunteers", facts({ calendar_year: null })).status, "not_done");
   assert.equal(state("venues", facts({ venues: 0 })).status, "not_done");
   assert.equal(state("onboarding", facts({ onboarding_groups: 0 })).status, "not_done");
 });

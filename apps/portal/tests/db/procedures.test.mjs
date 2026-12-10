@@ -37,6 +37,20 @@ async function adminFixture() {
       }
       const sessions = await db.orm.platform.ViewAsSession.where((row) => row.adminId.eq(id)).all();
       for (const session of sessions) await db.orm.platform.ViewAsSession.where((row) => row.id.eq(session.id)).delete();
+      const standIns = await db.orm.auth.User.where((row) => row.standInForId.eq(id)).all();
+      for (const standIn of standIns) {
+        const profiles = await db.orm.platform.UserProfile.where((row) => row.userId.eq(standIn.id)).all();
+        for (const profile of profiles) await db.orm.platform.UserProfile.where((row) => row.id.eq(profile.id)).delete();
+        await db.orm.auth.User.where((row) => row.id.eq(standIn.id)).delete();
+      }
+      const viewRoles = (await db.orm.platform.Role.where((row) => row.tenantId.eq(tenant.id)).all()).filter((role) => role.code.startsWith("view-"));
+      for (const role of viewRoles) await db.orm.platform.Role.where((row) => row.id.eq(role.id)).delete();
+      const viewOrgs = (await db.orm.platform.Organization.where((row) => row.tenantId.eq(tenant.id)).all()).filter((org) => String(org.name).startsWith("View Org "));
+      for (const org of viewOrgs) {
+        const memberships = await db.orm.platform.OrganizationMembership.where((row) => row.organizationId.eq(org.id)).all();
+        for (const membership of memberships) await db.orm.platform.OrganizationMembership.where((row) => row.id.eq(membership.id)).delete();
+        await db.orm.platform.Organization.where((row) => row.id.eq(org.id)).delete();
+      }
       const orgs = await db.orm.platform.Organization.where((row) => row.tenantId.eq(tenant.id)).all();
       for (const org of orgs.filter((row) => row.shortName === "porg")) {
         await db.orm.platform.Organization.where((row) => row.id.eq(org.id)).delete();
@@ -78,12 +92,59 @@ test("profile answers, theme, launch, view-as, and onboarding write through the 
     await callProcedure(actor.id, "untick_launch_step", { p_key: "procedure-step", p_reason: "Recheck" });
 
     const other = randomUUID();
+    const tenantForView = await db.orm.platform.Tenant.where((row) => row.slug.eq("civic-check")).first();
+    const viewOrg = await db.orm.platform.Organization.create({
+      tenantId: tenantForView.id,
+      name: `View Org ${other.slice(0, 8)}`,
+      shortName: `v${other.slice(0, 6)}`,
+      kind: "ao",
+    });
+    const viewRole = await db.orm.platform.Role.create({
+      tenantId: tenantForView.id,
+      code: `view-${other.slice(0, 8)}`,
+      name: "Viewer",
+      scope: "organization",
+    });
     await db.orm.auth.User.create({ id: other, name: "Other Person", email: `other-${other.slice(0, 8)}@example.com` });
+    await callProcedure(actor.id, "set_profile", { p_person: other, p_bio: "Acts" });
+    await db.orm.platform.OrganizationMembership.create({
+      tenantId: tenantForView.id,
+      userId: other,
+      organizationId: viewOrg.id,
+      roleId: viewRole.id,
+      startsOn: "2026-12-01",
+    });
+    await assert.rejects(callProcedure(actor.id, "start_view_as_person", { p_person: actor.id }), (error) => error.message === "self");
     const session = await callProcedure(actor.id, "start_view_as_person", { p_person: other });
-    assert.equal(session.mode, "person");
+    assert.equal(session.label, "Other Person");
+    assert.equal(session.writable, false);
+    const { loadAccess } = await import("../../../../packages/portal-data/src/directory.ts");
+    const viewing = await loadAccess(actor.id);
+    assert.equal(viewing.viewing.mode, "person");
+    assert.equal(viewing.person_id, other);
+    assert.equal(viewing.is_admin, false);
     assert.equal((await callProcedure(actor.id, "stop_view_as", { p_reason: "stopped" })).stopped, 1);
-    await db.orm.platform.ViewAsSession.where((row) => row.personId.eq(other)).delete();
+    const roleView = await callProcedure(actor.id, "start_view_as_role", { p_role: viewRole.id, p_org: viewOrg.id, p_position: null });
+    assert.equal(roleView.label, `Viewer in ${viewOrg.shortName}`);
+    const asRole = await loadAccess(actor.id);
+    assert.equal(asRole.viewing.mode, "role");
+    assert.equal(asRole.is_admin, false);
+    assert.equal(asRole.memberships[0].role, "Viewer");
+    if (!roleView.writable) {
+      await assert.rejects(callProcedure(actor.id, "set_my_theme", { p_theme: "light" }), (error) => error.message === "view_as_read_only");
+    }
+    await callProcedure(actor.id, "stop_view_as", { p_reason: "stopped" });
+    const otherCards = await callProcedure(actor.id, "profile_cards", { p_person: other });
+    assert.equal(otherCards[0].organizations[0].short_name, viewOrg.shortName);
+    assert.equal(otherCards[0].bio, "Acts");
+    const viewSessions = await db.orm.platform.ViewAsSession.where((row) => row.adminId.eq(actor.id)).all();
+    for (const session of viewSessions) await db.orm.platform.ViewAsSession.where((row) => row.id.eq(session.id)).delete();
+    const otherMemberships = await db.orm.platform.OrganizationMembership.where((row) => row.userId.eq(other)).all();
+    for (const membership of otherMemberships) await db.orm.platform.OrganizationMembership.where((row) => row.id.eq(membership.id)).delete();
+    await db.orm.platform.UserProfile.where((row) => row.userId.eq(other)).delete();
     await db.orm.auth.User.where((row) => row.id.eq(other)).delete();
+    await db.orm.platform.Role.where((row) => row.id.eq(viewRole.id)).delete();
+    await db.orm.platform.Organization.where((row) => row.id.eq(viewOrg.id)).delete();
 
     const tenant = await db.orm.platform.Tenant.where((row) => row.slug.eq("civic-check")).first();
     const item = await db.orm.portal.OnboardingItem.create({ tenantId: tenant.id, name: "Procedure item" });
@@ -231,6 +292,91 @@ test("check-ins, services, reminders, and fishbone boards follow the shared-sche
     const logs = await db.orm.portal.ReminderLog.where((row) => row.tenantId.eq(tenant.id)).all();
     for (const log of logs) await db.orm.portal.ReminderLog.where((row) => row.id.eq(log.id)).delete();
     await db.orm.portal.ReminderSetting.where((row) => row.tenantId.eq(tenant.id)).delete();
+    await actor.cleanup();
+  }
+});
+
+test("volunteer totals read Voluntime time entries and refuse a file import", async () => {
+  const actor = await adminFixture();
+  const tenant = await db.orm.platform.Tenant.where((row) => row.slug.eq("civic-check")).first();
+  const organization = await db.orm.platform.Organization.create({
+    tenantId: tenant.id,
+    name: `Volunteer Org ${actor.id.slice(0, 8)}`,
+    shortName: `vh${actor.id.slice(0, 6)}`,
+    kind: "ao",
+  });
+  const category = await db.orm.voluntime.TaskCategory.create({ tenantId: tenant.id, name: `Rehearsal ${actor.id.slice(0, 8)}` });
+  const project = await db.orm.voluntime.Project.create({
+    tenantId: tenant.id,
+    organizationId: organization.id,
+    ownerUserId: actor.id,
+    title: `Show ${actor.id.slice(0, 8)}`,
+    accessType: "Organization",
+  });
+  const paid = await db.orm.voluntime.HourlyRate.create({
+    tenantId: tenant.id,
+    type: "Professional",
+    name: `Staff ${actor.id.slice(0, 8)}`,
+    perHourRate: 20,
+  });
+  const volunteer = await db.orm.voluntime.UserTimeEntry.create({
+    tenantId: tenant.id,
+    userId: actor.id,
+    enteredByUserId: actor.id,
+    organizationId: organization.id,
+    mode: "Duration",
+    durationMinutes: 90,
+    occurredOn: "2026-06-15",
+    projectId: project.id,
+    taskCategoryId: category.id,
+  });
+  const staff = await db.orm.voluntime.UserTimeEntry.create({
+    tenantId: tenant.id,
+    userId: actor.id,
+    enteredByUserId: actor.id,
+    organizationId: organization.id,
+    mode: "Duration",
+    durationMinutes: 60,
+    occurredOn: "2026-06-15",
+    hourlyRateId: paid.id,
+    hourlyRate: 20,
+  });
+  const group = await db.orm.voluntime.CollectiveTimeEntry.create({
+    tenantId: tenant.id,
+    recordedByUserId: actor.id,
+    organizationId: organization.id,
+    startedAt: new Date("2026-06-16T18:00:00.000Z"),
+    endedAt: new Date("2026-06-16T18:30:00.000Z"),
+    participantCount: 4,
+    projectId: project.id,
+    taskCategoryId: category.id,
+  });
+  try {
+    const totals = await callProcedure(actor.id, "volunteer_totals", {
+      p_org: organization.id,
+      p_from: "2026-01-01",
+      p_to: "2026-12-31",
+    });
+    assert.equal(totals.imported, true);
+    assert.equal(totals.hours, 2);
+    assert.equal(totals.entries, 2);
+    assert.equal(totals.unique_volunteers, 1);
+    assert.equal(totals.by_category[0].name, `Rehearsal ${actor.id.slice(0, 8)}`);
+    const entries = await callProcedure(actor.id, "volunteer_entries", {
+      p_org: organization.id,
+      p_from: "2026-01-01",
+      p_to: "2026-12-31",
+    });
+    assert.equal(entries.length, 2);
+    await assert.rejects(callProcedure(actor.id, "import_volunteer_hours", {}), (error) => error.message === "recorded_in_voluntime");
+  } finally {
+    await db.orm.voluntime.UserTimeEntry.where((row) => row.id.eq(volunteer.id)).delete();
+    await db.orm.voluntime.UserTimeEntry.where((row) => row.id.eq(staff.id)).delete();
+    await db.orm.voluntime.CollectiveTimeEntry.where((row) => row.id.eq(group.id)).delete();
+    await db.orm.voluntime.Project.where((row) => row.id.eq(project.id)).delete();
+    await db.orm.voluntime.TaskCategory.where((row) => row.id.eq(category.id)).delete();
+    await db.orm.voluntime.HourlyRate.where((row) => row.id.eq(paid.id)).delete();
+    await db.orm.platform.Organization.where((row) => row.id.eq(organization.id)).delete();
     await actor.cleanup();
   }
 });

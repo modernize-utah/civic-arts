@@ -1,6 +1,6 @@
 "use client";
 
-import { BuildingIcon, CheckIcon, ChevronDownIcon, ClockIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
 import { useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -22,12 +22,13 @@ import type { Tenant } from "@/lib/types";
 export function OrgSwitcher() {
   const { tenants, tenant, isTenantHost, pinnedTenantName } = useWorkspace();
   const [pending, startTransition] = useTransition();
-  const label = tenant?.name ?? pinnedTenantName ?? "VolunTime";
+  const label = tenant?.name ?? pinnedTenantName ?? "Civic Arts";
+  const many = !isTenantHost && tenants.length > 1;
 
-  if (isTenantHost) {
+  if (!many) {
     return (
-      <Link href="/" className="flex min-w-0 items-center gap-2.5 text-inherit no-underline hover:text-inherit">
-        <OrgBrand tenant={tenant} label={label} />
+      <Link href="/" className="flex min-w-0 items-center text-inherit no-underline hover:text-inherit">
+        <OrgMark tenant={tenant} label={label} />
       </Link>
     );
   }
@@ -36,10 +37,10 @@ export function OrgSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={pending}
-        className="flex min-w-0 cursor-pointer items-center gap-2 text-left outline-hidden ring-sidebar-ring transition-opacity focus-visible:ring-2 disabled:opacity-50 group-data-[collapsible=icon]:gap-0"
+        className="flex min-w-0 cursor-pointer items-center gap-2 text-left outline-hidden ring-sidebar-ring transition-opacity focus-visible:ring-2 disabled:opacity-50"
       >
-        <OrgBrand tenant={tenant} label={label} />
-        <ChevronDownIcon className="size-3.5 shrink-0 text-sidebar-foreground/70 group-data-[collapsible=icon]:size-2.5" />
+        <OrgMark tenant={tenant} label={label} />
+        <ChevronDownIcon className="size-3.5 shrink-0 text-sidebar-foreground/70" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
         <DropdownMenuGroup>
@@ -55,7 +56,7 @@ export function OrgSwitcher() {
                 });
               }}
             >
-              <OrgLogo tenant={item} fallback={false} />
+              <OrgLogo tenant={item} />
               <span className="truncate">{item.name}</span>
               {item.id === tenant?.id ? <CheckIcon className="ml-auto" /> : null}
             </DropdownMenuItem>
@@ -71,57 +72,14 @@ export function OrgSwitcher() {
   );
 }
 
-function OrgBrand({
-  tenant,
-  label,
-}: {
-  tenant: Tenant | null;
-  label: string;
-}) {
+function OrgMark({ tenant, label }: { tenant: Tenant | null; label: string }) {
   const markUrl = brandAssetSrc("mark", tenant?.markUrl ?? null);
   const wordmarkUrl = wordmarkSrc(tenant, "dark");
-
-  return (
-    <>
-      {markUrl ? (
-        <img src={markUrl} alt="" width={32} height={32} className="size-8 shrink-0 rounded-md object-contain" />
-      ) : (
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-          <ClockIcon className="size-4" />
-        </span>
-      )}
-      {wordmarkUrl ? (
-        <>
-          <img
-            src={wordmarkUrl}
-            alt=""
-            height={28}
-            className="h-7 max-w-36 object-contain group-data-[collapsible=icon]:hidden"
-          />
-          <span className="sr-only">{label}</span>
-        </>
-      ) : (
-        <span className="truncate font-heading text-base font-semibold tracking-tight group-data-[collapsible=icon]:sr-only">
-          {label}
-        </span>
-      )}
-    </>
-  );
+  const src = wordmarkUrl || markUrl || "/brand/ca-logo.png";
+  return <img src={src} alt={src.endsWith("ca-logo.png") ? "Civic Arts" : label} height={32} className="h-8 max-w-36 object-contain" />;
 }
 
-function OrgLogo({
-  tenant,
-  fallback = true,
-}: {
-  tenant: Pick<Tenant, "markUrl"> | null;
-  fallback?: boolean;
-}) {
-  const src = brandAssetSrc("mark", tenant?.markUrl ?? null);
-  if (!src) {
-    return fallback ? <BuildingIcon className="text-muted-foreground" /> : null;
-  }
-
-  return (
-    <img src={src} alt="" width={20} height={20} className="size-5 shrink-0 object-contain" />
-  );
+function OrgLogo({ tenant }: { tenant: Pick<Tenant, "markUrl"> | null }) {
+  const src = brandAssetSrc("mark", tenant?.markUrl ?? null) || "/brand/ca-logo.png";
+  return <img src={src} alt="" width={20} height={20} className="size-5 shrink-0 object-contain" />;
 }

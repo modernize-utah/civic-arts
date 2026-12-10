@@ -11,3 +11,4 @@ next-env.d.ts
 
 # graphify knowledge graph output (rebuilt on request, never committed)
 graphify-out/
+.env*

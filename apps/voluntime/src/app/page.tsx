@@ -41,7 +41,7 @@ function MarketingHome({
       <GradientBand />
       <main className="mx-auto flex w-full max-w-[1140px] flex-1 flex-col justify-center gap-6 px-6 py-10 sm:px-12">
         <p className="font-heading text-sm font-bold tracking-[0.12em] text-foreground uppercase">
-          {tenantName || "VolunTime"}
+          {tenantName || "Civic Arts"}
         </p>
         <h1 className="mb-0">Track volunteer time</h1>
         <p className="text-lg text-ink-soft">Log hours, value them for grants, and report on the result.</p>

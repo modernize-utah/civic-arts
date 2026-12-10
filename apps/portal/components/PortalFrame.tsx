@@ -1,6 +1,6 @@
 "use client";
 
-import { AppShell, Button, FlameBadge, type NavLinkProps, type SideNavEntry } from "@mc/ui";
+import { AppShell, Button, FlameBadge, TenantBrand, type NavLinkProps, type SideNavEntry, type TenantChoice } from "@mc/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { signOut } from "@/app/(public)/sign-in/actions";
+import { selectTenantAction } from "@/app/(portal)/select-tenant";
 import { Wordmark } from "@/components/Wordmark";
 import { START_COMMENT_EVENT } from "@/components/CommentTool";
 import { attentionText, countText, feedbackLabel, totalCount, type FeedbackCounts } from "@/lib/feedback-count";
@@ -53,6 +54,8 @@ function renderLink({ href, className, children, ...props }: NavLinkProps) {
 export function PortalFrame({
   wordmarkUrl,
   markUrl,
+  tenants = [],
+  selectedId = null,
   personName,
   personId,
   initialCollapsed,
@@ -74,6 +77,8 @@ export function PortalFrame({
 }: {
   wordmarkUrl?: string | null;
   markUrl?: string | null;
+  tenants?: TenantChoice[];
+  selectedId?: string | null;
   personName: string;
   personId: string;
   initialCollapsed: boolean;
@@ -150,14 +155,22 @@ export function PortalFrame({
       onCollapsedChange={changeCollapsed}
       renderLink={renderLink}
       brand={
-        <Link href="/" className="inline-flex items-center text-sidebar-foreground no-underline">
-          {wordmarkUrl ? <img src={wordmarkUrl} alt="" className="h-8 w-auto" /> : <Wordmark color="white" width={148} />}
-        </Link>
+        tenants.length > 1 ? (
+          <TenantBrand tenants={tenants} selectedId={selectedId} onSelect={selectTenantAction} />
+        ) : (
+          <Link href="/" className="inline-flex items-center text-sidebar-foreground no-underline">
+            {wordmarkUrl ? <img src={wordmarkUrl} alt="" className="h-8 w-auto" /> : <Wordmark color="white" width={148} />}
+          </Link>
+        )
       }
       mark={
-        <Link href="/" aria-label="Home" className="inline-flex text-sidebar-foreground">
-          {markUrl ? <img src={markUrl} alt="" className="size-8 rounded-md object-contain" /> : <FlameBadge />}
-        </Link>
+        tenants.length > 1 ? (
+          <TenantBrand tenants={tenants} selectedId={selectedId} compact onSelect={selectTenantAction} />
+        ) : (
+          <Link href="/" aria-label="Home" className="inline-flex text-sidebar-foreground">
+            {markUrl ? <img src={markUrl} alt="" className="size-8 rounded-md object-contain" /> : <FlameBadge />}
+          </Link>
+        )
       }
       items={items}
       banner={viewing ? <ViewAsBanner view={viewing} /> : undefined}

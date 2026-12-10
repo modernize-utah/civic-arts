@@ -18,7 +18,7 @@ export const reservedTenantSlugs = new Set([
 const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 export function portalName() {
-  return "VolunTime";
+  return "Civic Arts";
 }
 
 export function isValidTenantSlug(value: string) {

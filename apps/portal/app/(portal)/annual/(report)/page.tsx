@@ -466,7 +466,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         <p>The records this report relies on for January to December {y}, with their state in the portal.</p>
         {tracking ? (
           <ul className="tracking">
-            <li><strong>Volunteer hours:</strong> {tracking.volunteer_hours_imported ? "Imported" : "Not imported"}. <Link href="/volunteers">Volunteer hours</Link></li>
+            <li><strong>Volunteer hours:</strong> Logged in Voluntime{numbers?.volunteer_hours != null ? ` (${fact(numbers.volunteer_hours, " hours")}${numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""})` : ""}. <Link href="/volunteers">Volunteer hours</Link></li>
             <li><strong>Event attendance</strong> <span className="factor impact">Impact factor</span>: {tracking.events_with_attendance} of {tracking.events} events have attendance entered. <Link href={`/reporting?org=${org.id}`}>Reporting</Link></li>
             <li><strong>Committee roles</strong> as of January 31, {y + 1}: {tracking.committee_roles} positions recorded. <Link href={adminPath("/people")}>People</Link></li>
             <li><strong>Event locations:</strong> {tracking.events_with_location} of {tracking.events} events have a venue.</li>

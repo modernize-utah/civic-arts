@@ -7,7 +7,7 @@ import "./tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "CASWJ Portal", template: "%s | CASWJ Portal" },
+  title: { default: "Civic Arts", template: "%s | Civic Arts" },
   description: "Operations, information, and reporting for the Cultural Arts Society of West Jordan.",
   robots: { index: false, follow: false },
 };

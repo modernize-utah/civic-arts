@@ -8,40 +8,40 @@
   color-scheme: light;
 
   /* Roles named after their light colors (text, surface, page, shaded, dividers, secondary, supporting, links). */
-  --caswj-navy: #001836;
+  --caswj-navy: #202848;
   --caswj-paper: #ffffff;
   --caswj-muted: #4a5a70;
-  --caswj-ink-soft: #2b3b52;
+  --caswj-ink-soft: #3d4a66;
   --caswj-mist: #edf1f6;
   --caswj-panel: #f4f6f9;
   --caswj-rule: #d6dde7;
-  --caswj-teal-deep: #0e6e73;
+  --caswj-teal-deep: #202848;
 
   /* Brand accents: the same in both themes. */
-  --caswj-gold: #d4ac59;
-  --caswj-gold-hover: #e2c17c;
-  --caswj-pink: #ff5e9f;
-  --caswj-teal: #4ebfae;
-  --caswj-orange: #ff9a4d;
-  --caswj-lime: #c6e05a;
+  --caswj-gold: #e8a030;
+  --caswj-gold-hover: #f0b448;
+  --caswj-pink: #a33b24;
+  --caswj-teal: #e85838;
+  --caswj-orange: #c46a28;
+  --caswj-lime: #f0c56a;
 
   /* Role tokens (THM-01). Brand: navy surfaces and their text (sidebar, report cover, score cards, banners).
      Strong: selected states (pressed chips, approved sections). On-accent: navy text on gold, pink or teal. */
-  --caswj-fill-brand: #001836;
+  --caswj-fill-brand: #202848;
   --caswj-on-brand: #ffffff;
   --caswj-on-brand-soft: #d9e0ea;
   --caswj-edge-brand: transparent;
-  --caswj-fill-strong: #001836;
+  --caswj-fill-strong: #202848;
   --caswj-on-strong: #ffffff;
-  --caswj-on-accent: #001836;
+  --caswj-on-accent: #202848;
   /* Primary button (BTN-01): navy with a gold edge in light; gold with navy text in dark (BTN-03 look). */
-  --caswj-fill-action: #001836;
-  --caswj-fill-action-hover: #2b3b52;
+  --caswj-fill-action: #202848;
+  --caswj-fill-action-hover: #3a4468;
   --caswj-on-action: #ffffff;
-  --caswj-edge-action: #d4ac59;
+  --caswj-edge-action: #e8a030;
 
   /* Focus ring (P-02): one 2px ring. On brand surfaces it is white in both themes. */
-  --caswj-focus: #001836;
+  --caswj-focus: #202848;
   --caswj-focus-on-brand: #ffffff;
 
   /* Messages and status labels. */
@@ -62,12 +62,12 @@
 
   /* Layers and shadows. --caswj-shade is the shadow color as RGB channels, for rgb(var(--caswj-shade) / alpha). */
   --caswj-scrim: rgba(244, 246, 249, 0.78);
-  --caswj-shade: 0 24 54;
-  --caswj-shadow-hover: 0 4px 12px rgb(0 24 54 / 0.18);
-  --caswj-shadow-tip: 0 6px 20px rgb(0 24 54 / 0.14);
-  --caswj-shadow-float: 0 8px 24px rgb(0 24 54 / 0.25);
-  --caswj-select-tint: rgba(0, 24, 54, 0.1);
-  --caswj-select-tint-all: rgba(0, 24, 54, 0.16);
+  --caswj-shade: 32 40 72;
+  --caswj-shadow-hover: 0 4px 12px rgb(32 40 72 / 0.18);
+  --caswj-shadow-tip: 0 6px 20px rgb(32 40 72 / 0.14);
+  --caswj-shadow-float: 0 8px 24px rgb(32 40 72 / 0.25);
+  --caswj-select-tint: rgba(32, 40, 72, 0.1);
+  --caswj-select-tint-all: rgba(32, 40, 72, 0.16);
 
   --caswj-font-heading: "Helvetica Neue", Arimo, Arial, sans-serif;
   --caswj-font-body: "Avenir Next", Avenir, "Nunito Sans", sans-serif;
@@ -96,12 +96,7 @@
   --caswj-show-on-light: block;
   --caswj-show-on-dark: none;
 
-  --caswj-gradient-band: radial-gradient(circle at 8% 50%, #ff5e9f 0, transparent 38%),
-    radial-gradient(circle at 34% 40%, #ff9a4d 0, transparent 36%),
-    radial-gradient(circle at 58% 60%, #0e6e73 0, transparent 38%),
-    radial-gradient(circle at 80% 40%, #4ebfae 0, transparent 36%),
-    radial-gradient(circle at 100% 55%, #c6e05a 0, transparent 34%),
-    linear-gradient(90deg, #ff5e9f, #ff9a4d, #0e6e73, #4ebfae, #c6e05a);
+  --caswj-gradient-band: linear-gradient(90deg, #202848, #e85838, #e8a030);
 }
 
 /* THM-01 dark (approved by Dillon 2026-11-12). Built from the brand navy, darkened or mixed with a little white. */
@@ -116,15 +111,15 @@
     --caswj-rule: #2b3f58;
     --caswj-muted: #a3b3c6;
     --caswj-ink-soft: #c8d3e0;
-    --caswj-teal-deep: #62d2c3;
+    --caswj-teal-deep: #e8a030;
     --caswj-fill-brand: #000d1e;
     --caswj-edge-brand: #2b3f58;
     --caswj-fill-strong: #eef2f7;
-    --caswj-on-strong: #001836;
-    --caswj-fill-action: #d4ac59;
-    --caswj-fill-action-hover: #e2c17c;
-    --caswj-on-action: #001836;
-    --caswj-edge-action: #001836;
+    --caswj-on-strong: #202848;
+    --caswj-fill-action: #e8a030;
+    --caswj-fill-action-hover: #f0b448;
+    --caswj-on-action: #202848;
+    --caswj-edge-action: #202848;
     --caswj-focus: #eef2f7;
     --caswj-problem-tint: #3a1730;
     --caswj-status-good-bg: #10362f;
@@ -161,15 +156,15 @@
     --caswj-rule: #2b3f58;
     --caswj-muted: #a3b3c6;
     --caswj-ink-soft: #c8d3e0;
-    --caswj-teal-deep: #62d2c3;
+    --caswj-teal-deep: #e8a030;
     --caswj-fill-brand: #000d1e;
     --caswj-edge-brand: #2b3f58;
     --caswj-fill-strong: #eef2f7;
-    --caswj-on-strong: #001836;
-    --caswj-fill-action: #d4ac59;
-    --caswj-fill-action-hover: #e2c17c;
-    --caswj-on-action: #001836;
-    --caswj-edge-action: #001836;
+    --caswj-on-strong: #202848;
+    --caswj-fill-action: #e8a030;
+    --caswj-fill-action-hover: #f0b448;
+    --caswj-on-action: #202848;
+    --caswj-edge-action: #202848;
     --caswj-focus: #eef2f7;
     --caswj-problem-tint: #3a1730;
     --caswj-status-good-bg: #10362f;

@@ -1,6 +1,7 @@
 export { Alert, AlertDescription, AlertTitle } from "./components/alert";
 export { Badge, badgeVariants } from "./components/badge";
 export { FlameBadge, GradientBand, Wordmark } from "./components/brand";
+export { TenantBrand, type TenantChoice } from "./components/tenant-brand";
 export {
   Breadcrumb,
   BreadcrumbItem,

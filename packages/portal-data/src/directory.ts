@@ -1,5 +1,6 @@
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
+import { activeView } from "./view-as";
 
 type Row = Record<string, unknown>;
 
@@ -464,6 +465,8 @@ export async function runDirectory(actorId: string | null, request: DirectoryReq
       return finish(request.table === "people" && request.filters.some((filter) => filter.field === "email" || filter.field === "id") ? filtered : rows, request);
     }
     if (!actorId || !tenantId) return { data: null, error: { message: "not_allowed", code: "42501" } };
+    const view = await activeView(actorId);
+    if (view && !view.writable) throw new DirectoryError("view_as_read_only", "42501");
     if (request.action === "insert") {
       const payload = request.payload;
       if (!payload || Array.isArray(payload)) throw new DirectoryError("invalid", "23502");
@@ -502,7 +505,7 @@ async function peopleByFilter(filters: DirectoryRequest["filters"]) {
   return [personRow(user as Row, (profile as Row | null) ?? null)];
 }
 
-export async function loadAccess(actorId: string) {
+async function accessFor(actorId: string) {
   const db = getDb();
   const user = await db.orm.auth.User.where((row) => row.id.eq(actorId)).first();
   if (!user) return null;
@@ -541,6 +544,56 @@ export async function loadAccess(actorId: string) {
       short_name: orgs.find((org) => org.id === row.organization_id)?.short_name ?? "",
       role: roles.find((role) => role.id === row.role_id)?.name ?? "",
     })),
+  };
+}
+
+function viewBanner(view: NonNullable<Awaited<ReturnType<typeof activeView>>>) {
+  return { mode: view.mode, label: view.label, writable: view.writable, expires_at: view.expiresAt.toISOString() };
+}
+
+export async function loadAccess(actorId: string) {
+  const real = await accessFor(actorId);
+  if (!real) return null;
+  const view = await activeView(actorId);
+  if (!view) return real;
+  if (view.mode === "person") {
+    const seen = await accessFor(view.personId);
+    if (!seen) return real;
+    return {
+      ...seen,
+      is_admin: false,
+      reads_all_orgs: false,
+      sees_finance: false,
+      sees_combined: false,
+      sees_onboarding: false,
+      sees_staff_review: false,
+      sees_board: false,
+      viewing: viewBanner(view),
+    };
+  }
+  const db = getDb();
+  const organization = view.organizationId ? await db.orm.platform.Organization.where((row) => row.id.eq(view.organizationId!)).first() : null;
+  const role = view.roleId ? await db.orm.platform.Role.where((row) => row.id.eq(view.roleId!)).first() : null;
+  const grants = role ? await db.orm.platform.RolePermission.where((row) => row.roleId.eq(role.id)).all() : [];
+  const keys = new Set(grants.filter((grant) => grant.allowed).map((grant) => grant.permissionKey));
+  const seesReports = keys.has("reports.enter") || keys.has("reports.submit");
+  const standIn = await db.orm.auth.User.where((row) => row.id.eq(view.personId)).first();
+  return {
+    person_id: view.personId,
+    display_name: standIn?.name || view.label,
+    email: standIn?.email ?? "",
+    is_admin: false,
+    reads_all_orgs: false,
+    sees_reports: seesReports,
+    sees_finance: keys.has("finance.read"),
+    sees_combined: false,
+    sees_onboarding: false,
+    sees_checkins: seesReports && organization?.kind === "ao",
+    sees_annual: seesReports && organization?.kind === "ao",
+    sees_staff_review: false,
+    sees_board: false,
+    viewing: viewBanner(view),
+    memberships: organization && role ? [{ organization: String(organization.name), short_name: organization.shortName, role: role.name }] : [],
   };
 }
 

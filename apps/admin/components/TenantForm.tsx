@@ -1,6 +1,6 @@
 "use client";
 
-import { brandFontLabels, brandFonts, brandStyle, type BrandTheme } from "@mc/brand";
+import { brandFontLabels, brandFonts, brandStyle, defaultTheme, type BrandTheme } from "@mc/brand";
 import { Button, Input, Label } from "@mc/ui";
 
 type TenantValues = {
@@ -44,14 +44,14 @@ export function TenantForm({
     slug: "",
     description: "",
     websiteUrl: "",
-    primary: "#001836",
-    primaryForeground: "#FFFFFF",
-    highlight: "#D4AC59",
-    accent: "#2A6F97",
-    success: "#4EBFAE",
-    surface: "#FFFFFF",
-    surfaceForeground: "#001836",
-    foreground: "#001836",
+    primary: defaultTheme.primary,
+    primaryForeground: defaultTheme.primaryForeground,
+    highlight: defaultTheme.highlight,
+    accent: defaultTheme.accent,
+    success: defaultTheme.success,
+    surface: defaultTheme.surface,
+    surfaceForeground: defaultTheme.surfaceForeground,
+    foreground: defaultTheme.foreground,
     headingFont: "HelveticaNeue",
     bodyFont: "NunitoSans",
   };
@@ -88,7 +88,7 @@ export function TenantForm({
               <option value="wordmark">Light on dark</option>
               <option value="wordmarkOnLight">Dark on light</option>
             </select>
-            <Input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+            <Input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" />
           </div>
         ) : null}
         <Button type="submit">{tenant ? "Save tenant" : "Create tenant"}</Button>

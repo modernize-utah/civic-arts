@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { brandCss, defaultTheme } from "@mc/brand";
+import { brandCss, defaultTheme, readSelectedTenantId } from "@mc/brand";
 import { brandForSubject } from "@mc/brand/server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import "./globals.css";
 
@@ -11,7 +11,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let css = brandCss(defaultTheme);
   try {
     const session = await auth.api.getSession({ headers: await headers() });
-    if (session?.user?.id) css = brandCss((await brandForSubject(session.user.id)).theme);
+    if (session?.user?.id) {
+      const selected = readSelectedTenantId(await cookies());
+      css = brandCss((await brandForSubject(session.user.id, selected)).theme);
+    }
   } catch {
     css = brandCss(defaultTheme);
   }

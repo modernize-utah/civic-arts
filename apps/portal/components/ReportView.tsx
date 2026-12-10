@@ -115,7 +115,7 @@ export function ReportView({
         {head("data_tracking", ["wellness"])}
         {t ? (
           <ul className="tracking">
-            <li><strong>Volunteer hours:</strong> {t.volunteer_hours_imported ? "Imported" : "Not imported"}{n?.volunteer_hours !== null && n?.volunteer_hours !== undefined ? ` (${fact(n.volunteer_hours, " hours")}${n.volunteers ? `, ${volunteersText(n.volunteers)}` : ""})` : ""}.</li>
+            <li><strong>Volunteer hours:</strong> Logged in Voluntime{n?.volunteer_hours !== null && n?.volunteer_hours !== undefined ? ` (${fact(n.volunteer_hours, " hours")}${n.volunteers ? `, ${volunteersText(n.volunteers)}` : ""})` : ""}.</li>
             <li><strong>Event attendance:</strong> {t.events_with_attendance} of {t.events} events have attendance entered{n?.attendance !== null && n?.attendance !== undefined ? ` (${fact(n.attendance, "")} attendance)` : ""}.</li>
             <li><strong>Committee roles</strong> as of January 31, {y + 1}: {t.committee_roles} positions recorded.</li>
             <li><strong>Event locations:</strong> {t.events_with_location} of {t.events} events have a venue.</li>

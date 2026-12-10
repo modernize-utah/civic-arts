@@ -6,6 +6,7 @@ import { reportHandlers } from "./reports";
 import { serviceHandlers } from "./services";
 import type { Database, Handler, Row } from "./procedure-context";
 import { ProcedureError, blank, context, requireAdmin, requireTenant, sameInstant } from "./procedure-context";
+import { activeView, startViewAs, stopViewAs } from "./view-as";
 
 export { ProcedureError } from "./procedure-context";
 
@@ -131,6 +132,31 @@ async function removeProfilePhoto(actorId: string | null, args: Row) {
   return [current.photoPath, current.pendingPhotoPath].filter((item): item is string => Boolean(item));
 }
 
+async function cardOrganizations(actor: Awaited<ReturnType<typeof context>>, userId: string) {
+  const memberships = await actor.db.orm.platform.OrganizationMembership.where((row) => row.userId.eq(userId)).all();
+  const organizations: { id: string; name: string; short_name: string; role: string }[] = [];
+  const on = new Date().toISOString().slice(0, 10);
+  for (const membership of memberships) {
+    if (membership.suspendedAt) continue;
+    const starts = String(membership.startsOn).slice(0, 10);
+    const ends = membership.endsOn ? String(membership.endsOn).slice(0, 10) : null;
+    if (starts > on || (ends && ends < on)) continue;
+    const organization = await actor.db.orm.platform.Organization.where((row) => row.id.eq(membership.organizationId)).first();
+    const role = await actor.db.orm.platform.Role.where((row) => row.id.eq(membership.roleId)).first();
+    if (!organization?.active || !role) continue;
+    organizations.push({ id: organization.id, name: String(organization.name), short_name: organization.shortName, role: role.name });
+  }
+  return organizations;
+}
+
+async function profileListed(actor: Awaited<ReturnType<typeof context>>, userId: string) {
+  const user = await actor.db.orm.auth.User.where((row) => row.id.eq(userId)).first();
+  if (!user || user.standInForId) return false;
+  const allowed = await actor.db.orm.platform.AllowedEmail.where((row) => row.userId.eq(userId)).all();
+  if (!allowed.some((row) => !row.revokedAt)) return false;
+  return (await cardOrganizations(actor, userId)).length > 0;
+}
+
 async function profileCards(actorId: string | null, args: Row) {
   const actor = await context(actorId);
   const person = args.p_person ? String(args.p_person) : null;
@@ -139,7 +165,7 @@ async function profileCards(actorId: string | null, args: Row) {
     person_id: string;
     display_name: string;
     is_sample: boolean;
-    organizations: string[];
+    organizations: { id: string; name: string; short_name: string; role: string }[];
     photo_path: string | null;
     bio: string | null;
     day_job: string | null;
@@ -152,15 +178,17 @@ async function profileCards(actorId: string | null, args: Row) {
   }[] = [];
   for (const profile of profiles) {
     if (person && profile.userId !== person) continue;
-    if (!actor.isAdmin && profile.userId !== actor.actorId && person) continue;
+    const self = profile.userId === actor.actorId;
+    const listed = await profileListed(actor, profile.userId);
+    if (!self && !listed && !(actor.isAdmin && person)) continue;
     const user = await actor.db.orm.auth.User.where((row) => row.id.eq(profile.userId)).first();
-    if (!user) continue;
-    const visible = actor.isAdmin || profile.userId === actor.actorId;
+    if (!user || (user.standInForId && !self)) continue;
+    const visible = actor.isAdmin || self;
     rows.push({
       person_id: profile.userId,
       display_name: profile.displayName || user.name,
       is_sample: Boolean(user.isSample),
-      organizations: [] as string[],
+      organizations: await cardOrganizations(actor, profile.userId),
       photo_path: profile.photoPath,
       bio: profile.bio,
       day_job: profile.dayJob,
@@ -172,7 +200,7 @@ async function profileCards(actorId: string | null, args: Row) {
       updated_at: visible ? profile.updatedAt : null,
     });
   }
-  return rows;
+  return rows.sort((left, right) => left.display_name.localeCompare(right.display_name));
 }
 
 async function profilePhotosWaiting(actorId: string | null) {
@@ -271,43 +299,6 @@ async function untickLaunchStep(actorId: string | null, args: Row) {
     untickReason: reason,
   });
   return { key };
-}
-
-async function startViewAs(actorId: string | null, args: Row, mode: "role" | "person") {
-  const actor = await context(actorId);
-  requireAdmin(actor);
-  const tenantId = requireTenant(actor);
-  const person = mode === "person" ? String(args.p_person ?? "") : actor.actorId;
-  if (mode === "person" && (!person || person === actor.actorId)) throw new ProcedureError("bad_person");
-  const user = await actor.db.orm.auth.User.where((row) => row.id.eq(person)).first();
-  if (!user) throw new ProcedureError("bad_person");
-  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
-  return actor.db.orm.platform.ViewAsSession.create({
-    tenantId,
-    adminId: actor.actorId,
-    mode,
-    personId: person,
-    roleId: mode === "role" ? String(args.p_role) : null,
-    organizationId: mode === "role" ? String(args.p_org) : null,
-    positionId: args.p_position ? String(args.p_position) : null,
-    label: String(user.name || person),
-    writable: false,
-    environment: process.env.APP_ENV || "local",
-    expiresAt,
-  });
-}
-
-async function stopViewAs(actorId: string | null, args: Row) {
-  const actor = await context(actorId);
-  const sessions = await actor.db.orm.platform.ViewAsSession.where((row) => row.adminId.eq(actor.actorId)).all();
-  const open = sessions.filter((row) => !row.endedAt);
-  for (const session of open) {
-    await actor.db.orm.platform.ViewAsSession.where((row) => row.id.eq(session.id)).update({
-      endedAt: new Date(),
-      endReason: blank(args.p_reason) || "stopped",
-    });
-  }
-  return { stopped: open.length };
 }
 
 async function saveOnboardingGroup(actorId: string | null, args: Row) {
@@ -437,8 +428,59 @@ export function procedureNames() {
   return Object.keys(handlers);
 }
 
+const writePrefixes = [
+  "save_",
+  "set_",
+  "import_",
+  "remove_",
+  "tick_",
+  "untick_",
+  "assign_",
+  "mark_",
+  "undo_",
+  "add_",
+  "update_",
+  "rename_",
+  "dismiss_",
+  "record_",
+  "preview_",
+  "commit_",
+  "cancel_",
+  "approve_",
+  "amend_",
+  "replace_",
+  "submit_",
+  "reopen_",
+  "edit_",
+  "resolve_",
+  "finalize_",
+  "unlock_",
+  "revoke_",
+  "exchange_",
+  "refresh_",
+  "new_",
+  "integration_claim",
+  "integration_finish",
+  "retry_",
+  "finish_",
+  "change_",
+  "admin_",
+  "reminder_test",
+  "reminder_run",
+  "create_",
+  "fishbone_",
+];
+
+function writesData(name: string) {
+  return name === "review_profile_photo" || writePrefixes.some((prefix) => name.startsWith(prefix));
+}
+
 export async function callProcedure(actorId: string | null, name: string, args: Row = {}) {
   const handler = handlers[name];
   if (!handler) return undefined;
+  if (actorId && writesData(name)) {
+    const view = await activeView(actorId);
+    if (view && !view.writable) throw new ProcedureError("view_as_read_only", "42501");
+  }
   return handler(actorId, args);
 }

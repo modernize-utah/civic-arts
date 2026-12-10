@@ -62,12 +62,12 @@ const colors = [
   ["COL-05", "Rule", "bg-rule"],
   ["COL-06", "Muted", "bg-muted-foreground"],
   ["COL-07", "Ink soft", "bg-ink-soft"],
-  ["COL-08", "Deep teal", "bg-teal-deep"],
+  ["COL-08", "Link", "bg-teal-deep"],
   ["COL-09", "Gold", "bg-gold"],
-  ["COL-10", "Pink", "bg-pink"],
-  ["COL-11", "Teal", "bg-teal"],
-  ["COL-12", "Orange", "bg-orange"],
-  ["COL-13", "Lime", "bg-lime"],
+  ["COL-10", "Coral", "bg-pink"],
+  ["COL-11", "Deep coral", "bg-teal"],
+  ["COL-12", "Warm", "bg-orange"],
+  ["COL-13", "Light gold", "bg-lime"],
   ["COL-14", "Gold hover", "bg-gold-hover"],
   ["COL-15", "Problem tint", "bg-pink/10"],
   ["COL-16", "On-navy soft", "bg-mist"],
@@ -152,7 +152,7 @@ export function Guide() {
       <main id="main" className="mx-auto grid max-w-6xl gap-10 px-6 py-8">
         <section id="overview" className="grid gap-4">
           <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Portal / Design / Style guide</p>
-          <h1 className="font-heading text-4xl leading-tight tracking-tight">CASWJ Portal Style Guide</h1>
+          <h1 className="font-heading text-4xl leading-tight tracking-tight">Civic Arts</h1>
           <p>Sample page. Names and numbers are examples, not real records. Press an ID to copy it.</p>
           <Card>
             <CardHeader>

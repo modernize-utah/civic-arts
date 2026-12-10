@@ -49,17 +49,17 @@ test("B.1: the approved THM-01 dark values; light values unchanged", () => {
   const light = decls(lightBlock);
   const expectDark: Record<string, string> = {
     "--caswj-navy": "#eef2f7", "--caswj-paper": "#08192e", "--caswj-panel": "#000d1e", "--caswj-mist": "#0f2642",
-    "--caswj-rule": "#2b3f58", "--caswj-muted": "#a3b3c6", "--caswj-ink-soft": "#c8d3e0", "--caswj-teal-deep": "#62d2c3",
+    "--caswj-rule": "#2b3f58", "--caswj-muted": "#a3b3c6", "--caswj-ink-soft": "#c8d3e0", "--caswj-teal-deep": "#e8a030",
     "--caswj-problem-tint": "#3a1730", "--caswj-status-good-bg": "#10362f", "--caswj-status-warn-bg": "#3b2f12",
     "--caswj-status-bad-bg": "#3f1626", "--caswj-fill-brand": "#000d1e", "--caswj-fill-strong": "#eef2f7",
-    "--caswj-on-strong": "#001836", "--caswj-fill-action": "#d4ac59", "--caswj-on-action": "#001836", "--caswj-focus": "#eef2f7",
+    "--caswj-on-strong": "#202848", "--caswj-fill-action": "#e8a030", "--caswj-on-action": "#202848", "--caswj-focus": "#eef2f7",
   };
   for (const [k, v] of Object.entries(expectDark)) assert.equal(dark[k], v, k);
   const expectLight: Record<string, string> = {
-    "--caswj-navy": "#001836", "--caswj-paper": "#ffffff", "--caswj-muted": "#4a5a70", "--caswj-ink-soft": "#2b3b52",
-    "--caswj-mist": "#edf1f6", "--caswj-panel": "#f4f6f9", "--caswj-rule": "#d6dde7", "--caswj-teal-deep": "#0e6e73",
-    "--caswj-gold": "#d4ac59", "--caswj-pink": "#ff5e9f", "--caswj-teal": "#4ebfae", "--caswj-focus": "#001836",
-    "--caswj-on-brand": "#ffffff", "--caswj-on-accent": "#001836", "--caswj-focus-on-brand": "#ffffff",
+    "--caswj-navy": "#202848", "--caswj-paper": "#ffffff", "--caswj-muted": "#4a5a70", "--caswj-ink-soft": "#3d4a66",
+    "--caswj-mist": "#edf1f6", "--caswj-panel": "#f4f6f9", "--caswj-rule": "#d6dde7", "--caswj-teal-deep": "#202848",
+    "--caswj-gold": "#e8a030", "--caswj-pink": "#a33b24", "--caswj-teal": "#e85838", "--caswj-focus": "#202848",
+    "--caswj-on-brand": "#ffffff", "--caswj-on-accent": "#202848", "--caswj-focus-on-brand": "#ffffff",
   };
   for (const [k, v] of Object.entries(expectLight)) assert.equal(light[k], v, k);
   for (const k of ["--caswj-gold", "--caswj-pink", "--caswj-teal", "--caswj-on-brand", "--caswj-on-accent"]) {

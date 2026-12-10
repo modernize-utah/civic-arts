@@ -9,7 +9,7 @@ const buttonVariants = cva(
           "bg-primary text-primary-foreground shadow-[inset_0_-3px_0_var(--edge)] hover:bg-primary/90",
         outline:
           "border-2 border-primary bg-card text-foreground hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground",
-        gold: "bg-gold text-brand shadow-[inset_0_-3px_0_#001836] hover:bg-gold-hover",
+        gold: "bg-gold text-brand shadow-[inset_0_-3px_0_var(--band-navy)] hover:bg-gold-hover",
         secondary:
           "border-border bg-background text-foreground hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground",
         ghost:

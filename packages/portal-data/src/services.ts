@@ -254,7 +254,7 @@ async function exchangeServiceCode(actorId: string | null, args: Row) {
     if (challenge !== code.codeChallenge) throw new ProcedureError("invalid_grant");
   }
   await database.orm.platform.ServiceAuthorizationCode.where((row) => row.id.eq(code.id)).update({ usedAt: new Date() });
-  const actor = { actorId: code.userId, db: database, isAdmin: false, tenantId: client.tenantId };
+  const actor = { actorId: code.userId, realActorId: code.userId, db: database, isAdmin: false, tenantId: client.tenantId, view: null };
   return tokenPair(actor, client.clientId, code.userId, code.scope);
 }
 
@@ -265,7 +265,7 @@ async function refreshServiceToken(actorId: string | null, args: Row) {
   const token = await database.orm.platform.ServiceRefreshToken.where((row) => row.tokenHash.eq(hash(String(args.p_refresh_token ?? "")))).first();
   if (!token || token.revokedAt || token.clientId !== client.id) throw new ProcedureError("invalid_grant");
   await database.orm.platform.ServiceRefreshToken.where((row) => row.id.eq(token.id)).update({ revokedAt: new Date() });
-  return tokenPair({ actorId: token.userId, db: database, isAdmin: false, tenantId: client.tenantId }, client.clientId, token.userId, token.scope);
+  return tokenPair({ actorId: token.userId, realActorId: token.userId, db: database, isAdmin: false, tenantId: client.tenantId, view: null }, client.clientId, token.userId, token.scope);
 }
 
 async function integrationList(actorId: string | null, args: Row) {

@@ -1,10 +1,11 @@
 "use client";
 
-import { AppShell, Button, type NavLinkProps, type SideNavEntry } from "@mc/ui";
+import { AppShell, Button, FlameBadge, TenantBrand, type NavLinkProps, type SideNavEntry, type TenantChoice } from "@mc/ui";
 import { Building2, Contact, LogOut, MapPin, Palette, Plug, Rocket, Shield, Upload, UserRound, Users, Eye, CalendarRange, LayoutDashboard, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/(public)/sign-in/actions";
+import { selectTenantAction } from "@/app/(admin)/select-tenant";
 import { Wordmark } from "@/components/Wordmark";
 import { isCurrent, isGroup, navItems, type NavItem } from "@/lib/nav";
 
@@ -51,7 +52,7 @@ function toItem(item: NavItem, pathname: string) {
   };
 }
 
-export function AdminFrame({ personName, wordmarkUrl, markUrl, children }: { personName: string; wordmarkUrl?: string | null; markUrl?: string | null; children: React.ReactNode }) {
+export function AdminFrame({ personName, wordmarkUrl, markUrl, tenants = [], selectedId = null, children }: { personName: string; wordmarkUrl?: string | null; markUrl?: string | null; tenants?: TenantChoice[]; selectedId?: string | null; children: React.ReactNode }) {
   const pathname = usePathname();
   const items: SideNavEntry[] = navItems.map((entry) => {
     if (!isGroup(entry)) return toItem(entry, pathname);
@@ -65,7 +66,30 @@ export function AdminFrame({ personName, wordmarkUrl, markUrl, children }: { per
   });
 
   return (
-    <AppShell skipLink={false} navLabel="Admin" renderLink={renderLink} items={items} brand={wordmarkUrl ? <img src={wordmarkUrl} alt="" className="h-8 w-auto" /> : <Wordmark color="white" width={148} />} mark={markUrl ? <img src={markUrl} alt="" className="size-8 object-contain" /> : <span aria-hidden className="text-sm font-bold">CA</span>}>
+    <AppShell
+      skipLink={false}
+      navLabel="Admin"
+      renderLink={renderLink}
+      items={items}
+      brand={
+        tenants.length > 1 ? (
+          <TenantBrand tenants={tenants} selectedId={selectedId} onSelect={selectTenantAction} />
+        ) : wordmarkUrl ? (
+          <img src={wordmarkUrl} alt="" className="h-8 w-auto" />
+        ) : (
+          <Wordmark color="white" width={148} />
+        )
+      }
+      mark={
+        tenants.length > 1 ? (
+          <TenantBrand tenants={tenants} selectedId={selectedId} compact onSelect={selectTenantAction} />
+        ) : markUrl ? (
+          <img src={markUrl} alt="" className="size-8 object-contain" />
+        ) : (
+          <FlameBadge />
+        )
+      }
+    >
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm">Signed in as {personName}</p>
         <form action={signOut}>

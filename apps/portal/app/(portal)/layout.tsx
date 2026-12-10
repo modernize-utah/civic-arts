@@ -40,6 +40,8 @@ export default async function PortalLayout({ children }: { children: React.React
     <PortalFrame
       wordmarkUrl={brand.wordmark}
       markUrl={brand.mark}
+      tenants={brand.tenants}
+      selectedId={brand.selectedId}
       personName={access.display_name}
       personId={access.person_id}
       showOnboarding={Boolean(access.sees_onboarding)}

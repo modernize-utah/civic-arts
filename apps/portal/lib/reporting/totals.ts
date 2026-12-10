@@ -381,7 +381,7 @@ export async function loadTotals(
       for (const [name, pick] of items) {
         const m = byName.get(name);
         if (!m) continue;
-        add(m, () => ({ notes: vc.imported ? ["From the volunteer file"] : ["Not imported"], cur: vside(vc, m, period, pick)!, prev: vside(vp, m, earlier, pick) }), [name]);
+        add(m, () => ({ notes: ["Logged in Voluntime."], cur: vside(vc, m, period, pick)!, prev: vside(vp, m, earlier, pick) }), [name]);
       }
     }
   }

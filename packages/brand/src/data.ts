@@ -124,9 +124,14 @@ function themeData(input: Pick<TenantInput, "name" | "primary" | "primaryForegro
 }
 
 async function ensureDefaultTheme(db: Db) {
+  const data = themeData(defaultTheme);
   const existing = await db.orm.platform.Theme.where((row) => row.id.eq(defaultThemeId)).first();
-  if (existing) return;
-  await db.orm.platform.Theme.create({ id: defaultThemeId, ...themeData(defaultTheme) });
+  if (!existing) {
+    await db.orm.platform.Theme.create({ id: defaultThemeId, ...data });
+    return;
+  }
+  if (existing.tenantId) return;
+  await db.orm.platform.Theme.where((row) => row.id.eq(defaultThemeId)).update(data);
 }
 
 async function ensureAdminRole(db: Db) {
@@ -306,23 +311,55 @@ function toRecord(tenant: {
   };
 }
 
-export async function brandForSubject(subject: string) {
-  const membership = await getDb()
-    .orm.platform.TenantMembership.where((row) => and(row.userId.eq(subject), row.isActive.eq(true)))
-    .orderBy((row) => row.joinedAt.asc())
-    .first();
-  if (!membership) return emptyBrand();
-  const tenant = await ownedTenant(membership.tenantId);
-  if (!tenant?.theme) return emptyBrand();
+export type BrandChoice = {
+  id: string;
+  name: string;
+  mark: string | null;
+  wordmark: string | null;
+};
+
+function choice(tenant: { id: string; name: string; markUrl: string | null; wordmarkUrl: string | null }): BrandChoice {
   return {
-    css: "",
-    theme: themeFromRow(tenant.theme),
+    id: tenant.id,
+    name: tenant.name,
     mark: publicLogoSrc(tenant.markUrl),
     wordmark: publicLogoSrc(tenant.wordmarkUrl),
-    wordmarkOnLight: publicLogoSrc(tenant.wordmarkOnLightUrl),
+  };
+}
+
+export async function brandForSubject(subject: string, selectedTenantId?: string | null) {
+  const memberships = await getDb()
+    .orm.platform.TenantMembership.where((row) => and(row.userId.eq(subject), row.isActive.eq(true)))
+    .orderBy((row) => row.joinedAt.asc())
+    .all();
+  const tenants: NonNullable<Awaited<ReturnType<typeof ownedTenant>>>[] = [];
+  for (const membership of memberships) {
+    const tenant = await ownedTenant(membership.tenantId);
+    if (tenant?.theme) tenants.push(tenant);
+  }
+  if (tenants.length === 0) return emptyBrand();
+  const matched = selectedTenantId ? tenants.find((tenant) => tenant.id === selectedTenantId) : undefined;
+  const chosen = matched ?? tenants[0];
+  if (!chosen.theme) return { ...emptyBrand(), tenants: tenants.map(choice) };
+  return {
+    css: "",
+    theme: themeFromRow(chosen.theme),
+    mark: publicLogoSrc(chosen.markUrl),
+    wordmark: publicLogoSrc(chosen.wordmarkUrl),
+    wordmarkOnLight: publicLogoSrc(chosen.wordmarkOnLightUrl),
+    tenants: tenants.map(choice),
+    selectedId: chosen.id,
   };
 }
 
 function emptyBrand() {
-  return { css: "", theme: defaultTheme, mark: null, wordmark: null, wordmarkOnLight: null };
+  return {
+    css: "",
+    theme: defaultTheme,
+    mark: null,
+    wordmark: null,
+    wordmarkOnLight: null,
+    tenants: [] as BrandChoice[],
+    selectedId: null as string | null,
+  };
 }

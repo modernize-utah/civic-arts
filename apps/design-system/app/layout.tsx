@@ -3,7 +3,7 @@ import { brandCss, defaultTheme } from "@mc/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CASWJ Portal Style Guide",
+  title: "Civic Arts",
   description: "Design system for Master Community apps.",
 };
 

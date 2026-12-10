@@ -2,12 +2,11 @@ import Form from "next/form";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { Notice, ProblemMessage } from "@/components/Notice";
-import { VolunteerCsv } from "@/components/VolunteerCsv";
 import { getAccess } from "@/lib/data/client";
 import { formatDay } from "@/lib/admin/history";
-import { myReportOrgs, periodsFor, utahDay } from "@/lib/reporting/reporting";
+import { myReportOrgs, periodsFor } from "@/lib/reporting/reporting";
 import { hoursText, monthLabel } from "@/lib/volunteers/volunteer-format";
-import { activeOrgs, taskCategories, volunteerEntries, volunteerImports, volunteerTotals } from "@/lib/volunteers/volunteers";
+import { volunteerEntries, volunteerTotals } from "@/lib/volunteers/volunteers";
 
 export const metadata = { title: "Volunteer hours" };
 
@@ -26,8 +25,7 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
       <Breadcrumb items={[{ label: "Volunteer hours" }]} />
       <h1>Volunteer hours</h1>
       <p className="hint">
-        Volunteer hours for each organization and calendar year, from the Volunteer Log or a Clockify export. Youth volunteers appear only
-        as &quot;Youth 1&quot;, &quot;Youth 2&quot;. The dollar value of volunteer time is not worked out yet.
+        Volunteer hours recorded in Voluntime for each organization and calendar year. Paid and professional time is not included.
       </p>
       <Notice msg={s.msg} />
       {orgs.length === 0 ? (
@@ -62,7 +60,7 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
         </Form>
       )}
       {org && periods.length === 0 && <p>There are no calendar-year periods yet. An administrator adds them on Reporting periods.</p>}
-      {org && period && access && <Volunteers org={org} period={period} isAdmin={access.is_admin} />}
+      {org && period && access && <Volunteers org={org} period={period} />}
     </>
   );
 }
@@ -70,22 +68,14 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
 async function Volunteers({
   org,
   period,
-  isAdmin,
 }: {
   org: { id: string; name: string; short_name: string };
   period: { id: string; name: string; starts_on: string; ends_on: string };
-  isAdmin: boolean;
 }) {
-  const today = utahDay(new Date().toISOString());
-  const [t, entries, imports, allOrgs, categories] = await Promise.all([
+  const [t, entries] = await Promise.all([
     volunteerTotals(org.id, period.starts_on, period.ends_on),
-    volunteerEntries(org.id, period.id),
-    isAdmin ? volunteerImports(period.id) : Promise.resolve([]),
-    isAdmin ? activeOrgs() : Promise.resolve([]),
-    isAdmin ? taskCategories() : Promise.resolve([]),
+    volunteerEntries(org.id, period.starts_on, period.ends_on),
   ]);
-  const source = t?.sources.find((x) => x.period_id === period.id);
-  const orgName = (id: string) => allOrgs.find((o) => o.id === id)?.short_name ?? "";
 
   return (
     <section className="section" aria-labelledby="vol-h">
@@ -96,14 +86,9 @@ async function Volunteers({
         <ProblemMessage>
           <p>The volunteer hours could not be loaded. Reload the page.</p>
         </ProblemMessage>
-      ) : !t.imported ? (
-        <p>Not imported yet for {period.name}. Missing is not zero.</p>
       ) : (
         <>
-          <p className="hint">
-            From {source?.kind === "clockify" ? "a Clockify export" : "the Volunteer Log"}, imported{" "}
-            {source ? `${formatDay(utahDay(source.imported_at))} by ${source.imported_by}` : ""}.
-          </p>
+          <p className="hint">From Voluntime.</p>
           <dl className="item-facts">
             <dt>Volunteer hours</dt>
             <dd>{hoursText(t.hours ?? 0)}</dd>
@@ -206,37 +191,6 @@ async function Volunteers({
         </>
       )}
 
-      {isAdmin && (
-        <VolunteerCsv
-          period={{ id: period.id, name: period.name, starts_on: period.starts_on, ends_on: period.ends_on }}
-          orgs={allOrgs}
-          categories={categories}
-          today={today}
-        />
-      )}
-      {isAdmin && imports.length > 0 && (
-        <details className="report-extra">
-          <summary>Import history for {period.name} ({imports.length})</summary>
-          <ol className="history">
-            {imports.map((i) => (
-              <li key={i.id}>
-                {i.file_name} ({i.kind === "clockify" ? "Clockify" : "Volunteer Log"}), {formatDay(utahDay(i.created_at))} by{" "}
-                {i.creator?.display_name ?? "someone"}: {i.rows_ready} entries for {i.organizations.map(orgName).join(", ")};{" "}
-                {i.rows_problem} rows not imported
-                {i.problems.length > 0 && (
-                  <ul>
-                    {i.problems.slice(0, 100).map((p) => (
-                      <li key={`${p.row}:${p.reason}`}>
-                        Row {p.row}: {p.reason}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
     </section>
   );
 }

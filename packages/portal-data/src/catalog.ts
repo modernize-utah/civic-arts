@@ -427,8 +427,11 @@ export const catalogHandlers: Record<string, Handler> = {
     return approval.id;
   },
   org_budget_summary: aggregateHandlers.org_budget_summary,
-  import_volunteer_hours: empty("import_volunteer_hours"),
+  import_volunteer_hours: async () => {
+    throw new ProcedureError("recorded_in_voluntime");
+  },
   volunteer_totals: aggregateHandlers.volunteer_totals,
+  volunteer_entries: aggregateHandlers.volunteer_entries,
   item_totals: aggregateHandlers.item_totals,
   save_enrollment_count: async (actorId, args) => {
     const actor = await context(actorId);

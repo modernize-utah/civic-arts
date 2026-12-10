@@ -40,19 +40,12 @@ export type VolunteerEntry = {
   task: { name: string } | null;
 };
 
-// The current import's entries for one organization and year; empty for people who may not see names.
-export async function volunteerEntries(org: string, period: string): Promise<VolunteerEntry[]> {
+// Named entries from Voluntime. Empty for people who may not see names.
+export async function volunteerEntries(org: string, from: string, to: string): Promise<VolunteerEntry[]> {
   const db = await createClient();
-  const { data: cur } = await db.from("volunteer_current").select("import_id").eq("organization_id", org).eq("period_id", period).maybeSingle();
-  if (!cur) return [];
-  const { data } = await db
-    .from("volunteer_entries")
-    .select("id, entry_date, project, hours, volunteer_name, volunteer_email, youth_label, task:volunteer_task_categories(name)")
-    .eq("organization_id", org)
-    .eq("import_id", (cur as { import_id: string }).import_id)
-    .order("entry_date")
-    .limit(5000);
-  return ((data ?? []) as unknown as VolunteerEntry[]).map((e) => ({ ...e, hours: Number(e.hours) }));
+  const { data, error } = await db.rpc("volunteer_entries", { p_org: org, p_from: from, p_to: to });
+  if (error || !data) return [];
+  return (data as VolunteerEntry[]).map((entry) => ({ ...entry, hours: Number(entry.hours) }));
 }
 
 export async function taskCategories(): Promise<string[]> {

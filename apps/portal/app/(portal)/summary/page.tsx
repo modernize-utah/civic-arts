@@ -150,7 +150,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
     else if (r.cur.incomplete) missing.push(`${r.metric.name}: incomplete`);
   }
   if (org.kind === "ao" && enrolledValue === null) missing.push("Enrollment: not entered");
-  if (!vol?.imported) missing.push("Volunteer hours: not imported");
+  if (!vol) missing.push("Volunteer hours: could not be loaded");
   if (showFinance) {
     if (!fy) missing.push("No fiscal year ending in this year on Reporting periods");
     else if (!fin || !fin.imported) missing.push(`Budget for ${fy.name}: not imported`);
@@ -226,15 +226,15 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
       <div className="section-head">
         <h3>Volunteer hours</h3>
       </div>
-      {!vol || !vol.imported ? (
+      {!vol ? (
         <p>
-          Not imported. Missing is not zero. <Link href={`/volunteers?org=${org.id}&period=${year.id}`}>Volunteer hours</Link>.
+          Volunteer hours could not be loaded. <Link href={`/volunteers?org=${org.id}&period=${year.id}`}>Volunteer hours</Link>.
         </p>
       ) : (
         <Table
           caption="Volunteer hours, totals only"
           rows={[
-            { label: "Volunteer hours", value: hoursText(vol.hours ?? 0), note: `From ${vol.sources[0]?.kind === "clockify" ? "Clockify" : "the Volunteer Log"}, imported ${vol.sources[0] ? formatDay(utahDay(vol.sources[0].imported_at)) : ""}.` },
+            { label: "Volunteer hours", value: hoursText(vol.hours ?? 0), note: "Logged in Voluntime." },
             { label: "Different volunteers", value: String(vol.unique_volunteers) },
             { label: "Entries", value: String(vol.entries) },
             ...vol.by_month.map((m) => ({ label: monthLabel(m.month), value: hoursText(m.hours) })),

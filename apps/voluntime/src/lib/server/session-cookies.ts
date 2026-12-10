@@ -1,3 +1,4 @@
+import { selectedTenantCookie } from "@mc/brand";
 import {
   accessCookie,
   accessCookieSeconds,
@@ -32,5 +33,7 @@ export function eraseSession(store: CookieWriter) {
 }
 
 export function writeTenant(store: CookieWriter, tenantId: string) {
-  store.set(tenantCookie, tenantId, { ...base, maxAge: 60 * 60 * 24 * 365 });
+  const options = { ...base, maxAge: 60 * 60 * 24 * 365 };
+  store.set(tenantCookie, tenantId, options);
+  store.set(selectedTenantCookie, tenantId, options);
 }

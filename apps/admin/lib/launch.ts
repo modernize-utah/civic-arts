@@ -113,15 +113,11 @@ export const SECTIONS: Section[] = [
         },
       },
       {
-        key: "volunteers", label: "Volunteer hours imported for this year", href: "/volunteers", kind: "auto",
+        key: "volunteers", label: "Volunteer hours logged in Voluntime for this year", href: "/volunteers", kind: "auto",
         check: (f) => {
           if (!f.calendar_year) return notDone("Add this calendar year on Reporting periods first.");
-          if (f.volunteer_import && f.volunteer_import.rows_problem > 0) {
-            return { state: "attention", detail: `${plural(f.volunteer_import.rows_problem, "row")} with problems in the last import (${f.volunteer_import.file}).` };
-          }
-          if (!f.volunteer_import) return notDone(`No volunteer import for ${f.calendar_year.name} yet.`);
           const withHours = f.aos.filter((a) => a.volunteer_hours);
-          return done(`Imported. Organizations with hours: ${withHours.length ? names(withHours) : "none"}.`);
+          return done(`Logged in Voluntime. Organizations with hours: ${withHours.length ? names(withHours) : "none yet"}.`);
         },
       },
       {

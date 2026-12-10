@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { themeJson } from "@/lib/api/features/themes";
 import { prisma } from "@/lib/prisma";
-import { tenantCookie } from "@/lib/server/session-cookies";
+import { readSelectedTenantId } from "@mc/brand";
 import { getPinnedTenant } from "@/lib/server/tenant";
 
 export async function getAuthBrand() {
@@ -24,8 +24,7 @@ export async function getAuthBrand() {
     };
   }
 
-  const store = await cookies();
-  const id = store.get(tenantCookie)?.value;
+  const id = readSelectedTenantId(await cookies());
   if (!id) {
     return null;
   }

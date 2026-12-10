@@ -1,3 +1,4 @@
+import { aggregateHandlers } from "./aggregates";
 import { and } from "@prisma/orm-postgres/orm-client";
 import type { Actor, Handler, Row } from "./procedure-context";
 import { ProcedureError, blank, canEnterReports, canSeeReports, canSubmitReports, context, integer, organizationFor, requireAdmin, requireReports, today } from "./procedure-context";
@@ -347,14 +348,18 @@ async function checkinNumbers(actorId: string | null, args: Row) {
   );
   const events = items.filter((row) => row.kind === "event" && row.activityType !== "audition");
   const rehearsals = items.filter((row) => row.kind === "rehearsal");
+  const volunteers = (await aggregateHandlers.volunteer_totals(actorId, { p_org: organizationId, p_from: start, p_to: end })) as {
+    hours: number;
+    unique_volunteers: number;
+  };
   return {
     events: events.length,
     attendance: null,
     attendance_events: 0,
     attendance_estimate: false,
     rehearsals: rehearsals.length,
-    volunteer_hours: null,
-    volunteers: null,
+    volunteer_hours: volunteers.hours,
+    volunteers: volunteers.unique_volunteers,
   };
 }
 

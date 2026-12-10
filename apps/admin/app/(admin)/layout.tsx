@@ -7,5 +7,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const access = await getAccess();
   if (!access || !access.is_admin) redirect("/access-ended");
   const brand = await brandForCookie("admin");
-  return <AdminFrame personName={access.display_name} wordmarkUrl={brand.wordmark} markUrl={brand.mark}>{children}</AdminFrame>;
+  return <AdminFrame personName={access.display_name} wordmarkUrl={brand.wordmark} markUrl={brand.mark} tenants={brand.tenants} selectedId={brand.selectedId}>{children}</AdminFrame>;
 }

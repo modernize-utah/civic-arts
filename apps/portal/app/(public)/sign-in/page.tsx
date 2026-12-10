@@ -12,7 +12,7 @@ export default async function SignInPage({
   const next = safeNext(params.next);
   return (
     <div className="signin">
-      <h1>Sign in to CASWJ Portal</h1>
+      <h1>Sign in to Civic Arts</h1>
       <p>Use the shared auth service. Email codes are issued there.</p>
       <Button render={<a href={`/auth/start?next=${encodeURIComponent(next)}`} />}>Sign in</Button>
     </div>

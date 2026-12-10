@@ -1,6 +1,7 @@
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { loadAccess } from "./directory";
+import { activeView } from "./view-as";
 
 export type Row = Record<string, unknown>;
 export type Database = ReturnType<typeof getDb>;
@@ -15,9 +16,17 @@ export class ProcedureError extends Error {
 
 export type Actor = {
   actorId: string;
+  realActorId: string;
   db: Database;
   isAdmin: boolean;
   tenantId: string | null;
+  view: {
+    mode: "role" | "person";
+    roleId: string | null;
+    organizationId: string | null;
+    positionId: string | null;
+    writable: boolean;
+  } | null;
 };
 
 export function blank(value: unknown) {
@@ -57,12 +66,17 @@ export async function context(actorId: string | null): Promise<Actor> {
   const access = await loadAccess(actorId);
   if (!access) throw new ProcedureError("not_allowed", "42501");
   const db = getDb();
+  const view = await activeView(actorId);
   const membership = await db.orm.platform.TenantMembership.where((row) => and(row.userId.eq(actorId), row.isActive.eq(true))).first();
   return {
-    actorId,
+    actorId: view?.personId ?? actorId,
+    realActorId: actorId,
     db,
-    isAdmin: Boolean(access.is_admin),
+    isAdmin: view ? false : Boolean(access.is_admin),
     tenantId: membership?.tenantId ? String(membership.tenantId) : null,
+    view: view
+      ? { mode: view.mode, roleId: view.roleId, organizationId: view.organizationId, positionId: view.positionId, writable: view.writable }
+      : null,
   };
 }
 
@@ -88,6 +102,11 @@ export async function permissionKeys(actor: Actor, organizationId: string) {
   const keys = new Set<string>();
   for (const membership of memberships.filter(membershipOpen)) {
     const grants = await actor.db.orm.platform.RolePermission.where((row) => row.roleId.eq(membership.roleId)).all();
+    for (const grant of grants) if (grant.allowed) keys.add(grant.permissionKey);
+  }
+  const viewedRoleId = actor.view?.mode === "role" && actor.view.organizationId === organizationId ? actor.view.roleId : null;
+  if (viewedRoleId) {
+    const grants = await actor.db.orm.platform.RolePermission.where((row) => row.roleId.eq(viewedRoleId)).all();
     for (const grant of grants) if (grant.allowed) keys.add(grant.permissionKey);
   }
   return keys;
