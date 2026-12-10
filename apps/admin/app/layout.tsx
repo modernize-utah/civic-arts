@@ -6,7 +6,7 @@ import "./tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Civic Arts Admin", template: "%s | Civic Arts Admin" },
+  title: { default: "Arts IS Admin", template: "%s | Arts IS Admin" },
   description: "Configure organizations, people, roles, and services.",
   robots: { index: false, follow: false },
 };

@@ -8,7 +8,7 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <div className="public-shell">
       <header className="public-header">
-        {brand.wordmarkOnLight ? <img src={brand.wordmarkOnLight} alt="Civic Arts" className="h-10 w-auto" /> : <Wordmark color="page" />}
+        {brand.wordmarkOnLight ? <img src={brand.wordmarkOnLight} alt="Arts IS" className="h-10 w-auto" /> : <Wordmark color="page" />}
       </header>
       <main id="main" className="public-main">
         {children}

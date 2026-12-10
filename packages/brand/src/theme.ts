@@ -40,9 +40,12 @@ export type BrandTheme = {
 
 export const defaultThemeId = "44444444-4444-4444-8444-444444444441";
 
+export const productName = "Arts IS";
+export const productTagline = "Information Systems for the Arts";
+
 export const defaultTheme: BrandTheme = {
   id: defaultThemeId,
-  name: "Civic Arts",
+  name: productName,
   tenantId: null,
   primary: "#202848",
   primaryForeground: "#FFFFFF",

@@ -7,8 +7,8 @@ import "./tokens.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Civic Arts", template: "%s | Civic Arts" },
-  description: "Operations, information, and reporting for the Cultural Arts Society of West Jordan.",
+  title: { default: "Arts IS", template: "%s | Arts IS" },
+  description: "Information Systems for the Arts",
   robots: { index: false, follow: false },
 };
 

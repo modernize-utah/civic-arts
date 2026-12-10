@@ -23,7 +23,7 @@ export function AuthBrand({
       {wordmark ? (
         <img src={wordmark} alt={name} className="h-8 max-w-40 object-contain object-left" />
       ) : (
-        <img src={src} alt={mark ? name : "Civic Arts"} width={36} height={36} className="size-9 object-contain" />
+        <img src={src} alt={name} width={36} height={36} className="size-9 object-contain" />
       )}
     </Link>
   );

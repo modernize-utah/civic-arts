@@ -5,7 +5,7 @@ export function Wordmark({ color, width = 40 }: { color: "white" | "navy" | "pag
   return (
     <Image
       src="/brand/ca-logo.png"
-      alt="Civic Arts"
+      alt="Arts IS"
       width={size}
       height={size}
       className="h-10 w-10 object-contain"

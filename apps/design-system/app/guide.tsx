@@ -152,7 +152,8 @@ export function Guide() {
       <main id="main" className="mx-auto grid max-w-6xl gap-10 px-6 py-8">
         <section id="overview" className="grid gap-4">
           <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Portal / Design / Style guide</p>
-          <h1 className="font-heading text-4xl leading-tight tracking-tight">Civic Arts</h1>
+          <h1 className="font-heading text-4xl leading-tight tracking-tight">Arts IS</h1>
+          <p className="text-muted-foreground">Information Systems for the Arts</p>
           <p>Sample page. Names and numbers are examples, not real records. Press an ID to copy it.</p>
           <Card>
             <CardHeader>

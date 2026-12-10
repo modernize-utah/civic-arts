@@ -10,6 +10,8 @@ export {
   chartColorCount,
   defaultTheme,
   defaultThemeId,
+  productName,
+  productTagline,
   isBrandKind,
   isOwnedAvatarBlob,
   isOwnedBrandBlob,

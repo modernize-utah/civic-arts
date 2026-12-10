@@ -18,11 +18,12 @@ import {
 import { useWorkspace } from "@/hooks/use-workspace";
 import { brandAssetSrc, wordmarkSrc } from "@/lib/brand";
 import type { Tenant } from "@/lib/types";
+import { portalName } from "@/lib/portal";
 
 export function OrgSwitcher() {
   const { tenants, tenant, isTenantHost, pinnedTenantName } = useWorkspace();
   const [pending, startTransition] = useTransition();
-  const label = tenant?.name ?? pinnedTenantName ?? "Civic Arts";
+  const label = tenant?.name ?? pinnedTenantName ?? portalName();
   const many = !isTenantHost && tenants.length > 1;
 
   if (!many) {
@@ -76,7 +77,7 @@ function OrgMark({ tenant, label }: { tenant: Tenant | null; label: string }) {
   const markUrl = brandAssetSrc("mark", tenant?.markUrl ?? null);
   const wordmarkUrl = wordmarkSrc(tenant, "dark");
   const src = wordmarkUrl || markUrl || "/brand/ca-logo.png";
-  return <img src={src} alt={src.endsWith("ca-logo.png") ? "Civic Arts" : label} height={32} className="h-8 max-w-36 object-contain" />;
+  return <img src={src} alt={src.endsWith("ca-logo.png") ? portalName() : label} height={32} className="h-8 max-w-36 object-contain" />;
 }
 
 function OrgLogo({ tenant }: { tenant: Pick<Tenant, "markUrl"> | null }) {

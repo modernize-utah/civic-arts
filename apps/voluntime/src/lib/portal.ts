@@ -18,7 +18,11 @@ export const reservedTenantSlugs = new Set([
 const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 export function portalName() {
-  return "Civic Arts";
+  return "Arts IS";
+}
+
+export function portalTagline() {
+  return "Information Systems for the Arts";
 }
 
 export function isValidTenantSlug(value: string) {
@@ -173,6 +177,13 @@ export function tenantAddress(apexOrigin: string, slug?: string | null) {
   }
 }
 
+const productionVoluntimeHosts = ["voluntime.artsis.org", "voluntime.civic-arts.org"];
+
+function hostBases(configuredAppHost: string) {
+  if (!productionVoluntimeHosts.includes(configuredAppHost)) return [configuredAppHost];
+  return [...new Set([configuredAppHost, ...productionVoluntimeHosts])];
+}
+
 export function classifyTenantHost(
   hostHeader: string | null | undefined,
   configuredAppHost: string | null | undefined = process.env.APP_HOST,
@@ -183,26 +194,24 @@ export function classifyTenantHost(
     return null;
   }
 
+  const bases = hostBases(baseHost);
   if (
-    hostname === baseHost ||
-    hostname === `www.${baseHost}` ||
+    bases.some((base) => hostname === base || hostname === `www.${base}`) ||
     hostname === "localhost" ||
     hostname === "127.0.0.1"
   ) {
     return null;
   }
 
-  const suffix = `.${baseHost}`;
-  if (!hostname.endsWith(suffix)) {
-    return null;
+  for (const base of bases) {
+    const suffix = `.${base}`;
+    if (!hostname.endsWith(suffix)) continue;
+    const label = hostname.slice(0, -suffix.length);
+    if (!label || label.includes(".") || reservedTenantSlugs.has(label)) return null;
+    return label;
   }
 
-  const label = hostname.slice(0, -suffix.length);
-  if (!label || label.includes(".") || reservedTenantSlugs.has(label)) {
-    return null;
-  }
-
-  return label;
+  return null;
 }
 
 export function resolveRequestTenantSlug(

@@ -30,7 +30,7 @@ export function TenantBrand({
   const img = (
     <img
       src={src}
-      alt={src === civicLogo ? "Civic Arts" : (selected?.name ?? "Civic Arts")}
+      alt={src === civicLogo ? "Arts IS" : (selected?.name ?? "Arts IS")}
       className={compact ? "size-8 object-contain" : "h-10 max-w-40 object-contain"}
     />
   );

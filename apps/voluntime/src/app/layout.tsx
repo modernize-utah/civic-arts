@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 import { defaultIcons } from "@/lib/favicon";
-import { portalName } from "@/lib/portal";
+import { portalName, portalTagline } from "@/lib/portal";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: portalName(), template: `%s · ${portalName()}` },
-  description: "Log volunteer hours, value them for grants, and report on impact.",
+  description: portalTagline(),
   icons: defaultIcons,
 };
 

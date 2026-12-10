@@ -31,6 +31,14 @@ describe("classifyTenantHost", () => {
     assert.equal(classifyTenantHost("api.staging.voluntime.app", "staging.voluntime.app"), null);
   });
 
+  test("production artsis.org keeps civic-arts.org tenant hosts", () => {
+    assert.equal(classifyTenantHost("voluntime.artsis.org", "voluntime.artsis.org"), null);
+    assert.equal(classifyTenantHost("voluntime.civic-arts.org", "voluntime.artsis.org"), null);
+    assert.equal(classifyTenantHost("caswj.voluntime.artsis.org", "voluntime.artsis.org"), "caswj");
+    assert.equal(classifyTenantHost("caswj.voluntime.civic-arts.org", "voluntime.artsis.org"), "caswj");
+    assert.equal(classifyTenantHost("caswj.voluntime.app", "voluntime.artsis.org"), null);
+  });
+
   test("local APP_HOST=localhost and unset APP_HOST", () => {
     assert.equal(classifyTenantHost("localhost:3025", "localhost"), null);
     assert.equal(classifyTenantHost("127.0.0.1:3025", "localhost"), null);

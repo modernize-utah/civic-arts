@@ -10,9 +10,9 @@ const responseTypes = ["code"];
 function clientsFor(env: string): Client[] {
   if (env === "production") {
     return [
-      { clientId: "portal", name: "Portal", redirectUris: ["https://portal.civic-arts.org/auth/callback"] },
-      { clientId: "admin", name: "Admin", redirectUris: ["https://admin.civic-arts.org/auth/callback"] },
-      { clientId: "voluntime", name: "Voluntime", redirectUris: ["https://voluntime.civic-arts.org/auth/callback"] },
+      { clientId: "portal", name: "Portal", redirectUris: ["https://portal.artsis.org/auth/callback", "https://portal.civic-arts.org/auth/callback"] },
+      { clientId: "admin", name: "Admin", redirectUris: ["https://admin.artsis.org/auth/callback", "https://admin.civic-arts.org/auth/callback"] },
+      { clientId: "voluntime", name: "Voluntime", redirectUris: ["https://voluntime.artsis.org/auth/callback", "https://voluntime.civic-arts.org/auth/callback"] },
     ];
   }
   if (env === "staging") {

@@ -3,8 +3,8 @@ import { brandCss, defaultTheme } from "@mc/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Civic Arts",
-  description: "A home for an arts organization: its name, its look, and its own address.",
+  title: "Arts IS",
+  description: "Information Systems for the Arts",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
