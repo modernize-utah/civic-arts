@@ -284,7 +284,7 @@ async function reportVenues(actorId: string | null, args: Row) {
   await requireReports(actor, organizationId, "see");
   const events = await yearEvents(actor, organizationId, year, "exclude");
   const ids = [...new Set(events.map((item) => item.venueId).filter((id): id is string => Boolean(id)))];
-  const venues = [];
+  const venues: { id: string; name: string; capacity: number | null }[] = [];
   for (const id of ids) {
     const venue = await actor.db.orm.platform.Venue.where((row) => row.id.eq(id)).first();
     if (venue) venues.push({ id: venue.id, name: venue.name, capacity: venue.capacity });
@@ -434,7 +434,18 @@ async function combinedSummary(actorId: string | null, args: Row) {
   const organizations = (await actor.db.orm.platform.Organization.where((row) => row.tenantId.eq(period.tenantId)).all())
     .filter((row) => row.active)
     .sort((left, right) => String(right.kind).localeCompare(String(left.kind)) || String(left.name).localeCompare(String(right.name)));
-  const orgs = [];
+  const orgs: {
+    id: string;
+    name: string;
+    short_name: string;
+    kind: string;
+    items: unknown;
+    participants: { west_jordan: number | null; other: number | null };
+    enrolled: number | null;
+    volunteers: { imported: boolean; hours: number | null; entries: number; unique_volunteers: number };
+    finance: Awaited<ReturnType<typeof budgetFigures>> | null;
+    next_proposed: boolean | null;
+  }[] = [];
   for (const organization of organizations) {
     const values = await actor.db.orm.portal.ReportValue.where((row) => and(row.organizationId.eq(organization.id), row.periodId.eq(period.id))).all();
     const figure = (metricId: string | undefined) => numberOf(values.find((row) => row.metricId === metricId && row.month === 0)?.value);
@@ -454,7 +465,7 @@ async function combinedSummary(actorId: string | null, args: Row) {
         return row.youthLabel ? `y:${row.youthLabel}` : "";
       }).filter(Boolean),
     );
-    let items = null;
+    let items: unknown = null;
     if (organization.kind === "ao") {
       try {
         items = await aggregateHandlers.item_totals(actorId, { p_org: organization.id, p_from: start, p_to: end });
