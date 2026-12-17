@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { tableWrapClass } from "@mc/portal-core/ui-classes";
 import { notFound, redirect } from "next/navigation";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { PrintButton } from "@/components/PrintButton";
-import { dayText } from "@/lib/annual/format";
+import { dayText } from "@mc/portal-core/annual/format";
 import { loadMeeting, meetingAccess } from "@/lib/meetings/data";
-import { agendaApprovalText, agendaTimes, clockText, itemTypeLabel, sourceLink, timeToMinutes } from "@/lib/meetings/format";
+import { agendaApprovalText, agendaTimes, clockText, itemTypeLabel, sourceLink, timeToMinutes } from "@mc/portal-core/meetings/format";
 
 export const metadata = { title: "Agenda" };
 
@@ -33,7 +34,7 @@ export default async function AgendaPrintPage({ params }: { params: Promise<{ id
           : <span className="draft-flag">Draft agenda, not approved</span>}</p>
       <p className="no-print"><PrintButton label="Print agenda" /> <Link href={`/meetings/${m.id}`}>Back to the meeting</Link></p>
       {!access.manages && !m.agenda_approved_on ? <p>Agenda not approved yet.</p> : d.items.length === 0 ? <p>No agenda items.</p> : (
-        <div className="table-wrap">
+        <div data-ui="table-wrap" className={tableWrapClass}>
           <table className="table">
             <thead>
               <tr><th scope="col">Time</th><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Presenter</th></tr>

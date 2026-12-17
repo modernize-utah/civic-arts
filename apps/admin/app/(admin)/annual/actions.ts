@@ -1,18 +1,30 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { redirectFresh } from "@/lib/fresh-redirect";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
-import { answerProblem, type AnswerValue } from "@/lib/annual/format";
-import { cleanDoc, docTooBig, type RichDoc } from "@/lib/annual/rich-text";
+import { redirectFresh } from "@mc/portal-core/fresh-redirect";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { errorCode } from "@mc/portal-core/admin/messages";
+import { answerProblem, type AnswerValue } from "@mc/portal-core/annual/format";
+import { cleanDoc, docTooBig, type RichDoc } from "@mc/portal-core/annual/rich-text";
 import type { AnswerResult } from "../checkins/actions";
+import { UUID } from "@mc/portal-core/validation";
 
 // Tasks 4.2 and 4.3 actions. The database checks every rule again (who, window, lock, version, type).
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const okYear = (y: unknown) => Number.isInteger(y) && (y as number) >= 2020 && (y as number) <= 2100;
 const KEY = /^[a-z0-9_]{1,40}$/;
+
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
+}
 
 export type AnnualAnswerInput = { org: string; year: number; key: string; value: AnswerValue; expected: number };
 
@@ -42,25 +54,60 @@ export async function saveAnnualAnswer(input: AnnualAnswerInput): Promise<Answer
   if ("number" in v) payload.number = v.number ?? null;
   if ("entries" in v) payload.entries = v.entries ?? [];
   if ("venues" in v) payload.venues = v.venues ?? {};
-  const db = await createClient();
-  const { data, error } = await db.rpc("save_report_answer", {
-    p_org: input.org, p_year: input.year, p_key: input.key, p_value: payload, p_expected: input.expected,
-  });
-  if (!error && data) {
-    return { status: "saved", row_version: data.row_version, updated_at: data.updated_at, value: fromRow(data) };
-  }
-  if (error && /report_conflict/.test(error.message)) {
-    const { data: cur } = await db.from("report_answers")
-      .select("row_version, text_value, text_doc, number_value, list_value, updated_by, updated_at")
-      .eq("organization_id", input.org).eq("year", input.year).eq("question_key", input.key).maybeSingle();
-    let by = "someone else";
-    if (cur) {
-      const { data: people } = await db.rpc("annual_people", { p_org: input.org });
-      by = ((people ?? []) as { id: string; display_name: string }[]).find((p) => p.id === cur.updated_by)?.display_name ?? by;
+  try {
+    const data = (await callProcedure(await currentActorId(), "save_report_answer", {
+      p_org: input.org, p_year: input.year, p_key: input.key, p_value: payload, p_expected: input.expected,
+    })) as {
+      row_version: number;
+      updated_at: string;
+      text_value?: string | null;
+      text_doc?: unknown;
+      number_value?: number | null;
+      list_value?: unknown;
+      text?: string | null;
+      doc?: unknown;
+      number?: number | null;
+      list?: unknown;
+    } | null;
+    if (data) {
+      return { status: "saved", row_version: data.row_version, updated_at: data.updated_at, value: fromRow(data) };
     }
-    return { status: "conflict", theirs: cur ? { row_version: cur.row_version, value: fromRow(cur), by, at: cur.updated_at } : null };
+    return { status: "problem", problem: "failed" };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (/report_conflict/.test(message)) {
+      const cur = await getDb()
+        .orm.portal.ReportAnswer.where((row) =>
+          and(row.organizationId.eq(input.org), row.year.eq(input.year), row.questionKey.eq(input.key)),
+        )
+        .first();
+      let by = "someone else";
+      if (cur) {
+        const people = (await callProcedure(await currentActorId(), "annual_people", { p_org: input.org }).catch(() => [])) as {
+          id: string;
+          display_name: string;
+        }[];
+        by = people.find((p) => p.id === cur.updatedById)?.display_name ?? by;
+      }
+      return {
+        status: "conflict",
+        theirs: cur
+          ? {
+              row_version: cur.rowVersion,
+              value: fromRow({
+                text_value: cur.textValue,
+                text_doc: cur.textDoc,
+                number_value: cur.numberValue,
+                list_value: cur.listValue,
+              }),
+              by,
+              at: asIso(cur.updatedAt),
+            }
+          : null,
+      };
+    }
+    return { status: "problem", problem: answerProblem(message) };
   }
-  return { status: "problem", problem: answerProblem(error?.message) };
 }
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -87,10 +134,13 @@ export async function approveSection(formData: FormData) {
   const year = Number(str(formData, "year"));
   const section = str(formData, "section");
   if (!UUID.test(org) || !okYear(year) || !KEY.test(section)) back(org, year, "invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("approve_report_section", { p_org: org, p_year: year, p_section: section });
-  if (!error) back(org, year, "section-approved", `s-${section}`);
-  back(org, year, sectionMessage(error.message) || errorCode(error), `s-${section}`);
+  try {
+    await callProcedure(await currentActorId(), "approve_report_section", { p_org: org, p_year: year, p_section: section });
+    back(org, year, "section-approved", `s-${section}`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    back(org, year, sectionMessage(message) || errorCode(asPgError(error)), `s-${section}`);
+  }
 }
 
 export async function unlockSection(formData: FormData) {
@@ -98,20 +148,26 @@ export async function unlockSection(formData: FormData) {
   const year = Number(str(formData, "year"));
   const section = str(formData, "section");
   if (!UUID.test(org) || !okYear(year) || !KEY.test(section)) back(org, year, "invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("unlock_report_section", { p_org: org, p_year: year, p_section: section });
-  if (!error) back(org, year, "section-unlocked", `s-${section}`);
-  back(org, year, sectionMessage(error.message) || errorCode(error), `s-${section}`);
+  try {
+    await callProcedure(await currentActorId(), "unlock_report_section", { p_org: org, p_year: year, p_section: section });
+    back(org, year, "section-unlocked", `s-${section}`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    back(org, year, sectionMessage(message) || errorCode(asPgError(error)), `s-${section}`);
+  }
 }
 
 export async function submitAnnual(formData: FormData) {
   const org = str(formData, "org");
   const year = Number(str(formData, "year"));
   if (!UUID.test(org) || !okYear(year)) back(org, year, "invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("submit_annual_report", { p_org: org, p_year: year });
-  if (!error) back(org, year, "annual-submitted", "s-agreement");
-  back(org, year, sectionMessage(error.message) || errorCode(error), "s-agreement");
+  try {
+    await callProcedure(await currentActorId(), "submit_annual_report", { p_org: org, p_year: year });
+    back(org, year, "annual-submitted", "s-agreement");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    back(org, year, sectionMessage(message) || errorCode(asPgError(error)), "s-agreement");
+  }
 }
 
 export async function reopenAnnual(formData: FormData) {
@@ -120,20 +176,26 @@ export async function reopenAnnual(formData: FormData) {
   const reason = str(formData, "reason");
   if (!UUID.test(org) || !okYear(year)) back(org, year, "invalid");
   if (!reason) back(org, year, "report-reason-required", "s-agreement");
-  const db = await createClient();
-  const { error } = await db.rpc("reopen_annual_report", { p_org: org, p_year: year, p_reason: reason });
-  if (!error) back(org, year, "annual-reopened", "s-agreement");
-  back(org, year, /reason_required/.test(error.message) ? "report-reason-required" : /nothing_to_reopen/.test(error.message) ? "annual-nothing-to-reopen" : errorCode(error), "s-agreement");
+  try {
+    await callProcedure(await currentActorId(), "reopen_annual_report", { p_org: org, p_year: year, p_reason: reason });
+    back(org, year, "annual-reopened", "s-agreement");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    back(org, year, /reason_required/.test(message) ? "report-reason-required" : /nothing_to_reopen/.test(message) ? "annual-nothing-to-reopen" : errorCode(asPgError(error)), "s-agreement");
+  }
 }
 
 export async function savePriorReportUrl(formData: FormData) {
   const org = str(formData, "org");
   const year = Number(str(formData, "year"));
   if (!UUID.test(org) || !okYear(year)) back(org, year, "invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("save_prior_report_url", { p_org: org, p_year: year, p_url: str(formData, "url") });
-  if (!error) back(org, year, "saved");
-  back(org, year, /bad_url/.test(error.message) ? "annual-bad-url" : errorCode(error));
+  try {
+    await callProcedure(await currentActorId(), "save_prior_report_url", { p_org: org, p_year: year, p_url: str(formData, "url") });
+    back(org, year, "saved");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    back(org, year, /bad_url/.test(message) ? "annual-bad-url" : errorCode(asPgError(error)));
+  }
 }
 
 // Administrators: a report year's dates (Utah time).
@@ -142,8 +204,8 @@ function utahToIso(local: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) return null;
   for (const off of ["-07:00", "-06:00"]) {
     const d = new Date(`${local}:00${off}`);
-    const back = d.toLocaleString("sv-SE", { timeZone: "America/Denver" }).replace(" ", "T").slice(0, 16);
-    if (back === local) return d.toISOString();
+    const backLocal = d.toLocaleString("sv-SE", { timeZone: "America/Denver" }).replace(" ", "T").slice(0, 16);
+    if (backLocal === local) return d.toISOString();
   }
   return null;
 }
@@ -156,13 +218,16 @@ export async function saveReportYear(formData: FormData) {
   const opens = str(formData, "opens_at") ? utahToIso(str(formData, "opens_at")) : null;
   const deadline = str(formData, "deadline_at") ? utahToIso(str(formData, "deadline_at")) : null;
   if ((str(formData, "opens_at") && !opens) || (str(formData, "deadline_at") && !deadline)) target("invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("save_report_year", {
-    p_year: year, p_opens_at: opens, p_deadline_at: deadline,
-    p_board_starts: date("board_starts"), p_board_ends: date("board_ends"), p_meeting: date("meeting"), p_finalized: date("finalized"),
-  });
-  if (!error) target("year-saved");
-  target(/dates_order/.test(error.message) ? "year-dates-order" : /board_order/.test(error.message) ? "year-board-order" : errorCode(error));
+  try {
+    await callProcedure(await currentActorId(), "save_report_year", {
+      p_year: year, p_opens_at: opens, p_deadline_at: deadline,
+      p_board_starts: date("board_starts"), p_board_ends: date("board_ends"), p_meeting: date("meeting"), p_finalized: date("finalized"),
+    });
+    target("year-saved");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    target(/dates_order/.test(message) ? "year-dates-order" : /board_order/.test(message) ? "year-board-order" : errorCode(asPgError(error)));
+  }
 }
 
 export async function saveReportQuestion(formData: FormData) {
@@ -173,13 +238,16 @@ export async function saveReportQuestion(formData: FormData) {
   const type = str(formData, "answer_type");
   const factors = ["wellness", "impact"].filter((f) => formData.get(`factor_${f}`) === "on");
   const shows = str(formData, "shows");
-  const db = await createClient();
-  const { error } = await db.rpc("save_report_question", {
-    p_year: year, p_key: key, p_section: str(formData, "section"), p_position: Number(str(formData, "position")) || 0,
-    p_label: str(formData, "label") || null, p_title: str(formData, "title") || null, p_prompt: str(formData, "prompt"),
-    p_factors: factors, p_answer_type: type, p_max_entries: type === "entries" ? Number(str(formData, "max_entries")) || 3 : null,
-    p_required: formData.get("required") === "on", p_shows: shows || null, p_retire: formData.get("retire") === "on",
-  });
-  if (!error) target("question-saved");
-  target(/bad_question/.test(error.message) ? "question-invalid" : errorCode(error));
+  try {
+    await callProcedure(await currentActorId(), "save_report_question", {
+      p_year: year, p_key: key, p_section: str(formData, "section"), p_position: Number(str(formData, "position")) || 0,
+      p_label: str(formData, "label") || null, p_title: str(formData, "title") || null, p_prompt: str(formData, "prompt"),
+      p_factors: factors, p_answer_type: type, p_max_entries: type === "entries" ? Number(str(formData, "max_entries")) || 3 : null,
+      p_required: formData.get("required") === "on", p_shows: shows || null, p_retire: formData.get("retire") === "on",
+    });
+    target("question-saved");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    target(/bad_question/.test(message) ? "question-invalid" : errorCode(asPgError(error)));
+  }
 }

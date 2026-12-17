@@ -1,19 +1,35 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
-import { saveProblem } from "@/lib/reporting/reporting-format";
-import { ACTIVITY_TYPES, itemProblem, REHEARSAL_KINDS, RESIDENCY_METHODS } from "@/lib/reporting/items-format";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { errorCode } from "@mc/portal-core/admin/messages";
+import { saveProblem } from "@mc/portal-core/reporting/reporting-format";
+import { ACTIVITY_TYPES, itemProblem, REHEARSAL_KINDS, RESIDENCY_METHODS } from "@mc/portal-core/reporting/items-format";
 import type { SaveResult } from "./actions";
+import { UUID } from "@mc/portal-core/validation";
 
 // Task 2.4 actions: events, rehearsals, their counts, and productions. The database checks every rule
 // again (who, lock, version, count rules); these only shape the request.
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const uuidOrNull = (v: string) => (UUID.test(v) ? v : null);
+
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function asDay(value: Date | string) {
+  return asIso(value).slice(0, 10);
+}
+
+function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
+}
 
 // A refusal as a message code for the banner.
 const code = (error: Parameters<typeof errorCode>[0]) => {
@@ -47,25 +63,31 @@ export async function addItem(formData: FormData) {
   if (!UUID.test(org) || (kind !== "event" && kind !== "rehearsal") || !DATE.test(date) || !name || name.length > 200 || !(type in types)) {
     toReport(org, period, "program-missing", "", `add-${kind === "rehearsal" ? "rehearsal" : "event"}`);
   }
-  const db = await createClient();
-  const { data, error } = await db.rpc("add_program_item", {
-    p_org: org,
-    p_kind: kind,
-    p_date: date,
-    p_name: name,
-    p_type: type,
-    p_venue: uuidOrNull(venue),
-    p_venue_other: venue === "other" ? venueOther : null,
-    p_production: uuidOrNull(production),
-    // Task 2.4c: a setup only goes with a listed venue on an event; the database checks it belongs to that venue.
-    p_setup: kind === "event" && UUID.test(venue) ? uuidOrNull(setup) : null,
-  });
-  if (!error && data) toItem(data as string, period, "program-added");
-  if (error && /item_duplicate/.test(error.message)) {
-    const { data: existing } = await db.rpc("find_program_item", { p_org: org, p_date: date, p_name: name });
-    toReport(org, period, "program-item_duplicate", existing ? `&dup=${existing}` : "", `add-${kind}`);
+  try {
+    const data = await callProcedure(await currentActorId(), "add_program_item", {
+      p_org: org,
+      p_kind: kind,
+      p_date: date,
+      p_name: name,
+      p_type: type,
+      p_venue: uuidOrNull(venue),
+      p_venue_other: venue === "other" ? venueOther : null,
+      p_production: uuidOrNull(production),
+      // Task 2.4c: a setup only goes with a listed venue on an event; the database checks it belongs to that venue.
+      p_setup: kind === "event" && UUID.test(venue) ? uuidOrNull(setup) : null,
+    });
+    if (data) toItem(data as string, period, "program-added");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (/item_duplicate/.test(message)) {
+      const existing = await callProcedure(await currentActorId(), "find_program_item", { p_org: org, p_date: date, p_name: name }).catch(
+        () => null,
+      );
+      toReport(org, period, "program-item_duplicate", existing ? `&dup=${existing}` : "", `add-${kind}`);
+    }
+    toReport(org, period, code(asPgError(error)), "", `add-${kind}`);
   }
-  toReport(org, period, code(error), "", `add-${kind}`);
+  toReport(org, period, "failed", "", `add-${kind}`);
 }
 
 export type ItemSaveInput = {
@@ -87,46 +109,63 @@ export async function saveItemValue(input: ItemSaveInput): Promise<SaveResult> {
   ) {
     return { status: "problem", problem: "failed" };
   }
-  const db = await createClient();
-  const { data, error } = await db.rpc("save_item_value", {
-    p_item: input.item,
-    p_metric: input.metric,
-    p_value: input.value,
-    p_estimate: Boolean(input.is_estimate),
-    p_note: input.note,
-    p_expected: input.expected,
-  });
-  if (!error && data) {
-    return {
-      status: "saved",
-      row_version: data.row_version,
-      updated_at: data.updated_at,
-      value: data.value === null ? null : Number(data.value),
-      is_estimate: data.is_estimate,
-      note: data.note,
-    };
-  }
-  if (error && /report_conflict/.test(error.message)) {
-    const { data: cur } = await db
-      .from("item_values")
-      .select("organization_id, row_version, value, is_estimate, note, updated_by, updated_at")
-      .eq("item_id", input.item)
-      .eq("metric_id", input.metric)
-      .maybeSingle();
-    let by = "someone else";
-    if (cur) {
-      const { data: people } = await db.rpc("report_people", { p_org: cur.organization_id });
-      by = ((people ?? []) as { id: string; display_name: string }[]).find((p) => p.id === cur.updated_by)?.display_name ?? by;
+  try {
+    const data = (await callProcedure(await currentActorId(), "save_item_value", {
+      p_item: input.item,
+      p_metric: input.metric,
+      p_value: input.value,
+      p_estimate: Boolean(input.is_estimate),
+      p_note: input.note,
+      p_expected: input.expected,
+    })) as {
+      row_version: number;
+      updated_at: string;
+      value: number | null;
+      is_estimate: boolean;
+      note: string | null;
+    } | null;
+    if (data) {
+      return {
+        status: "saved",
+        row_version: data.row_version,
+        updated_at: data.updated_at,
+        value: data.value === null ? null : Number(data.value),
+        is_estimate: data.is_estimate,
+        note: data.note,
+      };
     }
-    return {
-      status: "conflict",
-      theirs: cur
-        ? { row_version: cur.row_version, value: cur.value === null ? null : Number(cur.value), is_estimate: cur.is_estimate, note: cur.note, by, at: cur.updated_at }
-        : null,
-    };
+    return { status: "problem", problem: "failed" };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (/report_conflict/.test(message)) {
+      const cur = await getDb()
+        .orm.portal.ItemValue.where((row) => and(row.itemId.eq(input.item), row.metricId.eq(input.metric)))
+        .first();
+      let by = "someone else";
+      if (cur) {
+        const people = (await callProcedure(await currentActorId(), "report_people", { p_org: cur.organizationId }).catch(() => [])) as {
+          id: string;
+          display_name: string;
+        }[];
+        by = people.find((p) => p.id === cur.updatedById)?.display_name ?? by;
+      }
+      return {
+        status: "conflict",
+        theirs: cur
+          ? {
+              row_version: cur.rowVersion,
+              value: cur.value === null ? null : Number(cur.value),
+              is_estimate: cur.isEstimate,
+              note: cur.note,
+              by,
+              at: asIso(cur.updatedAt),
+            }
+          : null,
+      };
+    }
+    const p = itemProblem(message);
+    return { status: "problem", problem: p ?? saveProblem(message) };
   }
-  const p = itemProblem(error?.message);
-  return { status: "problem", problem: p ?? saveProblem(error?.message) };
 }
 
 export type ItemDetails = {
@@ -154,45 +193,61 @@ export async function saveItemDetails(item: string, expected: number, d: ItemDet
   ) {
     return { status: "problem", problem: d.name.trim() ? "failed" : "name_required" };
   }
-  const db = await createClient();
-  const { data, error } = await db.rpc("update_program_item", {
-    p_item: item,
-    p_expected: expected,
-    p_date: d.item_date,
-    p_name: d.name,
-    p_type: d.type,
-    p_venue: uuidOrNull(d.venue),
-    p_venue_other: d.venue === "other" ? d.venue_other : null,
-    p_production: uuidOrNull(d.production),
-    p_is_free: d.is_free === "" ? null : d.is_free === "free",
-    p_residency_method: d.residency_method || null,
-    p_setup: UUID.test(d.venue) ? uuidOrNull(d.setup) : null,
-  });
-  if (!error && data) return { status: "saved", row_version: data.row_version, updated_at: data.updated_at };
-  if (error && /item_conflict/.test(error.message)) {
-    const { data: cur } = await db.from("program_items").select("*").eq("id", item).maybeSingle();
-    if (!cur) return { status: "conflict", theirs: null };
-    const { data: people } = await db.rpc("report_people", { p_org: cur.organization_id });
-    const by = ((people ?? []) as { id: string; display_name: string }[]).find((p) => p.id === cur.updated_by)?.display_name ?? "someone else";
-    return { status: "conflict", theirs: { row_version: cur.row_version, details: detailsOf(cur), by, at: cur.updated_at } };
+  try {
+    const data = (await callProcedure(await currentActorId(), "update_program_item", {
+      p_item: item,
+      p_expected: expected,
+      p_date: d.item_date,
+      p_name: d.name,
+      p_type: d.type,
+      p_venue: uuidOrNull(d.venue),
+      p_venue_other: d.venue === "other" ? d.venue_other : null,
+      p_production: uuidOrNull(d.production),
+      p_is_free: d.is_free === "" ? null : d.is_free === "free",
+      p_residency_method: d.residency_method || null,
+      p_setup: UUID.test(d.venue) ? uuidOrNull(d.setup) : null,
+    })) as { row_version: number; updated_at: string } | null;
+    if (data) return { status: "saved", row_version: data.row_version, updated_at: data.updated_at };
+    return { status: "problem", problem: "failed" };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (/item_conflict/.test(message)) {
+      const cur = await getDb().orm.portal.ProgramItem.where((row) => row.id.eq(item)).first();
+      if (!cur) return { status: "conflict", theirs: null };
+      const people = (await callProcedure(await currentActorId(), "report_people", { p_org: cur.organizationId }).catch(() => [])) as {
+        id: string;
+        display_name: string;
+      }[];
+      const by = people.find((p) => p.id === cur.updatedById)?.display_name ?? "someone else";
+      return { status: "conflict", theirs: { row_version: cur.rowVersion, details: detailsOf(cur), by, at: asIso(cur.updatedAt) } };
+    }
+    return { status: "problem", problem: itemProblem(message) ?? saveProblem(message) };
   }
-  return { status: "problem", problem: itemProblem(error?.message) ?? saveProblem(error?.message) };
 }
 
 function detailsOf(i: {
-  item_date: string; name: string; kind: string; activity_type: string | null; rehearsal_kind: string | null;
-  venue_id: string | null; venue_other: string | null; setup_id?: string | null; production_id: string | null; is_free: boolean | null; residency_method: string | null;
+  itemDate: Date | string;
+  name: string;
+  kind: string;
+  activityType: string | null;
+  rehearsalKind: string | null;
+  venueId: string | null;
+  venueOther: string | null;
+  setupId?: string | null;
+  productionId: string | null;
+  isFree: boolean | null;
+  residencyMethod: string | null;
 }): ItemDetails {
   return {
-    item_date: i.item_date,
+    item_date: asDay(i.itemDate),
     name: i.name,
-    type: (i.kind === "event" ? i.activity_type : i.rehearsal_kind) ?? "",
-    venue: i.venue_id ?? (i.venue_other ? "other" : ""),
-    venue_other: i.venue_other ?? "",
-    setup: i.setup_id ?? "",
-    production: i.production_id ?? "",
-    is_free: i.is_free === null ? "" : i.is_free ? "free" : "paid",
-    residency_method: i.residency_method ?? "",
+    type: (i.kind === "event" ? i.activityType : i.rehearsalKind) ?? "",
+    venue: i.venueId ?? (i.venueOther ? "other" : ""),
+    venue_other: i.venueOther ?? "",
+    setup: i.setupId ?? "",
+    production: i.productionId ?? "",
+    is_free: i.isFree === null ? "" : i.isFree ? "free" : "paid",
+    residency_method: i.residencyMethod ?? "",
   };
 }
 
@@ -202,9 +257,12 @@ export async function setItemCancelled(formData: FormData) {
   const cancelled = str(formData, "cancelled") === "true";
   const expected = Number(str(formData, "expected"));
   if (!UUID.test(id) || !Number.isInteger(expected)) redirect("/reporting?msg=invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("set_program_item_cancelled", { p_item: id, p_cancelled: cancelled, p_expected: expected });
-  toItem(id, period, error ? code(error) : cancelled ? "program-cancelled" : "program-restored", "status");
+  try {
+    await callProcedure(await currentActorId(), "set_program_item_cancelled", { p_item: id, p_cancelled: cancelled, p_expected: expected });
+    toItem(id, period, cancelled ? "program-cancelled" : "program-restored", "status");
+  } catch (error) {
+    toItem(id, period, code(asPgError(error)), "status");
+  }
 }
 
 export async function removeItem(formData: FormData) {
@@ -214,9 +272,12 @@ export async function removeItem(formData: FormData) {
   const expected = Number(str(formData, "expected"));
   if (!UUID.test(id) || !Number.isInteger(expected)) redirect("/reporting?msg=invalid");
   if (!reason) toItem(id, period, "program-reason_required", "status");
-  const db = await createClient();
-  const { error } = await db.rpc("remove_program_item", { p_item: id, p_reason: reason, p_expected: expected });
-  toItem(id, period, error ? code(error) : "program-removed", "status");
+  try {
+    await callProcedure(await currentActorId(), "remove_program_item", { p_item: id, p_reason: reason, p_expected: expected });
+    toItem(id, period, "program-removed", "status");
+  } catch (error) {
+    toItem(id, period, code(asPgError(error)), "status");
+  }
 }
 
 export async function addProduction(formData: FormData) {
@@ -224,9 +285,12 @@ export async function addProduction(formData: FormData) {
   const period = str(formData, "period");
   const name = str(formData, "name");
   if (!UUID.test(org) || !name) toReport(org, period, "program-name_required", "", "productions");
-  const db = await createClient();
-  const { error } = await db.rpc("add_production", { p_org: org, p_name: name });
-  toReport(org, period, error ? code(error) : "production-added", "", "productions");
+  try {
+    await callProcedure(await currentActorId(), "add_production", { p_org: org, p_name: name });
+    toReport(org, period, "production-added", "", "productions");
+  } catch (error) {
+    toReport(org, period, code(asPgError(error)), "", "productions");
+  }
 }
 
 export async function renameProduction(formData: FormData) {
@@ -235,9 +299,12 @@ export async function renameProduction(formData: FormData) {
   const id = str(formData, "id");
   const name = str(formData, "name");
   if (!UUID.test(id) || !name) toReport(org, period, "program-name_required", "", "productions");
-  const db = await createClient();
-  const { error } = await db.rpc("rename_production", { p_id: id, p_name: name });
-  toReport(org, period, error ? code(error) : "production-renamed", "", "productions");
+  try {
+    await callProcedure(await currentActorId(), "rename_production", { p_id: id, p_name: name });
+    toReport(org, period, "production-renamed", "", "productions");
+  } catch (error) {
+    toReport(org, period, code(asPgError(error)), "", "productions");
+  }
 }
 
 export async function removeProduction(formData: FormData) {
@@ -247,7 +314,10 @@ export async function removeProduction(formData: FormData) {
   const reason = str(formData, "reason");
   if (!UUID.test(id)) toReport(org, period, "invalid", "", "productions");
   if (!reason) toReport(org, period, "program-reason_required", "", "productions");
-  const db = await createClient();
-  const { error } = await db.rpc("remove_production", { p_id: id, p_reason: reason });
-  toReport(org, period, error ? code(error) : "production-removed", "", "productions");
+  try {
+    await callProcedure(await currentActorId(), "remove_production", { p_id: id, p_reason: reason });
+    toReport(org, period, "production-removed", "", "productions");
+  } catch (error) {
+    toReport(org, period, code(asPgError(error)), "", "productions");
+  }
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { fieldClass, hintClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { saveItemDetails, type DetailsResult, type ItemDetails as Details } from "@/app/(portal)/reporting/item-actions";
 import {
   ACTIVITY_TYPES,
@@ -8,8 +10,8 @@ import {
   REHEARSAL_KINDS,
   RESIDENCY_METHODS,
   type ItemKind,
-} from "@/lib/reporting/items-format";
-import { SAVE_PROBLEMS } from "@/lib/reporting/reporting-format";
+} from "@mc/portal-core/reporting/items-format";
+import { SAVE_PROBLEMS } from "@mc/portal-core/reporting/reporting-format";
 
 // Task 2.4: an event's or rehearsal's details. They save on their own like the counts: a moment after
 // typing stops, at once for choices, and when leaving a field. A save names the version it changes; if
@@ -80,9 +82,12 @@ export function ItemDetails({
   const [theirs, setTheirs] = useState<Theirs>(null);
   const [restored, setRestored] = useState(false);
   const ref = useRef({ d, base, expected, status });
-  ref.current = { d, base, expected, status };
+  useEffect(() => {
+    ref.current = { d, base, expected, status };
+  });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const busy = useRef(false);
+  const saveRef = useRef<() => Promise<void>>(async () => {});
 
   const save = useCallback(async () => {
     clearTimeout(timer.current);
@@ -117,7 +122,7 @@ export function ItemDetails({
       const changed = !same(ref.current.d, sent);
       setStatus(changed ? "typing" : "saved");
       write(storeKey, changed ? { d: ref.current.d, expected: r.row_version } : null);
-      if (changed) timer.current = setTimeout(() => void save(), DEBOUNCE_MS);
+      if (changed) timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS);
     } else if (r.status === "conflict") {
       setTheirs(r.theirs);
       setStatus("conflict");
@@ -127,6 +132,10 @@ export function ItemDetails({
     }
   }, [itemId, locked, storeKey]);
 
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
+
   const change = (p: Partial<Details>, now = false) => {
     const next = { ...ref.current.d, ...p };
     setD(next);
@@ -134,8 +143,8 @@ export function ItemDetails({
     if (ref.current.status !== "conflict") setStatus("typing");
     write(storeKey, same(next, ref.current.base) ? null : { d: next, expected: ref.current.expected });
     clearTimeout(timer.current);
-    if (now) void save();
-    else timer.current = setTimeout(() => void save(), DEBOUNCE_MS);
+    if (now) void saveRef.current();
+    else timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS);
   };
 
   // Restore typing from an earlier visit that was never confirmed, then save it.
@@ -143,11 +152,13 @@ export function ItemDetails({
     if (locked) return;
     const draft = read(storeKey);
     if (!draft || same(draft.d, initial)) return;
+    // restore unsaved draft from local storage on mount
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setD(draft.d);
     setExpected(draft.expected);
     ref.current = { ...ref.current, d: draft.d, expected: draft.expected };
     setRestored(true);
-    void save();
+    void saveRef.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeKey]);
 
@@ -204,16 +215,16 @@ export function ItemDetails({
           <p>Restored changes you had not saved. They are being saved now.</p>
         </div>
       )}
-      <div className="form-grid">
-        <div className="field">
+      <div className="my-4 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-4">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-date">Date</label>
           <input id="d-date" type="date" value={d.item_date} required onChange={(e) => change({ item_date: e.target.value }, true)} />
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-name">Name</label>
           <input id="d-name" value={d.name} maxLength={200} required onChange={(e) => change({ name: e.target.value })} onBlur={() => void save()} />
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-type">{kind === "event" ? "Activity type" : "Kind"}</label>
           <select id="d-type" value={d.type} onChange={(e) => change({ type: e.target.value }, true)}>
             {Object.entries(types).map(([k, label]) => (
@@ -223,7 +234,7 @@ export function ItemDetails({
             ))}
           </select>
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-venue">Venue</label>
           {/* A different venue clears the setup: a setup belongs to one venue (Task 2.4c). */}
           <select id="d-venue" value={d.venue} onChange={(e) => change({ venue: e.target.value, setup: "" }, e.target.value !== "other")}>
@@ -237,13 +248,13 @@ export function ItemDetails({
           </select>
         </div>
         {d.venue === "other" && (
-          <div className="field">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="d-venue-other">Venue name (not listed)</label>
             <input id="d-venue-other" value={d.venue_other} maxLength={160} onChange={(e) => change({ venue_other: e.target.value })} onBlur={() => void save()} />
           </div>
         )}
         {kind === "event" && (setups[d.venue]?.length ?? 0) > 0 && (
-          <div className="field">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="d-setup">Setup</label>
             <select id="d-setup" value={d.setup} onChange={(e) => change({ setup: e.target.value }, true)} aria-describedby="d-setup-hint">
               <option value="">None (usual capacity)</option>
@@ -253,12 +264,12 @@ export function ItemDetails({
                 </option>
               ))}
             </select>
-            <p id="d-setup-hint" className="hint">
+            <p id="d-setup-hint" data-ui="hint" className={hintClass}>
               Choosing a setup fills the capacity from it. You can still change the capacity below.
             </p>
           </div>
         )}
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-production">Production</label>
           <select id="d-production" value={d.production} onChange={(e) => change({ production: e.target.value }, true)}>
             <option value="">None</option>
@@ -271,7 +282,7 @@ export function ItemDetails({
         </div>
         {kind === "event" && (
           <>
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="d-free">Free or paid</label>
               <select id="d-free" value={d.is_free} onChange={(e) => change({ is_free: e.target.value as Details["is_free"] }, true)}>
                 <option value="">Not entered</option>
@@ -279,7 +290,7 @@ export function ItemDetails({
                 <option value="paid">Paid</option>
               </select>
             </div>
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="d-residency">How residency was known</label>
               <select id="d-residency" value={d.residency_method} onChange={(e) => change({ residency_method: e.target.value }, true)}>
                 <option value="">Not entered</option>
@@ -293,7 +304,7 @@ export function ItemDetails({
           </>
         )}
       </div>
-      <p className={bad ? "save-state field-problem" : "save-state"} role="status" aria-live="polite">
+      <p data-ui="save-state" className={bad ? saveStateProblemClass : saveStateClass} role="status" aria-live="polite">
         {status === "saving" && "Saving…"}
         {status === "typing" && "Not saved yet"}
         {status === "saved" && `Saved at ${time(at.at)}`}
@@ -303,7 +314,7 @@ export function ItemDetails({
           (theirs ? `Not saved. Changed by ${theirs.by} at ${dateTime(theirs.at)}.` : "Not saved. Someone else changed this item first.")}
       </p>
       {status === "problem" && (
-        <button type="button" className="btn btn-secondary btn-small" onClick={() => void save()}>
+        <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => void save()}>
           Retry
         </button>
       )}
@@ -311,7 +322,7 @@ export function ItemDetails({
         <div className="report-choice" role="group" aria-label="Choose for the details">
           <button
             type="button"
-            className="btn btn-secondary btn-small"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
             onClick={() => {
               if (theirs) {
                 setD(theirs.details);
@@ -329,7 +340,7 @@ export function ItemDetails({
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-small"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
             onClick={() => {
               const v = theirs?.row_version ?? ref.current.expected;
               setExpected(v);

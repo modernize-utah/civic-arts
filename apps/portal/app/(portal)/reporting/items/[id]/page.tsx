@@ -1,12 +1,13 @@
 import Link from "next/link";
+import { fieldClass, formActionsClass, formClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
 import { notFound } from "next/navigation";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice, ProblemMessage } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { ItemDetails } from "@/components/ItemDetails";
 import { ReportEntry, type EntryCalc, type EntryMetric } from "@/components/ReportEntry";
 import { getAccess } from "@/lib/data/client";
-import { formatDay } from "@/lib/admin/history";
+import { formatDay } from "@mc/portal-core/admin/history";
 import { listMetrics } from "@/lib/admin/metrics";
 import {
   ACTIVITY_TYPES,
@@ -23,13 +24,12 @@ import {
   versionOn,
   setupChoices,
   setupLabel,
-} from "@/lib/reporting/items";
-import { DRAFT_PREFIX, fieldKey, utahDay } from "@/lib/reporting/reporting-format";
+} from "@mc/portal-core/reporting/items";
+import { DRAFT_PREFIX, fieldKey, utahDay } from "@mc/portal-core/reporting/reporting-format";
 import { removeItem, setItemCancelled } from "../../item-actions";
+import { UUID } from "@mc/portal-core/validation";
 
 export const metadata = { title: "Event or rehearsal" };
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Task 2.4: one event or rehearsal: its details and counts (both save on their own), cancel or remove, history.
 export default async function ItemPage({
@@ -127,7 +127,7 @@ export default async function ItemPage({
       <h1>
         {item.name} {cancelled && <Badge tone="muted">Cancelled</Badge>} {removed && <Badge tone="bad">Removed</Badge>}
       </h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         {r.org?.short_name} {typeLabel(item)}, {formatDay(item.item_date)}. <Link href={back}>Back to the list</Link>
       </p>
       <Notice msg={s.msg} />
@@ -147,7 +147,7 @@ export default async function ItemPage({
         </div>
       )}
 
-      <section className="section" aria-labelledby="details-h">
+      <section data-ui="section" className={sectionClass} aria-labelledby="details-h">
         <h2 id="details-h">Details</h2>
         <ItemDetails
           itemId={item.id}
@@ -175,9 +175,9 @@ export default async function ItemPage({
         />
       </section>
 
-      <section className="section" aria-labelledby="counts-h">
+      <section data-ui="section" className={sectionClass} aria-labelledby="counts-h">
         <h2 id="counts-h">Counts</h2>
-        <p className="hint">
+        <p data-ui="hint" className={hintClass}>
           Counts only. Do not enter names. Leave a count empty when it is not known; 0 means zero.
           {item.kind === "rehearsal" && " Present and called count performers and crew, not directors or staff."}
         </p>
@@ -199,38 +199,38 @@ export default async function ItemPage({
       </section>
 
       {!locked && (
-        <section className="section" aria-labelledby="status-h" id="status">
+        <section data-ui="section" className={sectionClass} aria-labelledby="status-h" id="status">
           <h2 id="status-h">Cancel or remove</h2>
-          <form action={setItemCancelled} className="form">
+          <form action={setItemCancelled} data-ui="form" className={formClass}>
             <input type="hidden" name="item" value={item.id} />
             <input type="hidden" name="period" value={period} />
             <input type="hidden" name="expected" value={item.row_version} />
             <input type="hidden" name="cancelled" value={cancelled ? "false" : "true"} />
-            <p className="hint">
+            <p data-ui="hint" className={hintClass}>
               {cancelled
                 ? "Restoring makes it count as an activity again."
                 : `Cancel when the ${kindWord} did not happen. It stays on the list, marked Cancelled, and does not count.`}
             </p>
-            <div className="form-actions">
-              <SubmitButton label={cancelled ? "Restore" : `Mark ${kindWord} cancelled`} pendingLabel="Saving…" className="btn btn-secondary" />
+            <div data-ui="form-actions" className={formActionsClass}>
+              <SubmitButton label={cancelled ? "Restore" : `Mark ${kindWord} cancelled`} pendingLabel="Saving…" variant="outline" />
             </div>
           </form>
-          <form action={removeItem} className="form">
+          <form action={removeItem} data-ui="form" className={formClass}>
             <input type="hidden" name="item" value={item.id} />
             <input type="hidden" name="period" value={period} />
             <input type="hidden" name="expected" value={item.row_version} />
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="remove-reason">Remove because it was entered in error. Why?</label>
               <textarea id="remove-reason" name="reason" required maxLength={1000} rows={2} />
             </div>
-            <div className="form-actions">
-              <SubmitButton label={`Remove ${kindWord}`} pendingLabel="Removing…" className="btn btn-secondary" />
+            <div data-ui="form-actions" className={formActionsClass}>
+              <SubmitButton label={`Remove ${kindWord}`} pendingLabel="Removing…" variant="outline" />
             </div>
           </form>
         </section>
       )}
 
-      <section className="section" aria-labelledby="history-h">
+      <section data-ui="section" className={sectionClass} aria-labelledby="history-h">
         <h2 id="history-h">History</h2>
         <ol className="history">
           {r.history.map((h) => {
@@ -253,7 +253,7 @@ export default async function ItemPage({
             );
           })}
         </ol>
-        <p className="hint">Each count&apos;s own history is under the count.</p>
+        <p data-ui="hint" className={hintClass}>Each count&apos;s own history is under the count.</p>
       </section>
     </>
   );

@@ -1,7 +1,7 @@
 // Task 7 checks (criteria in docs/tasks/task-7-criteria.md).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkFeedback, checkReply, cleanPagePath, hasNewReply, MAX_FEEDBACK_LENGTH, MAX_REPLY_LENGTH } from "../../lib/feedback.ts";
+import { checkFeedback, checkReply, cleanPagePath, hasNewReply, MAX_FEEDBACK_LENGTH, MAX_REPLY_LENGTH } from "@mc/portal-core/feedback";
 
 test("5. a message is required, trimmed, and limited in length", () => {
   assert.deepEqual(checkFeedback("admin", "   "), { ok: false, msg: "feedback-empty" });
@@ -26,7 +26,7 @@ test("2. the attached page is a same-site path with no query string", () => {
 });
 
 // Page comment tool (draft criteria C1 to C8).
-import { checkPageComment, cleanLocator } from "../../lib/feedback.ts";
+import { checkPageComment, cleanLocator } from "@mc/portal-core/feedback";
 
 const good = {
   type: "fix",

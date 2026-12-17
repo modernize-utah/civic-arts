@@ -3,11 +3,8 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
-  confirmPasswordReset,
   logOut,
-  parseConfirmPasswordReset,
   parseSignUp,
-  requestPasswordReset,
   signUp,
 } from "@/lib/api/features/auth";
 import {
@@ -22,7 +19,7 @@ import { clientIp } from "@/lib/api/rate-limit";
 import { run, safeNext, text } from "@/lib/server/action";
 import { clearSessionCookies, currentRefreshToken, getAccess, setSessionCookies } from "@/lib/server/session";
 import { writeTenant } from "@/lib/server/session-cookies";
-import { getTenantSlug, requirePinnedTenantOrApex } from "@/lib/server/tenant";
+import { requirePinnedTenantOrApex } from "@/lib/server/tenant";
 import type { ActionResult } from "@/lib/types";
 
 export async function logInAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -50,7 +47,6 @@ export async function signUpAction(_: ActionResult | null, formData: FormData): 
         lastName: text(formData, "lastName"),
         username: text(formData, "username"),
         email: text(formData, "email"),
-        password: text(formData, "password"),
         timezone: text(formData, "timezone") || undefined,
       }),
       {
@@ -86,28 +82,6 @@ export async function logOutStayOnAcceptAction(code: string) {
   await endSession();
   const trimmed = code.trim();
   redirect(trimmed ? `/accept?code=${encodeURIComponent(trimmed)}` : "/accept");
-}
-
-export async function requestResetAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
-  return run(
-    async () => requestPasswordReset(text(formData, "email"), { tenantSlug: await getTenantSlug(), ip: clientIp(await headers()) }),
-    "If that email has an account, a code is on its way.",
-  );
-}
-
-export async function confirmResetAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
-  return run(
-    async () =>
-      confirmPasswordReset(
-        parseConfirmPasswordReset({
-          email: text(formData, "email"),
-          code: text(formData, "code"),
-          password: text(formData, "password"),
-        }),
-        { ip: clientIp(await headers()) },
-      ),
-    "Password updated. You can sign in now.",
-  );
 }
 
 export async function acceptInviteAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {

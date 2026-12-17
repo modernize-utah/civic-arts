@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { guard, transaction } from "@/lib/api/db";
 import { sendEmail } from "@/lib/api/mail";
 import { verifyCaptcha } from "@/lib/api/turnstile";

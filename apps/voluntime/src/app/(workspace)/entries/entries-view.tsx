@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { deleteEntryAction } from "@/app/actions/entries";
 import { TimeEntryDialog } from "@/components/entity-forms/time-entry-form";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { DateRangeFilter, rangeFromSearch, useUrlParams } from "@/components/date-range-filter";
 import { CardSkeleton } from "@/components/skeletons";
 import { EmptyState } from "@/components/empty-state";

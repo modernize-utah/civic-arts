@@ -1,18 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { ChevronDownIcon, MoreVerticalIcon, PencilIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDownIcon } from "lucide-react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { createConnectionAction, deleteConnectionAction, updateConnectionAction } from "@/app/actions/connections";
 import { pullPortalDirectoryAction } from "@/app/actions/external-sync";
 import { removeMemberAction, removeMembersAction, updateMemberAction, type MemberPatch } from "@/app/actions/members";
-import { DialogActions } from "@/components/dialog-actions";
-import { EntityFormDialog } from "@/components/entity-forms/entity-form-dialog";
 import { TimeEntryDialog } from "@/components/entity-forms/time-entry-form";
-import { Field } from "@/components/field";
-import { SelectField } from "@/components/select-field";
-import { SubmitButton } from "@/components/submit-button";
 import { Badge } from "@mc/ui";
 import { Button } from "@mc/ui";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@mc/ui";
@@ -23,9 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@mc/ui";
-import { Input } from "@mc/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mc/ui";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@mc/ui";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,152 +35,19 @@ import { useLookups } from "@/hooks/use-lookups";
 import { useMembers } from "@/hooks/use-members";
 import { useTenant, useWorkspace } from "@/hooks/use-workspace";
 import { formatPersonName } from "@/lib/format";
-import { connectionPersonName, memberRelationships, relationshipFor } from "@/lib/member-connection";
-import { connectionsQuery, keys } from "@/lib/queries";
+import { keys } from "@/lib/queries";
 import type { Membership } from "@/lib/types";
-import { organizationNames, emailPattern, roleLabel } from "./member-shared";
+import { organizationNames, roleLabel } from "./member-shared";
 import { PersonDialog } from "./person-forms";
-
-const relationshipOptions = memberRelationships.map((relationship) => ({ value: relationship, label: relationship }));
+import { InlineEmail } from "./inline-email";
+import { OrganizationSummary } from "./organization-summary";
+import { PersonActions } from "./person-actions";
+import { PersonConnectionDialog } from "./person-connection-dialog";
 
 function removalDescription(count: number, tenantName: string) {
   const people = count === 1 ? "1 person" : `${count} people`;
   const history = count === 1 ? "Their account and time history stay." : "Their accounts and time history stay.";
   return `${people} will lose access to ${tenantName}. ${history}`;
-}
-
-function InlineEmail({
-  email,
-  name,
-  pending,
-  onSave,
-}: {
-  email: string;
-  name: string;
-  pending?: boolean;
-  onSave: (email: string) => Promise<unknown>;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(email);
-  const skipSave = useRef(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [previousEmail, setPreviousEmail] = useState(email);
-  if (email !== previousEmail) {
-    setPreviousEmail(email);
-    if (!editing) setValue(email);
-  }
-
-  useEffect(() => {
-    if (!editing) return;
-    inputRef.current?.focus();
-  }, [editing]);
-
-  function stopEditing(next = email) {
-    skipSave.current = false;
-    setValue(next);
-    setEditing(false);
-  }
-
-  function commit(input: HTMLInputElement) {
-    if (skipSave.current) {
-      stopEditing();
-      return;
-    }
-
-    const next = input.value.trim();
-    if (next.toLowerCase() === email.trim().toLowerCase()) {
-      stopEditing();
-      return;
-    }
-
-    if (next.length > 254 || !emailPattern.test(next)) {
-      toast.error("email must be an email address.");
-      window.setTimeout(() => input.focus(), 0);
-      return;
-    }
-
-    setValue(next);
-    setEditing(false);
-    void onSave(next).catch(() => setValue(email));
-  }
-
-  if (editing) {
-    return (
-      <Input
-        ref={inputRef}
-        autoFocus
-        type="email"
-        inputMode="email"
-        autoComplete="off"
-        spellCheck={false}
-        aria-label={`Email for ${name}`}
-        value={value}
-        disabled={pending}
-        onChange={(event) => setValue(event.target.value)}
-        onBlur={(event) => commit(event.currentTarget)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            event.currentTarget.blur();
-          }
-          if (event.key === "Escape") {
-            event.preventDefault();
-            skipSave.current = true;
-            event.currentTarget.blur();
-          }
-        }}
-        className="h-8"
-      />
-    );
-  }
-
-  return (
-    <div className="flex w-full min-w-0 items-center gap-1.5">
-      <span className="min-w-0 break-all text-sm text-muted-foreground">{value}</span>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-xs"
-        className="ml-auto shrink-0 text-muted-foreground"
-        aria-label={`Edit email for ${name}`}
-        disabled={pending}
-        onClick={() => {
-          setValue(email);
-          setEditing(true);
-        }}
-      >
-        <PencilIcon />
-      </Button>
-    </div>
-  );
-}
-
-function OrganizationSummary({ names }: { names: string[] }) {
-  if (names.length === 0) return <span className="text-muted-foreground">—</span>;
-  if (names.length === 1) return <span className="whitespace-normal break-words text-muted-foreground">{names[0]}</span>;
-
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <button
-            type="button"
-            className="text-left whitespace-normal break-words text-muted-foreground underline decoration-dotted underline-offset-2"
-            aria-label={`${names.length} organizations: ${names.join(", ")}`}
-          />
-        }
-      >
-        {names.length} organizations
-      </TooltipTrigger>
-      <TooltipContent className="max-w-xs">
-        <ul className="flex flex-col gap-0.5 text-left">
-          {names.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
-      </TooltipContent>
-    </Tooltip>
-  );
 }
 
 export function PeopleView() {
@@ -571,197 +429,5 @@ export function PeopleView() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
-}
-
-function PersonConnectionDialog({
-  member,
-  members,
-  onOpenChange,
-}: {
-  member: Membership | null;
-  members: Membership[];
-  onOpenChange: (open: boolean) => void;
-}) {
-  const tenant = useTenant();
-  const connections = useQuery({ ...connectionsQuery(tenant.id), enabled: Boolean(member) });
-  const [otherUserId, setOtherUserId] = useState("");
-  const [relationship, setRelationship] = useState<string>(memberRelationships[0]);
-  const invalidate = [keys.connections(tenant.id)];
-
-  const create = useActionMutation(
-    (input: { userId: string; connectedUserId: string; relationship: string }) =>
-      createConnectionAction(tenant.id, input),
-    {
-      invalidate,
-      onSuccess: () => {
-        setOtherUserId("");
-        onOpenChange(false);
-      },
-    },
-  );
-  const update = useActionMutation(
-    (input: { connectionId: string; userId: string; relationship: string }) =>
-      updateConnectionAction(tenant.id, input.connectionId, {
-        userId: input.userId,
-        relationship: input.relationship,
-      }),
-    { invalidate },
-  );
-  const remove = useActionMutation(
-    (connectionId: string) => deleteConnectionAction(tenant.id, connectionId),
-    { invalidate },
-  );
-
-  const linked = member
-    ? (connections.data ?? []).filter(
-        (connection) => connection.userAId === member.userId || connection.userBId === member.userId,
-      )
-    : [];
-  const taken = new Set(linked.flatMap((connection) => [connection.userAId, connection.userBId]));
-  const choices = member
-    ? members
-        .filter((item) => item.userId !== member.userId && item.isActive !== false && !taken.has(item.userId))
-        .map((item) => ({ value: item.userId, label: connectionPersonName(item.user) }))
-    : [];
-  const targetName = member ? formatPersonName(member.user) : "";
-
-  return (
-    <EntityFormDialog
-      open={Boolean(member)}
-      onOpenChange={(open) => {
-        if (!open) setOtherUserId("");
-        onOpenChange(open);
-      }}
-      title={member ? `Add connection for ${targetName}` : "Add connection"}
-      description={
-        member
-          ? `Link ${targetName} with another person so they can log time for each other. The relationship is how the selected person relates to ${targetName}.`
-          : undefined
-      }
-      className="sm:max-w-lg"
-    >
-      {member ? (
-        <form
-          id="add-connection-form"
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!otherUserId) return;
-            create.mutate({ userId: member.userId, connectedUserId: otherUserId, relationship });
-          }}
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Person">
-              <SelectField
-                aria-label="Person"
-                value={otherUserId}
-                onValueChange={setOtherUserId}
-                options={choices}
-                placeholder={choices.length ? "Select a person" : "No available people"}
-                disabled={choices.length === 0}
-                className="h-9"
-              />
-            </Field>
-            <Field label="Relationship">
-              <SelectField
-                aria-label="Relationship"
-                value={relationship}
-                onValueChange={setRelationship}
-                options={relationshipOptions}
-                className="h-9"
-              />
-            </Field>
-          </div>
-          {linked.length > 0 ? (
-            <div className="flex flex-col gap-2 border-t pt-3">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Current connections
-              </p>
-              <ul className="flex flex-col gap-2">
-                {linked.map((connection) => {
-                  const person = connection.userAId === member.userId ? connection.userB : connection.userA;
-                  const currentRel = relationshipFor(connection, member.userId);
-                  return (
-                    <li key={connection.id} className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate text-sm">{connectionPersonName(person)}</span>
-                      <SelectField
-                        aria-label={`Relationship to ${connectionPersonName(person)}`}
-                        value={currentRel}
-                        onValueChange={(next) =>
-                          update.mutate({ connectionId: connection.id, userId: member.userId, relationship: next })
-                        }
-                        options={relationshipOptions}
-                        disabled={update.isPending || remove.isPending}
-                        className="h-8 w-36"
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-8"
-                        disabled={update.isPending || remove.isPending}
-                        onClick={() => remove.mutate(connection.id)}
-                      >
-                        Remove
-                      </Button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : null}
-          <DialogActions form="add-connection-form">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <SubmitButton pending={create.isPending} disabled={!otherUserId}>
-              Connect
-            </SubmitButton>
-          </DialogActions>
-        </form>
-      ) : null}
-    </EntityFormDialog>
-  );
-}
-
-function PersonActions({
-  member,
-  readOnlyExternal,
-  onEdit,
-  onRemove,
-  onToggleActive,
-  onAddTime,
-  onAddConnection,
-}: {
-  member: Membership;
-  readOnlyExternal?: boolean;
-  onEdit: () => void;
-  onRemove: () => void;
-  onToggleActive: () => void;
-  onAddTime: () => void;
-  onAddConnection?: () => void;
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button type="button" variant="ghost" size="icon-sm" className="shrink-0" aria-label="Actions" />}
-      >
-        <MoreVerticalIcon />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {!readOnlyExternal ? <DropdownMenuItem onClick={onEdit}>Edit</DropdownMenuItem> : null}
-        {!readOnlyExternal && onAddConnection ? (
-          <DropdownMenuItem onClick={onAddConnection}>Add connection</DropdownMenuItem>
-        ) : null}
-        {!readOnlyExternal ? <DropdownMenuItem onClick={onRemove}>Remove</DropdownMenuItem> : null}
-        {!readOnlyExternal ? (
-          <DropdownMenuItem onClick={onToggleActive}>
-            {member.isActive === false ? "Activate" : "Deactivate"}
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuItem onClick={onAddTime}>Add Time</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

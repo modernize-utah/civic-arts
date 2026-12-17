@@ -250,8 +250,11 @@ function TagInput({
         <input
           ref={inputRef}
           value={draft}
+          role='combobox'
           aria-label='Add a tag'
           aria-expanded={open}
+          aria-controls='placement-tag-listbox'
+          aria-autocomplete='list'
           placeholder={chosen.length ? "" : "Add a tag"}
           className='h-6 min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground'
           onFocus={() => setOpen(true)}
@@ -274,12 +277,11 @@ function TagInput({
         />
       </div>
       {open && (suggestions.length > 0 || showCreate) ? (
-        <ul className='mt-1 max-h-44 overflow-auto rounded-lg border bg-popover p-1 text-sm shadow-md' role='listbox'>
+        <ul id='placement-tag-listbox' className='mt-1 max-h-44 overflow-auto rounded-lg border bg-popover p-1 text-sm shadow-md' role='listbox'>
           {suggestions.map((tag) => (
-            <li key={tag.id}>
+            <li key={tag.id} role='option' aria-selected={selected.includes(tag.id)}>
               <button
                 type='button'
-                role='option'
                 className='flex w-full rounded-md px-2 py-1.5 text-left hover:bg-muted'
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(tag.id)}
@@ -289,10 +291,9 @@ function TagInput({
             </li>
           ))}
           {showCreate ? (
-            <li>
+            <li role='option' aria-selected={false}>
               <button
                 type='button'
-                role='option'
                 className='flex w-full rounded-md px-2 py-1.5 text-left hover:bg-muted'
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={commit}

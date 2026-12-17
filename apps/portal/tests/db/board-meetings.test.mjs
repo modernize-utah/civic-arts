@@ -1,8 +1,17 @@
+// Board meetings (catalog.ts): administrators schedule meetings and keep scorecards.
 import assert from "node:assert/strict";
-import test from "node:test";
-import { procedureNames } from "../../../../packages/portal-data/src/procedures.ts";
+import { describeAccess } from "./support/access.mjs";
 
-test("board-meetings procedures are on the shared schema", () => {
-  const registered = new Set(procedureNames());
-  for (const name of ["save_board_meeting","save_board_card","record_minutes_vote"]) assert.equal(registered.has(name), true, name);
+describeAccess("board meetings", {
+  names: ["save_board_meeting", "save_board_card", "record_minutes_vote"],
+  allowed: {
+    as: "admin",
+    call: "save_board_meeting",
+    args: () => ({ p_title: "Spring board meeting", p_date: `${new Date().getFullYear()}-04-01` }),
+    check: async (id, w) => {
+      const meeting = await w.f.db.orm.portal.BoardMeeting.where((row) => row.id.eq(id)).first();
+      assert.equal(meeting.tenantId, w.tenant.id);
+    },
+  },
+  refused: { as: "enterer", call: "save_board_meeting", args: () => ({ p_title: "Unofficial meeting" }) },
 });

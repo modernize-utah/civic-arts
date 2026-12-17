@@ -1,0 +1,151 @@
+@layer components {
+  /* Layout and base styles. Values come from tokens.css (docs/brand.md). */
+
+  /* Motion tokens (docs/ui-ux-principles.md, Part 1). Every animation uses these. */
+  :root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-quick: 200ms;
+    --dur-expand: 350ms;
+    --dur-success: 470ms;
+    --stagger: 100ms;
+  }
+
+  :root {
+    --font-h: var(--caswj-font-heading);
+    --font-b: var(--caswj-font-body);
+  }
+
+  *,
+  *::before,
+  *::after {
+    @apply box-border;
+  }
+
+  html,
+  body {
+    @apply m-0 bg-paper font-sans leading-normal text-navy;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-bold tracking-[-0.02em] leading-[1.1] text-navy;
+  }
+
+  /* Heading sizes from the wjarts.org redesign mockups: page title 40px, section title 20px. */
+  h1 {
+    @apply mb-4 mt-0 text-h1 tracking-[-0.01em];
+  }
+
+  h2 {
+    @apply text-h2;
+  }
+
+  a {
+    @apply text-teal-deep underline;
+  }
+  a:hover {
+    @apply text-navy;
+  }
+
+  [data-ui~="label"] {
+    @apply mb-1 mt-0 font-heading text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground;
+  }
+
+  /* Focus state (P-02, Style batch 5): one 2px ring with a 2px gap, through one token: navy in light, near-white in
+   dark, white on navy surfaces in both. */
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-[var(--caswj-focus)];
+  }
+
+  .skip-link {
+    @apply absolute left-[-9999px];
+  }
+  .skip-link:focus {
+    @apply left-4 top-4 z-10 bg-paper px-4 py-3;
+  }
+
+  /* Shell, from the wjarts.org redesign mockups: gradient band on top, navy sidebar, content on a
+   light panel background with white cards. */
+  .portal {
+    @apply flex min-h-screen flex-col bg-panel;
+  }
+
+  .content {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+
+  /* Public pages only: inside the app shell, MainContent owns the padding and width. */
+  main:not([data-shell-frame]) {
+    @apply w-full max-w-[1140px] flex-1 px-12 py-10;
+  }
+
+  .breadcrumb {
+    @apply mb-4 text-sm text-muted-foreground;
+  }
+
+  .sidebar :focus-visible,
+  .cover :focus-visible,
+  .score :focus-visible,
+  .rail :focus-visible,
+  .view-as-banner :focus-visible,
+  .comment-banner :focus-visible {
+    @apply outline-[var(--caswj-focus-on-brand)];
+  }
+
+  .wordmark {
+    @apply block h-auto max-w-none;
+  }
+  /* LOG-01: the artwork has 6.1px of empty space in its left edge at 160px wide (measured). Shift it left so the
+   first letter lines up with "CASWJ Portal" and the menu icons, at every window width (Dillon 2026-11-12). */
+  .wordmark {
+    @apply -ml-2;
+  }
+
+
+  /* Public pages: sign in, access ended, privacy, terms */
+  .public-shell {
+    @apply flex min-h-screen flex-col;
+  }
+  .public-header {
+    @apply border-b border-border px-12 py-6;
+  }
+  .public-header .wordmark {
+    @apply my-2;
+  }
+  .public-main {
+    @apply w-full max-w-[1100px] flex-1 p-12;
+  }
+  .signin {
+    @apply max-w-[440px];
+  }
+  @media (max-width: 767px) {
+    .public-header,
+    .public-main {
+      @apply px-4 py-6;
+    }
+  }
+  /* Privacy and Terms (approved text, 2026-11-06): a readable line length. */
+  .policy {
+    @apply max-w-[72ch];
+  }
+  .policy h2 {
+    @apply mt-8;
+  }
+  .policy li {
+    @apply mb-2;
+  }
+
+  .back-to-top,
+  .policy-back {
+    @apply inline-flex min-h-11 items-center;
+  }
+  /* LOG-01 and LOG-02: the navy wordmark only on a light page, the white one on a dark page. Print is always light. */
+  .wordmark.on-light {
+    display: var(--caswj-show-on-light);
+  }
+  .wordmark.on-dark {
+    display: var(--caswj-show-on-dark);
+  }
+}

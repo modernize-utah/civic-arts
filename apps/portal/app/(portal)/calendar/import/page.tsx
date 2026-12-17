@@ -1,5 +1,6 @@
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Notice } from "@/components/Notice";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { hintClass } from "@mc/portal-core/ui-classes";
+import { Notice } from "@mc/portal-core/components/Notice";
 import { getAccess } from "@/lib/data/client";
 import { calendarLists } from "@/lib/calendar/data";
 import { ImportForm } from "./ImportForm";
@@ -25,7 +26,7 @@ export default async function ImportEventsPage({ searchParams }: { searchParams:
     <>
       <Breadcrumb items={crumbs} />
       <h1>Import events</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         In the YoY CASWJ Event Calendar sheet, open the Event Calendar Schedule tab, then File, Download, Comma-separated values
         (.csv). Only the chosen year&apos;s rows come in. A row with a question or option in its notes, a backup date, or no event name
         comes in as Tentative, with its note kept; the others come in as Confirmed. The same organization, event name and start date is

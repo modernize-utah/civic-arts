@@ -1,6 +1,7 @@
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { createClient } from "@/lib/data/client";
-import { formatDay } from "@/lib/admin/history";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { labelClass, noticeClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { getDb } from "@mc/db";
+import { formatDay } from "@mc/portal-core/admin/history";
 import { release } from "@/lib/release";
 
 export const metadata = { title: "Releases" };
@@ -9,33 +10,40 @@ export const metadata = { title: "Releases" };
 // (draft criteria 8), never automatically from a page visit.
 type ReleaseRow = { version: string; git_sha: string | null; released_at: string; notes: string | null };
 
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
 export default async function ReleasesPage() {
-  const db = await createClient();
-  const { data } = await db
-    .from("releases")
-    .select("version, git_sha, released_at, notes")
-    .order("released_at", { ascending: false });
-  const rows = (data ?? []) as ReleaseRow[];
+  const releaseRows = await getDb().orm.portal.Release.all();
+  const rows: ReleaseRow[] = [...releaseRows]
+    .sort((a, b) => asIso(b.releasedAt).localeCompare(asIso(a.releasedAt)))
+    .map((r) => ({
+      version: r.version,
+      git_sha: r.gitSha,
+      released_at: asIso(r.releasedAt),
+      notes: r.notes,
+    }));
   const listed = rows.some((r) => r.version === release.version);
 
   return (
     <>
       <Breadcrumb items={[{ label: "Releases" }]} />
       <h1>Releases</h1>
-      <div className="notice">
-        <p className="label">You are using</p>
+      <div data-ui="notice" className={noticeClass}>
+        <p data-ui="label" className={labelClass}>You are using</p>
         <p>
           Version {release.version}, build {release.commit}, {release.environment}.
           {!listed && " This version is not in the release history yet."}
         </p>
       </div>
 
-      <section aria-labelledby="history-h" className="section">
+      <section aria-labelledby="history-h" data-ui="section" className={sectionClass}>
         <h2 id="history-h">Release history</h2>
         {rows.length === 0 ? (
           <p>No releases recorded yet.</p>
         ) : (
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <thead>
                 <tr>

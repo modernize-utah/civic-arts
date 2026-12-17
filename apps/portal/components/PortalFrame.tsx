@@ -1,9 +1,9 @@
 "use client";
 
-import { AppShell, Button, FlameBadge, TenantBrand, type NavLinkProps, type SideNavEntry, type TenantChoice } from "@mc/ui";
+import { AppShell, Button, FlameBadge, GradientBand, TenantBrand, type NavLinkProps, type SideNavEntry, type TenantChoice } from "@mc/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   BarChart3, CalendarCheck, CalendarDays, CircleHelp, CircleUserRound, ClipboardCheck,
   ClipboardList, Clock, FileText, Gauge, Gavel, HandCoins, History, Home, Landmark, LayoutDashboard, ListChecks, LogOut,
@@ -12,12 +12,11 @@ import {
 } from "lucide-react";
 import { signOut } from "@/app/(public)/sign-in/actions";
 import { selectTenantAction } from "@/app/(portal)/select-tenant";
-import { Wordmark } from "@/components/Wordmark";
+import { Wordmark } from "@mc/portal-core/components/Wordmark";
 import { START_COMMENT_EVENT } from "@/components/CommentTool";
 import { attentionText, countText, feedbackLabel, totalCount, type FeedbackCounts } from "@/lib/feedback-count";
 import { isCurrent, isGroup, navItems, SIDEBAR_COOKIE, type NavItem } from "@/lib/nav";
-import { adminPath } from "@/lib/origins";
-import { DRAFT_PREFIX } from "@/lib/reporting/reporting-format";
+import { DRAFT_PREFIX } from "@mc/portal-core/reporting/reporting-format";
 import { Footer } from "./Footer";
 import { ViewAsBanner } from "./ViewAsBanner";
 
@@ -99,8 +98,18 @@ export function PortalFrame({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(initialCollapsed);
-  const myProfile = adminPath(`/profiles/${personId}`);
+  const autoCollapsed = useSyncExternalStore(
+    () => () => {},
+    () =>
+      !document.cookie.includes(`${SIDEBAR_COOKIE}=`) &&
+      window.matchMedia("(min-width: 768px) and (max-width: 1023px)").matches
+        ? true
+        : initialCollapsed,
+    () => initialCollapsed,
+  );
+  const [override, setOverride] = useState<boolean | null>(null);
+  const collapsed = override ?? autoCollapsed;
+  const myProfile = `/profiles/${personId}`;
   const pathOf = (href: string) => (href.startsWith("http") ? new URL(href).pathname : href);
   const shows: Record<NonNullable<NavItem["onlyIf"]>, boolean> = {
     onboarding: showOnboarding, admin: showAdmin, reports: showReports, finance: showFinance, finance_forms: showFinanceForms,
@@ -108,14 +117,8 @@ export function PortalFrame({
     meetings: showMeetings, calendar: showCalendar,
   };
 
-  useEffect(() => {
-    if (!document.cookie.includes(`${SIDEBAR_COOKIE}=`) && window.matchMedia("(min-width: 768px) and (max-width: 1023px)").matches) {
-      setCollapsed(true);
-    }
-  }, []);
-
   function changeCollapsed(next: boolean) {
-    setCollapsed(next);
+    setOverride(next);
     document.cookie = `${SIDEBAR_COOKIE}=${next ? "collapsed" : "open"}; path=/; max-age=31536000; samesite=lax`;
   }
 
@@ -148,72 +151,76 @@ export function PortalFrame({
   });
 
   return (
-    <AppShell
-      skipLink={false}
-      navLabel="Main"
-      collapsed={collapsed}
-      onCollapsedChange={changeCollapsed}
-      renderLink={renderLink}
-      brand={
-        tenants.length > 1 ? (
-          <TenantBrand tenants={tenants} selectedId={selectedId} onSelect={selectTenantAction} />
-        ) : (
-          <Link href="/" className="inline-flex items-center text-sidebar-foreground no-underline">
-            {wordmarkUrl ? <img src={wordmarkUrl} alt="" className="h-8 w-auto" /> : <Wordmark color="white" width={148} />}
-          </Link>
-        )
-      }
-      mark={
-        tenants.length > 1 ? (
-          <TenantBrand tenants={tenants} selectedId={selectedId} compact onSelect={selectTenantAction} />
-        ) : (
-          <Link href="/" aria-label="Home" className="inline-flex text-sidebar-foreground">
-            {markUrl ? <img src={markUrl} alt="" className="size-8 rounded-md object-contain" /> : <FlameBadge />}
-          </Link>
-        )
-      }
-      items={items}
-      banner={viewing ? <ViewAsBanner view={viewing} /> : undefined}
-      bannerTone="alert"
-      footer={<Footer band={false} landmark={false} />}
-      sideFooter={
-        <div className="grid gap-2">
-          <p className="truncate text-sm group-data-[collapsed=true]/nav:md:sr-only">Signed in as {personName}</p>
-          <form action={signOut} onSubmit={clearReportDrafts}>
-            <Button type="submit" variant="gold" className="w-full group-data-[collapsed=true]/nav:md:size-11 group-data-[collapsed=true]/nav:md:px-0" aria-label="Sign out">
-              <LogOut className="size-4" aria-hidden />
-              <span className="group-data-[collapsed=true]/nav:md:sr-only">Sign out</span>
+    <div className="flex h-svh min-h-0 flex-col bg-background">
+      <GradientBand />
+      <AppShell
+        fill
+        skipLink={false}
+        navLabel="Main"
+        collapsed={collapsed}
+        onCollapsedChange={changeCollapsed}
+        renderLink={renderLink}
+        brand={
+          tenants.length > 1 ? (
+            <TenantBrand tenants={tenants} selectedId={selectedId} onSelect={selectTenantAction} />
+          ) : (
+            <Link href="/" className="inline-flex items-center text-sidebar-foreground no-underline">
+              {wordmarkUrl ? <img src={wordmarkUrl} alt="" className="h-8 w-auto" /> : <Wordmark color="white" width={148} />}
+            </Link>
+          )
+        }
+        mark={
+          tenants.length > 1 ? (
+            <TenantBrand tenants={tenants} selectedId={selectedId} compact onSelect={selectTenantAction} />
+          ) : (
+            <Link href="/" aria-label="Home" className="inline-flex text-sidebar-foreground">
+              {markUrl ? <img src={markUrl} alt="" className="size-8 rounded-md object-contain" /> : <FlameBadge />}
+            </Link>
+          )
+        }
+        items={items}
+        banner={viewing ? <ViewAsBanner view={viewing} /> : undefined}
+        bannerTone="alert"
+        footer={<Footer band={false} landmark={false} />}
+        sideFooter={
+          <div className="grid gap-2">
+            <p className="truncate text-sm group-data-[collapsed=true]/nav:md:sr-only">Signed in as {personName}</p>
+            <form action={signOut} onSubmit={clearReportDrafts}>
+              <Button type="submit" variant="gold" className="w-full group-data-[collapsed=true]/nav:md:size-11 group-data-[collapsed=true]/nav:md:px-0" aria-label="Sign out">
+                <LogOut className="size-4" aria-hidden />
+                <span className="group-data-[collapsed=true]/nav:md:sr-only">Sign out</span>
+              </Button>
+            </form>
+            <Button
+              type="button"
+              variant="gold"
+              className="w-full group-data-[collapsed=true]/nav:md:size-11 group-data-[collapsed=true]/nav:md:px-0"
+              aria-label="Comment on this page"
+              onClick={() => window.dispatchEvent(new Event(START_COMMENT_EVENT))}
+            >
+              <MessageSquarePlus className="size-4" aria-hidden />
+              <span className="group-data-[collapsed=true]/nav:md:sr-only">Comment on this page</span>
             </Button>
-          </form>
-          <Button
-            type="button"
-            variant="gold"
-            className="w-full group-data-[collapsed=true]/nav:md:size-11 group-data-[collapsed=true]/nav:md:px-0"
-            aria-label="Comment on this page"
-            onClick={() => window.dispatchEvent(new Event(START_COMMENT_EVENT))}
-          >
-            <MessageSquarePlus className="size-4" aria-hidden />
-            <span className="group-data-[collapsed=true]/nav:md:sr-only">Comment on this page</span>
-          </Button>
-          <div className="grid gap-2 text-sm group-data-[collapsed=true]/nav:md:hidden">
-            {!pathname.startsWith("/feedback") ? (
-              <Link href={`/feedback?from=${encodeURIComponent(pathname)}`} className="text-sidebar-foreground underline-offset-2 hover:underline">
-                Send feedback about this page
-              </Link>
-            ) : null}
-            {!pathname.startsWith("/help") ? (
-              <Link href={`/help/for?page=${encodeURIComponent(pathname)}`} className="text-sidebar-foreground underline-offset-2 hover:underline">
-                Help for this page
-              </Link>
-            ) : null}
-            <a href="https://wjarts.org" className="text-sidebar-foreground underline-offset-2 hover:underline">
-              Back to wjarts.org
-            </a>
+            <div className="grid gap-2 text-sm group-data-[collapsed=true]/nav:md:hidden">
+              {!pathname.startsWith("/feedback") ? (
+                <Link href={`/feedback?from=${encodeURIComponent(pathname)}`} className="text-sidebar-foreground underline-offset-2 hover:underline">
+                  Send feedback about this page
+                </Link>
+              ) : null}
+              {!pathname.startsWith("/help") ? (
+                <Link href={`/help/for?page=${encodeURIComponent(pathname)}`} className="text-sidebar-foreground underline-offset-2 hover:underline">
+                  Help for this page
+                </Link>
+              ) : null}
+              <a href="https://wjarts.org" className="text-sidebar-foreground underline-offset-2 hover:underline">
+                Back to wjarts.org
+              </a>
+            </div>
           </div>
-        </div>
-      }
-    >
-      {children}
-    </AppShell>
+        }
+      >
+        {children}
+      </AppShell>
+    </div>
   );
 }

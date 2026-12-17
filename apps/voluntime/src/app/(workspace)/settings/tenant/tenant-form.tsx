@@ -110,16 +110,16 @@ function TenantFields() {
             When this is on, a volunteer can create another volunteer and record how they are related. Volunteers can log time for people they are connected to.
           </p>
           <Field label={`${copy.tenant} label`} htmlFor="labelTenant">
-            <Input id="labelTenant" name="labelTenant" required defaultValue={labels.tenant} className="h-9" />
+            <Input id="labelTenant" name="labelTenant" required defaultValue={labels.tenant} />
           </Field>
           <Field label={`${copy.project} label`} htmlFor="labelProject">
-            <Input id="labelProject" name="labelProject" required defaultValue={labels.project} className="h-9" />
+            <Input id="labelProject" name="labelProject" required defaultValue={labels.project} />
           </Field>
           <Field label={`${copy.organization} label`} htmlFor="labelOrganization">
-            <Input id="labelOrganization" name="labelOrganization" required defaultValue={labels.organization} className="h-9" />
+            <Input id="labelOrganization" name="labelOrganization" required defaultValue={labels.organization} />
           </Field>
           <Field label={`${copy.taskCategory} label`} htmlFor="labelTaskCategory">
-            <Input id="labelTaskCategory" name="labelTaskCategory" required defaultValue={labels.taskCategory} className="h-9" />
+            <Input id="labelTaskCategory" name="labelTaskCategory" required defaultValue={labels.taskCategory} />
           </Field>
           <FeedbackNotifyField defaultIds={tenant.preferences.feedbackNotifyUserIds ?? []} />
           <div className="flex items-end justify-between gap-3 sm:col-span-2">

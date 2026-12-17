@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants, iconButtonClassName } from "@mc/ui";
 import { Pencil } from "lucide-react";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { getAccess } from "@/lib/data/client";
-import { listPermissions, listRoles } from "@/lib/admin/data";
-import { Badge, Notice } from "@/components/Notice";
+import { listPermissions, listRoles } from "@mc/portal-core/admin/data";
+import { Badge, Notice } from "@mc/portal-core/components/Notice";
 
 export const metadata = { title: "Roles" };
 
@@ -16,22 +18,22 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <Breadcrumb items={[{ label: "Roles" }]} />
-      <div className="page-head">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <h1>Roles</h1>
         {isAdmin && (
-          <Link href="/roles/new" className="btn btn-primary">
+          <Link href="/roles/new" className={buttonVariants({ variant: "default" })}>
             Create a role
           </Link>
         )}
       </div>
       <Notice msg={msg} />
-      <p className="hint">What each role can do in the portal. Permissions come from a fixed list.</p>
+      <p data-ui="hint" className={hintClass}>What each role can do in the portal. Permissions come from a fixed list.</p>
       {isAdmin && (
         <p>
           <Link href="/view-as">View as a role or a person</Link> to check what a role gets after you change it.
         </p>
       )}
-      <div className="table-wrap">
+      <div data-ui="table-wrap" className={tableWrapClass}>
         <table className="table">
           <thead>
             <tr>
@@ -41,7 +43,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
               <th scope="col">Status</th>
               {isAdmin && (
                 <th scope="col" className="row-edit">
-                  <span className="visually-hidden">Edit</span>
+                  <span className="sr-only">Edit</span>
                 </th>
               )}
             </tr>
@@ -63,7 +65,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
                 </td>
                 {isAdmin && (
                   <td className="row-edit">
-                    <Link href={`/roles/${r.id}`} className="icon-btn" aria-label={`Edit ${r.name}`} title="Edit">
+                    <Link href={`/roles/${r.id}`} className={iconButtonClassName} aria-label={`Edit ${r.name}`} title="Edit">
                       <Pencil aria-hidden="true" focusable="false" />
                     </Link>
                   </td>

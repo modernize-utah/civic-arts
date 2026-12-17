@@ -1,4 +1,4 @@
-import { SkeletonFilters, SkeletonLines, SkeletonPage, SkeletonTable } from "@/components/Skeletons";
+import { SkeletonFilters, SkeletonLines, SkeletonPage, SkeletonTable } from "@mc/portal-core/components/Skeletons";
 
 // LDG-04 (Step 9): shown only while the server prepares Staff review. No minimum time.
 export default function ReviewLoading() {

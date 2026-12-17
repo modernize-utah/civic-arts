@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { DIRECTED_TO, MAX_FEEDBACK_LENGTH } from "@/lib/feedback";
+import { checkClass, fieldClass, formActionsClass, formGridClass, hintClass } from "@mc/portal-core/ui-classes";
+import { Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { DIRECTED_TO, MAX_FEEDBACK_LENGTH } from "@mc/portal-core/feedback";
 import { sendFeedback, type FeedbackState } from "./actions";
 
 export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | null; releaseLabel: string }) {
@@ -13,17 +14,17 @@ export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | nu
   const path = v?.page_path || pagePath;
 
   return (
-    <form action={action} className="form form-grid" key={state.msg ? JSON.stringify(state) : "fresh"}>
+    <form action={action} data-ui="form form-grid" className={formGridClass} key={state.msg ? JSON.stringify(state) : "fresh"}>
       {state.msg && (
         <div style={{ gridColumn: "1 / -1" }}>
           <Notice msg={state.msg} />
         </div>
       )}
       <input type="hidden" name="page_path" value={path ?? ""} />
-      <fieldset className="field">
+      <fieldset data-ui="field" className={fieldClass}>
         <legend>Who is this for?</legend>
         {(Object.keys(DIRECTED_TO) as (keyof typeof DIRECTED_TO)[]).map((k) => (
-          <div className="check" key={k}>
+          <div data-ui="check" className={checkClass} key={k}>
             <input
               id={`to-${k}`}
               type="radio"
@@ -36,7 +37,7 @@ export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | nu
           </div>
         ))}
       </fieldset>
-      <div className="field" style={{ gridColumn: "1 / -1" }}>
+      <div data-ui="field" className={fieldClass} style={{ gridColumn: "1 / -1" }}>
         <label htmlFor="body">Your message</label>
         <textarea
           id="body"
@@ -48,10 +49,10 @@ export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | nu
           aria-describedby="body-hint body-count"
           onChange={(e) => setLength(e.target.value.length)}
         />
-        <p id="body-hint" className="hint">
+        <p id="body-hint" data-ui="hint" className={hintClass}>
           Please do not include personal details about participants, and never anything about individual youth.
         </p>
-        <p id="body-count" className="hint" aria-live="polite">
+        <p id="body-count" data-ui="hint" className={hintClass} aria-live="polite">
           {length.toLocaleString("en-US")} of {MAX_FEEDBACK_LENGTH.toLocaleString("en-US")} characters
         </p>
       </div>
@@ -61,7 +62,7 @@ export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | nu
         <dt>Release</dt>
         <dd>{releaseLabel}</dd>
       </dl>
-      <div className="form-actions">
+      <div data-ui="form-actions" className={formActionsClass}>
         <SubmitButton label="Send feedback" pendingLabel="Sending…" />
       </div>
     </form>

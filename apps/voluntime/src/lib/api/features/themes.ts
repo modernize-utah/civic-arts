@@ -1,4 +1,4 @@
-import { Access } from "@/lib/api/access";
+import { type Access } from "@/lib/api/access";
 import { list } from "@/lib/api/json";
 import { prisma } from "@/lib/prisma";
 

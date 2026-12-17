@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { hintClass } from "@mc/portal-core/ui-classes";
 import { listMetrics } from "@/lib/admin/metrics";
-import { AREAS, type Area } from "@/lib/admin/metrics-format";
+import { AREAS, type Area } from "@mc/portal-core/admin/metrics-format";
 import { periodsFor, type OrgLite } from "@/lib/reporting/reporting";
 import { loadTotals } from "@/lib/reporting/totals";
 import { numberText } from "@/lib/reporting/compare-format";
@@ -11,7 +12,7 @@ import { numberText } from "@/lib/reporting/compare-format";
 export async function TrackedNumbers({ org, year }: { org: OrgLite; year: number }) {
   const periods = await periodsFor(org.id);
   const calendar = periods.find((p) => p.kind === "calendar_year" && p.starts_on === `${year}-01-01`);
-  if (!calendar) return <p className="hint">The {year} calendar year is not on Reporting periods yet.</p>;
+  if (!calendar) return <p data-ui="hint" className={hintClass}>The {year} calendar year is not on Reporting periods yet.</p>;
   const metrics = await listMetrics();
   const totals = await loadTotals(org, calendar, periods, metrics);
   const byArea = new Map<Area, typeof totals.rows>();
@@ -45,7 +46,7 @@ export async function TrackedNumbers({ org, year }: { org: OrgLite; year: number
           </dl>
         </section>
       ))}
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Worked out from <Link href={`/reporting?org=${org.id}&period=${calendar.id}`}>Reporting</Link> for January to December {year}.
         &ldquo;Not entered&rdquo; means no number yet, not zero.
       </p>

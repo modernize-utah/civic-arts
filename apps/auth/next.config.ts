@@ -1,7 +1,11 @@
+import { securityHeaders } from "@mc/config/security-headers";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@mc/ui", "@mc/brand", "@mc/db"],
+  transpilePackages: ["@mc/config", "@mc/ui", "@mc/brand", "@mc/db"],
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders() }];
+  },
 };
 
 export default nextConfig;

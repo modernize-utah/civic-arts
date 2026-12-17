@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { MenuIcon } from "lucide-react";
 import { toast } from "sonner";
 import { deleteReportAction, updateReportAction } from "@/app/actions/reports";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { Button } from "@mc/ui";
 import {
   DropdownMenu,

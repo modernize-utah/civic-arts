@@ -1,8 +1,8 @@
 // Task 2.2: the catalog's current version and its refusals read in plain words.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { currentVersion, isKey, UNITS } from "../../lib/admin/metrics-format.ts";
-import { errorCode, MESSAGES } from "../../lib/admin/messages.ts";
+import { currentVersion, isKey, UNITS } from "@mc/portal-core/admin/metrics-format";
+import { errorCode, MESSAGES } from "@mc/portal-core/admin/messages";
 
 test("the current version is the one the metric points at", () => {
   const versions = [

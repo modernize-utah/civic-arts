@@ -1,8 +1,8 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { changePasswordAction, updateProfileAction } from "@/app/actions/profile";
+import { updateProfileAction } from "@/app/actions/profile";
 import { AvatarField } from "@/components/avatar-field";
 import { Field, FormMessage } from "@/components/field";
 import { SectionLayout } from "@/components/section-layout";
@@ -53,8 +53,6 @@ type SaveStatus = {
 export function ProfileForm({ user }: { user: EditableProfile }) {
   const [section, setSection] = useState<ProfileSection>("about");
   const [profileStatus, setProfileStatus] = useState<SaveStatus>({ result: null, pending: false });
-  const [passwordStatus, setPasswordStatus] = useState<SaveStatus>({ result: null, pending: false });
-  const status = section === "password" ? passwordStatus : profileStatus;
 
   return (
     <SectionLayout
@@ -63,30 +61,19 @@ export function ProfileForm({ user }: { user: EditableProfile }) {
       footer={
         <div
           role='group'
-          aria-label={section === "password" ? "Password actions" : "Profile actions"}
+          aria-label='Profile actions'
           className='flex flex-col gap-3 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10 sm:flex-row sm:items-center'
         >
-          <SaveBar result={status.result}>
-            {section === "password" ? (
-              <SubmitButton form='password-form' pending={status.pending} className='h-9 w-full sm:ml-auto sm:w-auto'>
-                Update password
-              </SubmitButton>
-            ) : (
-              <SubmitButton form='profile-form' pending={status.pending} className='h-9 w-full sm:ml-auto sm:w-auto'>
-                Save profile
-              </SubmitButton>
-            )}
+          <SaveBar result={profileStatus.result}>
+            <SubmitButton form='profile-form' pending={profileStatus.pending} className='h-9 w-full sm:ml-auto sm:w-auto'>
+              Save profile
+            </SubmitButton>
           </SaveBar>
         </div>
       }
     >
-      <div className={section === "about" ? undefined : "hidden"}>
-        <AboutForm user={user} onStatus={setProfileStatus} />
-        <RequestAccessCard />
-      </div>
-      <div className={section === "password" ? undefined : "hidden"}>
-        <PasswordForm onStatus={setPasswordStatus} />
-      </div>
+      <AboutForm user={user} onStatus={setProfileStatus} />
+      <RequestAccessCard />
     </SectionLayout>
   );
 }
@@ -163,7 +150,6 @@ function AboutForm({ user, onStatus }: { user: EditableProfile; onStatus: (statu
                 required
                 maxLength={100}
                 defaultValue={profile.firstName}
-                className='h-9'
               />
             </Field>
             <Field label='Last name' htmlFor='lastName'>
@@ -174,7 +160,6 @@ function AboutForm({ user, onStatus }: { user: EditableProfile; onStatus: (statu
                 required
                 maxLength={100}
                 defaultValue={profile.lastName}
-                className='h-9'
               />
             </Field>
             <Field
@@ -189,7 +174,6 @@ function AboutForm({ user, onStatus }: { user: EditableProfile; onStatus: (statu
                 autoComplete='nickname'
                 maxLength={100}
                 defaultValue={profile.displayName ?? ""}
-                className='h-9'
               />
             </Field>
             <Field label='Description' htmlFor='description' hint='Shown on your profile.' className='sm:col-span-2'>
@@ -223,7 +207,6 @@ function AboutForm({ user, onStatus }: { user: EditableProfile; onStatus: (statu
                 autoComplete='tel'
                 maxLength={40}
                 defaultValue={profile.phone ?? ""}
-                className='h-9'
               />
             </Field>
             <Field label='Zip code' htmlFor='zipCode' hint='Shown on volunteer workbooks.'>
@@ -233,7 +216,6 @@ function AboutForm({ user, onStatus }: { user: EditableProfile; onStatus: (statu
                 autoComplete='postal-code'
                 maxLength={20}
                 defaultValue={profile.zipCode ?? ""}
-                className='h-9'
               />
             </Field>
             <Field
@@ -252,7 +234,7 @@ function AboutForm({ user, onStatus }: { user: EditableProfile; onStatus: (statu
             </Field>
           </FieldGroup>
 
-          <FieldGroup title='Sign-in' hint='Username is how you sign in. Invite and password codes go to this email.'>
+          <FieldGroup title='Sign-in' hint='Username is how you sign in. Invite codes go to this email.'>
             <Field label='Username' htmlFor='username' hint='Letters, numbers, dots, underscores, or hyphens.'>
               <Input
                 id='username'
@@ -262,7 +244,6 @@ function AboutForm({ user, onStatus }: { user: EditableProfile; onStatus: (statu
                 minLength={3}
                 maxLength={50}
                 defaultValue={user.username}
-                className='h-9'
               />
             </Field>
             <Field label='Email' htmlFor='email'>
@@ -274,69 +255,9 @@ function AboutForm({ user, onStatus }: { user: EditableProfile; onStatus: (statu
                 required
                 maxLength={254}
                 defaultValue={user.email}
-                className='h-9'
               />
             </Field>
           </FieldGroup>
-        </CardContent>
-      </Card>
-    </form>
-  );
-}
-
-function PasswordForm({ onStatus }: { onStatus: (status: SaveStatus) => void }) {
-  const [result, submit, pending] = useActionState(changePasswordAction, null);
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (result?.ok) formRef.current?.reset();
-  }, [result]);
-
-  useEffect(() => {
-    onStatus({ result, pending });
-  }, [onStatus, pending, result]);
-
-  return (
-    <form
-      id='password-form'
-      ref={formRef}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        startTransition(() => {
-          submit(data);
-        });
-      }}
-    >
-      <Card>
-        <CardHeader>
-          <CardTitle>Password</CardTitle>
-          <CardDescription>A new password signs out every other device. This browser stays signed in.</CardDescription>
-        </CardHeader>
-        <CardContent className='grid gap-4 sm:grid-cols-2'>
-          <Field label='Current password' htmlFor='currentPassword' className='sm:col-span-2'>
-            <Input
-              id='currentPassword'
-              name='currentPassword'
-              type='password'
-              autoComplete='current-password'
-              required
-              className='h-9'
-            />
-          </Field>
-          <Field label='New password' htmlFor='password' hint='8 characters or more.'>
-            <Input id='password' name='password' type='password' autoComplete='new-password' required className='h-9' />
-          </Field>
-          <Field label='Confirm new password' htmlFor='confirmPassword'>
-            <Input
-              id='confirmPassword'
-              name='confirmPassword'
-              type='password'
-              autoComplete='new-password'
-              required
-              className='h-9'
-            />
-          </Field>
         </CardContent>
       </Card>
     </form>

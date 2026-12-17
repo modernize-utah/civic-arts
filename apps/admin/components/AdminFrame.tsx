@@ -1,12 +1,12 @@
 "use client";
 
-import { AppShell, Button, FlameBadge, TenantBrand, type NavLinkProps, type SideNavEntry, type TenantChoice } from "@mc/ui";
+import { AppShell, Button, FlameBadge, GradientBand, TenantBrand, type NavLinkProps, type SideNavEntry, type TenantChoice } from "@mc/ui";
 import { Building2, Contact, LogOut, MapPin, Palette, Plug, Rocket, Shield, Upload, UserRound, Users, Eye, CalendarRange, LayoutDashboard, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/(public)/sign-in/actions";
 import { selectTenantAction } from "@/app/(admin)/select-tenant";
-import { Wordmark } from "@/components/Wordmark";
+import { Wordmark } from "@mc/portal-core/components/Wordmark";
 import { isCurrent, isGroup, navItems, type NavItem } from "@/lib/nav";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -66,40 +66,46 @@ export function AdminFrame({ personName, wordmarkUrl, markUrl, tenants = [], sel
   });
 
   return (
-    <AppShell
-      skipLink={false}
-      navLabel="Admin"
-      renderLink={renderLink}
-      items={items}
-      brand={
-        tenants.length > 1 ? (
-          <TenantBrand tenants={tenants} selectedId={selectedId} onSelect={selectTenantAction} />
-        ) : wordmarkUrl ? (
-          <img src={wordmarkUrl} alt="" className="h-8 w-auto" />
-        ) : (
-          <Wordmark color="white" width={148} />
-        )
-      }
-      mark={
-        tenants.length > 1 ? (
-          <TenantBrand tenants={tenants} selectedId={selectedId} compact onSelect={selectTenantAction} />
-        ) : markUrl ? (
-          <img src={markUrl} alt="" className="size-8 object-contain" />
-        ) : (
-          <FlameBadge />
-        )
-      }
-    >
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm">Signed in as {personName}</p>
-        <form action={signOut}>
-          <Button type="submit" variant="gold">
-            <LogOut className="size-4" aria-hidden />
-            Sign out
-          </Button>
-        </form>
-      </div>
-      {children}
-    </AppShell>
+    <div className="flex h-svh min-h-0 flex-col bg-background">
+      <GradientBand />
+      <AppShell
+        fill
+        skipLink={false}
+        navLabel="Admin"
+        renderLink={renderLink}
+        items={items}
+        brand={
+          tenants.length > 1 ? (
+            <TenantBrand tenants={tenants} selectedId={selectedId} onSelect={selectTenantAction} />
+          ) : wordmarkUrl ? (
+            <img src={wordmarkUrl} alt="" className="h-8 w-auto" />
+          ) : (
+            <Wordmark color="white" width={148} />
+          )
+        }
+        mark={
+          tenants.length > 1 ? (
+            <TenantBrand tenants={tenants} selectedId={selectedId} compact onSelect={selectTenantAction} />
+          ) : markUrl ? (
+            <img src={markUrl} alt="" className="size-8 object-contain" />
+          ) : (
+            <FlameBadge />
+          )
+        }
+        sideFooter={
+          <div className="grid gap-2">
+            <p className="truncate text-sm">Signed in as {personName}</p>
+            <form action={signOut}>
+              <Button type="submit" variant="gold" className="w-full">
+                <LogOut className="size-4" aria-hidden />
+                Sign out
+              </Button>
+            </form>
+          </div>
+        }
+      >
+        {children}
+      </AppShell>
+    </div>
   );
 }

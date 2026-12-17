@@ -1,1 +1,1 @@
-export { createClient, createPublicBrowserClient } from "@mc/portal-data/browser";
+export { uploadToSignedUrl } from "@mc/portal-data/browser";

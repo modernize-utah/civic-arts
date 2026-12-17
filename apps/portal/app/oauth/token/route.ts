@@ -1,6 +1,6 @@
-import { createClient } from "@/lib/data/client";
-import { ID_TOKEN_SECONDS } from "@/lib/services/scopes";
-import { signJwt, signingKeys } from "@/lib/services/crypto";
+import { callProcedure, ProcedureError } from "@/lib/data/client";
+import { ID_TOKEN_SECONDS } from "@mc/portal-core/services/scopes";
+import { signJwt, signingKeys } from "@mc/portal-core/services/crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -59,39 +59,42 @@ export async function POST(request: Request) {
   const grant = fields.get("grant_type");
   const clientId = fields.get("client_id") ?? "";
   const clientSecret = fields.get("client_secret") ?? "";
-  const db = createClient();
 
-  const exchanged =
-    grant === "authorization_code"
-      ? await db.rpc("exchange_service_code", {
-          p_client_id: clientId,
-          p_client_secret: clientSecret,
-          p_code: fields.get("code") ?? "",
-          p_redirect_uri: fields.get("redirect_uri") ?? "",
-          p_code_verifier: fields.get("code_verifier") ?? "",
-        })
-      : grant === "refresh_token"
-        ? await db.rpc("refresh_service_token", {
+  if (grant !== "authorization_code" && grant !== "refresh_token") return oauthError("unsupported_grant_type");
+
+  try {
+    const body = (await callProcedure(
+      null,
+      grant === "authorization_code" ? "exchange_service_code" : "refresh_service_token",
+      grant === "authorization_code"
+        ? {
+            p_client_id: clientId,
+            p_client_secret: clientSecret,
+            p_code: fields.get("code") ?? "",
+            p_redirect_uri: fields.get("redirect_uri") ?? "",
+            p_code_verifier: fields.get("code_verifier") ?? "",
+          }
+        : {
             p_client_id: clientId,
             p_client_secret: clientSecret,
             p_refresh_token: fields.get("refresh_token") ?? "",
-          })
-        : null;
-
-  if (!exchanged) return oauthError("unsupported_grant_type");
-  if (exchanged.error) return oauthError(messageCode(exchanged.error.message ?? ""));
-  const body = exchanged.data as TokenBody;
-  const token = idToken(new URL(request.url).origin, body.client_id ?? clientId, body.scope ?? "", body.person ?? {});
-  if (!token) return oauthError("server_error", 500);
-  return Response.json(
-    {
-      access_token: body.access_token,
-      token_type: "Bearer",
-      expires_in: body.expires_in,
-      refresh_token: body.refresh_token,
-      id_token: token,
-      scope: body.scope,
-    },
-    { headers: { "cache-control": "no-store" } },
-  );
+          },
+    )) as TokenBody;
+    const token = idToken(new URL(request.url).origin, body.client_id ?? clientId, body.scope ?? "", body.person ?? {});
+    if (!token) return oauthError("server_error", 500);
+    return Response.json(
+      {
+        access_token: body.access_token,
+        token_type: "Bearer",
+        expires_in: body.expires_in,
+        refresh_token: body.refresh_token,
+        id_token: token,
+        scope: body.scope,
+      },
+      { headers: { "cache-control": "no-store" } },
+    );
+  } catch (error) {
+    const message = error instanceof ProcedureError ? error.message : error instanceof Error ? error.message : "";
+    return oauthError(messageCode(message));
+  }
 }

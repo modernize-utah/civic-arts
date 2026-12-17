@@ -1,10 +1,12 @@
 "use client";
 
-import { ProblemMessage } from "@/components/Notice";
+import { ProblemMessage } from "@mc/portal-core/components/Notice";
+import { cardClass, fieldClass, formActionsClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { importBudget } from "@/app/(portal)/budgets/actions";
-import { MESSAGES } from "@/lib/admin/messages";
+import { MESSAGES } from "@mc/portal-core/admin/messages";
 import {
   applyMatches,
   columnName,
@@ -16,7 +18,7 @@ import {
   type BudgetLine,
   type Column,
   type ColumnMap,
-} from "@/lib/finance/budget-format";
+} from "@mc/portal-core/finance/budget-format";
 
 type FileState = { name: string; size: number; text: string; fingerprint: string };
 
@@ -131,9 +133,9 @@ export function BudgetCsv({
     : {};
 
   return (
-    <details className="card item-add" open={Boolean(file) || state === "saved" || Boolean(problem) || undefined}>
+    <details data-ui="card" className={`${cardClass} item-add`} open={Boolean(file) || state === "saved" || Boolean(problem) || undefined}>
       <summary>Import from the AO&apos;s sheet (administrators)</summary>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         In the AO&apos;s Budget &amp; Actuals sheet, open the {period.name} tab and choose File, Download, Comma-separated values. The file
         is read on this device; only the General Operating lines below are sent. The event columns are planning tools and are not
         imported. A newer file replaces the Projected and Actual figures; earlier imports stay in the history.
@@ -148,10 +150,10 @@ export function BudgetCsv({
           <p>{MESSAGES["budget-imported"].text}</p>
         </div>
       )}
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor="budget-file">Budget &amp; Actuals tab (CSV)</label>
         <input ref={fileRef} id="budget-file" type="file" accept=".csv,text/csv" onChange={(e) => void onFile(e.target.files?.[0])} aria-describedby="budget-file-hint" />
-        <p id="budget-file-hint" className="hint">
+        <p id="budget-file-hint" data-ui="hint" className={hintClass}>
           {state === "reading" ? "Reading…" : "CSV only, up to 1 MB and 2,000 rows."}
         </p>
       </div>
@@ -165,12 +167,12 @@ export function BudgetCsv({
             {matched.lines.length} {matched.lines.length === 1 ? "line" : "lines"} ready from {file?.name};{" "}
             {allProblems.length} with problems; {ready.unrecognized.filter((u) => !choices[u.row]).length} not recognized. Nothing is saved yet.
           </p>
-          {ready.skippedBlocks.length > 0 && <p className="hint">Not imported (planning tools): {ready.skippedBlocks.join("; ")}.</p>}
+          {ready.skippedBlocks.length > 0 && <p data-ui="hint" className={hintClass}>Not imported (planning tools): {ready.skippedBlocks.join("; ")}.</p>}
 
-          <fieldset className="field">
+          <fieldset data-ui="field" className={fieldClass}>
             <legend>Columns (General Operating)</legend>
             {(["proposed", "projected", "actual"] as Column[]).map((col) => (
-              <div className="field" key={col}>
+              <div data-ui="field" className={fieldClass} key={col}>
                 <label htmlFor={`budget-col-${col}`}>{COLUMN_LABEL[col]}</label>
                 <select
                   id={`budget-col-${col}`}
@@ -197,9 +199,9 @@ export function BudgetCsv({
             </div>
           )}
 
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
-              <caption className="visually-hidden">Lines to be imported</caption>
+              <caption className="sr-only">Lines to be imported</caption>
               <thead>
                 <tr>
                   <th scope="col">Row</th>
@@ -231,11 +233,11 @@ export function BudgetCsv({
           </div>
 
           {ready.unrecognized.length > 0 && (
-            <fieldset className="field">
+            <fieldset data-ui="field" className={fieldClass}>
               <legend>Rows not recognized</legend>
-              <p className="hint">Match each to a template line, or leave it Not used (it is listed in the import history).</p>
+              <p data-ui="hint" className={hintClass}>Match each to a template line, or leave it Not used (it is listed in the import history).</p>
               {ready.unrecognized.map((u) => (
-                <div className="field" key={u.row}>
+                <div data-ui="field" className={fieldClass} key={u.row}>
                   <label htmlFor={`budget-row-${u.row}`}>
                     Row {u.row}: {u.label} ({money(u.amounts.proposed)} proposed)
                   </label>
@@ -283,16 +285,16 @@ export function BudgetCsv({
           {ready.notes ? (
             <p className="feedback-body">{ready.notes}</p>
           ) : (
-            <p className="hint">Budget notes are empty (the template requires them).</p>
+            <p data-ui="hint" className={hintClass}>Budget notes are empty (the template requires them).</p>
           )}
-          {ready.notesCut && <p className="hint">The notes are longer than 2,000 characters; only the first 2,000 are kept.</p>}
-          <p className="hint">Do not include names in the notes.</p>
+          {ready.notesCut && <p data-ui="hint" className={hintClass}>The notes are longer than 2,000 characters; only the first 2,000 are kept.</p>}
+          <p data-ui="hint" className={hintClass}>Do not include names in the notes.</p>
 
-          <div className="form-actions">
-            <button type="button" className="btn btn-primary" onClick={() => void save()} aria-disabled={state === "saving"} disabled={state === "saving"}>
+          <div data-ui="form-actions" className={formActionsClass}>
+            <button type="button" className={buttonVariants({ variant: "default" })} onClick={() => void save()} aria-disabled={state === "saving"} disabled={state === "saving"}>
               {state === "saving" ? "Importing…" : "Import these lines"}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={cancel} disabled={state === "saving"}>
+            <button type="button" className={buttonVariants({ variant: "outline" })} onClick={cancel} disabled={state === "saving"}>
               Cancel
             </button>
           </div>

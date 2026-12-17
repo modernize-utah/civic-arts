@@ -25,6 +25,19 @@ export function DataTable<T>({
   onRowClick?: (row: T) => void;
   className?: string;
 }) {
+  // Clickable rows are focusable and open with Enter or Space; keys pressed inside a row's own controls are left alone.
+  const clickable = (row: T) =>
+    onRowClick
+      ? {
+          tabIndex: 0,
+          onClick: () => onRowClick(row),
+          onKeyDown: (event: React.KeyboardEvent) => {
+            if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+            event.preventDefault();
+            onRowClick(row);
+          },
+        }
+      : {};
   const primary = columns.find((column) => column.primary) ?? columns[0];
   const rest = columns.filter((column) => column !== primary);
 
@@ -57,8 +70,8 @@ export function DataTable<T>({
             {rows.map((row) => (
               <TableRow
                 key={rowKey(row)}
-                className={onRowClick ? "cursor-pointer" : undefined}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                className={onRowClick ? "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring" : undefined}
+                {...clickable(row)}
               >
                 {columns.map((column) => (
                   <TableCell
@@ -81,8 +94,8 @@ export function DataTable<T>({
         {rows.map((row) => (
           <li
             key={rowKey(row)}
-            className={cn("flex flex-col gap-2 py-3", onRowClick && "cursor-pointer")}
-            onClick={onRowClick ? () => onRowClick(row) : undefined}
+            className={cn("flex flex-col gap-2 py-3", onRowClick && "cursor-pointer focus-visible:outline-2 focus-visible:outline-ring")}
+            {...clickable(row)}
           >
             <div className="font-medium">{primary.cell(row)}</div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">

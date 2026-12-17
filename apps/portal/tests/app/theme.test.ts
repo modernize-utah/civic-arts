@@ -5,12 +5,16 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { THEMES, THEME_COOKIE, parseTheme, themeAttribute } from "../../lib/theme.ts";
+import { THEMES, THEME_COOKIE, parseTheme, themeAttribute } from "@mc/portal-core/theme";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (p: string) => readFileSync(join(root, p), "utf8");
-const tokens = read("app/tokens.css");
-const globals = read("app/globals.css");
+const tokens = read("../../packages/portal-core/styles/tokens.css");
+const domainsDir = join(root, "../../packages/portal-core/styles/domains");
+const globals = readdirSync(domainsDir)
+  .filter((f) => f.endsWith(".css") && f !== "index.css")
+  .map((f) => readFileSync(join(domainsDir, f), "utf8"))
+  .join("\n");
 const noComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 test("the cookie and the account value: only the three choices; anything else is Match my device", () => {
@@ -74,16 +78,17 @@ test("A.1: one focus token; every ring is 2px on it; no 3px or deep-teal ring is
     if (o === "none" || o === "0") continue;
     assert.match(o, /^(2px solid )?var\(--caswj-(focus|focus-on-brand|on-strong)\)$/, `outline: ${o}`);
   }
-  assert.doesNotMatch(css, /outline:\s*3px/);
-  assert.doesNotMatch(css, /outline[^;]*teal-deep/);
+  assert.doesNotMatch(css, /outline\s*:\s*3px/);
+  assert.doesNotMatch(css, /outline(?:-color)?\s*:\s*[^;]*teal-deep/);
 });
 
 test("A.2: the radius tokens: buttons 6px, sidebar links 10px", () => {
   const light = decls(lightBlock);
   assert.equal(light["--caswj-radius-button"], "6px");
   assert.equal(light["--caswj-radius-nav"], "10px");
-  assert.match(globals, /\.nav-link \{[^}]*border-radius: var\(--caswj-radius-nav\)/);
-  assert.match(globals, /\.btn \{[^}]*border-radius: var\(--caswj-radius-button\)/);
+  assert.match(read("../../packages/ui/src/components/layout/side-nav.tsx"), /const itemClass =\s*"[^"]*rounded-\[10px\]/);
+  const buttons = read("../../packages/ui/src/components/button-variants.ts");
+  assert.match(buttons, /rounded-\[var\(--radius-button\)\]/);
 });
 
 test("A.3: only the two breakpoints, 767 (with its 768 partner) and 560", () => {
@@ -99,8 +104,8 @@ const SAME_IN_BOTH = [
   // The annual report cover art (an illustration, not a surface).
   /^#(FF5E9F|F0703A|4D6E86|3A9E8C|B8DC4F|4F8A6E|F77AA8|B9877E|5F8C8A|7FAE6A|A9D058)$/,
   /^rgba\((255, 94, 159|240, 112, 58|77, 110, 134|58, 158, 140|184, 220, 79|79, 138, 110), 0\)$/,
-  // The expand button laid over a photo.
-  /^rgba\(0, 24, 54, 0\.(45|7)\)$/,
+  // The expand button laid over a photo (spaces or Tailwind arbitrary underscores).
+  /^rgba\(0[,\s_]+24[,\s_]+54[,\s_]+0\.(45|7)\)$/,
 ];
 const COLOR = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g;
 
@@ -123,7 +128,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 test("B.3: no literal color in components or pages (the fishbone tool keeps its own light page)", () => {
-  const files = [...walk("components"), ...walk("app")].filter((f) => !f.startsWith("app/fishbone-tool/"));
+  const files = [...walk("components"), ...walk("../../packages/portal-core/src/components"), ...walk("app")].filter((f) => !f.startsWith("app/fishbone-tool/"));
   assert.ok(files.length > 50);
   const found = files.flatMap((f) =>
     literalColors(read(f).replace(/\/\/.*$/gm, "")).filter((c) => !SAME_IN_BOTH.some((re) => re.test(c))).map((c) => `${f}: ${c}`));
@@ -131,13 +136,13 @@ test("B.3: no literal color in components or pages (the fishbone tool keeps its 
 });
 
 test("B.6: the page wordmark switches with the theme; the sidebar keeps the white one", () => {
-  assert.match(globals, /\.wordmark\.on-light \{ display: var\(--caswj-show-on-light\); \}/);
+  assert.match(globals, /\.wordmark\.on-light\s*\{\s*display:\s*var\(--caswj-show-on-light\);\s*\}/);
   assert.match(read("app/(public)/layout.tsx"), /<Wordmark color="page" \/>/);
   assert.doesNotMatch(read("app/(public)/layout.tsx") + read("app/not-found.tsx"), /color="navy"/);
 });
 
 test("D.7: the server writes data-theme from the cookie before the page is sent; sign-out clears it", () => {
   assert.match(read("app/layout.tsx"), /data-theme=\{theme\}/);
-  assert.match(read("app/auth/callback/route.ts"), /from\("person_preferences"\)\.select\("theme"\)/);
+  assert.match(read("../../packages/portal-core/src/auth/sign-in.ts"), /UserProfile\.where[\s\S]*preferenceTheme/);
   assert.match(read("app/(public)/sign-in/actions.ts"), /signOut[\s\S]*delete\(\{ name: THEME_COOKIE/);
 });

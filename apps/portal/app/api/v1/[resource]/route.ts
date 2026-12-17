@@ -1,5 +1,5 @@
-import { createClient } from "@/lib/data/client";
-import { isResource } from "@/lib/services/scopes";
+import { callProcedure, ProcedureError } from "@/lib/data/client";
+import { isResource } from "@mc/portal-core/services/scopes";
 
 export const dynamic = "force-dynamic";
 
@@ -22,20 +22,21 @@ export async function GET(request: Request, context: { params: Promise<{ resourc
   if (since && Number.isNaN(Date.parse(since))) return fail("invalid_request", 400);
   if (!Number.isInteger(limit) || limit < 1) return fail("invalid_request", 400);
 
-  const db = createClient();
-  const { data, error } = await db.rpc("integration_list", {
-    p_token: token,
-    p_resource: resource,
-    p_updated_since: since,
-    p_cursor: cursor,
-    p_limit: limit,
-    p_snapshot: snapshot,
-  });
-  if (error) {
-    const message = error.message ?? "";
+  try {
+    const data = await callProcedure(null, "integration_list", {
+      p_token: token,
+      p_resource: resource,
+      p_updated_since: since,
+      p_cursor: cursor,
+      p_limit: limit,
+      p_snapshot: snapshot,
+    });
+    return Response.json(data, { headers: { "cache-control": "no-store" } });
+  } catch (error) {
+    const message = error instanceof ProcedureError ? error.message : error instanceof Error ? error.message : "";
     if (/insufficient_scope/.test(message)) return fail("insufficient_scope", 403);
-    if (/invalid_cursor|invalid/.test(message) && !/invalid_token/.test(message)) return fail("invalid_request", 400);
+    if (/not_found/.test(message)) return fail("not_found", 404);
+    if (/invalid_cursor|invalid_request|invalid/.test(message) && !/invalid_token/.test(message)) return fail("invalid_request", 400);
     return fail("invalid_token", 401);
   }
-  return Response.json(data, { headers: { "cache-control": "no-store" } });
 }

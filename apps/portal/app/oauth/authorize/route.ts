@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/data/client";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,10 @@ function callbackWith(redirectUri: string, params: Record<string, string>): stri
   return dest.toString();
 }
 
+function oauthMessage(error: unknown): string {
+  return error instanceof ProcedureError ? error.message : error instanceof Error ? error.message : "";
+}
+
 async function issue(request: Request, fields: URLSearchParams): Promise<NextResponse> {
   const clientId = fields.get("client_id") ?? "";
   const redirectUri = fields.get("redirect_uri") ?? "";
@@ -33,21 +37,21 @@ async function issue(request: Request, fields: URLSearchParams): Promise<NextRes
     return NextResponse.redirect(confirmUrl(request, "invalid_request"));
   }
 
-  const db = await createClient();
-  const { data, error } = await db.rpc("create_service_authorization_code", {
-    p_client_id: clientId,
-    p_redirect_uri: redirectUri,
-    p_scope: scope,
-    p_code_challenge: challenge,
-  });
-  if (error) {
-    const message = error.message ?? "";
+  try {
+    const data = await callProcedure(await currentActorId(), "create_service_authorization_code", {
+      p_client_id: clientId,
+      p_redirect_uri: redirectUri,
+      p_scope: scope,
+      p_code_challenge: challenge,
+    });
+    return NextResponse.redirect(callbackWith(redirectUri, { code: String(data), state }));
+  } catch (error) {
+    const message = oauthMessage(error);
     if (/invalid_redirect|invalid_client/.test(message)) {
       return NextResponse.redirect(confirmUrl(request, message.includes("invalid_client") ? "invalid_client" : "invalid_redirect"));
     }
     return NextResponse.redirect(confirmUrl(request, "invalid_request"));
   }
-  return NextResponse.redirect(callbackWith(redirectUri, { code: String(data), state }));
 }
 
 export async function GET(request: Request) {
@@ -57,15 +61,19 @@ export async function GET(request: Request) {
   if (fields.get("response_type") !== "code" || fields.get("code_challenge_method") !== "S256" || !state || state.length > 512) {
     return NextResponse.redirect(confirmUrl(request, "invalid_request"));
   }
-  const db = await createClient();
-  const { data, error } = await db.rpc("service_authorize_context", {
-    p_client_id: fields.get("client_id") ?? "",
-    p_redirect_uri: fields.get("redirect_uri") ?? "",
-    p_scope: fields.get("scope") ?? "",
-    p_code_challenge: fields.get("code_challenge") ?? "",
-  });
-  if (error || !data) {
-    const message = error?.message ?? "";
+  try {
+    const data = await callProcedure(await currentActorId(), "service_authorize_context", {
+      p_client_id: fields.get("client_id") ?? "",
+      p_redirect_uri: fields.get("redirect_uri") ?? "",
+      p_scope: fields.get("scope") ?? "",
+      p_code_challenge: fields.get("code_challenge") ?? "",
+    });
+    if (!data) return NextResponse.redirect(confirmUrl(request, "invalid_request"));
+    const context = data as { skip_confirmation?: boolean };
+    if (context.skip_confirmation && fields.get("state")) return issue(request, fields);
+    return NextResponse.redirect(confirmUrl(request));
+  } catch (error) {
+    const message = oauthMessage(error);
     const code = /invalid_client/.test(message)
       ? "invalid_client"
       : /invalid_redirect/.test(message)
@@ -73,9 +81,6 @@ export async function GET(request: Request) {
         : "invalid_request";
     return NextResponse.redirect(confirmUrl(request, code));
   }
-  const context = data as { skip_confirmation?: boolean };
-  if (context.skip_confirmation && fields.get("state")) return issue(request, fields);
-  return NextResponse.redirect(confirmUrl(request));
 }
 
 export async function POST(request: Request) {
@@ -85,14 +90,16 @@ export async function POST(request: Request) {
   if (fields.get("decision") === "deny") {
     const redirectUri = fields.get("redirect_uri") ?? "";
     const state = fields.get("state") ?? "";
-    const db = await createClient();
-    const { error } = await db.rpc("service_authorize_context", {
-      p_client_id: fields.get("client_id") ?? "",
-      p_redirect_uri: redirectUri,
-      p_scope: fields.get("scope") ?? "",
-      p_code_challenge: fields.get("code_challenge") ?? "",
-    });
-    if (error) return NextResponse.redirect(confirmUrl(request, /invalid_client/.test(error.message) ? "invalid_client" : "invalid_redirect"));
+    try {
+      await callProcedure(await currentActorId(), "service_authorize_context", {
+        p_client_id: fields.get("client_id") ?? "",
+        p_redirect_uri: redirectUri,
+        p_scope: fields.get("scope") ?? "",
+        p_code_challenge: fields.get("code_challenge") ?? "",
+      });
+    } catch (error) {
+      return NextResponse.redirect(confirmUrl(request, /invalid_client/.test(oauthMessage(error)) ? "invalid_client" : "invalid_redirect"));
+    }
     return NextResponse.redirect(callbackWith(redirectUri, { error: "access_denied", state }));
   }
   return issue(request, fields);

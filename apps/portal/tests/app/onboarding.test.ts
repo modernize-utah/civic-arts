@@ -1,8 +1,8 @@
 // Task 5b: plain-language history, status labels, and column order for the onboarding list.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { describe, type HistoryRow } from "../../lib/admin/history.ts";
-import { columnOrder, positionStatus, statusLabel, utahToday, type Checklist } from "../../lib/admin/onboarding-format.ts";
+import { describe, type HistoryRow } from "@mc/portal-core/admin/history";
+import { columnOrder, positionStatus, statusLabel, utahToday, type Checklist } from "@mc/portal-core/admin/onboarding-format";
 
 const names = {
   roles: {},
@@ -100,7 +100,7 @@ test("columns follow the chosen group's order, then the rest", () => {
 });
 
 test("items added in one save show as one history line", async () => {
-  const { historyEntries } = await import("../../lib/admin/history.ts");
+  const { historyEntries } = await import("@mc/portal-core/admin/history");
   const at = "2026-11-05T19:00:00Z";
   const rows = [1, 2, 3].map((id) => row({ id, table_name: "person_onboarding_items", occurred_at: at, after: { item_id: "i1" } }));
   rows.push(row({ id: 4, table_name: "person_onboarding_items", occurred_at: "2026-11-05T18:00:00Z", after: { item_id: "i1" } }));

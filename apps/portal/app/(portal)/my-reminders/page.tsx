@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { checkClass, fieldClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
 import { redirect } from "next/navigation";
-import { Notice, Badge } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { createClient, getAccess } from "@/lib/data/client";
-import { utahToday } from "@/lib/admin/onboarding-format";
-import { longDate } from "@/lib/reminders/email";
+import { Notice, Badge } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { utahToday } from "@mc/portal-core/admin/onboarding-format";
+import { longDate } from "@mc/portal-core/reminders/email";
 import {
   FREQUENCY_LABELS, KIND_LABELS, MAX_ACTIVE, NOTE_HINT, NOTE_MAX, STATUS_TEXT, whenText,
   type Frequency, type PersonalKind, type PersonalStatus,
@@ -25,24 +26,24 @@ const KINDS: PersonalKind[] = ["checkin", "annual", "onboarding", "action"];
 function Fields({ id, today, start, frequency, note }: { id: string; today: string; start?: string; frequency?: Frequency; note?: string | null }) {
   return (
     <>
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${id}-start`}>Date</label>
         <input id={`${id}-start`} name="start_on" type="date" required min={start && start < today ? start : today} defaultValue={start ?? today} />
       </div>
-      <fieldset className="field">
+      <fieldset data-ui="field" className={fieldClass}>
         <legend>How often</legend>
         {(Object.keys(FREQUENCY_LABELS) as Frequency[]).map((f) => (
-          <div className="check" key={f}>
+          <div data-ui="check" className={checkClass} key={f}>
             <input id={`${id}-${f}`} type="radio" name="frequency" value={f} defaultChecked={(frequency ?? "once") === f} />
             <label htmlFor={`${id}-${f}`}>{FREQUENCY_LABELS[f]}</label>
           </div>
         ))}
-        <p className="hint">Daily and weekly reminders keep going until you remove them or the item is done.</p>
+        <p data-ui="hint" className={hintClass}>Daily and weekly reminders keep going until you remove them or the item is done.</p>
       </fieldset>
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${id}-note`}>Note (optional, up to {NOTE_MAX} characters)</label>
         <textarea id={`${id}-note`} name="note" rows={2} maxLength={NOTE_MAX} defaultValue={note ?? ""} aria-describedby={`${id}-note-hint`} />
-        <p className="hint" id={`${id}-note-hint`}>{NOTE_HINT} Only you see your notes; they are in your email only.</p>
+        <p data-ui="hint" className={hintClass} id={`${id}-note-hint`}>{NOTE_HINT} Only you see your notes; they are in your email only.</p>
       </div>
     </>
   );
@@ -65,40 +66,42 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
     );
   }
 
-  const db = await createClient();
-  const [mineRes, itemsRes, onRes] = await Promise.all([
-    db.rpc("my_personal_reminders"),
-    db.rpc("my_reminder_items"),
-    db.rpc("personal_reminders_on"),
+  const actorId = await currentActorId();
+  const [mineSettled, itemsSettled, onSettled] = await Promise.allSettled([
+    callProcedure(actorId, "my_personal_reminders"),
+    callProcedure(actorId, "my_reminder_items"),
+    callProcedure(actorId, "personal_reminders_on"),
   ]);
-  const mine = (mineRes.data ?? []) as Mine[];
-  const items = (itemsRes.data ?? []) as Item[];
-  const sending = onRes.data === true;
+  const mineError = mineSettled.status === "rejected";
+  const itemsError = itemsSettled.status === "rejected";
+  const mine = ((mineSettled.status === "fulfilled" ? mineSettled.value : null) ?? []) as Mine[];
+  const items = ((itemsSettled.status === "fulfilled" ? itemsSettled.value : null) ?? []) as Item[];
+  const sending = (onSettled.status === "fulfilled" ? onSettled.value : null) === true;
   const activeCount = mine.filter((r) => r.status === "active" || r.status === "paused").length;
   const full = activeCount >= MAX_ACTIVE;
 
   return (
     <>
       <h1>My reminders</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Email reminders you set for yourself about portal items you can see. Only you see them and their notes.
         Reminders that administrators set up are separate, and you cannot turn those off.
       </p>
       <Notice msg={s.msg} />
-      {(mineRes.error || itemsRes.error) && <Notice msg="failed" />}
+      {(mineError || itemsError) && <Notice msg="failed" />}
       {!sending && (
         <p className="message message-info" role="status">
           Personal reminder emails are not going out right now. Your reminders are kept and start again when an administrator switches them on.
         </p>
       )}
 
-      <section className="section" aria-labelledby="mine-h">
+      <section data-ui="section" className={sectionClass} aria-labelledby="mine-h">
         <h2 id="mine-h">Your reminders</h2>
-        <p className="hint">{activeCount} of {MAX_ACTIVE} in use. Emails go out once a day, early in the morning, Utah time.</p>
+        <p data-ui="hint" className={hintClass}>{activeCount} of {MAX_ACTIVE} in use. Emails go out once a day, early in the morning, Utah time.</p>
         {mine.length === 0 ? (
           <p>You have no reminders yet. Add one below.</p>
         ) : (
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <thead>
                 <tr>
@@ -127,11 +130,11 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
                       <td>
                         <details>
                           <summary>Change</summary>
-                          <form action={changePersonalReminder} className="form">
+                          <form action={changePersonalReminder} data-ui="form" className={formClass}>
                             <input type="hidden" name="id" value={r.id} />
                             <input type="hidden" name="expected" value={r.row_version} />
                             <Fields id={`c-${r.id}`} today={today} start={r.start_on} frequency={r.frequency} note={r.note} />
-                            <SubmitButton label="Save" pendingLabel="Saving…" className="btn btn-primary btn-small" />
+                            <SubmitButton label="Save" pendingLabel="Saving…" size="sm" />
                           </form>
                         </details>
                         <details>
@@ -140,7 +143,7 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
                             <input type="hidden" name="id" value={r.id} />
                             <input type="hidden" name="expected" value={r.row_version} />
                             <p className="cell-sub">Remove this reminder? Nothing more is sent.</p>
-                            <SubmitButton label="Yes, remove" pendingLabel="Removing…" className="btn btn-secondary btn-small" />
+                            <SubmitButton label="Yes, remove" pendingLabel="Removing…" variant="outline" size="sm" />
                           </form>
                         </details>
                       </td>
@@ -153,15 +156,15 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
         )}
       </section>
 
-      <section className="section" aria-labelledby="add-h" id="add">
+      <section data-ui="section" className={sectionClass} aria-labelledby="add-h" id="add">
         <h2 id="add-h">Add a reminder</h2>
         {full ? (
           <p>You have {MAX_ACTIVE} reminders. Remove one to add another.</p>
         ) : items.length === 0 ? (
           <p>There is nothing open for you to be reminded about right now.</p>
         ) : (
-          <form action={addPersonalReminder} className="form">
-            <div className="field">
+          <form action={addPersonalReminder} data-ui="form" className={formClass}>
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="item">What to be reminded about</label>
               <select id="item" name="item" required defaultValue="">
                 <option value="" disabled>Choose an item</option>
@@ -178,10 +181,10 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
                   ) : null;
                 })}
               </select>
-              <p className="hint">Only items you can see and that are not done yet are listed.</p>
+              <p data-ui="hint" className={hintClass}>Only items you can see and that are not done yet are listed.</p>
             </div>
             <Fields id="add" today={today} />
-            <div className="form-actions">
+            <div data-ui="form-actions" className={formActionsClass}>
               <SubmitButton label="Add reminder" pendingLabel="Adding…" />
             </div>
           </form>

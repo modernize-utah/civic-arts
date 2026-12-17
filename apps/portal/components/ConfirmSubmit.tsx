@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SubmitButton } from "./SubmitButton";
-import { ProblemMessage } from "@/components/Notice";
+import { formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { ProblemMessage } from "@mc/portal-core/components/Notice";
 
 // Tasks 4.1 and 4.3: a submit step with a confirmation. It waits until every answer on the page is saved
 // (each answer box reports through "report-unsaved"), lists what is missing, and asks once more.
@@ -65,9 +67,9 @@ export function ConfirmSubmit({
   if (!confirming) {
     return (
       <>
-        {disabledReason && <p className="hint">{disabledReason}</p>}
-        {unsaved > 0 && <p className="hint">Wait until every change is saved.</p>}
-        <button ref={opener} type="button" className="btn btn-primary" disabled={unsaved > 0 || Boolean(disabledReason)} onClick={() => setConfirming(true)}>
+        {disabledReason && <p data-ui="hint" className={hintClass}>{disabledReason}</p>}
+        {unsaved > 0 && <p data-ui="hint" className={hintClass}>Wait until every change is saved.</p>}
+        <button ref={opener} type="button" className={buttonVariants({ variant: "default" })} disabled={unsaved > 0 || Boolean(disabledReason)} onClick={() => setConfirming(true)}>
           {label}
         </button>
       </>
@@ -84,9 +86,9 @@ export function ConfirmSubmit({
       )}
       {missing.length > 0 && confirmEmptyName && <input type="hidden" name={confirmEmptyName} value="yes" />}
       <p ref={missing.length > 0 ? undefined : promptRef} tabIndex={-1}>{missing.length > 0 && confirmEmptyName ? `Submit anyway? ${question}` : question}</p>
-      <div className="form-actions">
+      <div data-ui="form-actions" className={formActionsClass}>
         <SubmitButton label={missing.length > 0 && confirmEmptyName ? "Yes, submit anyway" : "Yes, submit"} pendingLabel="Submitting…" />
-        <button type="button" className="btn btn-secondary" onClick={() => { back.current = true; setConfirming(false); }}>Cancel</button>
+        <button type="button" className={buttonVariants({ variant: "outline" })} onClick={() => { back.current = true; setConfirming(false); }}>Cancel</button>
       </div>
     </form>
   );

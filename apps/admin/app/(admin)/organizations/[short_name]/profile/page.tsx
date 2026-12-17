@@ -1,39 +1,62 @@
 import Link from "next/link";
+import { cardClass, hintClass } from "@mc/portal-core/ui-classes";
 import { notFound } from "next/navigation";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { AnswerField, type AnswerHistory } from "@/components/AnswerField";
 import { ChannelsField } from "@/components/ChannelsField";
 import { DocumentsPanel, type PanelDocument } from "@/components/DocumentsPanel";
-import { createClient, getAccess } from "@/lib/data/client";
-import { PROFILE_QUESTIONS } from "@/lib/annual/org-profile";
-import { documentLinks, loadProfileRows } from "@/lib/annual/profile-data";
-import type { RichDoc } from "@/lib/annual/rich-text";
-import { DRAFT_PREFIX } from "@/lib/reporting/reporting-format";
+import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { PROFILE_QUESTIONS } from "@mc/portal-core/annual/org-profile";
+import { documentLinks, loadProfileRows } from "@mc/portal-core/annual/profile-data";
+import type { RichDoc } from "@mc/portal-core/annual/rich-text";
+import { DRAFT_PREFIX } from "@mc/portal-core/reporting/reporting-format";
 
 export const metadata = { title: "Organization profile" };
+
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
 
 // Step 13, Part A: each AO's Organization profile. It carries over year to year and feeds the annual report's first
 // section. Readers: administrators, CASWJ staff and the AO's own members; editors: the AO's Chair or Vice Chair and
 // administrators (the database enforces both). Another AO's address shows "not found".
 export default async function ProfilePage({ params }: { params: Promise<{ short_name: string }> }) {
   const { short_name } = await params;
-  const db = await createClient();
   const access = await getAccess();
-  const { data: org } = await db.from("organizations").select("id, name, short_name, kind, active")
-    .eq("short_name", decodeURIComponent(short_name)).eq("kind", "ao").maybeSingle();
+  const org = await getDb()
+    .orm.platform.Organization.where((row) =>
+      and(row.shortName.eq(decodeURIComponent(short_name)), row.kind.eq("ao")),
+    )
+    .first();
   if (!org || !access) notFound();
-  const { data: rights } = await db.rpc("org_profile_access", { p_org: org.id });
-  const r = (rights ?? {}) as { can_open?: boolean; can_edit?: boolean; locked?: boolean };
+  const rights = (await callProcedure(await currentActorId(), "org_profile_access", { p_org: org.id }).catch(() => null)) as {
+    can_open?: boolean;
+    can_edit?: boolean;
+    locked?: boolean;
+  } | null;
+  const r = rights ?? {};
   if (!r.can_open) notFound();
 
-  const [{ profile, docs, current }, hRes, pRes] = await Promise.all([
+  const [{ profile, docs, current }, historyRows, people] = await Promise.all([
     loadProfileRows(org.id),
-    db.from("org_profile_history").select("field, version, text_value, text_doc, channels, other_channel, changed_by, changed_at")
-      .eq("organization_id", org.id).order("version", { ascending: false }),
-    db.rpc("org_profile_people", { p_org: org.id }),
+    getDb().orm.platform.OrgProfileHistory.where((row) => row.organizationId.eq(org.id)).all(),
+    callProcedure(await currentActorId(), "org_profile_people", { p_org: org.id }).catch(() => []) as Promise<
+      { id: string; display_name: string }[]
+    >,
   ]);
-  const names = Object.fromEntries(((pRes.data ?? []) as { id: string; display_name: string }[]).map((p) => [p.id, p.display_name]));
-  const history = (hRes.data ?? []) as { field: string; version: number; text_value: string | null; text_doc: RichDoc | null; changed_by: string; changed_at: string }[];
+  const names = Object.fromEntries(((people ?? []) as { id: string; display_name: string }[]).map((p) => [p.id, p.display_name]));
+  const history = [...historyRows]
+    .sort((a, b) => b.version - a.version)
+    .map((h) => ({
+      field: h.field,
+      version: h.version,
+      text_value: h.textValue,
+      text_doc: h.textDoc as RichDoc | null,
+      changed_by: h.changedById,
+      changed_at: asIso(h.changedAt),
+    }));
   const locked = !r.can_edit || Boolean(r.locked);
   const urls = await documentLinks(current.map((d) => d.storage_path), 3600);
   const panelDocs: PanelDocument[] = current.map((d) => ({
@@ -53,9 +76,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
 
   return (
     <>
-      <Breadcrumb items={[...(access.is_admin ? [{ href: "/organizations", label: "Organizations" }] : []), { label: `${org.short_name} profile` }]} />
-      <h1>{org.name} profile</h1>
-      <p className="hint">
+      <Breadcrumb items={[...(access.is_admin ? [{ href: "/organizations", label: "Organizations" }] : []), { label: `${org.shortName} profile` }]} />
+      <h1>{String(org.name)} profile</h1>
+      <p data-ui="hint" className={hintClass}>
         The organization&apos;s mission, communication and documents. It carries over from year to year and is the first section of each
         annual report, frozen when the report is submitted. {r.can_edit ? "Answers save on their own as you type." : "Only the Chair or Vice Chair and CASWJ administrators can change it."}
       </p>
@@ -71,7 +94,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
           .map((x) => ({ row_version: x.version, value: { text: x.text_value }, by: names[x.changed_by] ?? "someone", at: x.changed_at }));
         const last = lastBy(q.key);
         return (
-          <section key={q.key} className="card q" aria-labelledby={`pf-${q.key}-h`}>
+          <section key={q.key} data-ui="card" className={`${cardClass} q`} aria-labelledby={`pf-${q.key}-h`}>
             <h2 id={`pf-${q.key}-h`}>{q.title} <span className="req">Required</span></h2>
             {q.key !== "mission" && <p>{q.prompt}</p>}
             <AnswerField
@@ -92,7 +115,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
         );
       })}
 
-      <section className="card q" aria-labelledby="pf-ch-h">
+      <section data-ui="card" className={`${cardClass} q`} aria-labelledby="pf-ch-h">
         <h2 id="pf-ch-h">Communication channels</h2>
         <p>Tick every channel your organization uses to talk with members.</p>
         <ChannelsField
@@ -102,7 +125,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
         />
       </section>
 
-      <section className="card" aria-labelledby="pf-doc-h">
+      <section data-ui="card" className={cardClass} aria-labelledby="pf-doc-h">
         <h2 id="pf-doc-h">Organizational documents <span className="req">Optional</span></h2>
         <p>Bylaws and other documents your committee keeps. Kept permanently; replacing a document keeps the old version in history.</p>
         <DocumentsPanel org={org.id} documents={panelDocs} canEdit={!locked} />

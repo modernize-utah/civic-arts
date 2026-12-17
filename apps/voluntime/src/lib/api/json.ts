@@ -316,14 +316,6 @@ export function normalizeUsername(value: string) {
   return username;
 }
 
-export function normalizePassword(value: string) {
-  if (value.length < 8 || value.length > 200) {
-    validation("password must be 8 to 200 characters.");
-  }
-
-  return value;
-}
-
 export type SystemRoleCode = "MEMBER" | "VOLUNTEER" | "ADMIN";
 export type RoleCode = string;
 export type RateType = "Volunteer" | "Professional" | "Paid";

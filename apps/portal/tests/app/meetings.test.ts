@@ -5,9 +5,9 @@ import {
   agendaApprovalText, agendaStatus, agendaTimes, checkMinutes, cleanText, clockText, countsText, isDate, isHttpsUrl, isOverdue,
   isVoteChoice, itemTypeLabel, meetingProblem, MEETING_PROBLEMS, minutesStatus, resultLine, sourceLink, splitMeetings,
   timeToMinutes, voteCounts, voteLabel, voteSummary,
-} from "../../lib/meetings/format.ts";
+} from "@mc/portal-core/meetings/format";
 import { ESIGN_ENABLED } from "../../lib/meetings/esign.ts";
-import { MESSAGES } from "../../lib/admin/messages.ts";
+import { MESSAGES } from "@mc/portal-core/admin/messages";
 
 const day = (d: string) => ({ "2026-11-01": "November 1, 2026" })[d] ?? d;
 

@@ -27,7 +27,7 @@ export function TenantView() {
         </CardHeader>
         <CardContent className="grid gap-4">
           <Field label="Name" htmlFor="name">
-            <Input id="name" readOnly maxLength={200} defaultValue={tenant.name} className="h-9" />
+            <Input id="name" readOnly maxLength={200} defaultValue={tenant.name} />
           </Field>
           <Field label="Website" htmlFor="websiteUrl">
             {website ? (

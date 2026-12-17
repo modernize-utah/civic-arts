@@ -1,9 +1,11 @@
-import { SubmitButton } from "@/components/SubmitButton";
-import { ChipGroup, FilterForm } from "@/components/ChipGroup";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice } from "@/components/Notice";
-import { createClient, getAccess } from "@/lib/data/client";
-import { when } from "@/lib/admin/history";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { fieldClass, filtersClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { ChipGroup, FilterForm } from "@mc/portal-core/components/ChipGroup";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice } from "@mc/portal-core/components/Notice";
+import { getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { when } from "@mc/portal-core/admin/history";
 import Link from "next/link";
 import {
   cleanPagePath,
@@ -18,7 +20,7 @@ import {
   isFeedbackStatus,
   type CommentType,
   type FeedbackStatus,
-} from "@/lib/feedback";
+} from "@mc/portal-core/feedback";
 import { release, releaseLabel } from "@/lib/release";
 import { FeedbackForm } from "./FeedbackForm";
 import { ReplyForm, StatusForm } from "./ThreadForms";
@@ -105,24 +107,68 @@ export default async function FeedbackPage({
   const s = await searchParams;
   const access = await getAccess();
   const isAdmin = Boolean(access?.is_admin);
-  const db = await createClient();
-  // Row-level security decides what comes back: your own, or everything for administrators.
-  const { data } = await db
-    .from("feedback")
-    .select("id, submitted_by, directed_to, body, page_path, release_version, status, created_at, kind, comment_type, target_label, target_text, target_locator, viewport_width, issue_number, sender:people!feedback_submitted_by_fkey(display_name)")
-    .order("created_at", { ascending: false })
-    .limit(200);
-  const rows = (data ?? []) as unknown as Row[];
-  // Row-level security again: the sender's own threads, or every thread for administrators.
-  const { data: replyData } = rows.length
-    ? await db
-        .from("feedback_replies")
-        .select("id, feedback_id, author, body, status_change, created_at, writer:people!feedback_replies_author_fkey(display_name)")
-        .in("feedback_id", rows.map((r) => r.id))
-        .order("created_at", { ascending: true })
-    : { data: [] };
+  function asIso(value: Date | string) {
+    return value instanceof Date ? value.toISOString() : String(value);
+  }
+  // Access decides what comes back: your own, or everything for administrators.
+  const feedbackRows = await getDb().orm.portal.PortalFeedback.all();
+  const visible = [...feedbackRows]
+    .filter((row) => isAdmin || row.submittedById === access?.person_id)
+    .sort((a, b) => asIso(b.createdAt).localeCompare(asIso(a.createdAt)))
+    .slice(0, 200);
+  const senderIds = [...new Set(visible.map((row) => row.submittedById))];
+  const senderProfiles = senderIds.length
+    ? await Promise.all(senderIds.map((id) => getDb().orm.platform.UserProfile.where((row) => row.userId.eq(id)).first()))
+    : [];
+  const senderNames = Object.fromEntries(
+    senderProfiles
+      .filter((p): p is NonNullable<typeof p> => Boolean(p?.displayName))
+      .map((p) => [p.userId, p.displayName as string]),
+  );
+  const rows: Row[] = visible.map((row) => ({
+    id: row.id,
+    submitted_by: row.submittedById,
+    directed_to: row.directedTo as Row["directed_to"],
+    body: row.body,
+    page_path: row.pagePath,
+    release_version: row.releaseVersion,
+    status: row.status as FeedbackStatus,
+    created_at: asIso(row.createdAt),
+    kind: row.kind as Row["kind"],
+    comment_type: row.commentType as CommentType | null,
+    target_label: row.targetLabel,
+    target_text: row.targetText,
+    target_locator: row.targetLocator,
+    viewport_width: row.viewportWidth,
+    issue_number: row.issueNumber,
+    sender: senderNames[row.submittedById] ? { display_name: senderNames[row.submittedById] } : null,
+  }));
+  // Access again: the sender's own threads, or every thread for administrators.
+  const replyRows = rows.length
+    ? (await getDb().orm.portal.PortalFeedbackReply.all()).filter((row) => rows.some((r) => r.id === row.feedbackId))
+    : [];
+  const authorIds = [...new Set(replyRows.map((row) => row.authorId))];
+  const authorProfiles = authorIds.length
+    ? await Promise.all(authorIds.map((id) => getDb().orm.platform.UserProfile.where((row) => row.userId.eq(id)).first()))
+    : [];
+  const authorNames = Object.fromEntries(
+    authorProfiles
+      .filter((p): p is NonNullable<typeof p> => Boolean(p?.displayName))
+      .map((p) => [p.userId, p.displayName as string]),
+  );
+  const replyData: Reply[] = [...replyRows]
+    .sort((a, b) => asIso(a.createdAt).localeCompare(asIso(b.createdAt)))
+    .map((row) => ({
+      id: row.id,
+      feedback_id: row.feedbackId,
+      author: row.authorId,
+      body: row.body,
+      status_change: (row.statusChange as FeedbackStatus | null) ?? null,
+      created_at: asIso(row.createdAt),
+      writer: authorNames[row.authorId] ? { display_name: authorNames[row.authorId] } : null,
+    }));
   const threads = new Map<string, Reply[]>();
-  for (const e of (replyData ?? []) as unknown as Reply[]) {
+  for (const e of replyData) {
     threads.set(e.feedback_id, [...(threads.get(e.feedback_id) ?? []), e]);
   }
   const at = typeof s.at === "string" ? s.at : null;
@@ -152,12 +198,12 @@ export default async function FeedbackPage({
       </p>
       {!at && <Notice msg={s.msg} />}
 
-      <section aria-labelledby="send-h" className="section">
+      <section aria-labelledby="send-h" data-ui="section" className={sectionClass}>
         <h2 id="send-h">Send feedback</h2>
         <FeedbackForm pagePath={cleanPagePath(s.from)} releaseLabel={releaseLabel()} />
       </section>
 
-      <section aria-labelledby="mine-h" className="section">
+      <section aria-labelledby="mine-h" data-ui="section" className={sectionClass}>
         <h2 id="mine-h">What you have sent</h2>
         {mine.length === 0 ? (
           <p>Nothing yet.</p>
@@ -192,10 +238,10 @@ export default async function FeedbackPage({
       </section>
 
       {isAdmin && (
-        <section aria-labelledby="all-h" className="section">
+        <section aria-labelledby="all-h" data-ui="section" className={sectionClass}>
           <h2 id="all-h">All feedback</h2>
-          <FilterForm prefetch={false} action="/feedback" key={JSON.stringify(s)} className="filters" role="search">
-            <div className="field">
+          <FilterForm prefetch={false} action="/feedback" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="f-status">Status</label>
               <select id="f-status" name="status" defaultValue={statusFilter ?? ""}>
                 <option value="">All</option>
@@ -242,7 +288,7 @@ export default async function FeedbackPage({
                 { value: "none", label: "No issue" },
               ]}
             />
-            <SubmitButton label="Filter" pendingLabel="Filtering…" className="btn btn-secondary" />
+            <SubmitButton label="Filter" pendingLabel="Filtering…" variant="outline" />
           </FilterForm>
           {all.length === 0 ? (
             <p>No feedback matches.</p>
@@ -286,7 +332,7 @@ export default async function FeedbackPage({
           )}
         </section>
       )}
-      <p className="hint">You are on version {release.version}.</p>
+      <p data-ui="hint" className={hintClass}>You are on version {release.version}.</p>
     </>
   );
 }

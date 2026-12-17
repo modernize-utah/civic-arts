@@ -4,7 +4,7 @@ import { CalendarIcon, FolderKanbanIcon, PencilIcon, PlusIcon, Trash2Icon } from
 import { useState } from "react";
 import { archiveProjectAction, deleteLookupAction } from "@/app/actions/lookups";
 import { ProjectDialog } from "@/components/entity-forms/project-form";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@mc/ui";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@mc/ui";

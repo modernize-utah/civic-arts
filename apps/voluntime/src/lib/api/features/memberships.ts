@@ -1,30 +1,29 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { guard, lockTenant, transaction } from "@/lib/api/db";
 import { ApiError, conflict, forbidden, notFound, validation } from "@/lib/api/errors";
 import {
   assertTimezone,
-  Body,
+  type Body,
   ids,
   limited,
   list,
   normalizeEmail,
-  normalizePassword,
   normalizeRateType,
   normalizeRole,
   normalizeUsername,
   optional,
-  Optional,
+  type Optional,
   optionalDecimal,
   optionalString,
   optionalUuid,
   or,
   page,
   personName,
-  RateType,
+  type RateType,
   requireBool,
   requireString,
-  RoleCode,
+  type RoleCode,
   roundMoney,
 } from "@/lib/api/json";
 import { allowsVolunteerAdds, normalizeRelationship } from "@/lib/api/features/connections";
@@ -154,7 +153,6 @@ export async function resolveRole(code: string, tenantId?: string | null) {
 export type CreateOrgMembershipRequest = {
   email: string;
   username: string | null;
-  password: string | null;
   firstName: string;
   lastName: string;
   displayName: string | null;
@@ -182,7 +180,6 @@ export function parseCreateOrgMembership(body: Body): CreateOrgMembershipRequest
   return {
     email: normalizeEmail(requireString(body, "email")),
     username: body.username === undefined ? null : normalizeUsername(requireString(body, "username")),
-    password: body.password === undefined ? null : normalizePassword(requireString(body, "password")),
     firstName: personName(requireString(body, "firstName"), "firstName"),
     lastName: personName(requireString(body, "lastName"), "lastName"),
     displayName: body.displayName === undefined ? null : limited(body, "displayName", 100, "displayName is required."),
@@ -427,7 +424,7 @@ export async function createOrgMembership(access: Access, tenantId: string, requ
 /**
  * Org admins edit a member's account and global profile only while no other tenant
  * shares that person. Changing the login email also requires an account the person has
- * never signed in to, because the email controls password resets.
+ * never signed in to.
  */
 function assertTenantOwnsAccount(
   account: { isSuperAdmin: boolean; mustChangePassword: boolean; _count: { tenantMemberships: number } },

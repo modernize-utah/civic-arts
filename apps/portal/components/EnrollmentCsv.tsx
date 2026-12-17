@@ -1,10 +1,12 @@
 "use client";
 
-import { ProblemMessage } from "@/components/Notice";
+import { ProblemMessage } from "@mc/portal-core/components/Notice";
+import { cardClass, fieldClass, formActionsClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { replaceEnrollment } from "@/app/(portal)/reporting/enrollment-actions";
-import { MESSAGES } from "@/lib/admin/messages";
+import { MESSAGES } from "@mc/portal-core/admin/messages";
 import {
   BREAKDOWNS,
   categoryLabel,
@@ -13,7 +15,7 @@ import {
   SKIP_REASONS,
   type CountResult,
   type SkipReason,
-} from "@/lib/reporting/enrollment-format";
+} from "@mc/portal-core/reporting/enrollment-format";
 
 const ROLE_TITLES: Record<string, string> = {
   total: "Participants enrolled",
@@ -114,9 +116,9 @@ export function EnrollmentCsv({
     : [];
 
   return (
-    <details className="card item-add" open={Boolean(ready) || state === "saved" || Boolean(problem) || undefined}>
+    <details data-ui="card" className={`${cardClass} item-add`} open={Boolean(ready) || state === "saved" || Boolean(problem) || undefined}>
       <summary>Count from the website export (administrators)</summary>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Choose the CSV exported from the website&apos;s participant list. It is read on this device only and never uploaded: the portal
         receives only the counts below. People count for {year} when {year} is in their Enrollment Years, once each (by ID or
         email). Saving replaces this year&apos;s counts for {org.name}; the earlier counts stay in each count&apos;s history.
@@ -131,7 +133,7 @@ export function EnrollmentCsv({
           <p>{MESSAGES["enrollment-counted"].text}</p>
         </div>
       )}
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor="enroll-file">Participant export (CSV)</label>
         <input
           ref={fileRef}
@@ -141,7 +143,7 @@ export function EnrollmentCsv({
           onChange={(e) => void onFile(e.target.files?.[0])}
           aria-describedby="enroll-file-hint"
         />
-        <p id="enroll-file-hint" className="hint">
+        <p id="enroll-file-hint" data-ui="hint" className={hintClass}>
           {state === "reading" ? "Counting…" : "CSV only, up to 1 MB and 2,000 rows."}
         </p>
       </div>
@@ -153,9 +155,9 @@ export function EnrollmentCsv({
             {ready.counted.toLocaleString("en-US")} {ready.counted === 1 ? "person" : "people"} counted from {ready.fileName};{" "}
             {ready.skipped.length.toLocaleString("en-US")} {ready.skipped.length === 1 ? "row" : "rows"} not counted. Nothing is saved yet.
           </p>
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
-              <caption className="visually-hidden">Counts to be saved</caption>
+              <caption className="sr-only">Counts to be saved</caption>
               <thead>
                 <tr>
                   <th scope="col">Breakdown</th>
@@ -200,11 +202,11 @@ export function EnrollmentCsv({
               </p>
             </div>
           )}
-          <div className="form-actions">
-            <button type="button" className="btn btn-primary" onClick={() => void save()} aria-disabled={state === "saving"} disabled={state === "saving"}>
+          <div data-ui="form-actions" className={formActionsClass}>
+            <button type="button" className={buttonVariants({ variant: "default" })} onClick={() => void save()} aria-disabled={state === "saving"} disabled={state === "saving"}>
               {state === "saving" ? "Saving…" : "Save these counts"}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={cancel} disabled={state === "saving"}>
+            <button type="button" className={buttonVariants({ variant: "outline" })} onClick={cancel} disabled={state === "saving"}>
               Cancel
             </button>
           </div>

@@ -1,0 +1,42 @@
+@layer components {
+  @media print {
+    .sidebar,
+    .gradient-band,
+    .no-print,
+    .breadcrumb,
+    .comment-tool,
+    footer,
+    button {
+      @apply !hidden;
+    }
+    .shell,
+    .content {
+      @apply !m-0 !block !p-0;
+    }
+    [data-ui~="table-wrap"] {
+      @apply !overflow-visible;
+    }
+    .summary h3 {
+      break-after: avoid;
+    }
+  }
+
+  @media print {
+    .back-to-top,
+    .policy-back {
+      @apply !hidden;
+    }
+  }
+
+  @media print {
+    [data-ui~="table-wrap"] :is(.table, .score-table) tr > :is(:first-child, :nth-child(2)) {
+      @apply static shadow-none;
+    }
+  }
+
+  @media print {
+    .finance-forms {
+      @apply hidden;
+    }
+  }
+}

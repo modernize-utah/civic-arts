@@ -110,7 +110,7 @@ function EmailSendSettingsCard() {
         <CardTitle>When emails are sent</CardTitle>
         <CardDescription>
           Control how often time-logging notifications are sent and which activity emails are enabled for {tenant.name}.
-          Invitation, welcome, and password-reset emails are always sent immediately.
+          Invitation and welcome emails are always sent immediately.
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -14,10 +14,10 @@ import {
   REHEARSAL_METRICS,
   typeLabel,
   versionOn,
-} from "../../lib/reporting/items-format.ts";
-import { DRAFT_PREFIX } from "../../lib/reporting/reporting-format.ts";
-import type { Metric, MetricVersion } from "../../lib/admin/metrics-format.ts";
-import { MESSAGES } from "../../lib/admin/messages.ts";
+} from "@mc/portal-core/reporting/items-format";
+import { DRAFT_PREFIX } from "@mc/portal-core/reporting/reporting-format";
+import type { Metric, MetricVersion } from "@mc/portal-core/admin/metrics-format";
+import { MESSAGES } from "@mc/portal-core/admin/messages";
 import { navLinks } from "../../lib/nav.ts";
 
 const ver = (over: Partial<MetricVersion> = {}): MetricVersion => ({

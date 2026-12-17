@@ -3,12 +3,27 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./next": "./src/next.ts"
   },
   "dependencies": {
-    "jose": "^6.1.0"
+    "jose": "^6.1.0",
+    "@mc/config": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22"
-  }
+    "@types/node": "catalog:",
+    "eslint": "^9",
+    "next": "16.5.1",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "peerDependencies": {
+    "next": "16.5.1"
+  },
+  "type": "module"
 }

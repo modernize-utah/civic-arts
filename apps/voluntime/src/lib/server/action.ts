@@ -1,4 +1,5 @@
 import "server-only";
+import { safeRedirectPath } from "@mc/auth";
 import { unstable_rethrow } from "next/navigation";
 import { ApiError, explain } from "@/lib/api/errors";
 import type { ActionResult } from "@/lib/types";
@@ -28,5 +29,5 @@ export function body(value: object): Record<string, unknown> {
 }
 
 export function safeNext(value: string, fallback = "/dashboard") {
-  return value.startsWith("/") && !value.startsWith("//") ? value : fallback;
+  return safeRedirectPath(value, fallback);
 }

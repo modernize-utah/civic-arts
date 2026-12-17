@@ -82,12 +82,13 @@ export function TenantForm({
         <FontField name="bodyFont" label="Body font" defaultValue={values.bodyFont} />
         {tenant ? (
           <div className="grid gap-2">
-            <Label htmlFor="logo">Logo</Label>
-            <select id="logoKind" name="logoKind" className="h-10 rounded-md border bg-background px-3">
+            <Label htmlFor="logoKind">Logo type</Label>
+            <select id="logoKind" name="logoKind" className="h-11 rounded-[var(--radius-button)] border border-input bg-card px-3">
               <option value="mark">Mark</option>
               <option value="wordmark">Light on dark</option>
               <option value="wordmarkOnLight">Dark on light</option>
             </select>
+            <Label htmlFor="logo">Logo file</Label>
             <Input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" />
           </div>
         ) : null}
@@ -120,8 +121,8 @@ function Field({
   return (
     <div className="grid gap-2">
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} type={type} defaultValue={defaultValue} required={required} />
-      {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
+      <Input id={name} name={name} type={type} defaultValue={defaultValue} required={required} aria-describedby={hint ? `${name}-hint` : undefined} />
+      {hint ? <p id={`${name}-hint`} className="text-sm text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -130,7 +131,7 @@ function FontField({ name, label, defaultValue }: { name: string; label: string;
   return (
     <div className="grid gap-2">
       <Label htmlFor={name}>{label}</Label>
-      <select id={name} name={name} defaultValue={defaultValue} className="h-10 rounded-md border bg-background px-3">
+      <select id={name} name={name} defaultValue={defaultValue} className="h-11 rounded-[var(--radius-button)] border border-input bg-card px-3">
         {brandFonts.map((font) => (
           <option key={font} value={font}>
             {brandFontLabels[font]}

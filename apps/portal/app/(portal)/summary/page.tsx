@@ -1,20 +1,21 @@
 import Form from "next/form";
-import { SubmitButton } from "@/components/SubmitButton";
-import { ProblemMessage, Badge } from "@/components/Notice";
+import { fieldClass, filtersClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { ProblemMessage, Badge } from "@mc/portal-core/components/Notice";
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { getAccess } from "@/lib/data/client";
-import { createClient } from "@/lib/data/client";
-import { formatDay } from "@/lib/admin/history";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { formatDay } from "@mc/portal-core/admin/history";
 import { listMetrics } from "@/lib/admin/metrics";
 import { myReportOrgs, periodsFor, utahDay, type OrgLite, type PeriodLite } from "@/lib/reporting/reporting";
 import { loadTotals } from "@/lib/reporting/totals";
 import { loadEnrollment } from "@/lib/reporting/enrollment";
 import { GOAL_WORDS, goalLabel, numberText } from "@/lib/reporting/compare-format";
 import { budgetSummary } from "@/lib/finance/budgets";
-import { CATEGORY_LABEL, money, type Category } from "@/lib/finance/budget-format";
+import { CATEGORY_LABEL, money, type Category } from "@mc/portal-core/finance/budget-format";
 import { volunteerTotals } from "@/lib/volunteers/volunteers";
-import { hoursText, monthLabel } from "@/lib/volunteers/volunteer-format";
+import { hoursText, monthLabel } from "@mc/portal-core/volunteers/volunteer-format";
 import {
   combineEnrollment,
   combineFinance,
@@ -42,17 +43,26 @@ const SOURCE: Record<string, string> = {
 // view (administrators, CASWJ staff, and the Board). Worked out fresh each time; nothing is saved.
 export default async function SummaryPage({ searchParams }: { searchParams: Promise<Search> }) {
   const s = await searchParams;
-  const db = await createClient();
   const [access, orgs] = await Promise.all([getAccess(), myReportOrgs()]);
   const combined = Boolean(access?.sees_combined);
   const org = s.org === ALL && combined ? null : (orgs.find((o) => o.id === s.org) ?? (orgs.length === 1 && !combined ? orgs[0] : undefined));
-  const { data: years } = await db
-    .from("reporting_periods")
-    .select("id, kind, organization_id, name, starts_on, ends_on")
-    .eq("kind", "calendar_year")
-    .is("archived_at", null)
-    .order("starts_on", { ascending: false });
-  const calendar = (years ?? []) as PeriodLite[];
+  function asDay(value: Date | string | null | undefined) {
+    if (value == null) return null;
+    const iso = value instanceof Date ? value.toISOString() : String(value);
+    return iso.slice(0, 10);
+  }
+  const yearRows = await getDb().orm.platform.ReportingPeriod.where((row) => row.kind.eq("calendar_year")).all();
+  const calendar = [...yearRows]
+    .filter((p) => !p.archivedAt)
+    .sort((a, b) => asDay(b.startsOn)!.localeCompare(asDay(a.startsOn)!))
+    .map((p) => ({
+      id: p.id,
+      kind: p.kind as PeriodLite["kind"],
+      organization_id: p.organizationId,
+      name: p.name,
+      starts_on: asDay(p.startsOn)!,
+      ends_on: asDay(p.endsOn)!,
+    })) as PeriodLite[];
   const period = calendar.find((p) => p.id === s.period);
   const now = new Date().toISOString();
 
@@ -60,14 +70,14 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
     <>
       <Breadcrumb items={[{ label: "Annual summary" }]} />
       <h1>Annual summary</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         A draft summary of each organization&apos;s year, as of {formatDay(utahDay(now))}. Not certified; worked out fresh each time it is opened.
       </p>
       {orgs.length === 0 && !combined ? (
         <p>You do not have access to any organization&apos;s summary.</p>
       ) : (
-        <Form prefetch={false} action="/summary" key={JSON.stringify(s)} className="filters no-print" aria-label="Choose a summary">
-          <div className="field">
+        <Form prefetch={false} action="/summary" key={JSON.stringify(s)} data-ui="filters" className={filtersClass + " no-print"} aria-label="Choose a summary">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="sum-org">Organization</label>
             <select id="sum-org" name="org" defaultValue={org === null ? ALL : (org?.id ?? "")} required>
               {org === undefined && <option value="">Choose</option>}
@@ -79,7 +89,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
               ))}
             </select>
           </div>
-          <div className="field">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="sum-year">Calendar year</label>
             <select id="sum-year" name="period" defaultValue={period?.id ?? ""} required>
               {!period && <option value="">Choose</option>}
@@ -90,7 +100,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
               ))}
             </select>
           </div>
-          <SubmitButton label="Open" pendingLabel="Opening…" className="btn btn-primary" />
+          <SubmitButton label="Open" pendingLabel="Opening…" />
         </Form>
       )}
       {period && org === null && <Combined year={period} />}
@@ -101,7 +111,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
 
 function Table({ caption, rows, header }: { caption: string; rows: { label: string; value: string; note?: string; extra?: string }[]; header?: string }) {
   return (
-    <div className="table-wrap">
+    <div data-ui="table-wrap" className={tableWrapClass}>
       <table className="table">
         <caption>{caption}</caption>
         <thead>
@@ -163,7 +173,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
   return (
     <div className="summary report-view">
     <SummaryCover kicker="Annual summary" title={`${year.name} Annual Summary`} org={org.name} />
-    <section className="section">
+    <section data-ui="section" className={sectionClass}>
       <div className="section-head">
         <h3>What is missing</h3>
         <Badge tone={missing.length === 0 ? "good" : "warn"}>{missing.length === 0 ? "Complete" : `${missing.length} to finish`}</Badge>
@@ -182,9 +192,9 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
       {totals.rows.length === 0 ? (
         <p>Nothing entered yet. Add events, rehearsals, and numbers on <Link href={`/reporting?org=${org.id}&period=${year.id}`}>Reporting</Link>.</p>
       ) : (
-        <div className="table-wrap">
+        <div data-ui="table-wrap" className={tableWrapClass}>
           <table className="table">
-            <caption className="visually-hidden">Totals with goals and the earlier year</caption>
+            <caption className="sr-only">Totals with goals and the earlier year</caption>
             <thead>
               <tr>
                 <th scope="col">Number</th>
@@ -247,7 +257,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
         <>
           <div className="section-head">
             <h3>Budget and actuals</h3>
-            <span className="hint">{fy ? `${fy.name}, fiscal year July to June` : "No fiscal year"}</span>
+            <span data-ui="hint" className={hintClass}>{fy ? `${fy.name}, fiscal year July to June` : "No fiscal year"}</span>
           </div>
           {!fy ? (
             <p>No fiscal year ending in {year.name} is on Reporting periods.</p>
@@ -256,7 +266,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
               Not imported. <Link href={`/budgets?org=${org.id}&period=${fy.id}`}>Budgets</Link>.
             </p>
           ) : (
-            <div className="table-wrap">
+            <div data-ui="table-wrap" className={tableWrapClass}>
               <table className="table">
                 <caption>
                   Proposed and Projected budget{fin.budget_kind === "proposed" ? "" : fin.budget_kind === "approved" ? " (approved by the Board)" : " (amended)"}
@@ -322,9 +332,9 @@ function CombinedTable({ caption, rows }: { caption: string; rows: CombinedRow[]
           <div key={r.label} className="combined-figure">
             <div className="combined-total">
               <p className="combined-label">{r.label}</p>
-              {r.notAdded ? <p className="hint">{r.notAdded}</p> : <p className="combined-value">{formatValue(r.unit, r.value)}</p>}
-              {!r.notAdded && r.incomplete.length > 0 && <p className="hint">Incomplete: {r.incomplete.join(", ")}.</p>}
-              {r.note && <p className="hint">{r.note}.</p>}
+              {r.notAdded ? <p data-ui="hint" className={hintClass}>{r.notAdded}</p> : <p className="combined-value">{formatValue(r.unit, r.value)}</p>}
+              {!r.notAdded && r.incomplete.length > 0 && <p data-ui="hint" className={hintClass}>Incomplete: {r.incomplete.join(", ")}.</p>}
+              {r.note && <p data-ui="hint" className={hintClass}>{r.note}.</p>}
             </div>
             <ul className="per-org" aria-label={`${r.label}, each organization`}>
               {r.perOrg.map((p) => (
@@ -351,7 +361,7 @@ function SummaryCover({ kicker, title, org }: { kicker: string; title: string; o
   return (
     <section className="cover cover-compact" aria-labelledby="sum-h">
       <div className="cover-art">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        { }
         <img src="/brand/caswj_text_white_transparent.svg" alt="Cultural Arts Society of West Jordan" />
       </div>
       <div className="inner">
@@ -367,9 +377,13 @@ function SummaryCover({ kicker, title, org }: { kicker: string; title: string; o
 }
 
 async function Combined({ year }: { year: PeriodLite }) {
-  const db = await createClient();
-  const { data, error } = await db.rpc("combined_summary", { p_year: year.id });
-  if (error || !data) {
+  let data: unknown = null;
+  try {
+    data = await callProcedure(await currentActorId(), "combined_summary", { p_year: year.id });
+  } catch {
+    data = null;
+  }
+  if (!data) {
     return (
       <ProblemMessage>
         <p>The combined summary could not be loaded. Reload the page.</p>
@@ -381,8 +395,8 @@ async function Combined({ year }: { year: PeriodLite }) {
   return (
     <div className="summary report-view">
       <SummaryCover kicker="Annual summary" title={`${year.name} Annual Summary`} org="All organizations (combined CASWJ view)" />
-      <section className="section">
-      <p className="hint">
+      <section data-ui="section" className={sectionClass}>
+      <p data-ui="hint" className={hintClass}>
         Counts and hours are added. Participants, enrolled people, and different volunteers are not added, since one person can be in more than
         one organization. A gap in any organization makes the total Incomplete and names it.
       </p>

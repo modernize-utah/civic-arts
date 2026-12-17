@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { PrintButton } from "@/components/PrintButton";
-import { dayText } from "@/lib/annual/format";
+import { dayText } from "@mc/portal-core/annual/format";
 import { loadMeeting, meetingAccess } from "@/lib/meetings/data";
-import { countsText, voteCounts, voteLabel, voteSummary } from "@/lib/meetings/format";
+import { countsText, voteCounts, voteLabel, voteSummary } from "@mc/portal-core/meetings/format";
 
 export const metadata = { title: "Minutes" };
 

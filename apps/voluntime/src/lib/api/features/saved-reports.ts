@@ -1,8 +1,8 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { guard, lockTenant, transaction } from "@/lib/api/db";
 import { conflict, notFound, validation } from "@/lib/api/errors";
-import { Body, has, list, page } from "@/lib/api/json";
+import { type Body, has, list, page } from "@/lib/api/json";
 import { report } from "@/lib/api/features/reports";
 import { readFilters, readLayout, readName } from "@/lib/api/report-input";
 import { prisma } from "@/lib/prisma";

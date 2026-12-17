@@ -1,6 +1,7 @@
-import { createClient } from "@/lib/data/client";
-import { formatDay } from "@/lib/admin/history";
-import type { Metric, MetricVersion } from "@/lib/admin/metrics-format";
+import { callProcedure, currentActorId } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { formatDay } from "@mc/portal-core/admin/history";
+import type { Metric, MetricVersion } from "@mc/portal-core/admin/metrics-format";
 import {
   compare,
   comparisonText,
@@ -14,9 +15,9 @@ import {
   type Spans,
   type Unit,
 } from "./compare-format";
-import { metricsFor, utahDay, versionInEffect, type OrgLite, type PeriodLite } from "./reporting-format";
+import { metricsFor, utahDay, versionInEffect, type OrgLite, type PeriodLite } from "@mc/portal-core/reporting/reporting-format";
 import { budgetSummary, type BudgetSummary } from "@/lib/finance/budgets";
-import type { Category } from "@/lib/finance/budget-format";
+import type { Category } from "@mc/portal-core/finance/budget-format";
 import { volunteerTotals, type VolunteerTotals } from "@/lib/volunteers/volunteers";
 
 // Task 2.5: totals, goals, and comparisons for one organization and period. The database decides who sees
@@ -116,6 +117,10 @@ const TOTAL_NAMES: [string, string][] = [
 
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
 // Decision 4: who may have a goal. The database checks again.
 export function goalAllowed(m: Metric, v: MetricVersion, org: Pick<OrgLite, "kind">, period: PeriodLite) {
   return (
@@ -129,51 +134,82 @@ export function goalAllowed(m: Metric, v: MetricVersion, org: Pick<OrgLite, "kin
 }
 
 async function itemTotals(org: string, from: string, to: string): Promise<ItemTotals | null> {
-  const db = await createClient();
-  const { data, error } = await db.rpc("item_totals", { p_org: org, p_from: from, p_to: to });
-  return error ? null : (data as ItemTotals);
+  try {
+    const data = await callProcedure(await currentActorId(), "item_totals", { p_org: org, p_from: from, p_to: to });
+    return (data as ItemTotals) ?? null;
+  } catch {
+    return null;
+  }
 }
 
-export async function loadTotals(
-  org: OrgLite,
-  period: PeriodLite,
-  periods: PeriodLite[],
-  metrics: Metric[],
-): Promise<TotalsView> {
-  const db = await createClient();
+export async function loadTotals(org: OrgLite, period: PeriodLite, periods: PeriodLite[], metrics: Metric[]): Promise<TotalsView> {
+  const db = getDb();
   const today = utahDay(new Date().toISOString());
   const earlier = equivalentPeriod(period, periods);
   const spans = spansFor(period, earlier, today);
   const periodIds = [period.id, ...(earlier ? [earlier.id] : [])];
 
   const fullEarlier = earlier && spans.soFar ? { from: earlier.starts_on, to: earlier.ends_on } : null;
-  const [current, previous, previousFull, values, goals, history] = await Promise.all([
+  let valuesFailed = false;
+  let goalsFailed = false;
+  let historyFailed = false;
+
+  const [current, previous, previousFull, valueRows, goalRowsRaw, historyRowsRaw] = await Promise.all([
     spans.notStarted ? Promise.resolve(null) : itemTotals(org.id, spans.current.from, spans.current.to),
     spans.earlier ? itemTotals(org.id, spans.earlier.from, spans.earlier.to) : Promise.resolve(null),
     fullEarlier ? itemTotals(org.id, fullEarlier.from, fullEarlier.to) : Promise.resolve(null),
-    db
-      .from("report_values")
-      .select("period_id, metric_id, month, metric_version_id, value")
-      .eq("organization_id", org.id)
-      .in("period_id", periodIds),
-    db
-      .from("report_goals")
-      .select("id, period_id, metric_id, metric_version_id, target, at_most, note, row_version, updated_by, updated_at")
-      // Filtered by period below: on dev, an "in" filter on two periods returned no goals (2026-11-06).
-      .eq("organization_id", org.id),
-    db
-      .from("report_goal_history")
-      .select("goal_id, row_version, target, at_most, note, changed_by, changed_at, report_goals!inner(period_id)")
-      .eq("organization_id", org.id)
-      .eq("report_goals.period_id", period.id)
-      .order("row_version", { ascending: false }),
+    Promise.resolve(db.orm.portal.ReportValue.where((row) => row.organizationId.eq(org.id)).all()).catch(() => {
+      valuesFailed = true;
+      return [];
+    }),
+    Promise.resolve(db.orm.portal.ReportGoal.where((row) => row.organizationId.eq(org.id)).all()).catch(() => {
+      goalsFailed = true;
+      return [];
+    }),
+    Promise.resolve(db.orm.portal.ReportGoalHistory.where((row) => row.organizationId.eq(org.id)).all()).catch(() => {
+      historyFailed = true;
+      return [];
+    }),
   ]);
 
   const byName = new Map(metrics.map((m) => [m.name, m]));
-  const vals = (values.data ?? []) as { period_id: string; metric_id: string; month: number; metric_version_id: string; value: unknown }[];
-  const goalRows = ((goals.data ?? []) as (GoalSaved & { period_id: string })[])
-    .filter((g) => periodIds.includes(g.period_id))
-    .map((g) => ({ ...g, target: num(g.target) }));
+  const vals = valueRows
+    .filter((row) => periodIds.includes(row.periodId))
+    .map((row) => ({
+      period_id: row.periodId,
+      metric_id: row.metricId,
+      month: row.month,
+      metric_version_id: row.metricVersionId,
+      value: row.value as unknown,
+    }));
+  const goalRows = goalRowsRaw
+    .filter((g) => periodIds.includes(g.periodId))
+    .map((g) => ({
+      id: g.id,
+      period_id: g.periodId,
+      metric_id: g.metricId,
+      metric_version_id: g.metricVersionId,
+      target: num(g.target),
+      at_most: g.atMost,
+      note: g.note,
+      row_version: g.rowVersion,
+      updated_by: g.updatedById,
+      updated_at: asIso(g.updatedAt),
+    }));
+
+  const goalIdsForPeriod = new Set(goalRowsRaw.filter((g) => g.periodId === period.id).map((g) => g.id));
+  const goalHistory: GoalHistory[] = historyRowsRaw
+    .filter((h) => goalIdsForPeriod.has(h.goalId))
+    .map((h) => ({
+      goal_id: h.goalId,
+      row_version: h.rowVersion,
+      target: num(h.target),
+      at_most: h.atMost,
+      note: h.note,
+      changed_by: h.changedById,
+      changed_at: asIso(h.changedAt),
+    }))
+    .sort((left, right) => right.row_version - left.row_version);
 
   const verAt = (m: Metric, day: string) => versionInEffect(m, day);
   // Version key and "changed inside" for a set of metrics over a span.
@@ -193,7 +229,27 @@ export async function loadTotals(
   };
 
   const rows: Row[] = [];
-  const add = (m: Metric | undefined, make: (v: MetricVersion) => Omit<Row, "metric" | "version" | "unit" | "fromItems" | "comparison" | "comparisonText" | "goalAllowed" | "goal" | "goalStatus" | "prevGoal" | "prevResult"> & { prevResult?: number | null }, defNames: string[], fromItems = false) => {
+  const add = (
+    m: Metric | undefined,
+    make: (
+      v: MetricVersion,
+    ) => Omit<
+      Row,
+      | "metric"
+      | "version"
+      | "unit"
+      | "fromItems"
+      | "comparison"
+      | "comparisonText"
+      | "goalAllowed"
+      | "goal"
+      | "goalStatus"
+      | "prevGoal"
+      | "prevResult"
+    > & { prevResult?: number | null },
+    defNames: string[],
+    fromItems = false,
+  ) => {
     if (!m || m.retired_at) return;
     const v = verAt(m, period.starts_on);
     if (!v) return;
@@ -266,7 +322,9 @@ export async function loadTotals(
   };
   const typed = metricsFor(metrics, org, period).filter((x) => x.metric.frequency === "per_period");
   for (const { metric } of typed) {
-    add(metric, () => ({ notes: [], cur: typedSide(period.id, metric, period)!, prev: typedSide(earlier?.id, metric, earlier) }), [metric.name]);
+    add(metric, () => ({ notes: [], cur: typedSide(period.id, metric, period)!, prev: typedSide(earlier?.id, metric, earlier) }), [
+      metric.name,
+    ]);
   }
 
   // 3. Calculated from typed numbers (criterion 7).
@@ -285,11 +343,15 @@ export async function loadTotals(
   if (org.kind === "ao" && total && verAt(total, period.starts_on)?.period_type === period.kind) {
     const c = participants(period.id, period);
     const e = participants(earlier?.id, earlier);
-    add(total, () => ({ notes: [], cur: calcSide(total, period, c?.total ?? null)!, prev: e ? calcSide(total, earlier, e.total) : null }), ["Total participants"]);
+    add(total, () => ({ notes: [], cur: calcSide(total, period, c?.total ?? null)!, prev: e ? calcSide(total, earlier, e.total) : null }), [
+      "Total participants",
+    ]);
     if (pctWj) {
       const pct = (x: ReturnType<typeof participants>) =>
         x && x.total && x.a.value !== null ? Math.round((x.a.value / x.total) * 1000) / 10 : null;
-      add(pctWj, () => ({ notes: [], cur: calcSide(pctWj, period, pct(c))!, prev: e ? calcSide(pctWj, earlier, pct(e)) : null }), [pctWj.name]);
+      add(pctWj, () => ({ notes: [], cur: calcSide(pctWj, period, pct(c))!, prev: e ? calcSide(pctWj, earlier, pct(e)) : null }), [
+        pctWj.name,
+      ]);
     }
   }
 
@@ -303,8 +365,16 @@ export async function loadTotals(
     const value = g.kind === "change" ? g.pct : g.kind === "no-change" ? 0 : null;
     // The catalog formula: N/A (new) when last year's request was zero or missing.
     const note =
-      g.kind === "change" || g.kind === "no-change" ? "" : g.kind === "new" || g.kind === "no-earlier" ? "New" : comparisonText("dollars", g);
-    add(growth, () => ({ notes: note ? [note] : [], cur: { value, incomplete: false, versionKey: "", changedWithin: false }, prev: null }), [growth.name]);
+      g.kind === "change" || g.kind === "no-change"
+        ? ""
+        : g.kind === "new" || g.kind === "no-earlier"
+          ? "New"
+          : comparisonText("dollars", g);
+    add(
+      growth,
+      () => ({ notes: note ? [note] : [], cur: { value, incomplete: false, versionKey: "", changedWithin: false }, prev: null }),
+      [growth.name],
+    );
   }
 
   // 5. Yearly website site visits: the twelve months added up (criterion 6a).
@@ -319,15 +389,31 @@ export async function loadTotals(
     };
     const c = year(period.id, period);
     const entered = vals.filter((x) => x.period_id === period.id && x.metric_id === visits.id && x.month > 0 && x.value !== null).length;
-    add(visitsYear, () => ({ notes: entered > 0 && entered < 12 ? [`${entered} of 12 months entered`, "Incomplete"] : [], cur: c!, prev: year(earlier?.id, earlier) }), ["Website site visits"]);
+    add(
+      visitsYear,
+      () => ({
+        notes: entered > 0 && entered < 12 ? [`${entered} of 12 months entered`, "Incomplete"] : [],
+        cur: c!,
+        prev: year(earlier?.id, earlier),
+      }),
+      ["Website site visits"],
+    );
   }
 
   // 6. Finance totals for fiscal years (Task 2.6 criterion 25): Actual from the AO sheet, for finance readers
   //    only (budgetSummary is null for anyone else, so the rows are left out with no blanks).
   if (period.kind === "fiscal_year") {
-    const [fin, finPrev] = await Promise.all([budgetSummary(org.id, period.id), earlier ? budgetSummary(org.id, earlier.id) : Promise.resolve(null)]);
+    const [fin, finPrev] = await Promise.all([
+      budgetSummary(org.id, period.id),
+      earlier ? budgetSummary(org.id, earlier.id) : Promise.resolve(null),
+    ]);
     if (fin) {
-      const side = (s: BudgetSummary | null, m: Metric, p: PeriodLite | null, pick: (x: Extract<BudgetSummary, { imported: true }>) => { value: number | null; incomplete: boolean }): Side | null => {
+      const side = (
+        s: BudgetSummary | null,
+        m: Metric,
+        p: PeriodLite | null,
+        pick: (x: Extract<BudgetSummary, { imported: true }>) => { value: number | null; incomplete: boolean },
+      ): Side | null => {
         if (!p || !s) return null;
         const v = s.imported ? pick(s) : { value: null, incomplete: false };
         return { value: v.value, incomplete: v.incomplete, versionKey: verAt(m, p.starts_on)?.id ?? "", changedWithin: false };
@@ -359,7 +445,15 @@ export async function loadTotals(
         const note = fin.imported
           ? `Actual from AO sheet, imported ${formatDay(utahDay(fin.imported_at))}. Proposed: ${numberText("dollars", colOf(fin, "proposed"))}. Projected: ${numberText("dollars", colOf(fin, "projected"))}`
           : "Not imported";
-        add(m, () => ({ notes: [note, ...(fin.imported && pick(fin).incomplete ? ["Incomplete"] : [])], cur: side(fin, m, period, pick)!, prev: side(finPrev, m, earlier, pick) }), [name]);
+        add(
+          m,
+          () => ({
+            notes: [note, ...(fin.imported && pick(fin).incomplete ? ["Incomplete"] : [])],
+            cur: side(fin, m, period, pick)!,
+            prev: side(finPrev, m, earlier, pick),
+          }),
+          [name],
+        );
       }
     }
   }
@@ -371,8 +465,15 @@ export async function loadTotals(
       spans.earlier ? volunteerTotals(org.id, spans.earlier.from, spans.earlier.to) : Promise.resolve(null),
     ]);
     if (vc) {
-      const vside = (t: VolunteerTotals | null, m: Metric, p: PeriodLite | null, pick: (x: VolunteerTotals) => number | null): Side | null =>
-        p && t ? { value: t.imported ? pick(t) : null, incomplete: false, versionKey: verAt(m, p.starts_on)?.id ?? "", changedWithin: false } : null;
+      const vside = (
+        t: VolunteerTotals | null,
+        m: Metric,
+        p: PeriodLite | null,
+        pick: (x: VolunteerTotals) => number | null,
+      ): Side | null =>
+        p && t
+          ? { value: t.imported ? pick(t) : null, incomplete: false, versionKey: verAt(m, p.starts_on)?.id ?? "", changedWithin: false }
+          : null;
       const items: [string, (x: VolunteerTotals) => number | null][] = [
         ["Volunteer hours", (x) => x.hours ?? 0],
         ["Unique volunteers", (x) => x.unique_volunteers],
@@ -392,10 +493,7 @@ export async function loadTotals(
     current,
     previous,
     rows,
-    goalHistory: ((history.data ?? []) as (GoalHistory & { report_goals?: unknown })[]).map(({ report_goals: _g, ...h }) => ({
-      ...h,
-      target: num(h.target),
-    })),
-    failed: Boolean(values.error || goals.error || history.error || (!spans.notStarted && !current)),
+    goalHistory,
+    failed: Boolean(valuesFailed || goalsFailed || historyFailed || (!spans.notStarted && !current)),
   };
 }

@@ -189,7 +189,6 @@ export function ImportView() {
             type="file"
             accept=".csv,text/csv"
             aria-label="CSV file"
-            className="h-9"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) {
@@ -356,31 +355,6 @@ function ImportSummary({ result }: { result: ImportResult }) {
               </li>
             ))}
           </ul>
-        </div>
-      ) : null}
-      {result.passwords && result.passwords.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm text-muted-foreground">
-            Share these temporary passwords. Each person chooses a new one the first time they sign in.
-          </p>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Email</TableHead>
-                <TableHead>Username</TableHead>
-                <TableHead>Temporary password</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {result.passwords.map((person) => (
-                <TableRow key={person.email}>
-                  <TableCell>{person.email}</TableCell>
-                  <TableCell>{person.username}</TableCell>
-                  <TableCell className="font-mono">{person.temporaryPassword}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
         </div>
       ) : null}
     </div>

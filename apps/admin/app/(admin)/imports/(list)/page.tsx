@@ -1,13 +1,15 @@
 import Form from "next/form";
-import { SubmitButton } from "@/components/SubmitButton";
+import { fieldClass, filtersClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice } from "@/components/Notice";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { getAccess } from "@/lib/data/client";
-import { listOrgs } from "@/lib/admin/data";
-import { formatDay } from "@/lib/admin/history";
-import { listImports } from "@/lib/imports/data";
-import { IMPORT_STATUS } from "@/lib/imports/format";
+import { listOrgs } from "@mc/portal-core/admin/data";
+import { formatDay } from "@mc/portal-core/admin/history";
+import { listImports } from "@mc/portal-core/imports/data";
+import { IMPORT_STATUS } from "@mc/portal-core/imports/format";
 import { UploadForm } from "../UploadForm";
 
 export const metadata = { title: "Imports" };
@@ -37,23 +39,23 @@ export default async function ImportsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <Breadcrumb items={[{ label: "Imports" }]} />
-      <div className="page-head">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <h1>Imports</h1>
-        <Link href="/contacts" className="btn btn-secondary">
+        <Link href="/contacts" className={buttonVariants({ variant: "outline" })}>
           Contacts
         </Link>
       </div>
       <Notice msg={s.msg} />
 
-      <section aria-labelledby="new-h" className="section">
+      <section aria-labelledby="new-h" data-ui="section" className={sectionClass}>
         <h2 id="new-h">Import sample contacts</h2>
         <UploadForm orgs={active.map((o) => ({ id: o.id, name: o.name }))} />
       </section>
 
-      <section aria-labelledby="history-h" className="section">
+      <section aria-labelledby="history-h" data-ui="section" className={sectionClass}>
         <h2 id="history-h">Import history</h2>
-        <Form prefetch={false} action="/imports" key={JSON.stringify(s)} className="filters" role="search">
-          <div className="field">
+        <Form prefetch={false} action="/imports" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="hist-org">Organization</label>
             <select id="hist-org" name="org" defaultValue={s.org ?? ""}>
               <option value="">All</option>
@@ -64,11 +66,11 @@ export default async function ImportsPage({ searchParams }: { searchParams: Prom
               ))}
             </select>
           </div>
-          <SubmitButton label="Filter" pendingLabel="Filtering…" className="btn btn-secondary" />
+          <SubmitButton label="Filter" pendingLabel="Filtering…" variant="outline" />
         </Form>
-        <div className="table-wrap">
+        <div data-ui="table-wrap" className={tableWrapClass}>
           <table className="table">
-            <caption className="visually-hidden">Import attempts, {shown.length} shown, newest first</caption>
+            <caption className="sr-only">Import attempts, {shown.length} shown, newest first</caption>
             <thead>
               <tr>
                 <th scope="col">File</th>
@@ -126,7 +128,7 @@ function Dash() {
       <span className="cell-missing" aria-hidden="true">
         –
       </span>
-      <span className="visually-hidden">None</span>
+      <span className="sr-only">None</span>
     </>
   );
 }

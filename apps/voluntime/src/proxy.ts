@@ -16,7 +16,6 @@ const protectedPrefixes = [
   "/about-prototype",
   "/profile",
   "/tenant",
-  "/change-password",
   "/feedback",
   "/needs",
 ];

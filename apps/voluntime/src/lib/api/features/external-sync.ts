@@ -1,4 +1,4 @@
-import { Access } from "@/lib/api/access";
+import { type Access } from "@/lib/api/access";
 import { guard, transaction } from "@/lib/api/db";
 import { forbidden, notFound, validation } from "@/lib/api/errors";
 import {

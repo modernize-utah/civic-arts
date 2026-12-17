@@ -13,7 +13,7 @@ import {
   vetSignupAction,
 } from "@/app/actions/volunteer-needs";
 import { NeedForm } from "@/app/(workspace)/needs/need-form";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { EntityFormDialog } from "@/components/entity-forms/entity-form-dialog";
 import { Field } from "@/components/field";
 import { PageHeader } from "@/components/page-header";
@@ -72,6 +72,8 @@ export function NeedDetail({ needId }: { needId: string }) {
   return (
     <>
       <PageHeader
+        title={item.name}
+        crumbs={[{ href: "/needs", label: "Needs" }, { label: item.name }]}
         description={item.description || "No description."}
         actions={
           <div className="flex gap-2">
@@ -90,7 +92,6 @@ export function NeedDetail({ needId }: { needId: string }) {
           </div>
         }
       />
-      <h1 className="mb-1 font-heading">{item.name}</h1>
       <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <Badge variant={needStatusVariant(item.status)}>{needStatusLabel(item.status)}</Badge>
         <span>

@@ -229,7 +229,7 @@ function FeedbackForm({
         <input type="hidden" name="area" value={area} />
       </div>
       <Field label="Title" htmlFor={`${idPrefix}-title`}>
-        <Input id={`${idPrefix}-title`} name="title" required maxLength={120} autoFocus className="h-9" />
+        <Input id={`${idPrefix}-title`} name="title" required maxLength={120} autoFocus />
       </Field>
       <Field label="Description" htmlFor={`${idPrefix}-description`}>
         <Textarea id={`${idPrefix}-description`} name="description" required maxLength={4000} rows={5} />
@@ -260,7 +260,6 @@ function FeedbackForm({
             type="file"
             accept={feedbackAttachmentAccept}
             multiple
-            className="h-9"
             onChange={(event) => {
               const selected = Array.from(event.currentTarget.files ?? []);
               if (selected.length > 0) {

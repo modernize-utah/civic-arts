@@ -1,7 +1,7 @@
 // Step 12 (FLD-15, issue #50): the shared cleaner, plain text and compare key. All text is made up.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanDoc, docBytes, docKey, docToText, docTooBig, isLeadItem, safeHref, textToDoc, wordCount, type RichNode } from "../../lib/annual/rich-text.ts";
+import { cleanDoc, docBytes, docKey, docToText, docTooBig, isLeadItem, safeHref, textToDoc, wordCount, type RichNode } from "@mc/portal-core/annual/rich-text";
 
 // An empty paragraph has no content key, as Tiptap writes it.
 const p = (...content: unknown[]) => (content.length ? { type: "paragraph", content } : { type: "paragraph" });

@@ -1,5 +1,4 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import bcrypt from "bcryptjs";
 import { jwtVerify, SignJWT } from "jose";
 import { fail } from "@/lib/api/errors";
 import { tenantOrigin } from "@/lib/portal";
@@ -9,27 +8,10 @@ export const refreshTokenMs = 30 * 24 * 60 * 60 * 1000;
 // Parallel requests after the access cookie expires present the same refresh token.
 // The first use rotates it. Later uses inside this window still sign in.
 export const refreshReuseMs = 2 * 60 * 1000;
-export const resetCodeMs = 15 * 60 * 1000;
-export const resetCooldownMs = 60 * 1000;
 export const inviteMs = 7 * 24 * 60 * 60 * 1000;
 
 export function randomCode() {
   return randomBytes(32).toString("base64url");
-}
-
-export function numericCode() {
-  return randomInt(0, 1_000_000).toString().padStart(6, "0");
-}
-
-export async function allocateNumericCode(isTaken: (codeHash: string) => Promise<boolean>) {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const code = numericCode();
-    if (!(await isTaken(hashCode(code)))) {
-      return code;
-    }
-  }
-
-  throw new Error("Could not allocate a one-time code.");
 }
 
 export function appUrl(path: string, slug?: string | null) {
@@ -53,21 +35,6 @@ export function normalizeInviteCode(code: string) {
 
 export function hashCode(value: string) {
   return createHash("sha256").update(value).digest("hex");
-}
-
-export function hashPassword(password: string) {
-  return bcrypt.hash(password, 12);
-}
-
-export function verifyPassword(password: string, passwordHash: string) {
-  return bcrypt.compare(password, passwordHash);
-}
-
-let dummyHash: Promise<string> | undefined;
-
-export async function verifyDummy(password: string) {
-  dummyHash ??= bcrypt.hash("clocked-in-dummy-password", 12);
-  await bcrypt.compare(password, await dummyHash);
 }
 
 function jwtConfig() {

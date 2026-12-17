@@ -21,15 +21,35 @@ async function withDb<T>(run: (client: pg.Client) => Promise<T>) {
 
 async function plantE2eTenant(userId: string, name: string) {
   const id = randomUUID();
+  const adminRoleId = "22222222-2222-4222-8222-222222222222";
   await withDb(async (client) => {
-    const role = await client.query(`SELECT id FROM "Role" WHERE code = 'ADMIN' AND "tenantId" IS NULL LIMIT 1`);
-    await client.query(`INSERT INTO "Tenant" (id, name, "themeId") VALUES ($1::uuid, $2, $3::uuid)`, [id, name, themeId]);
     await client.query(
-      `INSERT INTO "HourlyRate" (id, "tenantId", type, name, "perHourRate", "isDefault") VALUES ($1::uuid, $2::uuid, 'Volunteer', 'Volunteer', 35.47, true)`,
+      `INSERT INTO platform.theme (
+         id, name, "primary", "primaryForeground", highlight, accent, success, surface, "surfaceForeground",
+         foreground, "chartColor", "headingFont", "bodyFont", "categoricalPalette", "sequentialPalette", "divergingPalette"
+       ) VALUES (
+         $1::uuid, 'Arts IS', '#202848', '#FFFFFF', '#E8A030', '#E85838', '#2F6E63', '#FFFFFF', '#202848',
+         '#202848', '#202848', 'HelveticaNeue', 'AvenirNext', 'default', 'default', 'default'
+       ) ON CONFLICT (id) DO NOTHING`,
+      [themeId],
+    );
+    await client.query(
+      `INSERT INTO platform.role (id, code, name, scope, "isSystem", "updatedAt")
+       VALUES ($1::uuid, 'ADMIN', 'Admin', 'tenant', true, now()) ON CONFLICT (id) DO NOTHING`,
+      [adminRoleId],
+    );
+    const role = await client.query(`SELECT id FROM platform.role WHERE code = 'ADMIN' AND "tenantId" IS NULL LIMIT 1`);
+    await client.query(`INSERT INTO platform.tenant (id, name, "themeId", "updatedAt") VALUES ($1::uuid, $2, $3::uuid, now())`, [
+      id,
+      name,
+      themeId,
+    ]);
+    await client.query(
+      `INSERT INTO voluntime.hourly_rate (id, "tenantId", type, name, "perHourRate", "isDefault") VALUES ($1::uuid, $2::uuid, 'Volunteer', 'Volunteer', 35.47, true)`,
       [randomUUID(), id],
     );
     await client.query(
-      `INSERT INTO "TenantMembership" (id, "userId", "tenantId", "roleId", "rateType", "isActive") VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'Volunteer', true)`,
+      `INSERT INTO platform.tenant_membership (id, "userId", "tenantId", "roleId", "rateType", "isActive") VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'Volunteer', true)`,
       [randomUUID(), userId, id, role.rows[0].id],
     );
   });
@@ -37,11 +57,11 @@ async function plantE2eTenant(userId: string, name: string) {
 }
 
 async function plantE2eSlug(tenantId: string, slug: string | null) {
-  await withDb((client) => client.query(`UPDATE "Tenant" SET slug = $2 WHERE id = $1::uuid`, [tenantId, slug]));
+  await withDb((client) => client.query(`UPDATE platform.tenant SET slug = $2 WHERE id = $1::uuid`, [tenantId, slug]));
 }
 
 async function deleteE2eTenant(tenantId: string) {
-  await withDb((client) => client.query(`DELETE FROM "Tenant" WHERE id = $1::uuid`, [tenantId]));
+  await withDb((client) => client.query(`DELETE FROM platform.tenant WHERE id = $1::uuid`, [tenantId]));
 }
 
 test.describe("tenant subdomain host", () => {

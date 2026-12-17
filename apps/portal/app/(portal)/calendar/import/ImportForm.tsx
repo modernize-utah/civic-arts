@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { Badge, ProblemMessage } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { fieldClass, formActionsClass, formGridClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { Badge, ProblemMessage } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { dateRange, STATUS_LABEL, STATUS_TONE } from "@/lib/calendar/format";
 import { commitImport, previewImport, type ImportState } from "../actions";
 
@@ -17,27 +18,27 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
 
   return (
     <>
-      <form action={preview} className="form form-grid">
+      <form action={preview} data-ui="form form-grid" className={formGridClass}>
         {state.problem && (
           <ProblemMessage className="field-wide">
             <p>{state.problem}</p>
           </ProblemMessage>
         )}
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="imp-year">Year to import</label>
           <input id="imp-year" name="year" type="number" min={2000} max={2100} defaultValue={state.year ?? 2027} required />
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="imp-file">CSV file</label>
           <input id="imp-file" name="file" type="file" accept=".csv,text/csv" required />
         </div>
-        <div className="form-actions">
-          <SubmitButton label="Preview" pendingLabel="Reading…" className="btn btn-secondary" />
+        <div data-ui="form-actions" className={formActionsClass}>
+          <SubmitButton label="Preview" pendingLabel="Reading…" variant="outline" />
         </div>
       </form>
 
       {state.rows && (
-        <form action={commitImport} className="section">
+        <form action={commitImport} data-ui="section" className={sectionClass}>
           <h2>Preview of {state.fileName}</h2>
           <p role="status">
             {count("add")} will be added, {count("duplicate")} duplicates skipped, {count("problem")} with problems (not imported),{" "}
@@ -48,8 +49,8 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
           <input type="hidden" name="year" value={state.year} />
 
           <h3>Venues</h3>
-          <p className="hint">Match each venue name in the sheet to the Venues list. The note keeps the space (for example Full or Lobby). A venue that is not on the list is added on the Venues page first.</p>
-          <div className="table-wrap">
+          <p data-ui="hint" className={hintClass}>Match each venue name in the sheet to the Venues list. The note keeps the space (for example Full or Lobby). A venue that is not on the list is added on the Venues page first.</p>
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <thead>
                 <tr>
@@ -65,7 +66,7 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
                     <tr key={name}>
                       <td>{name}</td>
                       <td>
-                        <label className="visually-hidden" htmlFor={`venue_${i}`}>
+                        <label className="sr-only" htmlFor={`venue_${i}`}>
                           Venue for {name}
                         </label>
                         <select id={`venue_${i}`} name={`venue_${i}`} defaultValue={m?.venue_id ?? ""} required>
@@ -78,7 +79,7 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
                         </select>
                       </td>
                       <td>
-                        <label className="visually-hidden" htmlFor={`note_${i}`}>
+                        <label className="sr-only" htmlFor={`note_${i}`}>
                           Venue note for {name}
                         </label>
                         <input id={`note_${i}`} name={`note_${i}`} defaultValue={m?.note ?? ""} maxLength={120} />
@@ -91,9 +92,9 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
           </div>
 
           <h3>Rows</h3>
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
-              <caption className="visually-hidden">Every row of the file</caption>
+              <caption className="sr-only">Every row of the file</caption>
               <thead>
                 <tr>
                   <th scope="col">Row</th>
@@ -132,7 +133,7 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
               </tbody>
             </table>
           </div>
-          <div className="form-actions">
+          <div data-ui="form-actions" className={formActionsClass}>
             {count("add") > 0 ? (
               <SubmitButton label={`Import ${count("add")} ${count("add") === 1 ? "event" : "events"}`} pendingLabel="Importing…" />
             ) : (

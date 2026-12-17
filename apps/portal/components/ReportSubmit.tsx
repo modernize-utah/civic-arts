@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SubmitButton } from "./SubmitButton";
+import { formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { submitReport } from "@/app/(portal)/reporting/actions";
 
 // Task 2.3: Submit is its own step with a confirmation. It waits until every change is saved, and the
@@ -26,8 +28,8 @@ export function ReportSubmit({ org, period, title }: { org: string; period: stri
   if (!confirming) {
     return (
       <>
-        {unsaved > 0 && <p className="hint">Wait until every change is saved before submitting.</p>}
-        <button type="button" className="btn btn-primary" disabled={unsaved > 0} onClick={() => setConfirming(true)}>
+        {unsaved > 0 && <p data-ui="hint" className={hintClass}>Wait until every change is saved before submitting.</p>}
+        <button type="button" className={buttonVariants({ variant: "default" })} disabled={unsaved > 0} onClick={() => setConfirming(true)}>
           Submit report
         </button>
       </>
@@ -40,9 +42,9 @@ export function ReportSubmit({ org, period, title }: { org: string; period: stri
       <p>
         Submit {title}? The numbers become read-only for everyone. Only an administrator can reopen them, with a reason.
       </p>
-      <div className="form-actions">
+      <div data-ui="form-actions" className={formActionsClass}>
         <SubmitButton label="Yes, submit" pendingLabel="Submitting…" />
-        <button type="button" className="btn btn-secondary" onClick={() => setConfirming(false)}>
+        <button type="button" className={buttonVariants({ variant: "outline" })} onClick={() => setConfirming(false)}>
           Cancel
         </button>
       </div>

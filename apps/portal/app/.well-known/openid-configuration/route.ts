@@ -1,4 +1,4 @@
-import { signingKeys } from "@/lib/services/crypto";
+import { signingKeys } from "@mc/portal-core/services/crypto";
 
 export const dynamic = "force-dynamic";
 

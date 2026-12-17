@@ -1,7 +1,22 @@
 import { and } from "@prisma/orm-postgres/orm-client";
 import { aggregateHandlers, budgetFigures } from "./aggregates";
 import type { Actor, Handler, Row } from "./procedure-context";
-import { ProcedureError, blank, canEnterReports, canSeeReports, canSubmitReports, context, day, integer, organizationFor, permissionKeys, requireAdmin, requireReports, requireTenant, today } from "./procedure-context";
+import {
+  ProcedureError,
+  blank,
+  canEnterReports,
+  canSeeReports,
+  canSubmitReports,
+  context,
+  day,
+  integer,
+  organizationFor,
+  permissionKeys,
+  requireAdmin,
+  requireReports,
+  requireTenant,
+  today,
+} from "./procedure-context";
 
 async function reportYear(actor: Actor, year: number) {
   const tenantId = requireTenant(actor);
@@ -15,7 +30,9 @@ async function reportYear(actor: Actor, year: number) {
 async function annualReport(actor: Actor, organizationId: string, year: number) {
   const organization = await organizationFor(actor, organizationId);
   const yearRow = await reportYear(actor, year);
-  let report = await actor.db.orm.portal.AnnualReport.where((row) => and(row.organizationId.eq(organizationId), row.yearId.eq(yearRow.id))).first();
+  let report = await actor.db.orm.portal.AnnualReport.where((row) =>
+    and(row.organizationId.eq(organizationId), row.yearId.eq(yearRow.id)),
+  ).first();
   if (!report) {
     report = await actor.db.orm.portal.AnnualReport.create({ tenantId: organization.tenantId, organizationId, yearId: yearRow.id });
   }
@@ -48,7 +65,11 @@ async function saveReportAnswer(actorId: string | null, args: Row) {
   if ((!current && expected !== 0) || (current && current.rowVersion !== expected)) throw new ProcedureError("report_conflict");
   const fields = valueOf(args.p_value);
   const saved = current
-    ? await actor.db.orm.portal.ReportAnswer.where((row) => row.id.eq(current.id)).update({ ...fields, rowVersion: current.rowVersion + 1, updatedById: actor.actorId })
+    ? await actor.db.orm.portal.ReportAnswer.where((row) => row.id.eq(current.id)).update({
+        ...fields,
+        rowVersion: current.rowVersion + 1,
+        updatedById: actor.actorId,
+      })
     : await actor.db.orm.portal.ReportAnswer.create({
         tenantId: report.tenantId,
         reportId: report.id,
@@ -132,7 +153,15 @@ async function saveReportQuestion(actorId: string | null, args: Row) {
     retiredAt: args.p_retire ? new Date() : null,
   };
   if (!current) {
-    return (await actor.db.orm.portal.ReportQuestion.create({ tenantId: yearRow.tenantId, yearId: yearRow.id, key, ...fields, createdById: actor.actorId })).id;
+    return (
+      await actor.db.orm.portal.ReportQuestion.create({
+        tenantId: yearRow.tenantId,
+        yearId: yearRow.id,
+        key,
+        ...fields,
+        createdById: actor.actorId,
+      })
+    ).id;
   }
   await actor.db.orm.portal.ReportQuestion.where((row) => row.id.eq(current.id)).update(fields);
   return current.id;
@@ -142,7 +171,9 @@ async function sectionGate(actor: Actor, organizationId: string, year: number, s
   await requireReports(actor, organizationId, "submit");
   const { report } = await annualReport(actor, organizationId, year);
   if (report.locked) throw new ProcedureError("report_locked");
-  const approval = (await actor.db.orm.portal.ReportSectionApproval.where((row) => row.reportId.eq(report.id)).all()).find((row) => row.section === section && row.approved);
+  const approval = (await actor.db.orm.portal.ReportSectionApproval.where((row) => row.reportId.eq(report.id)).all()).find(
+    (row) => row.section === section && row.approved,
+  );
   return { report, approval };
 }
 
@@ -215,8 +246,18 @@ async function reopenAnnualReport(actorId: string | null, args: Row) {
 async function orgChoices(actor: Actor) {
   const tenantId = actor.tenantId;
   if (!tenantId) return [];
-  const organizations = (await actor.db.orm.platform.Organization.where((row) => row.tenantId.eq(tenantId)).all()).filter((row) => row.active);
-  const visible: { id: string; name: string; short_name: string; can_enter: boolean; can_approve: boolean; can_submit: boolean; window_state: string }[] = [];
+  const organizations = (await actor.db.orm.platform.Organization.where((row) => row.tenantId.eq(tenantId)).all()).filter(
+    (row) => row.active,
+  );
+  const visible: {
+    id: string;
+    name: string;
+    short_name: string;
+    can_enter: boolean;
+    can_approve: boolean;
+    can_submit: boolean;
+    window_state: string;
+  }[] = [];
   for (const organization of organizations) {
     if (!(await canSeeReports(actor, organization.id))) continue;
     visible.push({
@@ -244,7 +285,11 @@ async function people(actor: Actor, organizationId: string) {
 }
 
 const complianceGroups = new Set(["ao committee member", "key volunteer"]);
-const complianceItems = new Set(["background check consent", "code of conduct and ethics policy signed", "conflict of interest form signed"]);
+const complianceItems = new Set([
+  "background check consent",
+  "code of conduct and ethics policy signed",
+  "conflict of interest form signed",
+]);
 
 function numberOf(value: unknown) {
   if (value == null || value === "") return null;
@@ -305,7 +350,9 @@ async function reportTracking(actorId: string | null, args: Row) {
   const periods = await actor.db.orm.platform.ReportingPeriod.where((row) => row.tenantId.eq(requireTenant(actor))).all();
   const calendar = periods.find((row) => row.kind === "calendar_year" && !row.archivedAt && day(row.startsOn) === `${year}-01-01`);
   const current = calendar
-    ? await actor.db.orm.portal.VolunteerCurrent.where((row) => and(row.organizationId.eq(organizationId), row.periodId.eq(calendar.id))).first()
+    ? await actor.db.orm.portal.VolunteerCurrent.where((row) =>
+        and(row.organizationId.eq(organizationId), row.periodId.eq(calendar.id)),
+      ).first()
     : null;
   const asOf = `${year + 1}-01-31`;
   const holdings = await actor.db.orm.portal.PersonPosition.where((row) => row.organizationId.eq(organizationId)).all();
@@ -336,8 +383,8 @@ async function reportCompliance(actorId: string | null, args: Row) {
     complianceGroups.has(row.name.trim().toLowerCase()),
   );
   const groupIds = new Set(groups.map((row) => row.id));
-  const assignments = (await actor.db.orm.portal.PersonOnboardingGroup.where((row) => row.organizationId.eq(organizationId)).all()).filter((row) =>
-    groupIds.has(row.groupId),
+  const assignments = (await actor.db.orm.portal.PersonOnboardingGroup.where((row) => row.organizationId.eq(organizationId)).all()).filter(
+    (row) => groupIds.has(row.groupId),
   );
   const peopleIds = [...new Set(assignments.map((row) => row.userId))];
   const items = (await actor.db.orm.portal.OnboardingItem.where((row) => row.tenantId.eq(tenantId)).all()).filter((row) => {
@@ -350,15 +397,16 @@ async function reportCompliance(actorId: string | null, args: Row) {
     const profile = await actor.db.orm.platform.UserProfile.where((row) => row.userId.eq(userId)).first();
     const user = await actor.db.orm.auth.User.where((row) => row.id.eq(userId)).first();
     const name = profile?.displayName || user?.name || "";
-    const completions = (await actor.db.orm.portal.OnboardingCompletion.where((row) => and(row.userId.eq(userId), row.tenantId.eq(tenantId))).all()).filter(
-      (row) => !row.undoneAt,
-    );
+    const completions = (
+      await actor.db.orm.portal.OnboardingCompletion.where((row) => and(row.userId.eq(userId), row.tenantId.eq(tenantId))).all()
+    ).filter((row) => !row.undoneAt);
     for (const item of items) {
-      const done = completions
-        .filter((row) => row.itemId === item.id && day(row.doneOn) && day(row.doneOn)! <= asOf)
-        .map((row) => day(row.doneOn)!)
-        .sort()
-        .at(-1) ?? null;
+      const done =
+        completions
+          .filter((row) => row.itemId === item.id && day(row.doneOn) && day(row.doneOn)! <= asOf)
+          .map((row) => day(row.doneOn)!)
+          .sort()
+          .at(-1) ?? null;
       rows.push({ person_id: userId, display_name: name, item: item.name, state: onboardingState(item.everyYear, done, asOf) });
     }
   }
@@ -382,9 +430,7 @@ async function reportNumbers(actorId: string | null, args: Row) {
   const entries = (await actor.db.orm.portal.VolunteerEntry.where((row) => row.organizationId.eq(organizationId)).all()).filter(
     (row) => currentKeys.has(`${row.importId}:${row.periodId}`) && inYear(row.entryDate, year),
   );
-  const volunteers = new Set(
-    entries.map((row) => String(row.volunteerEmail ?? row.volunteerName ?? row.youthLabel ?? "")).filter(Boolean),
-  );
+  const volunteers = new Set(entries.map((row) => String(row.volunteerEmail ?? row.volunteerName ?? row.youthLabel ?? "")).filter(Boolean));
   const hours = entries.reduce((total, row) => total + (numberOf(row.hours) ?? 0), 0);
   return {
     events: events.length,
@@ -409,7 +455,8 @@ async function combinedSummary(actorId: string | null, args: Row) {
   const actor = await context(actorId);
   if (!(await canSeeCombined(actor))) throw new ProcedureError("not_allowed", "42501");
   const period = await actor.db.orm.platform.ReportingPeriod.where((row) => row.id.eq(String(args.p_year ?? ""))).first();
-  if (!period || period.kind !== "calendar_year" || period.archivedAt) throw new ProcedureError("summary_calendar_year");
+  if (!period || period.tenantId !== requireTenant(actor) || period.kind !== "calendar_year" || period.archivedAt)
+    throw new ProcedureError("summary_calendar_year");
   const periods = (await actor.db.orm.platform.ReportingPeriod.where((row) => row.tenantId.eq(period.tenantId)).all()).filter(
     (row) => row.kind === "fiscal_year" && !row.organizationId && !row.archivedAt,
   );
@@ -447,23 +494,33 @@ async function combinedSummary(actorId: string | null, args: Row) {
     next_proposed: boolean | null;
   }[] = [];
   for (const organization of organizations) {
-    const values = await actor.db.orm.portal.ReportValue.where((row) => and(row.organizationId.eq(organization.id), row.periodId.eq(period.id))).all();
+    const values = await actor.db.orm.portal.ReportValue.where((row) =>
+      and(row.organizationId.eq(organization.id), row.periodId.eq(period.id)),
+    ).all();
     const figure = (metricId: string | undefined) => numberOf(values.find((row) => row.metricId === metricId && row.month === 0)?.value);
     const enrolled = enrolledMetric
-      ? (await actor.db.orm.portal.EnrollmentCount.where((row) => and(row.organizationId.eq(organization.id), row.periodId.eq(period.id))).all()).find(
-          (row) => row.metricId === enrolledMetric && row.category === "all",
-        )
+      ? (
+          await actor.db.orm.portal.EnrollmentCount.where((row) =>
+            and(row.organizationId.eq(organization.id), row.periodId.eq(period.id)),
+          ).all()
+        ).find((row) => row.metricId === enrolledMetric && row.category === "all")
       : null;
-    const volunteerCurrent = await actor.db.orm.portal.VolunteerCurrent.where((row) => and(row.organizationId.eq(organization.id), row.periodId.eq(period.id))).first();
+    const volunteerCurrent = await actor.db.orm.portal.VolunteerCurrent.where((row) =>
+      and(row.organizationId.eq(organization.id), row.periodId.eq(period.id)),
+    ).first();
     const entries = volunteerCurrent
-      ? (await actor.db.orm.portal.VolunteerEntry.where((row) => row.importId.eq(volunteerCurrent.importId)).all()).filter((row) => row.organizationId === organization.id)
+      ? (await actor.db.orm.portal.VolunteerEntry.where((row) => row.importId.eq(volunteerCurrent.importId)).all()).filter(
+          (row) => row.organizationId === organization.id,
+        )
       : [];
     const unique = new Set(
-      entries.map((row) => {
-        if (row.volunteerEmail) return String(row.volunteerEmail);
-        if (row.volunteerName) return `n:${String(row.volunteerName).toLowerCase()}`;
-        return row.youthLabel ? `y:${row.youthLabel}` : "";
-      }).filter(Boolean),
+      entries
+        .map((row) => {
+          if (row.volunteerEmail) return String(row.volunteerEmail);
+          if (row.volunteerName) return `n:${String(row.volunteerName).toLowerCase()}`;
+          return row.youthLabel ? `y:${row.youthLabel}` : "";
+        })
+        .filter(Boolean),
     );
     let items: unknown = null;
     if (organization.kind === "ao") {
@@ -475,7 +532,11 @@ async function combinedSummary(actorId: string | null, args: Row) {
     }
     const finance = fiscal ? await budgetFigures(actor, organization.id, fiscal.id) : null;
     const nextProposed = nextFiscal
-      ? Boolean(await actor.db.orm.portal.BudgetImport.where((row) => and(row.organizationId.eq(organization.id), row.periodId.eq(nextFiscal.id))).first())
+      ? Boolean(
+          await actor.db.orm.portal.BudgetImport.where((row) =>
+            and(row.organizationId.eq(organization.id), row.periodId.eq(nextFiscal.id)),
+          ).first(),
+        )
       : null;
     orgs.push({
       id: organization.id,
@@ -571,7 +632,9 @@ export const reportHandlers: Record<string, Handler> = {
   board_results: async (actorId, args) => {
     const actor = await context(actorId);
     const { report, yearRow } = await annualReport(actor, String(args.p_org ?? ""), integer(args.p_year) ?? 0);
-    const cards = (await actor.db.orm.portal.BoardScorecard.where((row) => row.organizationId.eq(report.organizationId)).all()).filter((row) => row.yearId === yearRow.id);
+    const cards = (await actor.db.orm.portal.BoardScorecard.where((row) => row.organizationId.eq(report.organizationId)).all()).filter(
+      (row) => row.yearId === yearRow.id,
+    );
     const scores: { id: string; updatedAt: Date; criterionKey: string; score: number; scorecardId: string }[] = [];
     for (const card of cards) scores.push(...(await actor.db.orm.portal.BoardScore.where((row) => row.scorecardId.eq(card.id)).all()));
     return { scores, funding_percent: report.fundingPercent };
@@ -594,7 +657,9 @@ export const reportHandlers: Record<string, Handler> = {
       });
     }
     const key = String(args.p_key ?? "");
-    const current = (await actor.db.orm.portal.BoardScore.where((row) => row.scorecardId.eq(card.id)).all()).find((row) => row.criterionKey === key);
+    const current = (await actor.db.orm.portal.BoardScore.where((row) => row.scorecardId.eq(card.id)).all()).find(
+      (row) => row.criterionKey === key,
+    );
     if (current) return actor.db.orm.portal.BoardScore.where((row) => row.id.eq(current.id)).update({ score });
     return actor.db.orm.portal.BoardScore.create({ scorecardId: card.id, criterionKey: key, score });
   },

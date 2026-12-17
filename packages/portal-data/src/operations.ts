@@ -1,7 +1,8 @@
-import { getDb } from "@mc/db";
-import { and } from "@prisma/orm-postgres/orm-client";
+import { getDb, ormByName } from "@mc/db";
 import { operationTables, type OperationTable } from "./operation-tables";
 import type { DirectoryRequest } from "./directory";
+import { finishRows as finish, matchesFilters as matches } from "./query-rows";
+import { resolveTenantId } from "./tenant";
 
 type Row = Record<string, unknown>;
 
@@ -68,66 +69,18 @@ function toWrite(payload: Row, fields: readonly string[]) {
   return data;
 }
 
-function same(left: unknown, right: unknown) {
-  if (left == null || right == null) return left == null && right == null;
-  if (typeof left === "boolean" || typeof right === "boolean") return Boolean(left) === Boolean(right);
-  const leftTime = Date.parse(String(left));
-  const rightTime = Date.parse(String(right));
-  if (!Number.isNaN(leftTime) && !Number.isNaN(rightTime) && /[-:]/.test(String(left)) && /[-:]/.test(String(right))) return leftTime === rightTime;
-  return String(left) === String(right);
-}
-
-function matches(row: Row, filters: DirectoryRequest["filters"]) {
-  return filters.every((filter) => {
-    const value = row[filter.field];
-    if (filter.op === "in") return Array.isArray(filter.value) && filter.value.some((item) => same(value, item));
-    if (filter.op === "neq") return !same(value, filter.value);
-    if (filter.op === "contains") return String(value ?? "").toLowerCase().includes(String(filter.value ?? "").replace(/%/g, "").toLowerCase());
-    if (filter.op === "gt" || filter.op === "gte" || filter.op === "lt" || filter.op === "lte") {
-      const left = String(value ?? "");
-      const right = String(filter.value ?? "");
-      if (filter.op === "gt") return left > right;
-      if (filter.op === "gte") return left >= right;
-      if (filter.op === "lt") return left < right;
-      return left <= right;
-    }
-    if ((filter.op === "is" || filter.op === "eq") && filter.value === null) return value == null;
-    return same(value, filter.value);
-  });
-}
-
-function orderRows(rows: Row[], ordering: DirectoryRequest["ordering"]) {
-  if (!ordering.length) return rows;
-  return [...rows].sort((left, right) => {
-    for (const item of ordering) {
-      const a = left[item.field];
-      const b = right[item.field];
-      if (a == null && b == null) continue;
-      if (a == null) return 1;
-      if (b == null) return -1;
-      const compared = String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
-      if (compared !== 0) return item.direction === "desc" ? -compared : compared;
-    }
-    return 0;
-  });
-}
-
-function finish(rows: Row[], request: DirectoryRequest) {
-  const ordered = orderRows(rows.filter((row) => matches(row, request.filters)), request.ordering);
-  const limited = request.take ? ordered.slice(0, request.take) : ordered;
-  return { data: request.one ? (limited[0] ?? null) : limited, error: null };
-}
-
 function collection(spec: OperationTable) {
-  const db = getDb() as unknown as { orm: Record<string, Record<string, Collection>> };
-  const found = db.orm[spec.namespace]?.[spec.model];
+  const found = ormByName<Record<string, Record<string, Collection>>>()[spec.namespace]?.[spec.model];
   if (!found) throw new Error(`The ${spec.namespace} namespace has no ${spec.model} model.`);
   return found;
 }
 
 async function load(spec: OperationTable, tenantId: string | null) {
   const model = collection(spec);
-  const raw = spec.tenant && tenantId ? await model.where((row) => (row.tenantId as { eq: (value: string) => unknown }).eq(tenantId)).all() : await model.all();
+  const raw =
+    spec.tenant && tenantId
+      ? await model.where((row) => (row.tenantId as { eq: (value: string) => unknown }).eq(tenantId)).all()
+      : await model.all();
   return raw.map((row) => ({ raw: row, snake: toSnake(row, spec.fields) }));
 }
 
@@ -138,13 +91,8 @@ function identity(raw: Row, fields: readonly string[]) {
   return null;
 }
 
-async function tenantFor(actorId: string | null) {
-  if (!actorId) return null;
-  const db = getDb();
-  const membership = await db.orm.platform.TenantMembership.where((row) => and(row.userId.eq(actorId), row.isActive.eq(true)))
-    .orderBy((row) => row.joinedAt.asc())
-    .first();
-  return (membership?.tenantId as string | undefined) ?? null;
+function tenantFor(actorId: string | null) {
+  return resolveTenantId(actorId);
 }
 
 async function preferences(request: DirectoryRequest) {
@@ -152,7 +100,11 @@ async function preferences(request: DirectoryRequest) {
   if (request.action === "select") {
     const profiles = await db.orm.platform.UserProfile.all();
     return finish(
-      profiles.map((profile) => ({ person_id: profile.userId, theme: profile.preferenceTheme, updated_at: present("updatedAt", profile.updatedAt) })),
+      profiles.map((profile) => ({
+        person_id: profile.userId,
+        theme: profile.preferenceTheme,
+        updated_at: present("updatedAt", profile.updatedAt),
+      })),
       request,
     );
   }
@@ -161,7 +113,9 @@ async function preferences(request: DirectoryRequest) {
   const rows = profiles.map((profile) => ({ raw: profile, snake: { person_id: profile.userId, theme: profile.preferenceTheme } }));
   const matched = rows.filter((row) => matches(row.snake, request.filters));
   for (const row of matched) {
-    await db.orm.platform.UserProfile.where((item) => item.userId.eq(String(row.raw.userId))).update({ preferenceTheme: String(request.payload.theme ?? row.raw.preferenceTheme) });
+    await db.orm.platform.UserProfile.where((item) => item.userId.eq(String(row.raw.userId))).update({
+      preferenceTheme: String(request.payload.theme ?? row.raw.preferenceTheme),
+    });
   }
   return { data: matched.map((row) => row.snake), error: null };
 }
@@ -172,8 +126,16 @@ export async function runOperation(actorId: string | null, request: DirectoryReq
     const spec = tables[request.table];
     if (!spec) return { data: request.one ? null : [], error: null };
     const tenantId = await tenantFor(actorId);
-    if (spec.tenant && !tenantId) return { data: request.one ? null : request.action === "update" ? [] : [], error: request.action === "select" ? null : { message: "not_allowed", code: "42501" } };
-    if (request.action === "select") return finish((await load(spec, tenantId)).map((row) => row.snake), request);
+    if (spec.tenant && !tenantId)
+      return {
+        data: request.one ? null : request.action === "update" ? [] : [],
+        error: request.action === "select" ? null : { message: "not_allowed", code: "42501" },
+      };
+    if (request.action === "select")
+      return finish(
+        (await load(spec, tenantId)).map((row) => row.snake),
+        request,
+      );
     if (!actorId) return { data: null, error: { message: "not_allowed", code: "42501" } };
     const model = collection(spec);
     if (request.action === "insert") {

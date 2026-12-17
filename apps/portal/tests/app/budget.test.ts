@@ -10,7 +10,7 @@ import {
   readBudget,
   varianceText,
   type BudgetLine,
-} from "../../lib/finance/budget-format.ts";
+} from "@mc/portal-core/finance/budget-format";
 
 let n = 0;
 const L = (category: BudgetLine["category"], grp: string, name: string, extra: Partial<BudgetLine> = {}): BudgetLine => ({

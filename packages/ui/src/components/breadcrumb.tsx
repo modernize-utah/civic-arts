@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import type { ComponentProps } from "react";
+import { Fragment, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../cn";
 
 function Breadcrumb(props: ComponentProps<"nav">) {
@@ -36,4 +36,47 @@ function BreadcrumbSeparator({ className, ...props }: ComponentProps<"li">) {
   );
 }
 
-export { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator };
+export type Crumb = { href?: string; label: string };
+
+const crumbLinkClass = "text-muted-foreground underline-offset-2 hover:underline";
+
+/** A breadcrumb trail. The last item is the current page; `renderLink` lets an app use its router's link. */
+function Breadcrumbs({
+  items,
+  renderLink = ({ href, className, children }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ),
+  className,
+}: {
+  items: Crumb[];
+  renderLink?: (props: { href: string; className: string; children: ReactNode }) => ReactNode;
+  className?: string;
+}) {
+  return (
+    <Breadcrumb className={className}>
+      <BreadcrumbList>
+        {items.map((crumb, index) => {
+          const last = index === items.length - 1;
+          return (
+            <Fragment key={`${crumb.label}-${index}`}>
+              <BreadcrumbItem>
+                {last ? (
+                  <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                ) : crumb.href ? (
+                  renderLink({ href: crumb.href, className: crumbLinkClass, children: crumb.label })
+                ) : (
+                  <span className={crumbLinkClass}>{crumb.label}</span>
+                )}
+              </BreadcrumbItem>
+              {last ? null : <BreadcrumbSeparator />}
+            </Fragment>
+          );
+        })}
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
+
+export { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Breadcrumbs };

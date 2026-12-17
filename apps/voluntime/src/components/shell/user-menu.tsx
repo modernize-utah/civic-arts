@@ -37,8 +37,8 @@ export function UserMenu() {
           <DropdownMenuLabel className="flex flex-col gap-0.5">
             <span className="truncate text-sm font-medium text-foreground">{viewer.name}</span>
             <span className="truncate text-xs font-normal">{viewer.email}</span>
-            {isAdmin ? <span className="text-xs font-normal text-highlight">Tenant admin</span> : null}
-            {!isAdmin && isCoordinator ? <span className="text-xs font-normal text-highlight">Group manager</span> : null}
+            {isAdmin ? <span className="text-xs font-semibold text-foreground">Tenant admin</span> : null}
+            {!isAdmin && isCoordinator ? <span className="text-xs font-semibold text-foreground">Group manager</span> : null}
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

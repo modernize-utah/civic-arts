@@ -4,9 +4,11 @@ import { cookies } from "next/headers";
 import { PortalFrame } from "@/components/PortalFrame";
 import { SIDEBAR_COOKIE } from "@/lib/nav";
 import { CommentTool } from "@/components/CommentTool";
-import { TableCardLabels } from "@/components/TableCardLabels";
-import { createClient, getAccess } from "@/lib/data/client";
-import { UNRESOLVED_STATUSES, type FeedbackCounts } from "@/lib/feedback-count";
+import { TableCardLabels } from "@mc/portal-core/components/TableCardLabels";
+import { getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { type UNRESOLVED_STATUSES, type FeedbackCounts } from "@/lib/feedback-count";
 import { meetingAccess } from "@/lib/meetings/data";
 import { calendarSettings } from "@/lib/calendar/data";
 import { seesFinanceForms } from "@/lib/finance/forms";
@@ -23,15 +25,12 @@ export default async function PortalLayout({ children }: { children: React.React
   // Counted per status for the tooltip (two head-only counts; no rows are sent).
   const feedbackCounts: FeedbackCounts = { new: 0, inReview: 0 };
   if (access.is_admin) {
-    const db = await createClient();
     const countOf = async (status: (typeof UNRESOLVED_STATUSES)[number]) =>
       (
-        await db
-          .from("feedback")
-          .select("id", { count: "exact", head: true })
-          .eq("directed_to", "admin")
-          .eq("status", status)
-      ).count ?? 0;
+        await getDb()
+          .orm.portal.PortalFeedback.where((row) => and(row.directedTo.eq("admin"), row.status.eq(status)))
+          .all()
+      ).length;
     [feedbackCounts.new, feedbackCounts.inReview] = await Promise.all([countOf("new"), countOf("in_review")]);
   }
 

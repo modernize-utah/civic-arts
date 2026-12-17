@@ -1,8 +1,8 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { guard, lockUser, transaction } from "@/lib/api/db";
 import { ApiError, conflict, notFound, validation } from "@/lib/api/errors";
-import { Body, has, list, normalizeEmail, normalizeRole, normalizeUsername, page, Page, personName, requireString, RoleCode } from "@/lib/api/json";
+import { type Body, has, list, normalizeEmail, normalizeRole, normalizeUsername, page, type Page, personName, requireString, type RoleCode } from "@/lib/api/json";
 import { usernameFromName } from "@/lib/import/username";
 import { sendEmail } from "@/lib/api/mail";
 import {

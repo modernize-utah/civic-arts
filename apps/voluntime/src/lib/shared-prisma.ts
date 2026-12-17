@@ -1,4 +1,4 @@
-import { getDb } from "@mc/db";
+import { getDb, ormByName } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import pg from "pg";
 
@@ -705,6 +705,6 @@ async function applyNested(orm: Orm, parent: Row, nested: { relation: Relation; 
 let client: ReturnType<typeof createClient> | undefined;
 
 export function sharedClient() {
-  client ??= createClient((getDb() as unknown as { orm: Orm }).orm);
+  client ??= createClient(ormByName<Orm>());
   return client;
 }

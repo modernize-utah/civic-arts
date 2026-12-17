@@ -2,13 +2,81 @@ import { randomBytes } from "node:crypto";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { aggregateHandlers } from "./aggregates";
 import type { Actor, Handler, Row } from "./procedure-context";
-import { ProcedureError, blank, context, integer, organizationFor, requireAdmin, requireReports, requireTenant, today } from "./procedure-context";
+import {
+  ProcedureError,
+  blank,
+  context,
+  day,
+  integer,
+  organizationFor,
+  permissionKeys,
+  requireAdmin,
+  requireReports,
+  requireTenant,
+  today,
+} from "./procedure-context";
 
 const textFields = new Set(["mission", "privacy", "ai"]);
 
+const enrollmentMetricNames: Record<string, string> = {
+  total: "Participants enrolled",
+  age_range: "Enrolled participants by age range",
+  zip: "Enrolled participants by ZIP code",
+  role: "Enrolled participants by role",
+  heard: "Enrolled participants by how they heard",
+  west_jordan: "Enrolled participants who live in West Jordan",
+  other_residents: "Enrolled participants from other communities",
+};
+
+const ageCategories = new Set(["under_13", "13_17", "18_24", "25_34", "35_54", "55_64", "65_over"]);
+const roleCategories = new Set(["musician", "actor", "visual_artist", "writer", "crew_tech", "director_leader", "volunteer", "other"]);
+const heardCategories = new Set([
+  "friend_family",
+  "another_participant",
+  "social_media",
+  "caswj_website",
+  "caswj_event",
+  "audition_rehearsal",
+  "school",
+  "other",
+]);
+
+function enrollmentCategoryOk(role: string, category: string) {
+  if (role === "total" || role === "west_jordan" || role === "other_residents") return category === "all";
+  if (role === "age_range") return ageCategories.has(category);
+  if (role === "role") return roleCategories.has(category);
+  if (role === "heard") return heardCategories.has(category);
+  if (role === "zip") return /^\d{5}$/.test(category) || category === "not_valid";
+  return false;
+}
+
+async function enrollmentMetricId(actor: Actor, tenantId: string, role: string) {
+  const mapped = (await actor.db.orm.portal.EnrollmentMetric.all()).find((row) => row.role === role);
+  if (mapped) return mapped.metricId;
+  const name = enrollmentMetricNames[role];
+  if (!name) return null;
+  const metric = (await actor.db.orm.portal.Metric.where((row) => row.tenantId.eq(tenantId)).all()).find((row) => row.name === name);
+  return metric?.id ?? null;
+}
+
+async function currentMetricVersionId(actor: Actor, metricId: string) {
+  const versions = await actor.db.orm.portal.MetricVersion.where((row) => row.metricId.eq(metricId)).all();
+  const latest = versions.sort((left, right) => right.version - left.version)[0];
+  return latest?.id ?? null;
+}
+
+async function reportYearRow(actor: Actor, year: number) {
+  const tenantId = requireTenant(actor);
+  let row = await actor.db.orm.portal.ReportYear.where((item) => and(item.tenantId.eq(tenantId), item.year.eq(year))).first();
+  if (!row) {
+    row = await actor.db.orm.portal.ReportYear.create({ tenantId, year, createdOn: today(), updatedById: actor.actorId });
+  }
+  return row;
+}
+
 async function saveOrgProfile(actorId: string | null, args: Row) {
   const actor = await context(actorId);
-  const organization = await organizationFor(actor, String(args.p_org ?? ""));
+  const organization = await requireReports(actor, String(args.p_org ?? ""), "enter");
   const field = String(args.p_field ?? "");
   const current = await actor.db.orm.platform.OrgProfile.where((row) => row.organizationId.eq(organization.id)).first();
   const expected = integer(args.p_expected) ?? 0;
@@ -43,13 +111,17 @@ async function saveOrgProfile(actorId: string | null, args: Row) {
   const patch = { [`${field}`]: text, [`${field}Doc`]: doc, [versionField]: version + 1, updatedById: actor.actorId };
   const saved = current
     ? await actor.db.orm.platform.OrgProfile.where((row) => row.organizationId.eq(organization.id)).update(patch as never)
-    : await actor.db.orm.platform.OrgProfile.create({ organizationId: organization.id, tenantId: organization.tenantId, ...(patch as object) } as never);
+    : await actor.db.orm.platform.OrgProfile.create({
+        organizationId: organization.id,
+        tenantId: organization.tenantId,
+        ...(patch as object),
+      } as never);
   return { version: version + 1, updated_at: saved?.updatedAt ?? new Date(), text, doc };
 }
 
 async function addOrgDocument(actorId: string | null, args: Row) {
   const actor = await context(actorId);
-  const organization = await organizationFor(actor, String(args.p_org ?? ""));
+  const organization = await requireReports(actor, String(args.p_org ?? ""), "enter");
   const path = String(args.p_path ?? "");
   if (!path.startsWith(`${organization.id}/`)) throw new ProcedureError("bad_format");
   const document = await actor.db.orm.platform.OrgDocument.create({
@@ -70,8 +142,11 @@ async function removeOrgDocument(actorId: string | null, args: Row) {
   const actor = await context(actorId);
   const document = await actor.db.orm.platform.OrgDocument.where((row) => row.id.eq(String(args.p_id ?? ""))).first();
   if (!document) throw new ProcedureError("not_found");
-  await organizationFor(actor, document.organizationId);
-  await actor.db.orm.platform.OrgDocument.where((row) => row.id.eq(document.id)).update({ removedAt: new Date(), removedById: actor.actorId });
+  await requireReports(actor, document.organizationId, "enter");
+  await actor.db.orm.platform.OrgDocument.where((row) => row.id.eq(document.id)).update({
+    removedAt: new Date(),
+    removedById: actor.actorId,
+  });
   return null;
 }
 
@@ -120,6 +195,33 @@ async function addMetric(actorId: string | null, args: Row) {
   return metric.id;
 }
 
+/** A row loaded by id, once the actor may enter reports for the organization that owns it. */
+async function enterable<T extends { organizationId: string }>(actor: Actor, row: T | null | undefined): Promise<T> {
+  if (!row) throw new ProcedureError("not_found");
+  await requireReports(actor, row.organizationId, "enter");
+  return row;
+}
+
+/** Administrators manage the whole calendar; a member with `calendar.propose` manages their own AO's events. */
+async function requireCalendar(actor: Actor, organizationId: string | null) {
+  if (actor.isAdmin) {
+    if (organizationId) await organizationFor(actor, organizationId);
+    return;
+  }
+  if (!organizationId) throw new ProcedureError("not_allowed", "42501");
+  const organization = await organizationFor(actor, organizationId);
+  if (organization.kind !== "ao" || !(await permissionKeys(actor, organization.id)).has("calendar.propose")) {
+    throw new ProcedureError("not_allowed", "42501");
+  }
+}
+
+async function seasonEvent(actor: Actor, args: Row) {
+  const event = await actor.db.orm.portal.SeasonEvent.where((row) => row.id.eq(String(args.p_event ?? ""))).first();
+  if (!event || event.tenantId !== requireTenant(actor)) throw new ProcedureError("not_found");
+  await requireCalendar(actor, event.organizationId);
+  return event;
+}
+
 async function programItem(actor: Actor, args: Row, id?: string) {
   const organization = await requireReports(actor, String(args.p_org ?? ""), "enter");
   const kind = String(args.p_kind ?? "event");
@@ -136,9 +238,14 @@ async function programItem(actor: Actor, args: Row, id?: string) {
     updatedById: actor.actorId,
   };
   if (!id) {
-    return actor.db.orm.portal.ProgramItem.create({ tenantId: organization.tenantId, organizationId: organization.id, ...fields, createdById: actor.actorId });
+    return actor.db.orm.portal.ProgramItem.create({
+      tenantId: organization.tenantId,
+      organizationId: organization.id,
+      ...fields,
+      createdById: actor.actorId,
+    });
   }
-  return actor.db.orm.portal.ProgramItem.where((row) => row.id.eq(id)).update(fields);
+  return actor.db.orm.portal.ProgramItem.where((row) => and(row.id.eq(id), row.organizationId.eq(organization.id))).update(fields);
 }
 
 async function previewContactImport(actorId: string | null, args: Row) {
@@ -162,8 +269,13 @@ async function commitContactImport(actorId: string | null, args: Row) {
   const actor = await context(actorId);
   requireAdmin(actor);
   const batch = await actor.db.orm.platform.ImportBatch.where((row) => row.id.eq(String(args.p_batch ?? ""))).first();
-  if (!batch || batch.status !== "previewed") throw new ProcedureError("conflict");
-  await actor.db.orm.platform.ImportBatch.where((row) => row.id.eq(batch.id)).update({ status: "committed", finishedAt: new Date(), finishedById: actor.actorId });
+  if (!batch || batch.tenantId !== requireTenant(actor)) throw new ProcedureError("not_found");
+  if (batch.status !== "previewed") throw new ProcedureError("conflict");
+  await actor.db.orm.platform.ImportBatch.where((row) => row.id.eq(batch.id)).update({
+    status: "committed",
+    finishedAt: new Date(),
+    finishedById: actor.actorId,
+  });
   return { id: batch.id, added: batch.rowCount ?? 0 };
 }
 
@@ -171,16 +283,13 @@ async function cancelContactImport(actorId: string | null, args: Row) {
   const actor = await context(actorId);
   requireAdmin(actor);
   const batch = await actor.db.orm.platform.ImportBatch.where((row) => row.id.eq(String(args.p_batch ?? ""))).first();
-  if (!batch) throw new ProcedureError("not_found");
-  await actor.db.orm.platform.ImportBatch.where((row) => row.id.eq(batch.id)).update({ status: "cancelled", finishedAt: new Date(), finishedById: actor.actorId });
+  if (!batch || batch.tenantId !== requireTenant(actor)) throw new ProcedureError("not_found");
+  await actor.db.orm.platform.ImportBatch.where((row) => row.id.eq(batch.id)).update({
+    status: "cancelled",
+    finishedAt: new Date(),
+    finishedById: actor.actorId,
+  });
   return null;
-}
-
-function empty(name: string): Handler {
-  return async (actorId) => {
-    await context(actorId);
-    return name.endsWith("_on") || name.startsWith("sees_") || name.endsWith("_locked") ? false : [];
-  };
 }
 
 export const catalogHandlers: Record<string, Handler> = {
@@ -204,50 +313,81 @@ export const catalogHandlers: Record<string, Handler> = {
     const organization = await requireReports(actor, String(args.p_org ?? ""), "enter");
     const name = blank(args.p_name);
     if (!name) throw new ProcedureError("name_required");
-    const production = await actor.db.orm.portal.Production.create({ tenantId: organization.tenantId, organizationId: organization.id, name, createdById: actor.actorId });
+    const production = await actor.db.orm.portal.Production.create({
+      tenantId: organization.tenantId,
+      organizationId: organization.id,
+      name,
+      createdById: actor.actorId,
+    });
     return production.id;
   },
   rename_production: async (actorId, args) => {
     const actor = await context(actorId);
     const name = blank(args.p_name);
     if (!name) throw new ProcedureError("name_required");
-    await actor.db.orm.portal.Production.where((row) => row.id.eq(String(args.p_production ?? ""))).update({ name });
+    const id = String(args.p_production ?? args.p_id ?? "");
+    const production = await enterable(actor, await actor.db.orm.portal.Production.where((row) => row.id.eq(id)).first());
+    await actor.db.orm.portal.Production.where((row) => row.id.eq(production.id)).update({ name });
     return null;
   },
   remove_production: async (actorId, args) => {
     const actor = await context(actorId);
     const reason = blank(args.p_reason);
     if (!reason) throw new ProcedureError("reason_required");
-    await actor.db.orm.portal.Production.where((row) => row.id.eq(String(args.p_production ?? ""))).update({ removedAt: new Date(), removedById: actor.actorId, removedReason: reason });
+    const id = String(args.p_production ?? args.p_id ?? "");
+    const production = await enterable(actor, await actor.db.orm.portal.Production.where((row) => row.id.eq(id)).first());
+    await actor.db.orm.portal.Production.where((row) => row.id.eq(production.id)).update({
+      removedAt: new Date(),
+      removedById: actor.actorId,
+      removedReason: reason,
+    });
     return null;
   },
   add_program_item: async (actorId, args) => (await programItem(await context(actorId), args))?.id,
   update_program_item: async (actorId, args) => programItem(await context(actorId), args, String(args.p_item ?? "")),
   remove_program_item: async (actorId, args) => {
     const actor = await context(actorId);
-    await actor.db.orm.portal.ProgramItem.where((row) => row.id.eq(String(args.p_item ?? ""))).update({ removedAt: new Date(), removedById: actor.actorId, removedReason: blank(args.p_reason) });
+    const item = await enterable(actor, await actor.db.orm.portal.ProgramItem.where((row) => row.id.eq(String(args.p_item ?? ""))).first());
+    await actor.db.orm.portal.ProgramItem.where((row) => row.id.eq(item.id)).update({
+      removedAt: new Date(),
+      removedById: actor.actorId,
+      removedReason: blank(args.p_reason),
+    });
     return null;
   },
   set_program_item_cancelled: async (actorId, args) => {
     const actor = await context(actorId);
-    await actor.db.orm.portal.ProgramItem.where((row) => row.id.eq(String(args.p_item ?? ""))).update({
+    const item = await enterable(actor, await actor.db.orm.portal.ProgramItem.where((row) => row.id.eq(String(args.p_item ?? ""))).first());
+    await actor.db.orm.portal.ProgramItem.where((row) => row.id.eq(item.id)).update({
       cancelledAt: args.p_cancelled === false ? null : new Date(),
       cancelledById: actor.actorId,
     });
     return null;
   },
+  /** The id of the organization's live item with this date and name, if there is one. */
   find_program_item: async (actorId, args) => {
     const actor = await context(actorId);
-    return actor.db.orm.portal.ProgramItem.where((row) => row.id.eq(String(args.p_item ?? ""))).first();
+    const organization = await requireReports(actor, String(args.p_org ?? ""), "see");
+    const date = String(args.p_date ?? "");
+    const name = String(args.p_name ?? "")
+      .trim()
+      .toLowerCase();
+    const items = await actor.db.orm.portal.ProgramItem.where((row) =>
+      and(row.organizationId.eq(organization.id), row.itemDate.eq(date)),
+    ).all();
+    return items.find((row) => !row.removedAt && String(row.name).trim().toLowerCase() === name)?.id ?? null;
   },
   program_item_locked: async (actorId, args) => {
     const actor = await context(actorId);
     const item = await actor.db.orm.portal.ProgramItem.where((row) => row.id.eq(String(args.p_item ?? ""))).first();
-    return Boolean(item?.removedAt);
+    if (!item) return false;
+    await requireReports(actor, item.organizationId, "see");
+    return Boolean(item.removedAt);
   },
   add_season_event: async (actorId, args) => {
     const actor = await context(actorId);
     const tenantId = requireTenant(actor);
+    await requireCalendar(actor, args.p_org ? String(args.p_org) : null);
     const name = blank(args.p_name);
     if (!name) throw new ProcedureError("name_required");
     const event = await actor.db.orm.portal.SeasonEvent.create({
@@ -265,7 +405,8 @@ export const catalogHandlers: Record<string, Handler> = {
     const actor = await context(actorId);
     const name = blank(args.p_name);
     if (!name) throw new ProcedureError("name_required");
-    await actor.db.orm.portal.SeasonEvent.where((row) => row.id.eq(String(args.p_event ?? ""))).update({
+    const event = await seasonEvent(actor, args);
+    await actor.db.orm.portal.SeasonEvent.where((row) => row.id.eq(event.id)).update({
       name,
       startDate: String(args.p_start ?? today()),
       endDate: String(args.p_end ?? today()),
@@ -276,14 +417,21 @@ export const catalogHandlers: Record<string, Handler> = {
   },
   remove_season_event: async (actorId, args) => {
     const actor = await context(actorId);
-    await actor.db.orm.portal.SeasonEvent.where((row) => row.id.eq(String(args.p_event ?? ""))).update({ removedAt: new Date(), removedById: actor.actorId, removedReason: blank(args.p_reason) });
+    const event = await seasonEvent(actor, args);
+    await actor.db.orm.portal.SeasonEvent.where((row) => row.id.eq(event.id)).update({
+      removedAt: new Date(),
+      removedById: actor.actorId,
+      removedReason: blank(args.p_reason),
+    });
     return null;
   },
   set_season_event_status: async (actorId, args) => {
     const actor = await context(actorId);
     const status = String(args.p_status ?? "");
     if (!["tentative", "confirmed", "cancelled"].includes(status)) throw new ProcedureError("status_invalid");
-    await actor.db.orm.portal.SeasonEvent.where((row) => row.id.eq(String(args.p_event ?? ""))).update({ status, updatedById: actor.actorId });
+    requireAdmin(actor);
+    const event = await seasonEvent(actor, args);
+    await actor.db.orm.portal.SeasonEvent.where((row) => row.id.eq(event.id)).update({ status, updatedById: actor.actorId });
     return null;
   },
   season_event_people: aggregateHandlers.season_event_people,
@@ -294,8 +442,8 @@ export const catalogHandlers: Record<string, Handler> = {
   },
   record_season_sync: async (actorId, args) => {
     const actor = await context(actorId);
-    const event = await actor.db.orm.portal.SeasonEvent.where((row) => row.id.eq(String(args.p_event ?? ""))).first();
-    if (!event) throw new ProcedureError("not_found");
+    requireAdmin(actor);
+    const event = await seasonEvent(actor, args);
     return actor.db.orm.portal.SeasonEventSync.create({
       tenantId: event.tenantId,
       eventId: event.id,
@@ -327,7 +475,8 @@ export const catalogHandlers: Record<string, Handler> = {
     const id = args.p_id ? String(args.p_id) : "";
     if (id) {
       const current = await actor.db.orm.portal.FinanceFormLink.where((row) => row.id.eq(id)).first();
-      if (!current || current.rowVersion !== (integer(args.p_expected) ?? current.rowVersion)) throw new ProcedureError("form_conflict");
+      if (!current || current.tenantId !== tenantId || current.rowVersion !== (integer(args.p_expected) ?? current.rowVersion))
+        throw new ProcedureError("form_conflict");
       await actor.db.orm.portal.FinanceFormLink.where((row) => row.id.eq(id)).update({
         name,
         url,
@@ -393,7 +542,9 @@ export const catalogHandlers: Record<string, Handler> = {
     const actor = await context(actorId);
     requireAdmin(actor);
     const organization = await organizationFor(actor, String(args.p_org ?? ""));
-    const existing = await actor.db.orm.portal.BudgetApproval.where((row) => and(row.organizationId.eq(organization.id), row.periodId.eq(String(args.p_period ?? "")))).all();
+    const existing = await actor.db.orm.portal.BudgetApproval.where((row) =>
+      and(row.organizationId.eq(organization.id), row.periodId.eq(String(args.p_period ?? ""))),
+    ).all();
     if (existing.some((row) => row.kind === "approved")) throw new ProcedureError("budget_already_approved");
     const approval = await actor.db.orm.portal.BudgetApproval.create({
       tenantId: organization.tenantId,
@@ -449,9 +600,120 @@ export const catalogHandlers: Record<string, Handler> = {
     });
     return { id: saved.id, row_version: saved.rowVersion };
   },
-  replace_enrollment_counts: async (actorId) => {
-    await context(actorId);
-    return null;
+  replace_enrollment_counts: async (actorId, args) => {
+    const actor = await context(actorId);
+    requireAdmin(actor);
+    const organization = await organizationFor(actor, String(args.p_org ?? ""));
+    const periodId = String(args.p_period ?? "");
+    const fingerprint = String(args.p_fingerprint ?? "");
+    const rowsCounted = integer(args.p_rows_counted);
+    const rowsSkipped = integer(args.p_rows_skipped);
+    const counts = Array.isArray(args.p_counts) ? (args.p_counts as Row[]) : null;
+    if (
+      !counts ||
+      rowsCounted == null ||
+      rowsCounted < 0 ||
+      rowsSkipped == null ||
+      rowsSkipped < 0 ||
+      !/^[0-9a-f]{64}$/.test(fingerprint)
+    ) {
+      throw new ProcedureError("enrollment_counts_bad");
+    }
+    const prior = (await actor.db.orm.portal.EnrollmentImport.where((row) => row.organizationId.eq(organization.id)).all()).find(
+      (row) => row.periodId === periodId && row.fingerprint === fingerprint,
+    );
+    if (prior) throw new ProcedureError("enrollment_file_used");
+    const imported = await actor.db.orm.portal.EnrollmentImport.create({
+      tenantId: organization.tenantId,
+      organizationId: organization.id,
+      periodId,
+      fingerprint,
+      rowsCounted,
+      rowsSkipped,
+      createdById: actor.actorId,
+    });
+    const existing = await actor.db.orm.portal.EnrollmentCount.where((row) =>
+      and(row.organizationId.eq(organization.id), row.periodId.eq(periodId)),
+    ).all();
+    const touched = new Set<string>();
+    for (const entry of counts) {
+      const role = String(entry.role ?? "");
+      const category = String(entry.category ?? "");
+      const value = entry.value == null || entry.value === "" ? null : Number(entry.value);
+      const metricId = await enrollmentMetricId(actor, organization.tenantId, role);
+      if (!metricId || !enrollmentCategoryOk(role, category) || value == null || !Number.isInteger(value) || value < 0) {
+        throw new ProcedureError("enrollment_counts_bad");
+      }
+      const metricVersionId = await currentMetricVersionId(actor, metricId);
+      if (!metricVersionId) throw new ProcedureError("enrollment_counts_bad");
+      const current = existing.find((row) => row.metricId === metricId && row.category === category);
+      let saved;
+      if (!current) {
+        saved = await actor.db.orm.portal.EnrollmentCount.create({
+          tenantId: organization.tenantId,
+          organizationId: organization.id,
+          periodId,
+          metricId,
+          category,
+          metricVersionId,
+          value: String(value),
+          isEstimate: false,
+          note: null,
+          createdById: actor.actorId,
+          updatedById: actor.actorId,
+        });
+      } else {
+        if (touched.has(current.id)) throw new ProcedureError("enrollment_counts_bad");
+        saved = await actor.db.orm.portal.EnrollmentCount.where((row) => row.id.eq(current.id)).update({
+          metricVersionId,
+          value: String(value),
+          isEstimate: false,
+          note: null,
+          rowVersion: current.rowVersion + 1,
+          updatedById: actor.actorId,
+        });
+      }
+      if (!saved) throw new ProcedureError("enrollment_counts_bad");
+      touched.add(saved.id);
+      await actor.db.orm.portal.EnrollmentCountHistory.create({
+        tenantId: organization.tenantId,
+        countId: saved.id,
+        organizationId: organization.id,
+        rowVersion: saved.rowVersion,
+        metricVersionId: saved.metricVersionId,
+        value: saved.value == null ? null : String(saved.value),
+        isEstimate: false,
+        note: null,
+        source: "csv",
+        importId: imported.id,
+        changedById: actor.actorId,
+      });
+    }
+    for (const row of existing) {
+      if (touched.has(row.id) || (row.value != null && Number(row.value) === 0)) continue;
+      const cleared = await actor.db.orm.portal.EnrollmentCount.where((item) => item.id.eq(row.id)).update({
+        value: "0",
+        isEstimate: false,
+        note: null,
+        rowVersion: row.rowVersion + 1,
+        updatedById: actor.actorId,
+      });
+      if (!cleared) continue;
+      await actor.db.orm.portal.EnrollmentCountHistory.create({
+        tenantId: organization.tenantId,
+        countId: cleared.id,
+        organizationId: organization.id,
+        rowVersion: cleared.rowVersion,
+        metricVersionId: cleared.metricVersionId,
+        value: "0",
+        isEstimate: false,
+        note: null,
+        source: "csv",
+        importId: imported.id,
+        changedById: actor.actorId,
+      });
+    }
+    return imported.id;
   },
   save_report_value: async (actorId, args) => {
     const actor = await context(actorId);
@@ -488,13 +750,64 @@ export const catalogHandlers: Record<string, Handler> = {
   },
   submit_report: async (actorId, args) => {
     const actor = await context(actorId);
-    await requireReports(actor, String(args.p_org ?? ""), "submit");
+    const organization = await requireReports(actor, String(args.p_org ?? ""), "submit");
+    const periodId = String(args.p_period ?? "");
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(periodId)) {
+      return { submitted: true };
+    }
+    let submission = await actor.db.orm.portal.ReportSubmission.where((row) =>
+      and(row.organizationId.eq(organization.id), row.periodId.eq(periodId)),
+    ).first();
+    if (submission?.locked) throw new ProcedureError("already_submitted");
+    if (submission) {
+      submission = await actor.db.orm.portal.ReportSubmission.where((row) => row.id.eq(submission!.id)).update({
+        locked: true,
+        submittedById: actor.actorId,
+        submittedAt: new Date(),
+      });
+    } else {
+      submission = await actor.db.orm.portal.ReportSubmission.create({
+        tenantId: organization.tenantId,
+        organizationId: organization.id,
+        periodId,
+        locked: true,
+        submittedById: actor.actorId,
+        submittedAt: new Date(),
+      });
+    }
+    if (!submission) throw new ProcedureError("already_submitted");
+    await actor.db.orm.portal.ReportSubmissionEvent.create({
+      tenantId: organization.tenantId,
+      submissionId: submission.id,
+      organizationId: organization.id,
+      action: "submitted",
+      actorUserId: actor.actorId,
+    });
     return { submitted: true };
   },
   reopen_report: async (actorId, args) => {
     const actor = await context(actorId);
     requireAdmin(actor);
-    if (!blank(args.p_reason)) throw new ProcedureError("reason_required");
+    const reason = blank(args.p_reason);
+    if (!reason) throw new ProcedureError("reason_required");
+    const organization = await organizationFor(actor, String(args.p_org ?? ""));
+    const periodId = String(args.p_period ?? "");
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(periodId)) {
+      throw new ProcedureError("not_submitted");
+    }
+    const submission = await actor.db.orm.portal.ReportSubmission.where((row) =>
+      and(row.organizationId.eq(organization.id), row.periodId.eq(periodId)),
+    ).first();
+    if (!submission?.locked) throw new ProcedureError("not_submitted");
+    await actor.db.orm.portal.ReportSubmission.where((row) => row.id.eq(submission.id)).update({ locked: false });
+    await actor.db.orm.portal.ReportSubmissionEvent.create({
+      tenantId: organization.tenantId,
+      submissionId: submission.id,
+      organizationId: organization.id,
+      action: "reopened",
+      reason,
+      actorUserId: actor.actorId,
+    });
     return null;
   },
   save_item_value: async (actorId, args) => {
@@ -518,9 +831,13 @@ export const catalogHandlers: Record<string, Handler> = {
     const actor = await context(actorId);
     const organization = await organizationFor(actor, String(args.p_org ?? ""));
     const year = integer(args.p_year) ?? new Date().getUTCFullYear();
-    const yearRow = await actor.db.orm.portal.ReportYear.where((row) => and(row.tenantId.eq(organization.tenantId), row.year.eq(year))).first();
+    const yearRow = await actor.db.orm.portal.ReportYear.where((row) =>
+      and(row.tenantId.eq(organization.tenantId), row.year.eq(year)),
+    ).first();
     if (!yearRow) throw new ProcedureError("not_found");
-    const report = await actor.db.orm.portal.AnnualReport.where((row) => and(row.organizationId.eq(organization.id), row.yearId.eq(yearRow.id))).first();
+    const report = await actor.db.orm.portal.AnnualReport.where((row) =>
+      and(row.organizationId.eq(organization.id), row.yearId.eq(yearRow.id)),
+    ).first();
     if (!report) throw new ProcedureError("not_submitted");
     const body = blank(args.p_body);
     if (!body) throw new ProcedureError("invalid");
@@ -543,13 +860,18 @@ export const catalogHandlers: Record<string, Handler> = {
     const comment = await actor.db.orm.portal.ReportComment.where((row) => row.id.eq(String(args.p_comment ?? args.p_id ?? ""))).first();
     if (!comment || comment.authorId !== actor.actorId) throw new ProcedureError("not_allowed", "42501");
     if (comment.resolvedAt) throw new ProcedureError("resolved");
-    await actor.db.orm.portal.ReportComment.where((row) => row.id.eq(comment.id)).update({ body: blank(args.p_body) || comment.body, rowVersion: comment.rowVersion + 1 });
+    await actor.db.orm.portal.ReportComment.where((row) => row.id.eq(comment.id)).update({
+      body: blank(args.p_body) || comment.body,
+      rowVersion: comment.rowVersion + 1,
+    });
     return null;
   },
   resolve_report_comment: async (actorId, args) => {
     const actor = await context(actorId);
     requireAdmin(actor);
-    await actor.db.orm.portal.ReportComment.where((row) => row.id.eq(String(args.p_comment ?? args.p_id ?? ""))).update({
+    const tenantId = requireTenant(actor);
+    const id = String(args.p_comment ?? args.p_id ?? "");
+    await actor.db.orm.portal.ReportComment.where((row) => and(row.id.eq(id), row.tenantId.eq(tenantId))).update({
       resolvedAt: args.p_resolved === false ? null : new Date(),
       resolvedById: actor.actorId,
     });
@@ -587,14 +909,40 @@ export const catalogHandlers: Record<string, Handler> = {
     });
     return card.id;
   },
-  save_board_place: async (actorId) => {
-    await context(actorId);
+  save_board_place: async (actorId, args) => {
+    const actor = await context(actorId);
+    const tenantId = requireTenant(actor);
+    const year = integer(args.p_year);
+    if (year == null) throw new ProcedureError("invalid");
+    const organization = await organizationFor(actor, String(args.p_org ?? ""));
+    const yearRow = await reportYearRow(actor, year);
+    const places = (await actor.db.orm.portal.BoardPlace.where((row) => row.memberId.eq(actor.actorId)).all()).filter(
+      (row) => row.yearId === yearRow.id,
+    );
+    for (const place of places) {
+      if (place.organizationId === organization.id) {
+        await actor.db.orm.portal.BoardPlace.where((row) =>
+          and(row.memberId.eq(place.memberId), row.yearId.eq(place.yearId), row.organizationId.eq(place.organizationId)),
+        ).update({ updatedAt: new Date() });
+        return null;
+      }
+      await actor.db.orm.portal.BoardPlace.where((row) =>
+        and(row.memberId.eq(place.memberId), row.yearId.eq(place.yearId), row.organizationId.eq(place.organizationId)),
+      ).delete();
+    }
+    await actor.db.orm.portal.BoardPlace.create({
+      tenantId,
+      memberId: actor.actorId,
+      yearId: yearRow.id,
+      organizationId: organization.id,
+    });
     return null;
   },
   save_board_results: async (actorId, args) => {
     const actor = await context(actorId);
     requireAdmin(actor);
-    await actor.db.orm.portal.AnnualReport.where((row) => row.organizationId.eq(String(args.p_org ?? ""))).update({
+    const organization = await organizationFor(actor, String(args.p_org ?? ""));
+    await actor.db.orm.portal.AnnualReport.where((row) => row.organizationId.eq(organization.id)).update({
       fundingPercent: args.p_percent == null ? null : String(args.p_percent),
       boardFeedback: blank(args.p_feedback),
       resultsUpdatedById: actor.actorId,
@@ -610,21 +958,104 @@ export const catalogHandlers: Record<string, Handler> = {
   },
   meeting_names: aggregateHandlers.meeting_names,
   meeting_people: aggregateHandlers.meeting_people,
-  record_minutes_vote: async (actorId) => {
-    await context(actorId);
-    return null;
+  record_minutes_vote: async (actorId, args) => {
+    const actor = await context(actorId);
+    requireAdmin(actor);
+    const meetingId = String(args.p_meeting ?? "");
+    const meeting = await actor.db.orm.portal.BoardMeeting.where((row) => row.id.eq(meetingId)).first();
+    if (!meeting) throw new ProcedureError("not_found");
+    if (meeting.cancelledAt) throw new ProcedureError("meeting_cancelled");
+    if (meeting.minutesApproved) throw new ProcedureError("minutes_locked");
+    if (meeting.minutesVersion === 0) throw new ProcedureError("minutes_required");
+    const expected = integer(args.p_version);
+    if (meeting.minutesVersion !== expected) throw new ProcedureError("conflict");
+    const votedOn = day(args.p_on);
+    const meetingOn = day(meeting.meetingOn);
+    if (!votedOn || votedOn > today() || (meetingOn && votedOn < meetingOn)) throw new ProcedureError("vote_date_invalid");
+    const motion = blank(args.p_motion);
+    if (!motion || motion.length > 500) throw new ProcedureError("motion_required");
+    const result = String(args.p_result ?? "");
+    if (result !== "passed" && result !== "failed") throw new ProcedureError("result_required");
+    const moverId = args.p_mover ? String(args.p_mover) : null;
+    const seconderId = args.p_seconder ? String(args.p_seconder) : null;
+    if (!moverId || !seconderId || moverId === seconderId) throw new ProcedureError("mover_invalid");
+    const votesArg = args.p_votes;
+    if (!votesArg || typeof votesArg !== "object" || Array.isArray(votesArg)) throw new ProcedureError("votes_invalid");
+    const voteChoices = new Set(["yes", "no", "abstain", "absent"]);
+    const entries = Object.entries(votesArg as Record<string, unknown>);
+    for (const [userId, choice] of entries) {
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) || !voteChoices.has(String(choice))) {
+        throw new ProcedureError("votes_invalid");
+      }
+    }
+    const vote = await actor.db.orm.portal.BoardMinutesVote.create({
+      tenantId: meeting.tenantId,
+      meetingId: meeting.id,
+      version: meeting.minutesVersion,
+      votedOn,
+      motion,
+      moverId,
+      seconderId,
+      result,
+      recordedById: actor.actorId,
+    });
+    for (const [userId, choice] of entries) {
+      await actor.db.orm.portal.BoardMinutesVoteMember.create({
+        voteId: vote.id,
+        userId,
+        vote: String(choice),
+      });
+    }
+    if (result === "passed") {
+      const version = await actor.db.orm.portal.BoardMinutesVersion.where((row) =>
+        and(row.meetingId.eq(meeting.id), row.version.eq(meeting.minutesVersion)),
+      ).first();
+      if (version) {
+        await actor.db.orm.portal.BoardMinutesVersion.where((row) => row.id.eq(version.id)).update({
+          approvedOn: votedOn,
+          approvedById: actor.actorId,
+          approvedRecordedAt: new Date(),
+        });
+      }
+      await actor.db.orm.portal.BoardMeeting.where((row) => row.id.eq(meeting.id)).update({
+        minutesApproved: true,
+        rowVersion: meeting.rowVersion + 1,
+        updatedById: actor.actorId,
+      });
+    } else {
+      await actor.db.orm.portal.BoardMeeting.where((row) => row.id.eq(meeting.id)).update({
+        rowVersion: meeting.rowVersion + 1,
+        updatedById: actor.actorId,
+      });
+    }
+    await actor.db.orm.portal.BoardMeetingHistory.create({
+      tenantId: meeting.tenantId,
+      meetingId: meeting.id,
+      action: "vote_recorded",
+      details: { vote_id: vote.id, version: meeting.minutesVersion, voted_on: votedOn, result } as never,
+      changedById: actor.actorId,
+    });
+    return vote.id;
   },
   review_people: aggregateHandlers.review_people,
   set_feedback_status: async (actorId, args) => {
     const actor = await context(actorId);
     requireAdmin(actor);
-    await actor.db.orm.portal.PortalFeedback.where((row) => row.id.eq(String(args.p_id ?? ""))).update({ status: String(args.p_status ?? "new") });
+    const tenantId = requireTenant(actor);
+    const id = String(args.p_id ?? "");
+    await actor.db.orm.portal.PortalFeedback.where((row) => and(row.id.eq(id), row.tenantId.eq(tenantId))).update({
+      status: String(args.p_status ?? "new"),
+    });
     return null;
   },
   set_feedback_issue: async (actorId, args) => {
     const actor = await context(actorId);
     requireAdmin(actor);
-    await actor.db.orm.portal.PortalFeedback.where((row) => row.id.eq(String(args.p_id ?? ""))).update({ issueNumber: integer(args.p_issue) });
+    const tenantId = requireTenant(actor);
+    const id = String(args.p_id ?? "");
+    await actor.db.orm.portal.PortalFeedback.where((row) => and(row.id.eq(id), row.tenantId.eq(tenantId))).update({
+      issueNumber: integer(args.p_issue),
+    });
     return null;
   },
   set_final_pdf: async (actorId) => {

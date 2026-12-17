@@ -1,5 +1,5 @@
 import { getMyTenant } from "@mc/brand/server";
-import { Button } from "@mc/ui";
+import { ConfirmSubmit } from "@mc/ui";
 import Link from "next/link";
 import { deleteTenantAction, updateTenantAction } from "@/app/(tenants)/actions";
 import { TenantForm } from "@/components/TenantForm";
@@ -19,7 +19,7 @@ export default async function EditTenantPage({
   return (
     <main className="mx-auto grid max-w-5xl gap-6 px-6 py-12">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-heading text-4xl">{tenant.name}</h1>
+        <h1 className="font-heading text-h1-sm md:text-h1">{tenant.name}</h1>
         <Link href="/tenants" className="text-sm underline">All tenants</Link>
       </div>
       {query.saved ? <p>Saved.</p> : null}
@@ -33,7 +33,7 @@ export default async function EditTenantPage({
       ) : null}
       <TenantForm tenant={tenant} action={updateTenantAction.bind(null, tenant.id)} />
       <form action={deleteTenantAction.bind(null, tenant.id)}>
-        <Button type="submit" variant="outline">Delete this tenant</Button>
+        <ConfirmSubmit label="Delete this tenant" pendingLabel="Deleting…" title={`Delete ${tenant.name}?`} description="People in this tenant lose access to it. This cannot be undone." />
       </form>
     </main>
   );

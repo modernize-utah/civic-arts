@@ -1,9 +1,13 @@
-import { Badge } from "@/components/Notice";
+import { Badge } from "@mc/portal-core/components/Notice";
+import { hintClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { ReportView } from "@/components/ReportView";
-import { createClient } from "@/lib/data/client";
-import { fillPrompt, utahDate } from "@/lib/annual/format";
+import { serverStorage } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { fillPrompt, utahDate } from "@mc/portal-core/annual/format";
 import { changedKeys, finalFileName } from "@/lib/annual/review";
 import { photoLinks, type ReportData } from "@/lib/annual/report-data";
 
@@ -11,16 +15,32 @@ export const metadata = { title: "Final annual report" };
 
 type Final = { id: string; version: number; status: string; snapshot: ReportData; reason: string | null; pdf_path: string | null; finalized_at: string };
 
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
 // Task 4.6: a finalized report, drawn from its frozen snapshot (never live data), with every version and its
 // PDF. The AO sees the Board's averages, feedback, and funding percentage, never individual scores.
 export default async function FinalPage({ searchParams }: { searchParams: Promise<{ org?: string; year?: string; v?: string }> }) {
   const s = await searchParams;
   const year = Number(s.year);
-  const db = await createClient();
-  const { data } = s.org && year
-    ? await db.from("annual_finals").select("id, version, status, snapshot, reason, pdf_path, finalized_at").eq("organization_id", s.org).eq("year", year).order("version", { ascending: false })
-    : { data: [] };
-  const finals = (data ?? []) as Final[];
+  const yearRow = s.org && year
+    ? await getDb().orm.portal.ReportYear.where((row) => row.year.eq(year)).first()
+    : null;
+  const finalRows = s.org && yearRow
+    ? await getDb().orm.portal.AnnualFinal.where((row) => and(row.organizationId.eq(s.org!), row.yearId.eq(yearRow.id))).all()
+    : [];
+  const finals: Final[] = [...finalRows]
+    .sort((a, b) => b.version - a.version)
+    .map((f) => ({
+      id: f.id,
+      version: f.version,
+      status: f.status,
+      snapshot: f.snapshot as ReportData,
+      reason: f.reason,
+      pdf_path: f.pdfPath,
+      finalized_at: asIso(f.finalizedAt),
+    }));
   const f = finals.find((x) => String(x.version) === s.v) ?? finals[0];
   if (!f) {
     return (
@@ -33,7 +53,7 @@ export default async function FinalPage({ searchParams }: { searchParams: Promis
   }
   const snap = f.snapshot;
   const name = finalFileName(snap.organization.short_name, snap.year, f.version);
-  const pdf = f.pdf_path ? (await db.storage.from("final-reports").createSignedUrl(f.pdf_path, 3600, { download: name })).data?.signedUrl : null;
+  const pdf = f.pdf_path ? (await serverStorage("final-reports").createSignedUrl(f.pdf_path, 3600, { download: name })).data?.signedUrl : null;
   const urls = await photoLinks(snap.photos.map((p) => p.path));
   const prev = finals.find((x) => x.version === f.version - 1);
   const changed = prev ? changedKeys(prev.snapshot.answers, snap.answers) : [];
@@ -50,7 +70,7 @@ export default async function FinalPage({ searchParams }: { searchParams: Promis
       <div className="final-head">
         <Badge tone="good">{f.status === "final" ? "Final" : "Final: not submitted"}</Badge>
         <span>Version {f.version}, finalized {utahDate(f.finalized_at)}</span>
-        {pdf ? <a className="btn btn-primary" href={pdf}>Download the PDF ({name})</a> : <span className="hint">The PDF is not ready yet.</span>}
+        {pdf ? <a className={buttonVariants({ variant: "default" })} href={pdf}>Download the PDF ({name})</a> : <span data-ui="hint" className={hintClass}>The PDF is not ready yet.</span>}
       </div>
       {f.reason && <p><strong>Why this version:</strong> {f.reason}</p>}
       {prev && (

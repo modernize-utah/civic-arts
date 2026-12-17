@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { getAccess, createClient } from "@/lib/data/client";
+import { hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
 import { createDeliveryKey, sendPendingEvents } from "./actions";
 import { SecretReveal } from "./Reveal";
 
@@ -20,27 +23,23 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
       </>
     );
   }
-  const db = await createClient();
-  const { data } = await db
-    .from("service_clients")
-    .select("id, client_id, name, status, public_client")
-    .order("name");
+  const data = [...(await getDb().orm.platform.ServiceClient.all())].sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
       <Breadcrumb items={[{ label: "Services" }]} />
-      <div className="page-head">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <h1>Services</h1>
-        <Link href="/services/new" className="btn btn-primary">
+        <Link href="/services/new" className={buttonVariants({ variant: "default" })}>
           Register a service
         </Link>
       </div>
       <Notice msg={msg} />
       <SecretReveal />
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         A registered service can sign people in through this portal, read the directory, and receive events when those
         records change. Each grant is turned on separately. An empty organization list grants nothing.
       </p>
-      <div className="table-wrap">
+      <div data-ui="table-wrap" className={tableWrapClass}>
         <table className="table">
           <thead>
             <tr>
@@ -51,20 +50,20 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
             </tr>
           </thead>
           <tbody>
-            {(data ?? []).length === 0 && (
+            {data.length === 0 && (
               <tr>
                 <td colSpan={4}>No services yet.</td>
               </tr>
             )}
-            {(data ?? []).map((row) => (
+            {data.map((row) => (
               <tr key={row.id}>
                 <td>
                   <Link href={`/services/${row.id}`}>{row.name}</Link>
                 </td>
                 <td>
-                  <code>{row.client_id}</code>
+                  <code>{row.clientId}</code>
                 </td>
-                <td>{row.public_client ? "Public client" : "Client secret"}</td>
+                <td>{row.publicClient ? "Public client" : "Client secret"}</td>
                 <td>
                   <Badge tone={row.status === "active" ? "good" : "muted"}>{row.status === "active" ? "Active" : "Revoked"}</Badge>
                 </td>
@@ -73,9 +72,9 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
           </tbody>
         </table>
       </div>
-      <section className="section" aria-labelledby="delivery-h">
+      <section data-ui="section" className={sectionClass} aria-labelledby="delivery-h">
         <h2 id="delivery-h">Event delivery</h2>
-        <p className="hint">
+        <p data-ui="hint" className={hintClass}>
           Pending events go out once a day when a delivery key is set in the project as INTEGRATION_RUN_KEY. You can also send
           what is waiting now. Webhook secrets need INTEGRATION_SECRET_KEY, and sign-in tokens need OIDC_SIGNING_KEY.
         </p>
@@ -83,7 +82,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
           <SubmitButton label="Send pending events" pendingLabel="Sending…" />
         </form>
         <form action={createDeliveryKey}>
-          <SubmitButton label="Create a new delivery key" pendingLabel="Creating…" className="btn btn-secondary" />
+          <SubmitButton label="Create a new delivery key" pendingLabel="Creating…" variant="outline" />
         </form>
       </section>
     </>

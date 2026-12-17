@@ -1,4 +1,4 @@
-import { Prisma } from "@/lib/prisma-types";
+import { type Prisma } from "@/lib/prisma-types";
 import { ApiError, conflict, validation } from "@/lib/api/errors";
 import { prisma } from "@/lib/prisma";
 

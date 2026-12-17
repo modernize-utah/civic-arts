@@ -1,0 +1,78 @@
+@layer components {
+  /* Task 2.3: report entry. Proposed 2026-11-06, for Dillon's review. Problem states reuse the approved
+   pink bar ([data-ui~="field-problem"]); buttons reuse the approved button styles. */
+  .report-metric {
+    @apply my-4;
+  }
+  .report-metric h3 {
+    @apply mb-2 mt-0;
+  }
+  .report-fields {
+    @apply mt-3 grid grid-cols-[minmax(0,_22rem)] gap-4;
+  }
+  .report-fields-months {
+    @apply grid-cols-[repeat(auto-fill,_minmax(12rem,_1fr))];
+  }
+  .report-field input {
+    @apply tabular-nums;
+  }
+  [data-ui~="save-state"] {
+    @apply mt-1 min-h-[1.5em] text-[0.9375rem] text-ink-soft;
+  }
+  [data-ui~="save-state"][data-ui~="field-problem"] {
+    @apply text-navy;
+  }
+  .save-summary {
+    @apply mt-2 font-semibold;
+  }
+  .report-choice {
+    @apply mt-2 flex flex-wrap gap-2;
+  }
+  .report-field > :is([data-slot=button], .group\/button) {
+    @apply mt-2;
+  }
+  .report-extra {
+    @apply mt-1;
+  }
+  .report-extra textarea {
+    @apply w-full;
+  }
+  .report-locked-value {
+    @apply mt-1 font-heading text-xl font-bold tabular-nums;
+  }
+
+  /* Task 2.4: events and rehearsals. Proposed 2026-11-06, for Dillon's review. Reuses the approved form,
+   table, badge, and problem styles; only the layout of the calculated counts and item facts is new. */
+  .item-calcs,
+  .item-facts {
+    @apply mt-2 grid grid-cols-[minmax(0,_max-content)_minmax(0,_1fr)] gap-x-4 gap-y-2;
+  }
+  .item-calcs dt,
+  .item-facts dt {
+    @apply font-bold;
+  }
+  .item-calcs dd,
+  .item-facts dd {
+    @apply m-0 tabular-nums;
+  }
+  .item-add {
+    @apply my-4;
+  }
+  .item-add > summary,
+  .item-details + :is([data-slot=button], .group\/button) {
+    @apply min-h-11;
+  }
+  .item-add > summary {
+    @apply flex cursor-pointer items-center font-bold;
+  }
+  @media (max-width: 560px) {
+    .item-calcs,
+    .item-facts {
+      @apply grid-cols-[minmax(0,_1fr)];
+    }
+    .item-calcs dd,
+    .item-facts dd {
+      @apply mb-2;
+    }
+  }
+}

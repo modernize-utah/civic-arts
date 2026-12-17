@@ -1,7 +1,8 @@
 // Step 14 (docs/tasks/task-14-calendar-criteria.md): the season calendar's plain rules. No database or browser
 // access, so the pages, the server actions and the tests use the same functions. The database checks every
 // saved row again.
-import { parseCsv } from "../imports/csv.ts";
+import { parseCsv } from "@mc/portal-core/imports/csv";
+import { UUID } from "@mc/portal-core/validation";
 
 export type Status = "tentative" | "confirmed" | "cancelled";
 export const STATUSES: Status[] = ["tentative", "confirmed", "cancelled"];
@@ -335,7 +336,6 @@ export type EventInput = {
   end_time: string | null;
   notes: string | null;
 };
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function checkEvent(f: Record<string, string | undefined>): { ok: true; value: EventInput } | { ok: false; msg: string } {
   const s = (k: string) => (f[k] ?? "").trim();

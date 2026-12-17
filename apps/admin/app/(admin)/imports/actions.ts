@@ -2,8 +2,8 @@
 
 import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { errorCode } from "@mc/portal-core/admin/messages";
 import {
   checkMapping,
   FIELDS,
@@ -13,9 +13,9 @@ import {
   readContactFile,
   type FieldKey,
   type Mapping,
-} from "@/lib/imports/csv";
+} from "@mc/portal-core/imports/csv";
+import { UUID } from "@mc/portal-core/validation";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FIELD_KEYS = new Set<string>(FIELDS.map((f) => f.key));
 
 // What the upload form shows after a refusal. Contact data never goes in the address bar.
@@ -31,6 +31,12 @@ const DB_PROBLEM: Record<string, string> = {
   invalid_rows: "Not imported. The rows could not be read. Check the file and try again.",
   "not-allowed": "Not imported. Only administrators can import contacts.",
 };
+
+function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
+}
 
 // Steps 1 to 3: every check from the upload screen runs again here, then the database checks each row.
 export async function previewImport(_prev: UploadState, formData: FormData): Promise<UploadState> {
@@ -57,46 +63,49 @@ export async function previewImport(_prev: UploadState, formData: FormData): Pro
   const hash = createHash("sha256").update(bytes).digest("hex");
   const rows = mapRows(read.body, read.rowNumbers, mapping);
 
-  const db = await createClient();
-  const { data, error } = await db.rpc("preview_contact_import", {
-    p_org: org,
-    p_file_name: file.name,
-    p_file_hash: hash,
-    p_rows: rows,
-  });
-  if (error) {
-    const key = Object.keys(DB_PROBLEM).find((k) => error.message?.includes(k)) ?? errorCode(error);
+  try {
+    const data = (await callProcedure(await currentActorId(), "preview_contact_import", {
+      p_org: org,
+      p_file_name: file.name,
+      p_file_hash: hash,
+      p_rows: rows,
+    })) as { result: string; batch_id: string; earlier_at?: string; earlier_by?: string | null };
+    if (data.result === "duplicate") {
+      return {
+        problem: "Not imported. This file was already imported into this organization.",
+        earlier: { id: data.batch_id, at: data.earlier_at ?? "", by: data.earlier_by ?? null },
+      };
+    }
+    redirect(`/imports/${data.batch_id}${data.result === "reopened" ? "?msg=import-reopened" : ""}`);
+  } catch (error) {
+    const err = asPgError(error);
+    const message = err?.message ?? "";
+    const key = Object.keys(DB_PROBLEM).find((k) => message.includes(k)) ?? errorCode(err);
     return { problem: DB_PROBLEM[key] ?? "Not imported. Something went wrong. Please try again." };
   }
-  const r = data as { result: string; batch_id: string; earlier_at?: string; earlier_by?: string | null };
-  if (r.result === "duplicate") {
-    return {
-      problem: "Not imported. This file was already imported into this organization.",
-      earlier: { id: r.batch_id, at: r.earlier_at ?? "", by: r.earlier_by ?? null },
-    };
-  }
-  redirect(`/imports/${r.batch_id}${r.result === "reopened" ? "?msg=import-reopened" : ""}`);
 }
 
 // Step 4: all ready rows, or none.
 export async function commitImport(formData: FormData) {
   const id = String(formData.get("batch_id") ?? "");
   if (!UUID.test(id)) redirect("/imports");
-  const db = await createClient();
-  const { data, error } = await db.rpc("commit_contact_import", { p_batch: id });
-  if (error) {
-    redirect(`/imports/${id}?msg=${/not_previewed/.test(error.message) ? "import-not-open" : errorCode(error)}`);
+  try {
+    const data = (await callProcedure(await currentActorId(), "commit_contact_import", { p_batch: id })) as { result: string };
+    redirect(`/imports/${id}?msg=${data.result === "committed" ? "import-committed" : "import-failed"}`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    redirect(`/imports/${id}?msg=${/not_previewed/.test(message) ? "import-not-open" : errorCode(asPgError(error))}`);
   }
-  redirect(`/imports/${id}?msg=${(data as { result: string }).result === "committed" ? "import-committed" : "import-failed"}`);
 }
 
 export async function cancelImport(formData: FormData) {
   const id = String(formData.get("batch_id") ?? "");
   if (!UUID.test(id)) redirect("/imports");
-  const db = await createClient();
-  const { error } = await db.rpc("cancel_contact_import", { p_batch: id });
-  if (error) {
-    redirect(`/imports/${id}?msg=${/not_previewed/.test(error.message) ? "import-not-open" : errorCode(error)}`);
+  try {
+    await callProcedure(await currentActorId(), "cancel_contact_import", { p_batch: id });
+    redirect(`/imports/${id}?msg=import-cancelled`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    redirect(`/imports/${id}?msg=${/not_previewed/.test(message) ? "import-not-open" : errorCode(asPgError(error))}`);
   }
-  redirect(`/imports/${id}?msg=import-cancelled`);
 }

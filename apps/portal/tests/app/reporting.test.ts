@@ -14,9 +14,9 @@ import {
   valueText,
   versionInEffect,
   type PeriodLite,
-} from "../../lib/reporting/reporting-format.ts";
-import type { Metric, MetricVersion } from "../../lib/admin/metrics-format.ts";
-import { MESSAGES } from "../../lib/admin/messages.ts";
+} from "@mc/portal-core/reporting/reporting-format";
+import type { Metric, MetricVersion } from "@mc/portal-core/admin/metrics-format";
+import { MESSAGES } from "@mc/portal-core/admin/messages";
 
 const ver = (over: Partial<MetricVersion> = {}): MetricVersion => ({
   id: "v1",

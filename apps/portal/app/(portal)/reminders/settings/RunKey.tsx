@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ProblemMessage } from "@/components/Notice";
-import { MESSAGES } from "@/lib/admin/messages";
+import { fieldClass } from "@mc/portal-core/ui-classes";
+import { ConfirmDialog, buttonVariants } from "@mc/ui";
+import { ProblemMessage } from "@mc/portal-core/components/Notice";
+import { MESSAGES } from "@mc/portal-core/admin/messages";
 import { newRunKey } from "../actions";
 
 // Makes a new scheduled run key and shows it once (criterion 19: only its hash is kept in the database).
@@ -11,9 +13,9 @@ export function RunKey() {
   const [problem, setProblem] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
+  const [asking, setAsking] = useState(false);
 
   const make = () => {
-    if (!window.confirm("Make a new key? The daily run stops working until the new key is in Vercel.")) return;
     start(async () => {
       const r = await newRunKey();
       setCopied(false);
@@ -26,18 +28,26 @@ export function RunKey() {
     <div className="stack-form">
       {problem && <ProblemMessage as="p">{problem}</ProblemMessage>}
       {key && (
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="run-key">New key (shown once)</label>
           <input id="run-key" readOnly value={key} onFocus={(e) => e.currentTarget.select()} />
-          <button type="button" className="btn btn-secondary btn-small"
+          <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })}
             onClick={() => navigator.clipboard.writeText(key).then(() => setCopied(true), () => setCopied(false))}>
             {copied ? "Copied" : "Copy key"}
           </button>
         </div>
       )}
-      <button type="button" className="btn btn-secondary" onClick={make} disabled={pending} aria-busy={pending}>
+      <button type="button" className={buttonVariants({ variant: "outline" })} onClick={() => setAsking(true)} disabled={pending} aria-busy={pending}>
         {pending ? "Making a key…" : "Make a new key"}
       </button>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title="Make a new key?"
+        description="The daily run stops working until the new key is in Vercel."
+        confirmLabel="Make a new key"
+        onConfirm={make}
+      />
     </div>
   );
 }

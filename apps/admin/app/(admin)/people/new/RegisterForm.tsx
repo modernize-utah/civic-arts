@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { checkClass, fieldClass, formActionsClass, formGridClass, hintClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { useActionState } from "react";
-import { Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { registerPerson, type RegisterState } from "../actions";
 
 type Option = { id: string; name: string };
@@ -28,14 +30,14 @@ export function RegisterForm({ orgs, roles, production }: { orgs: Option[]; role
       ) : (
         <Notice msg={state.msg} />
       )}
-      <p className="hint">Adults only. Never register youth participants; youth data is aggregate counts only.</p>
+      <p data-ui="hint" className={hintClass}>Adults only. Never register youth participants; youth data is aggregate counts only.</p>
 
-      <form action={action} className="form form-grid" key={JSON.stringify(v ?? {})}>
-        <div className="field">
+      <form action={action} data-ui="form form-grid" className={formGridClass} key={JSON.stringify(v ?? {})}>
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="display_name">Name</label>
           <input id="display_name" name="display_name" required autoComplete="off" defaultValue={v?.display_name} />
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="email">Email</label>
           <input
             id="email"
@@ -47,15 +49,15 @@ export function RegisterForm({ orgs, roles, production }: { orgs: Option[]; role
             aria-invalid={state.msg === "duplicate" || undefined}
           />
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="city">City of residence (optional)</label>
           <input id="city" name="city_of_residence" autoComplete="off" defaultValue={v?.city_of_residence} />
         </div>
 
-        <fieldset className="field">
+        <fieldset data-ui="field" className={fieldClass}>
           <legend>First membership</legend>
-          <div className="form-grid">
-            <div className="field">
+          <div className="my-4 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-4">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="org">Organization</label>
               <select id="org" name="organization_id" required defaultValue={v?.organization_id ?? ""}>
                 <option value="" disabled>
@@ -68,7 +70,7 @@ export function RegisterForm({ orgs, roles, production }: { orgs: Option[]; role
                 ))}
               </select>
             </div>
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="role">Role</label>
               <select id="role" name="role_id" required defaultValue={v?.role_id ?? ""}>
                 <option value="" disabled>
@@ -81,30 +83,30 @@ export function RegisterForm({ orgs, roles, production }: { orgs: Option[]; role
                 ))}
               </select>
             </div>
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="starts_on">Start date</label>
               <input id="starts_on" name="starts_on" type="date" aria-describedby="start-hint" defaultValue={v?.starts_on} />
-              <p id="start-hint" className="hint">
+              <p id="start-hint" data-ui="hint" className={hintClass}>
                 Leave blank for today.
               </p>
             </div>
           </div>
         </fieldset>
 
-        <div className="check">
+        <div data-ui="check" className={checkClass}>
           <input id="can_sign_in" name="can_sign_in" type="checkbox" defaultChecked={checked("can_sign_in")} />
           <label htmlFor="can_sign_in">Give portal access now (they can sign in with an emailed code)</label>
         </div>
         {!production && (
-          <div className="check">
+          <div data-ui="check" className={checkClass}>
             <input id="is_sample" name="is_sample" type="checkbox" defaultChecked={checked("is_sample")} />
             <label htmlFor="is_sample">Sample record (leave checked in development; uncheck only for an approved real reviewer)</label>
           </div>
         )}
 
-        <div className="form-actions">
+        <div data-ui="form-actions" className={formActionsClass}>
           <SubmitButton label="Register" pendingLabel="Registering…" />
-          <Link href="/people" className="btn btn-secondary">
+          <Link href="/people" className={buttonVariants({ variant: "outline" })}>
             Cancel
           </Link>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { Field } from "@/components/field";
 import { Badge } from "@mc/ui";
 import { Button } from "@mc/ui";

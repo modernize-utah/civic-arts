@@ -1,8 +1,8 @@
 // Task 5 criterion 9: a refusal says what went wrong. Dates read the same everywhere.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { errorCode, MESSAGES } from "../../lib/admin/messages.ts";
-import { formatDay } from "../../lib/admin/history.ts";
+import { errorCode, MESSAGES } from "@mc/portal-core/admin/messages";
+import { formatDay } from "@mc/portal-core/admin/history";
 
 test("an end date before the start date gets its own message", () => {
   const e = { code: "23514", message: 'new row for relation "memberships" violates check constraint "memberships_check"' };

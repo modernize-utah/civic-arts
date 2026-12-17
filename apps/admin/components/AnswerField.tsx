@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { checkClass, fieldClass, fieldProblemClass, hintClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { RichText } from "@/components/RichText";
-import { cleanDoc, docToText, textToDoc, wordCount, type RichDoc } from "@/lib/annual/rich-text";
+import { RichText } from "@mc/portal-core/components/RichText";
+import { cleanDoc, docToText, textToDoc, wordCount, type RichDoc } from "@mc/portal-core/annual/rich-text";
 import { saveCheckinAnswer, type AnswerResult } from "@/app/(admin)/checkins/actions";
 import { saveAnnualAnswer } from "@/app/(admin)/annual/actions";
 import { saveProfileAnswer } from "@/app/(admin)/organizations/actions";
@@ -18,7 +20,7 @@ import {
   type AnswerForm,
   type AnswerType,
   type AnswerValue,
-} from "@/lib/annual/format";
+} from "@mc/portal-core/annual/format";
 
 // Tasks 4.1 and 4.2: one written answer that saves itself, exactly like Task 2.3's numbers. It saves a moment
 // after typing stops and when the person leaves the box; typing not yet confirmed stays in this browser
@@ -32,9 +34,9 @@ type Theirs = Extract<AnswerResult, { status: "conflict" }>["theirs"];
 
 const DEBOUNCE_MS = 1200;
 // FLD-15 editor (Tiptap) in its own bundle, loaded only where an answer can be edited (Step 12, A.13).
-const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), {
+const RichTextEditor = dynamic(() => import("@mc/portal-core/components/RichTextEditor"), {
   ssr: false,
-  loading: () => <div className="rte rte-loading" aria-hidden="true"><div className="rte-toolbar" /><div className="rte-body"><span className="skeleton skeleton-text" /></div></div>,
+  loading: () => <div className="rte rte-loading" aria-hidden="true"><div className="rte-toolbar" /><div className="rte-body"><span className="inline-block h-4 w-3/5 animate-pulse rounded-md bg-muted" /></div></div>,
 });
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Denver" });
 const dateTime = (iso: string) =>
@@ -125,11 +127,14 @@ export function AnswerField({
   const [announce, setAnnounce] = useState("");
 
   const ref = useRef({ form, base, expected, status });
-  ref.current = { form, base, expected, status };
+  useEffect(() => {
+    ref.current = { form, base, expected, status };
+  });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const inFlight = useRef(false);
   const again = useRef(false);
   const dirty = () => formKey(type, ref.current.form) !== ref.current.base;
+  const saveRef = useRef<() => Promise<void>>(async () => {});
 
   const save = useCallback(async () => {
     clearTimeout(timer.current);
@@ -187,12 +192,16 @@ export function AnswerField({
     }
     if (again.current) {
       again.current = false;
-      if (result.status === "saved") void save();
+      if (result.status === "saved") void saveRef.current();
     } else if (result.status === "saved" && dirty()) {
-      timer.current = setTimeout(() => void save(), DEBOUNCE_MS);
+      timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, label, locked, maxEntries, month, org, personName, qkey, savedAt, storeKey, type, year]);
+
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
 
   const change = (next: AnswerForm, debounce = true) => {
     ref.current.form = next;
@@ -200,8 +209,8 @@ export function AnswerField({
     if (ref.current.status !== "conflict" && ref.current.status !== "saving") setStatus("typing");
     writeDraft(storeKey, qkey, formKey(type, next) !== ref.current.base ? { form: next, expected: ref.current.expected } : null);
     clearTimeout(timer.current);
-    if (debounce) timer.current = setTimeout(() => void save(), DEBOUNCE_MS);
-    else void save();
+    if (debounce) timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS);
+    else void saveRef.current();
   };
 
   // Restore typing from an earlier visit that the server never confirmed, then save it.
@@ -213,11 +222,13 @@ export function AnswerField({
     if (type === "text" && !d.form.doc) d.form = { ...d.form, doc: textToDoc(d.form.text) };
     ref.current.form = d.form;
     ref.current.expected = d.expected;
+    // restore unsaved draft from local storage on mount
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setForm(d.form);
     setExpected(d.expected);
     setStatus("typing");
     setRestored(true);
-    void save();
+    void saveRef.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeKey, qkey]);
 
@@ -260,11 +271,11 @@ export function AnswerField({
 
   return (
     <div className="answer-field">
-      <p className="visually-hidden" role="status" aria-live="polite">{announce}</p>
-      {restored && <p className="hint">Restored typing you had not saved. It is being saved now.</p>}
+      <p className="sr-only" role="status" aria-live="polite">{announce}</p>
+      {restored && <p data-ui="hint" className={hintClass}>Restored typing you had not saved. It is being saved now.</p>}
       {type === "text" && (
         <>
-          <span id={`${id}-label`} className={prompt ? "visually-hidden" : "rte-label"}>{label}</span>
+          <span id={`${id}-label`} className={prompt ? "sr-only" : "rte-label"}>{label}</span>
           {locked ? (
             <div className="answer-locked" id={id} role="group" aria-labelledby={`${id}-label`}>
               {form.doc || form.text ? <RichText doc={form.doc} text={form.text} /> : <span className="muted">No answer</span>}
@@ -282,7 +293,7 @@ export function AnswerField({
             />
           )}
           {!locked && plain.length > ANSWER_LIMIT - 300 && (
-            <p className={plain.length > ANSWER_LIMIT ? "hint field-problem" : "hint"}>
+            <p data-ui="hint" className={plain.length > ANSWER_LIMIT ? `${hintClass} ${fieldProblemClass}` : hintClass}>
               {plain.length.toLocaleString("en-US")} of {ANSWER_LIMIT.toLocaleString("en-US")} characters
             </p>
           )}
@@ -290,7 +301,7 @@ export function AnswerField({
       )}
       {type === "number" && (
         <>
-          <label htmlFor={id} className={prompt ? "visually-hidden" : undefined}>{label}</label>
+          <label htmlFor={id} className={prompt ? "sr-only" : undefined}>{label}</label>
           {locked ? (
             <p className="answer-locked" id={id}>{form.text || <span className="muted">No answer</span>}</p>
           ) : (
@@ -310,9 +321,9 @@ export function AnswerField({
       )}
       {type === "entries" && (
         <fieldset className="answer-entries">
-          <legend className="visually-hidden">{label}</legend>
+          <legend className="sr-only">{label}</legend>
           {form.entries.map((e, i) => (
-            <div key={i} className="field">
+            <div key={i} data-ui="field" className={fieldClass}>
               <label htmlFor={`${id}-${i}`}>{i === 0 ? "First" : i === 1 ? "Second (optional)" : i === 2 ? "Third (optional)" : `Entry ${i + 1} (optional)`}</label>
               {locked ? (
                 <div className="answer-locked" id={`${id}-${i}`}>{e || <span className="muted">No answer</span>}</div>
@@ -336,17 +347,17 @@ export function AnswerField({
       )}
       {type === "venue_capacity" && (
         venues.length === 0 ? (
-          <p className="hint">No venues are listed on this year&apos;s events yet. Add each event&apos;s venue on Reporting, and the venues appear here.</p>
+          <p data-ui="hint" className={hintClass}>No venues are listed on this year&apos;s events yet. Add each event&apos;s venue on Reporting, and the venues appear here.</p>
         ) : (
           <div className="answer-venues">
             {venues.map((v) => (
-              <fieldset key={v.id} className="field">
+              <fieldset key={v.id} data-ui="field" className={fieldClass}>
                 <legend>
                   {v.name}
-                  <span className="hint"> {v.capacity ? `Capacity ${v.capacity.toLocaleString("en-US")}` : "Capacity not entered"}</span>
+                  <span data-ui="hint" className={hintClass}> {v.capacity ? `Capacity ${v.capacity.toLocaleString("en-US")}` : "Capacity not entered"}</span>
                 </legend>
                 {CAPACITY_CHOICES.map((c) => (
-                  <label key={c.value} className="check">
+                  <label key={c.value} data-ui="check" className={checkClass}>
                     <input
                       type="radio"
                       name={`${id}-${v.id}`}
@@ -363,9 +374,9 @@ export function AnswerField({
           </div>
         )
       )}
-      {hint && <p className="hint" id={`${id}-hint`}>{hint}</p>}
+      {hint && <p data-ui="hint" className={hintClass} id={`${id}-hint`}>{hint}</p>}
       {!locked && (
-        <p id={statusId} className={bad ? "save-state field-problem" : "save-state"}>
+        <p id={statusId} data-ui="save-state" className={bad ? saveStateProblemClass : saveStateClass}>
           {status === "saving" && "Saving…"}
           {status === "typing" && "Not saved yet"}
           {status === "saved" && savedAt && `Saved at ${time(savedAt)}`}
@@ -378,15 +389,15 @@ export function AnswerField({
               : "Not saved. Someone else changed this answer first.")}
         </p>
       )}
-      {locked && savedAt && <p className="save-state">Saved {dateTime(savedAt)}{savedBy ? ` by ${savedBy}` : ""}</p>}
+      {locked && savedAt && <p data-ui="save-state" className={saveStateClass}>Saved {dateTime(savedAt)}{savedBy ? ` by ${savedBy}` : ""}</p>}
       {status === "problem" && (
-        <button type="button" className="btn btn-secondary btn-small" onClick={() => void save()}>Retry</button>
+        <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => void save()}>Retry</button>
       )}
       {status === "conflict" && (
         <div className="report-choice" role="group" aria-label={`Choose for ${label}`}>
           <button
             type="button"
-            className="btn btn-secondary btn-small"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
             onClick={() => {
               if (!theirs) {
                 ref.current.expected = 0;
@@ -411,7 +422,7 @@ export function AnswerField({
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-small"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
             onClick={() => {
               const v = theirs ? theirs.row_version : 0;
               ref.current.expected = v;

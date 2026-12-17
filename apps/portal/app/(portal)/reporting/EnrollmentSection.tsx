@@ -1,9 +1,12 @@
 import { ReportEntry, type EntryField, type EntryMetric } from "@/components/ReportEntry";
+import { fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
 import { EnrollmentCsv } from "@/components/EnrollmentCsv";
-import { SubmitButton } from "@/components/SubmitButton";
-import { createClient } from "@/lib/data/client";
-import { formatDay } from "@/lib/admin/history";
-import { utahDay, versionInEffect, type OrgLite, type PeriodLite } from "@/lib/reporting/reporting-format";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { callProcedure, currentActorId } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { formatDay } from "@mc/portal-core/admin/history";
+import { utahDay, versionInEffect, type OrgLite, type PeriodLite } from "@mc/portal-core/reporting/reporting-format";
 import {
   BREAKDOWN_METRICS,
   BREAKDOWNS,
@@ -14,7 +17,7 @@ import {
 } from "@/lib/reporting/enrollment";
 import { compare, comparisonText, equivalentPeriod } from "@/lib/reporting/compare-format";
 import { addEnrollmentZip, copyEnrollmentToParticipants } from "./enrollment-actions";
-import { ProblemMessage } from "@/components/Notice";
+import { ProblemMessage } from "@mc/portal-core/components/Notice";
 
 const HINTS: Partial<Record<BreakdownRole, string>> = {
   role: "People may choose several roles, so these can add up to more than the total.",
@@ -40,38 +43,54 @@ export async function EnrollmentSection({
 }) {
   if (period.kind !== "calendar_year") {
     return (
-      <section className="section" aria-labelledby="enrollment-h" id="enrollment">
+      <section data-ui="section" className={sectionClass} aria-labelledby="enrollment-h" id="enrollment">
         <h2 id="enrollment-h">Enrollment</h2>
         <p>Enrollment is counted by calendar year, since it renews each January 1. Choose a calendar-year period to see it.</p>
       </section>
     );
   }
 
-  const db = await createClient();
+  const actorId = await currentActorId();
   // Task 2.5 criterion 20: last year's counts beside this year's.
   const lastYear = equivalentPeriod(period, periods);
-  const [e, submission, people, participants, previous] = await Promise.all([
+  const [e, submission, people, participantRows, previousRows] = await Promise.all([
     loadEnrollment(org.id, period.id),
-    db.from("report_submissions").select("locked").eq("organization_id", org.id).eq("period_id", period.id).maybeSingle(),
-    db.rpc("report_people", { p_org: org.id }),
-    db
-      .from("report_values")
-      .select("metric_id, value, row_version")
-      .eq("organization_id", org.id)
-      .eq("period_id", period.id)
-      .eq("month", 0),
+    getDb()
+      .orm.portal.ReportSubmission.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(period.id)))
+      .first(),
+    callProcedure(actorId, "report_people", { p_org: org.id }).catch(() => []),
+    getDb()
+      .orm.portal.ReportValue.where((row) =>
+        and(row.organizationId.eq(org.id), row.periodId.eq(period.id), row.month.eq(0)),
+      )
+      .all(),
     lastYear
-      ? db
-          .from("enrollment_counts")
-          .select("metric_id, category, value, metric_version_id")
-          .eq("organization_id", org.id)
-          .eq("period_id", lastYear.id)
-      : Promise.resolve({ data: [] as { metric_id: string; category: string; value: unknown; metric_version_id: string }[] }),
+      ? getDb()
+          .orm.portal.EnrollmentCount.where((row) =>
+            and(row.organizationId.eq(org.id), row.periodId.eq(lastYear.id)),
+          )
+          .all()
+      : Promise.resolve([]),
   ]);
   const names: Record<string, string> = {};
-  for (const p of (people.data ?? []) as { id: string; display_name: string }[]) names[p.id] = p.display_name;
+  for (const p of (people ?? []) as { id: string; display_name: string }[]) names[p.id] = p.display_name;
   const name = (id: string) => names[id] ?? "someone";
-  const locked = Boolean(submission.data?.locked) || e.failed;
+  const locked = Boolean(submission?.locked) || e.failed;
+  const participants = {
+    data: participantRows.map((row) => ({
+      metric_id: row.metricId,
+      value: row.value == null ? null : String(row.value),
+      row_version: row.rowVersion,
+    })),
+  };
+  const previous = {
+    data: previousRows.map((row) => ({
+      metric_id: row.metricId,
+      category: row.category,
+      value: row.value == null ? null : Number(row.value),
+      metric_version_id: row.metricVersionId,
+    })),
+  };
   const metricOf = (role: BreakdownRole) => e.metrics.find((m) => m.name === BREAKDOWN_METRICS[role]);
 
   const field = (role: BreakdownRole, metricId: string, category: string, title: string): EntryField => {
@@ -174,9 +193,9 @@ export async function EnrollmentSection({
   const canCopy = org.kind === "ao" && !locked && wjP && otherP && wj !== null && other !== null;
 
   return (
-    <section className="section" aria-labelledby="enrollment-h" id="enrollment">
+    <section data-ui="section" className={sectionClass} aria-labelledby="enrollment-h" id="enrollment">
       <h2 id="enrollment-h">Enrollment</h2>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Counts from the Program Participant Enrollment form for {org.short_name}, {period.name}. Counts only: never names,
         emails, or anything that describes one person.
         {org.kind === "society" ? " For CASWJ, these are the people who chose General Volunteer/Participant." : ""}
@@ -186,8 +205,8 @@ export async function EnrollmentSection({
           <p>Some enrollment counts could not be loaded. Reload the page before entering anything.</p>
         </ProblemMessage>
       )}
-      {submission.data?.locked && (
-        <p className="hint">This year&apos;s report is submitted, so these counts are read-only until an administrator reopens it.</p>
+      {submission?.locked && (
+        <p data-ui="hint" className={hintClass}>This year&apos;s report is submitted, so these counts are read-only until an administrator reopens it.</p>
       )}
 
       {isAdmin && !locked && (
@@ -225,7 +244,7 @@ export async function EnrollmentSection({
           {yearRows.length === 0 ? (
             <p>No enrollment counts in either year yet.</p>
           ) : (
-            <div className="table-wrap">
+            <div data-ui="table-wrap" className={tableWrapClass}>
               <table className="table">
                 <thead>
                   <tr>
@@ -254,29 +273,29 @@ export async function EnrollmentSection({
       )}
 
       {!locked && zipMetric && (
-        <form action={addEnrollmentZip} className="form form-grid item-add" aria-labelledby="add-zip-h">
+        <form action={addEnrollmentZip} data-ui="form form-grid" className={formGridClass + " item-add"} aria-labelledby="add-zip-h">
           <h3 id="add-zip-h">Add a ZIP code</h3>
           <input type="hidden" name="org" value={org.id} />
           <input type="hidden" name="period" value={period.id} />
           <input type="hidden" name="metric" value={zipMetric.id} />
-          <div className="field">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="enroll-zip">ZIP code</label>
             <input id="enroll-zip" name="zip" inputMode="numeric" pattern="\d{5}" maxLength={5} required />
           </div>
-          <div className="field">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="enroll-zip-count">Participants enrolled from it</label>
             <input id="enroll-zip-count" name="count" inputMode="numeric" pattern="\d+" required />
           </div>
-          <div className="form-actions">
-            <SubmitButton label="Add ZIP code" pendingLabel="Adding…" className="btn btn-secondary" />
+          <div data-ui="form-actions" className={formActionsClass}>
+            <SubmitButton label="Add ZIP code" pendingLabel="Adding…" variant="outline" />
           </div>
         </form>
       )}
 
       {canCopy && (
-        <form action={copyEnrollmentToParticipants} className="form">
+        <form action={copyEnrollmentToParticipants} data-ui="form" className={formClass}>
           <h3>Use for the participant numbers</h3>
-          <p className="hint">
+          <p data-ui="hint" className={hintClass}>
             Copies {wj.toLocaleString("en-US")} West Jordan and {other.toLocaleString("en-US")} other enrolled participants into
             &quot;Participants who live in West Jordan&quot; and &quot;Participants from other communities&quot; above (now{" "}
             {pv(wjP.id)?.value ?? "not entered"} and {pv(otherP.id)?.value ?? "not entered"}). Use it only if everyone who took part
@@ -290,8 +309,8 @@ export async function EnrollmentSection({
           <input type="hidden" name="other_metric" value={otherP.id} />
           <input type="hidden" name="other_value" value={other} />
           <input type="hidden" name="other_expected" value={pv(otherP.id)?.row_version ?? 0} />
-          <div className="form-actions">
-            <SubmitButton label="Copy into participant numbers" pendingLabel="Copying…" className="btn btn-secondary" />
+          <div data-ui="form-actions" className={formActionsClass}>
+            <SubmitButton label="Copy into participant numbers" pendingLabel="Copying…" variant="outline" />
           </div>
         </form>
       )}

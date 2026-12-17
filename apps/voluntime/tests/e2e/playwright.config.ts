@@ -9,7 +9,9 @@ const e2eEnv = process.env.E2E_ENV?.toUpperCase();
 const prod = e2eEnv === "PROD";
 const staging = e2eEnv === "STAGING";
 const remote = prod || staging;
-const defaultRemoteUrl = staging ? "https://staging.clocked-in.baddley.us/" : "https://clocked-in.baddley.us/";
+// Staging deployments have no fixed host, so a staging run must name its deployment URL.
+if (staging && !process.env.E2E_BASE_URL) throw new Error("Set E2E_BASE_URL to the staging deployment URL.");
+const defaultRemoteUrl = "https://voluntime.artsis.org/";
 const baseURL = remote ? process.env.E2E_BASE_URL || defaultRemoteUrl : process.env.E2E_BASE_URL || "http://localhost:3025";
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim();
 // Golden 14,609-hour suite and write specs that need the named local seed.

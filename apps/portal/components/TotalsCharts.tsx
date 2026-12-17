@@ -1,6 +1,8 @@
 "use client";
 
-import { Badge } from "@/components/Notice";
+import { Badge } from "@mc/portal-core/components/Notice";
+import { cardClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { useState } from "react";
 import { numberText, pctText, type Unit } from "@/lib/reporting/compare-format";
 
@@ -28,15 +30,15 @@ export type ChartData = {
 function Card({ id, title, sub, table, children }: { id: string; title: string; sub: string; table: React.ReactNode; children: React.ReactNode }) {
   const [showTable, setShowTable] = useState(false);
   return (
-    <section className="card chart-card" aria-labelledby={`${id}-h`}>
+    <section data-ui="card" className={`${cardClass} chart-card`} aria-labelledby={`${id}-h`}>
       <div className="chart-head">
         <h3 id={`${id}-h`}>{title}</h3>
-        <button type="button" className="btn btn-secondary btn-small" aria-expanded={showTable} onClick={() => setShowTable((v) => !v)}>
+        <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} aria-expanded={showTable} onClick={() => setShowTable((v) => !v)}>
           {showTable ? "Show chart" : "Show table"}
         </button>
       </div>
-      <p className="hint">{sub}</p>
-      {showTable ? <div className="table-wrap">{table}</div> : children}
+      <p data-ui="hint" className={hintClass}>{sub}</p>
+      {showTable ? <div data-ui="table-wrap" className={tableWrapClass}>{table}</div> : children}
     </section>
   );
 }

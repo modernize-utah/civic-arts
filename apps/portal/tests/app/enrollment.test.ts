@@ -9,8 +9,8 @@ import {
   enrollmentProblem,
   splitChoices,
   type Count,
-} from "../../lib/reporting/enrollment-format.ts";
-import { MESSAGES } from "../../lib/admin/messages.ts";
+} from "@mc/portal-core/reporting/enrollment-format";
+import { MESSAGES } from "@mc/portal-core/admin/messages";
 
 // The heading row Dillon supplied (2026-11-06), in its order, with a few made-up rows.
 const HEAD = [

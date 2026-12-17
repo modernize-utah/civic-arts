@@ -2,8 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
+import { callProcedure, currentActorId, getAccess, ProcedureError } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { errorCode } from "@mc/portal-core/admin/messages";
 import {
   checkEvent,
   dupKey,
@@ -17,14 +18,22 @@ import {
 } from "@/lib/calendar/format";
 import { calendarLists, calendarSettings, listEvents, owners, syncEvent, syncRecords } from "@/lib/calendar/data";
 import { syncState } from "@/lib/calendar/format";
+import { UUID } from "@mc/portal-core/validation";
 
 // Step 14 (docs/tasks/task-14-calendar-criteria.md). Every write goes through a database function that checks who may
 // do it; these actions only shape the input and say what happened. Google copies are sent only during an
 // administrator's request (Part D).
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const form = (f: FormData) => Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)]));
+
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function asDay(value: Date | string) {
+  return asIso(value).slice(0, 10);
+}
 
 type PgError = Parameters<typeof errorCode>[0];
 function code(error: PgError): string {
@@ -47,10 +56,15 @@ function code(error: PgError): string {
   return errorCode(error);
 }
 
+function asPgError(error: unknown): PgError {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
+}
+
 async function isAdmin(): Promise<boolean> {
-  const db = await createClient();
-  const { data } = await db.rpc("my_access");
-  return Boolean((data as { is_admin?: boolean } | null)?.is_admin);
+  const access = await getAccess();
+  return Boolean(access?.is_admin);
 }
 
 function to(path: string, msg: string, anchor = ""): never {
@@ -75,23 +89,25 @@ export async function addEvent(formData: FormData) {
   if (!c.ok) to("/calendar/new", c.msg);
   const v = c.value;
   const status = str(formData, "status") === "confirmed" ? "confirmed" : "tentative";
-  const db = await createClient();
-  const { data, error } = await db.rpc("add_season_event", {
-    ...ownerArgs(v.owner),
-    p_name: v.name,
-    p_venue: v.venue_id,
-    p_venue_note: v.venue_note,
-    p_start: v.start_date,
-    p_end: v.end_date,
-    p_start_time: v.start_time,
-    p_end_time: v.end_time,
-    p_notes: v.notes,
-    p_status: status,
-  });
-  if (error) to("/calendar/new", code(error));
-  const id = data as string;
-  const msg = status === "confirmed" ? await follow(id, "calendar-added") : "calendar-added";
-  to(`/calendar/${id}`, msg);
+  try {
+    const data = await callProcedure(await currentActorId(), "add_season_event", {
+      ...ownerArgs(v.owner),
+      p_name: v.name,
+      p_venue: v.venue_id,
+      p_venue_note: v.venue_note,
+      p_start: v.start_date,
+      p_end: v.end_date,
+      p_start_time: v.start_time,
+      p_end_time: v.end_time,
+      p_notes: v.notes,
+      p_status: status,
+    });
+    const id = data as string;
+    const msg = status === "confirmed" ? await follow(id, "calendar-added") : "calendar-added";
+    to(`/calendar/${id}`, msg);
+  } catch (error) {
+    to("/calendar/new", code(asPgError(error)));
+  }
 }
 
 export async function saveEvent(formData: FormData) {
@@ -101,23 +117,25 @@ export async function saveEvent(formData: FormData) {
   const c = checkEvent(form(formData));
   if (!c.ok) to(`/calendar/${id}`, c.msg, "edit");
   const v = c.value;
-  const db = await createClient();
-  const { data, error } = await db.rpc("update_season_event", {
-    p_event: id,
-    p_expected: expected,
-    ...ownerArgs(v.owner),
-    p_name: v.name,
-    p_venue: v.venue_id,
-    p_venue_note: v.venue_note,
-    p_start: v.start_date,
-    p_end: v.end_date,
-    p_start_time: v.start_time,
-    p_end_time: v.end_time,
-    p_notes: v.notes,
-  });
-  if (error) to(`/calendar/${id}`, code(error), "edit");
-  const back = (data as { status: string }).status === "tentative" && str(formData, "was_status") === "confirmed";
-  to(`/calendar/${id}`, back ? "calendar-saved-tentative" : await follow(id, "calendar-saved"));
+  try {
+    const data = (await callProcedure(await currentActorId(), "update_season_event", {
+      p_event: id,
+      p_expected: expected,
+      ...ownerArgs(v.owner),
+      p_name: v.name,
+      p_venue: v.venue_id,
+      p_venue_note: v.venue_note,
+      p_start: v.start_date,
+      p_end: v.end_date,
+      p_start_time: v.start_time,
+      p_end_time: v.end_time,
+      p_notes: v.notes,
+    })) as { status: string };
+    const back = data.status === "tentative" && str(formData, "was_status") === "confirmed";
+    to(`/calendar/${id}`, back ? "calendar-saved-tentative" : await follow(id, "calendar-saved"));
+  } catch (error) {
+    to(`/calendar/${id}`, code(asPgError(error)), "edit");
+  }
 }
 
 export async function setStatus(formData: FormData) {
@@ -125,21 +143,25 @@ export async function setStatus(formData: FormData) {
   const status = str(formData, "status");
   const expected = Number(str(formData, "row_version"));
   if (!UUID.test(id) || !["tentative", "confirmed", "cancelled"].includes(status)) to("/calendar", "invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("set_season_event_status", { p_event: id, p_status: status, p_expected: expected });
-  if (error) to(`/calendar/${id}`, code(error));
-  to(`/calendar/${id}`, await follow(id, `calendar-${status}`));
+  try {
+    await callProcedure(await currentActorId(), "set_season_event_status", { p_event: id, p_status: status, p_expected: expected });
+    to(`/calendar/${id}`, await follow(id, `calendar-${status}`));
+  } catch (error) {
+    to(`/calendar/${id}`, code(asPgError(error)));
+  }
 }
 
 export async function removeEvent(formData: FormData) {
   const id = str(formData, "id");
   const expected = Number(str(formData, "row_version"));
   if (!UUID.test(id)) to("/calendar", "invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("remove_season_event", { p_event: id, p_reason: str(formData, "reason"), p_expected: expected });
-  if (error) to(`/calendar/${id}`, code(error), "remove");
-  const msg = await follow(id, "calendar-removed-done");
-  to("/calendar", msg);
+  try {
+    await callProcedure(await currentActorId(), "remove_season_event", { p_event: id, p_reason: str(formData, "reason"), p_expected: expected });
+    const msg = await follow(id, "calendar-removed-done");
+    to("/calendar", msg);
+  } catch (error) {
+    to(`/calendar/${id}`, code(asPgError(error)), "remove");
+  }
 }
 
 // Part D.4: Try again.
@@ -181,14 +203,13 @@ export type ImportState = {
 };
 
 async function readForImport(csv: string, year: number) {
-  const db = await createClient();
   const lists = await calendarLists();
   const own = owners(lists.orgs, lists.partners);
-  const { data } = await db.from("season_events").select("organization_id, partner_id, start_date, name").is("removed_at", null);
+  const rows = await getDb().orm.portal.SeasonEvent.all();
   const existing = new Set(
-    ((data ?? []) as { organization_id: string | null; partner_id: string | null; start_date: string; name: string }[]).map((e) =>
-      dupKey((e.organization_id ?? e.partner_id)!, e.start_date, e.name),
-    ),
+    rows
+      .filter((e) => !e.removedAt)
+      .map((e) => dupKey((e.organizationId ?? e.partnerId)!, asDay(e.startDate), e.name)),
   );
   return { read: readSheet(csv, year, own, existing), venues: lists.venues.filter((v) => !v.retired_at) };
 }
@@ -228,83 +249,98 @@ export async function commitImport(formData: FormData) {
     map[name] = v ? { venue_id: v.id, note: str(formData, `note_${i}`) || null } : undefined;
   });
   if (unmappedVenues(read.sheetVenues, map).length) to("/calendar/import", "calendar-import-venues");
-  const db = await createClient();
-  const { data, error } = await db.rpc("import_season_events", {
-    p_file_name: fileName || "import.csv",
-    p_rows: importPayload(read.rows, map),
-    p_failed: failedPayload(read.rows),
-  });
-  if (error) {
-    const m = /import_row_(\d+)/.exec(error.message ?? "");
-    to("/calendar/import", m ? `calendar-import-row` : code(error));
+  try {
+    const data = (await callProcedure(await currentActorId(), "import_season_events", {
+      p_file_name: fileName || "import.csv",
+      p_rows: importPayload(read.rows, map),
+      p_failed: failedPayload(read.rows),
+    })) as { added: number; skipped: number; failed: number };
+    redirect(`/calendar?year=${year}&msg=calendar-imported&added=${data.added}&skipped=${data.skipped}&failed=${data.failed}#imports`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const m = /import_row_(\d+)/.exec(message);
+    to("/calendar/import", m ? `calendar-import-row` : code(asPgError(error)));
   }
-  const r = data as { added: number; skipped: number; failed: number };
-  redirect(`/calendar?year=${year}&msg=calendar-imported&added=${r.added}&skipped=${r.skipped}&failed=${r.failed}#imports`);
 }
 
 export async function dismissImport(formData: FormData) {
   const id = str(formData, "id");
   if (!UUID.test(id)) to("/calendar", "invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("dismiss_season_import", { p_import: id });
-  to("/calendar", error ? code(error) : "calendar-import-dismissed", "imports");
+  try {
+    await callProcedure(await currentActorId(), "dismiss_season_import", { p_import: id });
+    to("/calendar", "calendar-import-dismissed", "imports");
+  } catch (error) {
+    to("/calendar", code(asPgError(error)), "imports");
+  }
 }
 
 // ---- Settings (Part B.3, B.5): administrators, under row-level security ------------------------------------------
 
 export async function saveSettings(formData: FormData) {
-  const db = await createClient();
-  const { data: me } = await db.rpc("my_access");
+  const access = await getAccess();
   const url = str(formData, "marketing_planner_url") || null;
   const cal = str(formData, "caswj_events_calendar_id") || null;
   if ((url && !/^https:\/\/\S+$/.test(url)) || (url && url.length > 500)) to("/calendar/settings", "calendar-url");
   if (cal && (/\s/.test(cal) || cal.length > 255)) to("/calendar/settings", "calendar-calendar-id");
-  const { data, error } = await db
-    .from("calendar_settings")
-    .update({
-      marketing_planner_url: url,
-      caswj_events_calendar_id: cal,
-      google_sync_on: str(formData, "google_sync_on") === "on",
-      updated_by: (me as { person_id?: string } | null)?.person_id,
-    })
-    .eq("updated_at", str(formData, "updated_at"))
-    .select("id");
-  if (error) to("/calendar/settings", code(error));
-  to("/calendar/settings", data && data.length === 1 ? "saved" : "conflict");
+  const expected = str(formData, "updated_at");
+  const settings = await getDb().orm.portal.CalendarSetting.first();
+  if (!settings || asIso(settings.updatedAt) !== expected) to("/calendar/settings", "conflict");
+  try {
+    const saved = await getDb().orm.portal.CalendarSetting.where((row) => row.id.eq(settings.id)).update({
+      marketingPlannerUrl: url,
+      caswjEventsCalendarId: cal,
+      googleSyncOn: str(formData, "google_sync_on") === "on",
+      updatedById: access?.person_id ?? null,
+    });
+    to("/calendar/settings", saved ? "saved" : "conflict");
+  } catch (error) {
+    to("/calendar/settings", code(asPgError(error)));
+  }
 }
 
 export async function saveVenueCalendar(formData: FormData) {
   const id = str(formData, "id");
   const cal = str(formData, "google_calendar_id") || null;
   if (!UUID.test(id) || (cal && (/\s/.test(cal) || cal.length > 255))) to("/calendar/settings", "calendar-calendar-id", "venues");
-  const db = await createClient();
-  const { data, error } = await db.from("venues").update({ google_calendar_id: cal }).eq("id", id).select("id");
-  if (error) to("/calendar/settings", code(error), "venues");
-  to("/calendar/settings", data && data.length === 1 ? "saved" : "not-allowed", "venues");
+  try {
+    const saved = await getDb().orm.platform.Venue.where((row) => row.id.eq(id)).update({ googleCalendarId: cal });
+    to("/calendar/settings", saved ? "saved" : "not-allowed", "venues");
+  } catch (error) {
+    to("/calendar/settings", code(asPgError(error)), "venues");
+  }
 }
 
 export async function addPartner(formData: FormData) {
   const name = str(formData, "name").replace(/\s+/g, " ");
   const short = str(formData, "short_name");
   if (!name || name.length > 120 || !short || short.length > 20) to("/calendar/settings", "invalid", "partners");
-  const db = await createClient();
-  const { data: me } = await db.rpc("my_access");
-  const { error } = await db
-    .from("calendar_partners")
-    .insert({ name, short_name: short, created_by: (me as { person_id?: string } | null)?.person_id });
-  to("/calendar/settings", error ? (error.code === "23505" ? "calendar-partner-exists" : code(error)) : "saved", "partners");
+  const access = await getAccess();
+  const settings = await getDb().orm.portal.CalendarSetting.first();
+  if (!settings?.tenantId) to("/calendar/settings", "not-allowed", "partners");
+  try {
+    await getDb().orm.portal.CalendarPartner.create({
+      tenantId: settings.tenantId,
+      name,
+      shortName: short,
+      createdById: access?.person_id ?? null,
+    });
+    to("/calendar/settings", "saved", "partners");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    to("/calendar/settings", /unique|duplicate/i.test(message) ? "calendar-partner-exists" : code(asPgError(error)), "partners");
+  }
 }
 
 export async function setPartnerRetired(formData: FormData) {
   const id = str(formData, "id");
   if (!UUID.test(id)) to("/calendar/settings", "invalid", "partners");
-  const db = await createClient();
   const retire = str(formData, "retire") === "true";
-  const { data, error } = await db
-    .from("calendar_partners")
-    .update({ retired_at: retire ? new Date().toISOString() : null })
-    .eq("id", id)
-    .select("id");
-  if (error) to("/calendar/settings", code(error), "partners");
-  to("/calendar/settings", data && data.length === 1 ? "saved" : "not-allowed", "partners");
+  try {
+    const saved = await getDb()
+      .orm.portal.CalendarPartner.where((row) => row.id.eq(id))
+      .update({ retiredAt: retire ? new Date() : null });
+    to("/calendar/settings", saved ? "saved" : "not-allowed", "partners");
+  } catch (error) {
+    to("/calendar/settings", code(asPgError(error)), "partners");
+  }
 }

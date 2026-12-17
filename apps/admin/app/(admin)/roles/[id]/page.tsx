@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { checkClass, fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { notFound, redirect } from "next/navigation";
-import { createClient, getAccess } from "@/lib/data/client";
-import { listPermissions, listRoles } from "@/lib/admin/data";
-import { Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { listPermissions, listRoles } from "@mc/portal-core/admin/data";
+import { Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { saveRole } from "../actions";
 import { saveReminderTicks } from "../../reminders/actions";
 
@@ -26,9 +29,11 @@ export default async function RolePage({
   const role = isNew ? null : roles.find((r) => r.id === id);
   if (!isNew && !role) notFound();
   // Email reminders Part 1 (criterion 5): which reminder types this role receives.
-  const ticked = isNew ? new Set<string>() : new Set(
-    ((await (await createClient()).from("reminder_ticks").select("reminder_type").eq("role_id", id)).data ?? []).map((t) => t.reminder_type as string),
-  );
+  const ticked = isNew
+    ? new Set<string>()
+    : new Set(
+        (await getDb().orm.portal.ReminderTick.where((row) => row.roleId.eq(id)).all()).map((tick) => tick.reminderType),
+      );
 
   return (
     <>
@@ -36,18 +41,18 @@ export default async function RolePage({
       <h1>{isNew ? "Create a role" : role!.name}</h1>
       <Notice msg={msg} />
 
-      <form action={saveRole} className="form form-grid">
+      <form action={saveRole} data-ui="form form-grid" className={formGridClass}>
         <input type="hidden" name="id" value={role?.id ?? ""} />
         <input type="hidden" name="expected" value={role?.updated_at ?? ""} />
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="name">Name</label>
           <input id="name" name="name" required defaultValue={role?.name ?? ""} />
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="description">Description (optional)</label>
           <input id="description" name="description" defaultValue={role?.description ?? ""} />
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="scope">Applies to</label>
           <select id="scope" name="scope" defaultValue={role?.scope ?? "ao"}>
             <option value="ao">Artistic organizations</option>
@@ -55,10 +60,10 @@ export default async function RolePage({
           </select>
         </div>
 
-        <fieldset className="field">
+        <fieldset data-ui="field" className={fieldClass}>
           <legend>What this role can do</legend>
           {permissions.map((p) => (
-            <div className="check" key={p.key}>
+            <div data-ui="check" className={checkClass} key={p.key}>
               <input
                 id={`perm-${p.key}`}
                 type="checkbox"
@@ -69,33 +74,33 @@ export default async function RolePage({
               <label htmlFor={`perm-${p.key}`}>{p.description}</label>
             </div>
           ))}
-          <p className="hint">Changes apply to everyone with this role on their next page load.</p>
+          <p data-ui="hint" className={hintClass}>Changes apply to everyone with this role on their next page load.</p>
         </fieldset>
 
-        <div className="check">
+        <div data-ui="check" className={checkClass}>
           <input id="active" name="active" type="checkbox" defaultChecked={role?.active ?? true} />
           <label htmlFor="active">Active (an inactive role grants nothing; roles in use cannot be deleted)</label>
         </div>
 
-        <div className="form-actions">
+        <div data-ui="form-actions" className={formActionsClass}>
           <SubmitButton label={isNew ? "Create role" : "Save role"} pendingLabel="Saving…" />
-          <Link href="/roles" className="btn btn-secondary">
+          <Link href="/roles" className={buttonVariants({ variant: "outline" })}>
             Cancel
           </Link>
         </div>
       </form>
 
       {!isNew && (
-        <section className="section" aria-labelledby="reminders-h" id="reminders">
+        <section data-ui="section" className={sectionClass} aria-labelledby="reminders-h" id="reminders">
           <h2 id="reminders-h">Reminder emails</h2>
-          <p className="hint">
+          <p data-ui="hint" className={hintClass}>
             People with this role get the ticked reminder emails for the organization where they hold it, while their membership
             and sign-in email are active. Reminder emails can be paused for everyone in <Link href="/reminders/settings">Reminder settings</Link>.
           </p>
-          <form action={saveReminderTicks} className="form">
+          <form action={saveReminderTicks} data-ui="form" className={formClass}>
             <input type="hidden" name="role_id" value={role!.id} />
             <input type="hidden" name="scope" value={role!.scope} />
-            <fieldset className="field">
+            <fieldset data-ui="field" className={fieldClass}>
               <legend>This role gets</legend>
               {/* AO reminders reach people through their AO memberships; the weekly summary goes to administrators, whose role is CASWJ-wide. */}
               {(role!.scope === "ao"
@@ -104,15 +109,15 @@ export default async function RolePage({
               ).map((entry) => {
                 const [t, label] = entry as readonly [string, string];
                 return (
-                <div className="check" key={t}>
+                <div data-ui="check" className={checkClass} key={t}>
                   <input id={`rem-${t}`} type="checkbox" name="types" value={t} defaultChecked={ticked.has(t)} />
                   <label htmlFor={`rem-${t}`}>{label}</label>
                 </div>
                 );
               })}
             </fieldset>
-            <div className="form-actions">
-              <SubmitButton label="Save reminder emails" pendingLabel="Saving…" className="btn btn-secondary" />
+            <div data-ui="form-actions" className={formActionsClass}>
+              <SubmitButton label="Save reminder emails" pendingLabel="Saving…" variant="outline" />
             </div>
           </form>
         </section>

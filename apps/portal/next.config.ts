@@ -1,7 +1,11 @@
+import { securityHeaders } from "@mc/config/security-headers";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@mc/ui", "@mc/auth", "@mc/portal-data", "@mc/brand"],
+  transpilePackages: ["@mc/config", "@mc/ui", "@mc/auth", "@mc/portal-core", "@mc/portal-data", "@mc/brand"],
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders() }];
+  },
   poweredByHeader: false,
   // Task 4.6: the PDF tool runs on the server as is, and reads the official wordmark file for the cover.
   serverExternalPackages: ["@react-pdf/renderer"],

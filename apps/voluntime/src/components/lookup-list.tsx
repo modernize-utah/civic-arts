@@ -4,7 +4,7 @@ import { PencilIcon, PlusIcon, Trash2Icon, type LucideIcon } from "lucide-react"
 import { useState } from "react";
 import { deleteLookupAction, deleteLookupsAction, type NamedLookupKind } from "@/app/actions/lookups";
 import { NamedEntityDialog } from "@/components/entity-forms/name-entity-form";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@mc/ui";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@mc/ui";

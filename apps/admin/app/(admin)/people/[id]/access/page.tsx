@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { formActionsClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { notFound } from "next/navigation";
-import { getPerson } from "@/lib/admin/data";
-import { SubmitButton } from "@/components/SubmitButton";
+import { getPerson } from "@mc/portal-core/admin/data";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { setAccess } from "../../actions";
 
 export const metadata = { title: "Confirm access change" };
@@ -35,11 +37,11 @@ export default async function ConfirmAccessPage({
       ) : (
         <p>They will be able to request a code and sign in again. Their memberships decide what they can see.</p>
       )}
-      <form action={setAccess} className="form-secondary">
+      <form action={setAccess} data-ui="form-actions" className={formActionsClass}>
         <input type="hidden" name="person_id" value={person.id} />
         <input type="hidden" name="action" value={action} />
         <SubmitButton label={revoke ? "Yes, revoke access" : "Yes, restore access"} pendingLabel="Saving…" />
-        <Link href={`/people/${person.id}`} className="btn btn-secondary">
+        <Link href={`/people/${person.id}`} className={buttonVariants({ variant: "outline" })}>
           Cancel
         </Link>
       </form>

@@ -1,7 +1,7 @@
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { redirect } from "next/navigation";
 import { getAccess } from "@/lib/data/client";
-import { listOrgs, listRoles } from "@/lib/admin/data";
+import { listOrgs, listRoles } from "@mc/portal-core/admin/data";
 import { RegisterForm } from "./RegisterForm";
 import { isProduction } from "@/lib/release";
 

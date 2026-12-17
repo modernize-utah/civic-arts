@@ -1,0 +1,139 @@
+@layer components {
+  /* Form styles (approved by Dillon 2026-11-04) */
+  [data-ui~="form"] {
+    @apply my-4 grid gap-2;
+  }
+  [data-ui~="form"] label {
+    @apply font-heading text-[0.9375rem] font-bold;
+  }
+  [data-ui~="form"] input {
+    @apply min-h-11 rounded-lg border border-input bg-paper px-3 [font:inherit] text-navy;
+  }
+  [data-ui~="form"] input#code {
+    /* FLD-05 (style batch 1): monospace with tabular digits, so every digit has the same width. */
+    @apply max-w-[12ch] font-mono text-2xl tracking-[0.3em] tabular-nums;
+  }
+  [data-ui~="form"] :is([data-slot=button], .group\/button) {
+    @apply mt-2 justify-self-start;
+  }
+  [data-ui~="form-secondary"] {
+    @apply flex flex-wrap gap-3;
+  }
+  [data-ui~="hint"] {
+    @apply m-0 text-[0.9375rem] text-muted-foreground;
+  }
+  .signin > [data-ui~="hint"] {
+    @apply mt-6;
+  }
+
+  /* Sections and forms sit on white cards over the panel background (redesign mockups). */
+  [data-ui~="section"],
+  main > form[data-ui~="form"] {
+    @apply rounded-xl border border-border bg-paper p-6;
+  }
+  [data-ui~="section"] {
+    @apply mt-6;
+  }
+  [data-ui~="section"] h2 {
+    @apply mb-3 mt-0 text-xl;
+  }
+  [data-ui~="section"] > :last-child {
+    @apply mb-0;
+  }
+
+  /* Fields */
+  [data-ui~="field"] {
+    @apply m-0 grid min-w-0 gap-2;
+  }
+  [data-ui~="field"] label,
+  [data-ui~="field"] legend,
+  [data-ui~="filters"] label {
+    @apply font-heading text-[0.9375rem] font-bold;
+  }
+  [data-ui~="field"] input,
+  [data-ui~="field"] select,
+  [data-ui~="inline-form"] input {
+    @apply min-h-11 rounded-lg border border-input bg-paper px-3 [font:inherit] text-navy;
+  }
+  [data-ui~="field"] input,
+  [data-ui~="field"] select {
+    @apply w-full min-w-0;
+  }
+  [data-ui~="field"] input[type="checkbox"],
+  [data-ui~="field"] input[type="radio"] {
+    @apply w-auto;
+  }
+  /* Approved by Dillon 2026-11-05 (Task 7): multi-line text and the feedback list. */
+  [data-ui~="field"] textarea {
+    @apply w-full min-h-[140px] resize-y rounded-lg border border-input bg-paper p-3 [font:inherit] leading-normal text-navy;
+  }
+  [data-ui~="inline-form"] select {
+    @apply min-h-11 rounded-lg border border-input bg-paper px-3 [font:inherit] text-navy;
+  }
+  .feedback-list {
+    @apply m-0 list-none p-0;
+  }
+  .feedback-item {
+    @apply border-t border-border py-4;
+  }
+  .feedback-meta {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-2;
+  }
+  .feedback-body {
+    @apply my-3 mb-2 max-w-[72ch] whitespace-pre-wrap [overflow-wrap:anywhere];
+  }
+  .feedback-page-link {
+    @apply mt-1 inline-block text-sm text-on-brand;
+  }
+  [data-ui~="field"] input[readonly] {
+    @apply bg-mist;
+  }
+  fieldset[data-ui~="field"] {
+    @apply rounded-xl border border-border p-4;
+  }
+  [data-ui~="form-grid"] {
+    @apply my-4 grid grid-cols-[repeat(auto-fit,_minmax(240px,_1fr))] items-start gap-4;
+  }
+  [data-ui~="form-grid"] > fieldset,
+  [data-ui~="form-grid"] > .field-wide,
+  [data-ui~="form-grid"] > [data-ui~="hint"],
+  [data-ui~="form-grid"] > [data-ui~="check"],
+  [data-ui~="form-grid"] > [data-ui~="form-actions"],
+  [data-ui~="form-grid"] > h3 {
+    @apply col-span-full;
+  }
+  [data-ui~="form-grid"] > h3 {
+    @apply mb-0 mt-2;
+  }
+  [data-ui~="form-actions"] {
+    @apply flex flex-wrap gap-3;
+  }
+  [data-ui~="check"] {
+    @apply flex min-h-11 items-center gap-3;
+  }
+  [data-ui~="check"] input,
+  .row-check {
+    @apply h-[22px] w-[22px] accent-[var(--caswj-fill-strong)];
+  }
+  [data-ui~="filters"] {
+    @apply my-4 grid grid-cols-[repeat(auto-fit,_minmax(180px,_1fr))] items-end gap-4;
+  }
+
+  /* Design review 2026-11 (docs/design-review-2026-11.md), applied with Dillon's go-ahead on 2026-11-11.
+   Part 6, fewer cards: a card or section never holds another box. Inner cards, notices, and table frames
+   go flat: a hairline divider above and no border, corners, or padding of their own. */
+  :is([data-ui~="card"], [data-ui~="section"], main > form[data-ui~="form"]) :is([data-ui~="card"], [data-ui~="notice"], [data-ui~="table-wrap"], .chart-card, [data-ui~="section"]) {
+    @apply rounded-none border-0 bg-transparent p-0;
+  }
+  :is([data-ui~="card"], [data-ui~="section"], main > form[data-ui~="form"]) :is([data-ui~="card"], [data-ui~="notice"], .chart-card, [data-ui~="section"]) {
+    @apply mt-4 border-t border-border pt-4;
+  }
+  /* Grouped fields (a fieldset) read as a labeled group, not a box inside the form. */
+  fieldset[data-ui~="field"] {
+    @apply rounded-none border-0 border-l-[3px] border-l-border py-1 pl-4 pr-0;
+  }
+  /* A read-only answer is shaded text, not a framed box. */
+  .answer-locked {
+    @apply rounded-none border-0 border-l-[3px] border-l-border;
+  }
+}

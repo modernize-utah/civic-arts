@@ -1,0 +1,7 @@
+node_modules
+.next
+.turbo
+storybook-static
+pnpm-lock.yaml
+**/src/generated/**
+**/emails/dist/**

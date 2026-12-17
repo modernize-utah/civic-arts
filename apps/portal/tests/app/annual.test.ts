@@ -14,10 +14,10 @@ import {
   photoCredit,
   photoProblem,
   toForm,
-} from "../../lib/annual/format.ts";
-import { DRAFT_PREFIX } from "../../lib/reporting/reporting-format.ts";
+} from "@mc/portal-core/annual/format";
+import { DRAFT_PREFIX } from "@mc/portal-core/reporting/reporting-format";
 import { daysLeft, daysLeftText } from "../../lib/annual/review.ts";
-import { MESSAGES } from "../../lib/admin/messages.ts";
+import { MESSAGES } from "@mc/portal-core/admin/messages";
 
 test("fiscal years in the questions follow the template (Dillon 2026-11-10)", () => {
   assert.equal(fillPrompt("approved budget for the {fy_current} fiscal year", 2026), "approved budget for the July 2026 to June 2027 fiscal year");
@@ -78,7 +78,7 @@ test("due date matches the database: second Wednesday of the next month", () => 
 
 // Step 12 (FLD-15): written answers carry a document; the compare key and the limit use it.
 test("rich text answers: old plain answers load without looking changed; empty is no answer", async () => {
-  const { textToDoc, docKey } = await import("../../lib/annual/rich-text.ts");
+  const { textToDoc, docKey } = await import("@mc/portal-core/annual/rich-text");
   const old = toForm("text", { text: "line one\nline two" });
   assert.deepEqual(old.doc, textToDoc("line one\nline two"));
   const editorCopy = { type: "doc", content: [

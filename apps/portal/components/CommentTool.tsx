@@ -6,11 +6,13 @@
 // While picking, nothing on the page reacts to clicks. Esc leaves pick mode.
 
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { checkClass, fieldClass, formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { usePathname } from "next/navigation";
 import { sendPageComment, type CommentState } from "@/app/(portal)/feedback/actions";
-import { COMMENT_TYPE, MAX_FEEDBACK_LENGTH, type CommentType } from "@/lib/feedback";
-import { Notice } from "./Notice";
-import { SubmitButton } from "./SubmitButton";
+import { COMMENT_TYPE, MAX_FEEDBACK_LENGTH, type CommentType } from "@mc/portal-core/feedback";
+import { Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 
 export const START_COMMENT_EVENT = "caswj:comment";
 
@@ -163,12 +165,18 @@ export function CommentTool() {
     return () => window.removeEventListener(START_COMMENT_EVENT, start);
   }, []);
 
-  // Leaving the page ends any comment in progress.
-  useEffect(() => {
+  // Leaving the page ends any comment in progress (adjust state during render when the path changes).
+  const [pathSeen, setPathSeen] = useState(pathname);
+  if (pathname !== pathSeen) {
+    setPathSeen(pathname);
     setMode("off");
     setPicked(null);
-    hover(null);
-  }, [pathname, hover]);
+    setHovered(null);
+  }
+  useEffect(() => {
+    hoveredRef.current = null;
+    keyIndex.current = -1;
+  }, [pathname]);
 
   // From the feedback list: /some/page#comment-on=<locator> outlines the part that was commented on.
   useEffect(() => {
@@ -258,7 +266,7 @@ export function CommentTool() {
       {mode === "picking" && (
         <div className="comment-banner" role="status">
           <span>Pick the part of the page you want to comment on. Tab moves between parts, Enter picks, Esc stops.</span>
-          <button type="button" className="btn btn-gold" onClick={stop}>
+          <button type="button" className={buttonVariants({ variant: "gold" })} onClick={stop}>
             Stop
           </button>
         </div>
@@ -272,7 +280,7 @@ export function CommentTool() {
             <span>Outlined: the part of the page this comment is about.</span>
             <button
               type="button"
-              className="btn btn-gold"
+              className={buttonVariants({ variant: "gold" })}
               onClick={() => {
                 setShown(null);
                 history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -321,11 +329,11 @@ function CommentPanel({
         <>
           <h2 id="comment-panel-h">Comment sent</h2>
           <p>Thank you. Administrators will see it in the feedback list.</p>
-          <div className="form-actions">
-            <button type="button" className="btn btn-primary" onClick={onClose}>
+          <div data-ui="form-actions" className={formActionsClass}>
+            <button type="button" className={buttonVariants({ variant: "default" })} onClick={onClose}>
               Close
             </button>
-            <button type="button" className="btn btn-secondary" onClick={onAnother}>
+            <button type="button" className={buttonVariants({ variant: "outline" })} onClick={onAnother}>
               Comment on something else
             </button>
           </div>
@@ -343,13 +351,13 @@ function CommentPanel({
           <fieldset className="comment-types">
             <legend>Type</legend>
             {(Object.keys(COMMENT_TYPE) as CommentType[]).map((k) => (
-              <label className="check" key={k}>
+              <label data-ui="check" className={checkClass} key={k}>
                 <input type="radio" name="comment_type" value={k} checked={type === k} onChange={() => setType(k)} />
                 {COMMENT_TYPE[k]}
               </label>
             ))}
           </fieldset>
-          <div className="field">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="comment-body">Your comment</label>
             <textarea
               id="comment-body"
@@ -362,14 +370,14 @@ function CommentPanel({
               value={body}
               onChange={(e) => setBody(e.target.value)}
             />
-            <p id="comment-hint" className="hint">
+            <p id="comment-hint" data-ui="hint" className={hintClass}>
               Page {pathname}. No personal details about participants. {body.length.toLocaleString("en-US")} of{" "}
               {MAX_FEEDBACK_LENGTH.toLocaleString("en-US")} characters.
             </p>
           </div>
-          <div className="form-actions">
+          <div data-ui="form-actions" className={formActionsClass}>
             <SubmitButton label="Send comment" pendingLabel="Sending…" />
-            <button type="button" className="btn btn-secondary" onClick={onClose}>
+            <button type="button" className={buttonVariants({ variant: "outline" })} onClick={onClose}>
               Cancel
             </button>
           </div>

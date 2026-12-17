@@ -1,6 +1,6 @@
 // Email reminders Part 2 (docs/tasks/task-email-reminders-criteria.md, criteria 26 to 28): how My reminders
 // describes each personal reminder. Plain helpers with no database access, so tests can check the wording.
-import { longDate } from "./email.ts";
+import { longDate } from "@mc/portal-core/reminders/email";
 
 export type Frequency = "once" | "daily" | "weekly";
 export type PersonalKind = "checkin" | "annual" | "onboarding" | "action";

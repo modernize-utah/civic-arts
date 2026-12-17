@@ -1,7 +1,8 @@
 "use client";
 
+import { chipClass } from "@mc/portal-core/ui-classes";
 import { useEffect, useRef, useState } from "react";
-import { createPublicBrowserClient } from "@/lib/data/browser-client";
+import { createFishboneClient } from "./client";
 import { startFishbone } from "./engine";
 import { FishboneGuide, HelpIcon } from "./FishboneGuide";
 import "./fishbone.css";
@@ -14,7 +15,7 @@ export function FishboneTool({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (!root.current) return;
-    return startFishbone(root.current, createPublicBrowserClient(), slug);
+    return startFishbone(root.current, createFishboneClient(), slug);
   }, [slug]);
 
   return (
@@ -32,7 +33,7 @@ export function FishboneTool({ slug }: { slug: string }) {
             <HelpIcon />
           </button>
           <div className="people" id="people" aria-label="People here now"></div>
-          <button className="chip" id="meChip" type="button" title="Change your name or color" hidden></button>
+          <button className={chipClass} id="meChip" type="button" title="Change your name or color" hidden></button>
           <button className="fbtn" id="addBone" type="button">Add a bone</button>
           <div className="menu">
             <button className="fbtn" id="diagBtn" type="button" aria-haspopup="true" aria-expanded="false">Diagrams</button>

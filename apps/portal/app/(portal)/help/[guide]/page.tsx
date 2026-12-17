@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { GuideView } from "@/components/GuideView";
 import { getAccess } from "@/lib/data/client";
 import { GUIDES, guidesFor, type GuideId } from "@/lib/help";

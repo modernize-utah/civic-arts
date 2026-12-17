@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { fieldClass, formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/data/browser-client";
+import { uploadToSignedUrl } from "@/lib/data/browser-client";
 import { ExternalLink, FileText } from "lucide-react";
 import { recordDocument, removeDocument, startDocumentUpload } from "@/app/(admin)/organizations/actions";
-import { ProblemMessage } from "@/components/Notice";
-import { DOC_MAX_BYTES, DOC_NAME_LIMIT, DOC_PROBLEMS, DOC_TYPES, docTypeOf, docTypeText, sizeText } from "@/lib/annual/org-profile";
+import { ConfirmDialog, buttonVariants } from "@mc/ui";
+import { ProblemMessage } from "@mc/portal-core/components/Notice";
+import { DOC_MAX_BYTES, DOC_NAME_LIMIT, DOC_PROBLEMS, DOC_TYPES, docTypeOf, docTypeText, sizeText } from "@mc/portal-core/annual/org-profile";
 
 // Step 13, criteria A.4: organizational documents (optional). PDF or Word (DOCX) up to 10 MB, each with a short
 // name. Listed as CRD-10 document links with who uploaded it and when. Replace adds a version; Remove hides it
@@ -23,6 +25,14 @@ export function DocumentsPanel({ org, documents, canEdit }: { org: string; docum
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<PanelDocument | null>(null);
+
+  async function remove(doc: PanelDocument) {
+    setProblem(null);
+    const r = await removeDocument({ org, id: doc.id });
+    if (!r.ok) setProblem(DOC_PROBLEMS[r.problem] ?? DOC_PROBLEMS.failed);
+    router.refresh();
+  }
 
   async function upload(file: File | undefined, name: string, replaces: string | null): Promise<boolean> {
     setProblem(null);
@@ -36,9 +46,14 @@ export function DocumentsPanel({ org, documents, canEdit }: { org: string; docum
     try {
       const start = await startDocumentUpload({ org, type, size: file.size });
       if (!start.ok) { setProblem(DOC_PROBLEMS[start.problem] ?? DOC_PROBLEMS.failed); return false; }
-      const storage = createClient().storage.from("org-documents");
-      const up = await storage.uploadToSignedUrl(start.path, start.token, file, { contentType: type });
-      if (up.error) { setProblem(DOC_PROBLEMS.failed); return false; }
+      const up = await uploadToSignedUrl({
+        bucket: "org-documents",
+        path: start.path,
+        token: start.token,
+        file,
+        contentType: type,
+      });
+      if (!up.ok) { setProblem(DOC_PROBLEMS.failed); return false; }
       const rec = await recordDocument({ org, path: start.path, name: n, replaces });
       if (!rec.ok) { setProblem(DOC_PROBLEMS[rec.problem] ?? DOC_PROBLEMS.failed); return false; }
       router.refresh();
@@ -53,7 +68,7 @@ export function DocumentsPanel({ org, documents, canEdit }: { org: string; docum
 
   return (
     <div className="doc-panel">
-      {documents.length === 0 ? <p className="hint">No documents yet.</p> : (
+      {documents.length === 0 ? <p data-ui="hint" className={hintClass}>No documents yet.</p> : (
         <ul className="doc-links doc-list">
           {documents.map((d) => (
             <li key={d.id}>
@@ -80,20 +95,22 @@ export function DocumentsPanel({ org, documents, canEdit }: { org: string; docum
                   </ol>
                 </details>
               )}
-              {canEdit && <DocumentActions doc={d} busy={busy !== null} onReplace={(f) => upload(f, d.name, d.id)} onRemove={async () => {
-                if (!window.confirm(`Remove ${d.name} from the list? It is kept in history.`)) return;
-                setProblem(null);
-                const r = await removeDocument({ org, id: d.id });
-                if (!r.ok) setProblem(DOC_PROBLEMS[r.problem] ?? DOC_PROBLEMS.failed);
-                router.refresh();
-              }} />}
+              {canEdit && <DocumentActions doc={d} busy={busy !== null} onReplace={(f) => upload(f, d.name, d.id)} onRemove={() => setRemoving(d)} />}
             </li>
           ))}
         </ul>
       )}
       {canEdit && <AddDocument busy={busy !== null} onAdd={upload} />}
-      <p role="status" aria-live="polite" className="hint">{busy ?? ""}</p>
+      <p role="status" aria-live="polite" data-ui="hint" className={hintClass}>{busy ?? ""}</p>
       {problem && <ProblemMessage as="p">{problem}</ProblemMessage>}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => { if (!open) setRemoving(null); }}
+        title={`Remove ${removing?.name ?? "this document"} from the list?`}
+        description="It is kept in history."
+        confirmLabel="Remove"
+        onConfirm={() => { if (removing) void remove(removing); }}
+      />
     </div>
   );
 }
@@ -110,18 +127,18 @@ function AddDocument({ busy, onAdd }: { busy: boolean; onAdd: (f: File | undefin
         if (await onAdd(file, name, null)) { setName(""); setFile(undefined); setKey((k) => k + 1); }
       }}
     >
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor="doc-name">Document name <span className="req">Required</span></label>
         <input id="doc-name" value={name} maxLength={DOC_NAME_LIMIT} placeholder="For example, Bylaws" onChange={(e) => setName(e.target.value)} />
       </div>
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor="doc-file">File</label>
         <input key={key} id="doc-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           aria-describedby="doc-help" onChange={(e) => setFile(e.target.files?.[0])} />
-        <p className="hint" id="doc-help">PDF or Word (DOCX), up to 10 MB. Documents may name adult committee members; never youth.</p>
+        <p data-ui="hint" className={hintClass} id="doc-help">PDF or Word (DOCX), up to 10 MB. Documents may name adult committee members; never youth.</p>
       </div>
-      <div className="form-actions">
-        <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined}>Add document</button>
+      <div data-ui="form-actions" className={formActionsClass}>
+        <button type="submit" className={buttonVariants({ variant: "default" })} disabled={busy} aria-busy={busy || undefined}>Add document</button>
       </div>
     </form>
   );
@@ -131,11 +148,11 @@ function DocumentActions({ doc, busy, onReplace, onRemove }: { doc: PanelDocumen
   const id = `doc-replace-${doc.id}`;
   return (
     <div className="doc-actions">
-      <label className="btn btn-secondary btn-small" htmlFor={id}>Replace</label>
-      <input id={id} type="file" className="visually-hidden" disabled={busy} aria-label={`Replace ${doc.name} with a new version`}
+      <label className={buttonVariants({ variant: "outline", size: "sm" })} htmlFor={id}>Replace</label>
+      <input id={id} type="file" className="sr-only" disabled={busy} aria-label={`Replace ${doc.name} with a new version`}
         accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         onChange={(e) => { void onReplace(e.target.files?.[0]); e.target.value = ""; }} />
-      <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={onRemove}>Remove</button>
+      <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} disabled={busy} onClick={onRemove}>Remove</button>
     </div>
   );
 }

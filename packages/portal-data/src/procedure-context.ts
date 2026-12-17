@@ -1,6 +1,7 @@
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { loadAccess } from "./directory";
+import { resolveTenantId } from "./tenant";
 import { activeView } from "./view-as";
 
 export type Row = Record<string, unknown>;
@@ -67,13 +68,13 @@ export async function context(actorId: string | null): Promise<Actor> {
   if (!access) throw new ProcedureError("not_allowed", "42501");
   const db = getDb();
   const view = await activeView(actorId);
-  const membership = await db.orm.platform.TenantMembership.where((row) => and(row.userId.eq(actorId), row.isActive.eq(true))).first();
+  const tenantId = await resolveTenantId(actorId);
   return {
     actorId: view?.personId ?? actorId,
     realActorId: actorId,
     db,
     isAdmin: view ? false : Boolean(access.is_admin),
-    tenantId: membership?.tenantId ? String(membership.tenantId) : null,
+    tenantId,
     view: view
       ? { mode: view.mode, roleId: view.roleId, organizationId: view.organizationId, positionId: view.positionId, writable: view.writable }
       : null,

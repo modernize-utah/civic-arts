@@ -11,13 +11,12 @@ import {
   identity,
   joinOrg,
   label,
+  logIn,
   missingId,
   remove,
   signUp,
   suite,
-  waitForEmails,
 } from "./client.mjs";
-import { mailSinkUrl } from "./fixture.mjs";
 
 describe("memberships", suite, () => {
   const ctx = {};
@@ -226,36 +225,29 @@ describe("memberships", suite, () => {
     assert.equal(after.json.items.some((item) => item.userId === recruit.user.id), false);
   });
 
-  test("tenant admins can add a person with a temporary password and organizations", async () => {
+  test("tenant admins cannot create accounts locally; existing people join by invitation", async () => {
     const extraOrganization = await createJson(ctx.second.accessToken, `/tenants/${ctx.org.id}/tenants`, {
       name: label("Second organization"),
     });
     const person = identity("newperson");
-    const created = await createJson(ctx.second.accessToken, `/tenants/${ctx.org.id}/memberships`, {
-      email: person.email,
-      username: person.username,
-      password: person.password,
-      firstName: "New",
-      lastName: "Person",
-      role: "VOLUNTEER",
-      organizationIds: [ctx.tenant.id, extraOrganization.id],
-    });
-    assertMembership(created, {
-      tenantId: ctx.org.id,
-      organizationId: null,
-      role: "VOLUNTEER",
-      userId: created.userId,
-      organizationIds: [ctx.tenant.id, extraOrganization.id],
-    });
-    assert.equal(created.user.firstName, "New");
-    assert.equal(created.user.lastName, "Person");
-    assert.equal(created.primaryOrganizationId, ctx.tenant.id);
-    const session = await callApi("/auth/login", {
+    const created = await callApi(`/tenants/${ctx.org.id}/memberships`, {
       method: "POST",
-      body: { username: person.username, password: person.password },
+      token: ctx.second.accessToken,
+      body: {
+        email: person.email,
+        username: person.username,
+        firstName: "New",
+        lastName: "Person",
+        role: "VOLUNTEER",
+        organizationIds: [ctx.tenant.id, extraOrganization.id],
+      },
     });
-    assert.equal(session.status, 200);
-    assert.equal(session.json.user.mustChangePassword, true);
+    assertError(
+      created,
+      400,
+      "validation_error",
+      "Accounts are created in the auth service. Invite this person after they have signed up.",
+    );
 
     const existing = await signUp("alreadyin");
     const refused = await callApi(`/tenants/${ctx.org.id}/memberships`, {
@@ -279,11 +271,8 @@ describe("memberships", suite, () => {
     });
     assert.equal(added.userId, existing.user.id);
     assert.deepEqual(added.organizationIds, [extraOrganization.id]);
-    const samePassword = await callApi("/auth/login", {
-      method: "POST",
-      body: { username: existing.username, password: existing.password },
-    });
-    assert.equal(samePassword.status, 200);
+    const session = await logIn(existing.username);
+    assert.equal(session.user.id, existing.user.id);
 
     const duplicate = await callApi(`/tenants/${ctx.org.id}/memberships`, {
       method: "POST",
@@ -422,17 +411,15 @@ describe("memberships", suite, () => {
   });
 
   test("tenant notes stay on the membership, not the person's profile", async () => {
-    const person = identity("memnotes");
-    const created = await createJson(ctx.second.accessToken, `/tenants/${ctx.org.id}/memberships`, {
-      email: person.email,
-      username: person.username,
-      password: person.password,
-      firstName: "Note",
-      lastName: "Taker",
-      role: "VOLUNTEER",
-      notes: "Prefers mornings",
+    const person = await signUp("memnotes");
+    const created = await joinOrg(ctx.second.accessToken, ctx.org.id, person, { role: "VOLUNTEER" });
+    const withNotes = await callApi(`/tenants/${ctx.org.id}/memberships/${created.id}`, {
+      method: "PATCH",
+      token: ctx.second.accessToken,
+      body: { notes: "Prefers mornings" },
     });
-    assert.equal(created.notes, "Prefers mornings");
+    assert.equal(withNotes.status, 200, withNotes.text);
+    assert.equal(withNotes.json.notes, "Prefers mornings");
     const patched = await callApi(`/tenants/${ctx.org.id}/memberships/${created.id}`, {
       method: "PATCH",
       token: ctx.second.accessToken,
@@ -451,23 +438,13 @@ describe("memberships", suite, () => {
 
   test("batch delete removes the selected memberships", async () => {
     const path = `/tenants/${ctx.org.id}/memberships`;
-    const firstPerson = identity("batchone");
-    const secondPerson = identity("batchtwo");
-    const first = await createJson(ctx.second.accessToken, path, {
-      email: firstPerson.email,
-      username: firstPerson.username,
-      password: firstPerson.password,
-      firstName: "Batch",
-      lastName: "One",
+    const firstPerson = await signUp("batchone");
+    const secondPerson = await signUp("batchtwo");
+    const first = await joinOrg(ctx.second.accessToken, ctx.org.id, firstPerson, {
       role: "VOLUNTEER",
       organizationIds: [ctx.tenant.id],
     });
-    const second = await createJson(ctx.second.accessToken, path, {
-      email: secondPerson.email,
-      username: secondPerson.username,
-      password: secondPerson.password,
-      firstName: "Batch",
-      lastName: "Two",
+    const second = await joinOrg(ctx.second.accessToken, ctx.org.id, secondPerson, {
       role: "VOLUNTEER",
       organizationIds: [ctx.tenant.id],
     });
@@ -527,44 +504,30 @@ describe("memberships", suite, () => {
     const organizations = await callApi(`/tenants/${ctx.tenant.id}/memberships`, { token: ctx.second.accessToken });
     assert.equal(organizations.json.items.some((item) => item.userId === first.userId), false);
     assert.equal(organizations.json.items.some((item) => item.userId === second.userId), false);
-    const login = await callApi("/auth/login", {
-      method: "POST",
-      body: { username: firstPerson.username, password: firstPerson.password },
-    });
-    assert.equal(login.status, 200);
+    const session = await logIn(firstPerson.username);
+    assert.equal(session.user.id, firstPerson.user.id);
   });
 
-  test("emailUser sends a new account its temporary password", async () => {
+  test("membership create rejects local account creation", async () => {
     const person = identity("emailed");
-    const created = await createJson(ctx.second.accessToken, `/tenants/${ctx.org.id}/memberships`, {
-      email: person.email,
-      username: person.username,
-      password: person.password,
-      firstName: "Mailed",
-      lastName: "Person",
-      role: "VOLUNTEER",
-      emailUser: true,
+    const created = await callApi(`/tenants/${ctx.org.id}/memberships`, {
+      method: "POST",
+      token: ctx.second.accessToken,
+      body: {
+        email: person.email,
+        username: person.username,
+        firstName: "Mailed",
+        lastName: "Person",
+        role: "VOLUNTEER",
+        emailUser: true,
+      },
     });
-    assert.equal(created.user.email, person.email);
-    const messages = await waitForEmails(person.email, 1);
-    assert.match(messages[0].subject, new RegExp(escapeRegExp(ctx.org.name)));
-    assert.match(messages[0].text, new RegExp(escapeRegExp(person.username)));
-    assert.match(messages[0].text, new RegExp(escapeRegExp(person.password)));
-    assert.match(messages[0].text, /\/login/);
-
-    const quiet = identity("quiet");
-    await createJson(ctx.second.accessToken, `/tenants/${ctx.org.id}/memberships`, {
-      email: quiet.email,
-      username: quiet.username,
-      password: quiet.password,
-      firstName: "Quiet",
-      lastName: "Person",
-      role: "VOLUNTEER",
-      emailUser: false,
-    });
-    const quietMail = await fetch(`${mailSinkUrl}/emails?to=${encodeURIComponent(quiet.email)}`);
-    assert.equal(quietMail.ok, true);
-    assert.deepEqual(await quietMail.json(), []);
+    assertError(
+      created,
+      400,
+      "validation_error",
+      "Accounts are created in the auth service. Invite this person after they have signed up.",
+    );
 
     const existing = await signUp("mailexisting");
     const refused = await callApi(`/tenants/${ctx.org.id}/memberships`, {
@@ -573,10 +536,6 @@ describe("memberships", suite, () => {
       body: { email: existing.email, firstName: "Existing", lastName: "Mail", role: "MEMBER", emailUser: true },
     });
     assert.equal(refused.status, 409);
-    const existingMail = await fetch(`${mailSinkUrl}/emails?to=${encodeURIComponent(existing.email)}`);
-    assert.equal(existingMail.ok, true);
-    const existingMessages = await existingMail.json();
-    assert.equal(existingMessages.some((message) => String(message.text).includes("Temporary password")), false);
 
     const invalid = await callApi(`/tenants/${ctx.org.id}/memberships`, {
       method: "POST",
@@ -584,7 +543,6 @@ describe("memberships", suite, () => {
       body: {
         email: identity("badflag").email,
         username: "badflaguser",
-        password: "temp-pass-1",
         firstName: "Bad",
         lastName: "Flag",
         role: "VOLUNTEER",
@@ -595,6 +553,3 @@ describe("memberships", suite, () => {
   });
 });
 
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}

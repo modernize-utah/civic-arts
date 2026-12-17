@@ -1,4 +1,5 @@
 import { inline, type Block } from "@/lib/help";
+import { tableWrapClass } from "@mc/portal-core/ui-classes";
 
 // Help: one guide drawn from its file, in the portal's design. Headings get anchors so "Help for this page"
 // and the contents list can jump to them.
@@ -56,14 +57,14 @@ export function GuideView({ blocks }: { blocks: Block[] }) {
           case "img":
             return (
               <figure key={i} className="guide-shot">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={b.src} alt={b.alt} loading="lazy" />
                 <figcaption>{b.alt} (sample data)</figcaption>
               </figure>
             );
           case "table":
             return (
-              <div key={i} className="table-wrap">
+              <div key={i} data-ui="table-wrap" className={tableWrapClass}>
                 <table>
                   <thead><tr>{b.head.map((h, j) => <th key={j} scope="col"><Text text={h} /></th>)}</tr></thead>
                   <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}><Text text={c} /></td>)}</tr>)}</tbody>

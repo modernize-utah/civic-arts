@@ -4,7 +4,7 @@ import { CopyIcon, KeyRoundIcon, MoreVerticalIcon, PlusIcon } from "lucide-react
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { createApiKeyAction, revokeApiKeyAction, rotateApiKeyAction, updateApiKeyAction } from "@/app/actions/api-keys";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { DialogActions } from "@/components/dialog-actions";
 import { EntityFormDialog } from "@/components/entity-forms/entity-form-dialog";
 import { EmptyState } from "@/components/empty-state";
@@ -306,7 +306,7 @@ function SecretDialog({ issued, onClose }: { issued: IssuedKey | null; onClose: 
       {issued ? (
         <div className="flex flex-col gap-4">
           <Field label={issued.name} htmlFor={fieldId}>
-            <Input id={fieldId} readOnly value={issued.key} className="h-9 font-mono text-xs" />
+            <Input id={fieldId} readOnly value={issued.key} className="font-mono text-xs" />
           </Field>
           <DialogActions>
             <Button

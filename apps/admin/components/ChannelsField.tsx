@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { checkClass, fieldClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
 import { saveChannels } from "@/app/(admin)/organizations/actions";
-import { ProblemMessage } from "@/components/Notice";
-import { ANSWER_PROBLEMS } from "@/lib/annual/format";
-import { APPROVED_CHANNELS, AVOIDED_CHANNELS, FOLLOW_UP, OTHER_LIMIT, needsFollowUp } from "@/lib/annual/org-profile";
+import { ProblemMessage } from "@mc/portal-core/components/Notice";
+import { ANSWER_PROBLEMS } from "@mc/portal-core/annual/format";
+import { APPROVED_CHANNELS, AVOIDED_CHANNELS, FOLLOW_UP, OTHER_LIMIT, needsFollowUp } from "@mc/portal-core/annual/org-profile";
 
 // Step 13, criteria A.4 and A.5: the communication channels checklist (FLD-09 group of FLD-04 checkboxes) and the
 // Other box (FLD-01). A tick saves at once; the Other box saves a moment after typing stops and when the person
@@ -27,7 +28,9 @@ export function ChannelsField({ org, saved, locked }: { org: string; saved: Save
   const unsaved = other.trim() !== savedOther.trim();
   // The latest ticks, so a save from the typing pause never sends ticks from before it.
   const latest = useRef(channels);
-  latest.current = channels;
+  useEffect(() => {
+    latest.current = channels;
+  });
   useEffect(() => {
     if (!unsaved) return;
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
@@ -74,7 +77,7 @@ export function ChannelsField({ org, saved, locked }: { org: string; saved: Save
     save(next, other);
   };
   const box = (c: { key: string; label: string }) => (
-    <label key={c.key} className="check">
+    <label key={c.key} data-ui="check" className={checkClass}>
       <input type="checkbox" checked={channels.includes(c.key)} disabled={locked} onChange={(e) => toggle(c.key, e.target.checked)} />
       {c.label}
     </label>
@@ -82,15 +85,15 @@ export function ChannelsField({ org, saved, locked }: { org: string; saved: Save
 
   return (
     <div className="answer-field">
-      <fieldset className="field channel-group">
+      <fieldset data-ui="field" className={fieldClass + " channel-group"}>
         <legend>Approved channels</legend>
         {APPROVED_CHANNELS.map(box)}
       </fieldset>
-      <fieldset className="field channel-group">
+      <fieldset data-ui="field" className={fieldClass + " channel-group"}>
         <legend>Other channels in use</legend>
         {AVOIDED_CHANNELS.map(box)}
       </fieldset>
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor="ch-other">Other <span className="req">Optional</span></label>
         {locked ? (
           <p className="answer-locked" id="ch-other">{other || <span className="muted">None</span>}</p>
@@ -111,7 +114,7 @@ export function ChannelsField({ org, saved, locked }: { org: string; saved: Save
         )}
       </div>
       {needsFollowUp(channels, other) && <ProblemMessage as="p">{FOLLOW_UP}</ProblemMessage>}
-      {!locked && <p id="ch-state" className={bad ? "save-state field-problem" : "save-state"} role="status" aria-live="polite">{state}</p>}
+      {!locked && <p id="ch-state" data-ui="save-state" className={bad ? saveStateProblemClass : saveStateClass} role="status" aria-live="polite">{state}</p>}
     </div>
   );
 }

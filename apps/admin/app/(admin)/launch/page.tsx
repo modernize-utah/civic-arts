@@ -1,14 +1,20 @@
 import Link from "next/link";
+import { fieldClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
 import { redirect } from "next/navigation";
-import { Notice, Badge } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { createClient, getAccess } from "@/lib/data/client";
-import { utahDateTime } from "@/lib/annual/format";
+import { Notice, Badge } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { utahDateTime } from "@mc/portal-core/annual/format";
 import { isProduction, release } from "@/lib/release";
-import { SECTIONS, summarize, type LaunchFacts, type StepState, type Tick } from "@/lib/launch";
+import { SECTIONS, summarize, type LaunchFacts, type StepState, type Tick } from "@mc/portal-core/launch";
 import { tickStep, untickStep } from "./actions";
 
 export const metadata = { title: "Launch" };
+
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
 
 // Launch checklist (docs/tasks/task-launch-checklist-criteria.md, approved 2026-11-12). System administrators only;
 // the database refuses everyone else (launch_facts, launch_ticks). Automatic steps come from records the portal
@@ -17,12 +23,14 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
   const { msg } = await searchParams;
   const access = await getAccess();
   if (!access?.is_admin) redirect("/?msg=not-allowed");
-  const db = await createClient();
-  const [factsRes, ticksRes] = await Promise.all([
-    db.rpc("launch_facts"),
-    db.from("launch_ticks").select("step_key, ticked_by, ticked_at, unticked_by, unticked_at, untick_reason").order("ticked_at", { ascending: false }),
-  ]);
-  if (factsRes.error || !factsRes.data || ticksRes.error) {
+  let facts: LaunchFacts | null = null;
+  try {
+    facts = (await callProcedure(await currentActorId(), "launch_facts")) as LaunchFacts;
+  } catch {
+    facts = null;
+  }
+  const tickRows = await getDb().orm.platform.LaunchTick.all();
+  if (!facts) {
     return (
       <>
         <h1>Launch</h1>
@@ -30,12 +38,23 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
       </>
     );
   }
-  const facts = factsRes.data as LaunchFacts;
-  const ticks = (ticksRes.data ?? []) as Tick[];
+  const ticks: Tick[] = [...tickRows]
+    .sort((a, b) => new Date(b.tickedAt).getTime() - new Date(a.tickedAt).getTime())
+    .map((t) => ({
+      step_key: t.stepKey,
+      ticked_by: t.tickedById,
+      ticked_at: asIso(t.tickedAt),
+      unticked_by: t.untickedById,
+      unticked_at: t.untickedAt ? asIso(t.untickedAt) : null,
+      untick_reason: t.untickReason,
+    }));
   const ids = [...new Set(ticks.flatMap((t) => [t.ticked_by, t.unticked_by]).filter((x): x is string => Boolean(x)))];
-  const names: Record<string, string> = ids.length
-    ? Object.fromEntries(((await db.from("people").select("id, display_name").in("id", ids)).data ?? []).map((p) => [p.id, p.display_name]))
-    : {};
+  const users = ids.length ? await getDb().orm.auth.User.all() : [];
+  const profiles = ids.length ? await getDb().orm.platform.UserProfile.all() : [];
+  const profileName = Object.fromEntries(profiles.map((p) => [p.userId, p.displayName]));
+  const names: Record<string, string> = Object.fromEntries(
+    users.filter((u) => ids.includes(u.id)).map((u) => [u.id, profileName[u.id] || u.name]),
+  );
   const who = (id: string | null) => (id ? names[id] ?? "An administrator" : "");
   const sum = summarize(facts, ticks);
   const labels = Object.fromEntries(SECTIONS.flatMap((s) => s.steps).map((s) => [s.key, s.label]));
@@ -58,14 +77,14 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <h1>Launch{isProduction ? "" : ` (${release.environment})`}</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Every step before announcing the portal to the artistic organizations. Steps marked automatic tick themselves from the
         portal&apos;s own records. Tick the others yourself after you check them; your name and the date are kept. This page sends no
         email and imports nothing.{isProduction ? "" : " This is the rehearsal copy; the real checklist is the one on the live portal."}
       </p>
       <Notice msg={msg} />
 
-      <section className="section" aria-labelledby="launch-summary-h">
+      <section data-ui="section" className={sectionClass} aria-labelledby="launch-summary-h">
         <h2 id="launch-summary-h">{sum.done} of {sum.total} done</h2>
         {sum.left.length === 0 ? <p>Everything is done.</p> : (
           <details>
@@ -76,9 +95,9 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
       </section>
 
       {sum.sections.map(({ section, states, done, total }) => (
-        <section className="section" key={section.id} aria-labelledby={`launch-${section.id}-h`}>
-          <h2 id={`launch-${section.id}-h`}>{section.title} <span className="hint">({done} of {total} done)</span></h2>
-          <div className="table-wrap">
+        <section data-ui="section" className={sectionClass} key={section.id} aria-labelledby={`launch-${section.id}-h`}>
+          <h2 id={`launch-${section.id}-h`}>{section.title} <span data-ui="hint" className={hintClass}>({done} of {total} done)</span></h2>
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <thead><tr><th scope="col">Step</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
               <tbody>
@@ -98,17 +117,17 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
                             <summary>Untick</summary>
                             <form action={untickStep} className="stack-form">
                               <input type="hidden" name="key" value={step.key} />
-                              <div className="field">
+                              <div data-ui="field" className={fieldClass}>
                                 <label htmlFor={`reason-${step.key}`}>Why it is being unticked</label>
                                 <textarea id={`reason-${step.key}`} name="reason" required maxLength={500} rows={2} />
                               </div>
-                              <SubmitButton label="Untick" pendingLabel="Saving…" className="btn btn-secondary btn-small" />
+                              <SubmitButton label="Untick" pendingLabel="Saving…" variant="outline" size="sm" />
                             </form>
                           </details>
                         ) : (
                           <form action={tickStep}>
                             <input type="hidden" name="key" value={step.key} />
-                            <SubmitButton label="Tick as done" pendingLabel="Saving…" className="btn btn-primary btn-small" />
+                            <SubmitButton label="Tick as done" pendingLabel="Saving…" size="sm" />
                           </form>
                         )}
                       </td>
@@ -121,7 +140,7 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
         </section>
       ))}
 
-      <section className="section" aria-labelledby="launch-history-h">
+      <section data-ui="section" className={sectionClass} aria-labelledby="launch-history-h">
         <h2 id="launch-history-h">History</h2>
         {history.length === 0 ? <p>No steps ticked yet.</p> : (
           <ol className="history">

@@ -37,5 +37,9 @@ const buttonVariants = cva(
   },
 );
 
-export { buttonVariants };
+/** Icon-only control (TBL-06 / BTN-10): 44×44 bordered square for edit links in tables. */
+const iconButtonClassName =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-paper p-0 text-navy no-underline transition-colors hover:bg-mist hover:text-navy active:scale-95 motion-reduce:active:scale-100 [&_svg]:h-5 [&_svg]:w-5";
+
+export { buttonVariants, iconButtonClassName };
 export type ButtonVariantProps = VariantProps<typeof buttonVariants>;

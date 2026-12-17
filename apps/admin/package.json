@@ -6,19 +6,24 @@
     "dev": "next dev --port 3005",
     "build": "next build",
     "start": "next start --port 3005",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@mc/auth": "workspace:*",
     "@mc/brand": "workspace:*",
+    "@mc/config": "workspace:*",
+    "@mc/db": "workspace:*",
+    "@mc/portal-core": "workspace:*",
     "@mc/portal-data": "workspace:*",
     "@mc/ui": "workspace:*",
+    "@prisma/orm-postgres": "catalog:",
     "@tiptap/extension-list": "3.32.2",
     "@tiptap/pm": "3.32.2",
     "@tiptap/react": "3.32.2",
     "@tiptap/starter-kit": "3.32.2",
-    "@vercel/blob": "^2.2.0",
-    "lucide-react": "0.460.0",
+    "@vercel/blob": "catalog:",
+    "lucide-react": "catalog:",
     "next": "16.5.1",
     "nodemailer": "^10.6.0",
     "react": "19.3.0",
@@ -26,13 +31,13 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@mc/config": "workspace:*",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^22",
+    "@types/node": "catalog:",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^9",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "catalog:"
   }
 }

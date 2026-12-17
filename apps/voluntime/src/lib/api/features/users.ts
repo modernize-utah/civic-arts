@@ -1,23 +1,20 @@
-import { Access, Account, accountInclude } from "@/lib/api/access";
+import { type Access, type Account, accountInclude } from "@/lib/api/access";
 import { lockSuperAdmins, transaction } from "@/lib/api/db";
-import { conflict, forbidden, notFound, passwordChangeRequired, validation } from "@/lib/api/errors";
+import { conflict, forbidden, notFound, validation } from "@/lib/api/errors";
 import {
   assertTimezone,
-  Body,
+  type Body,
   limited,
   list,
   normalizeEmail,
-  normalizePassword,
   normalizeUsername,
   optional,
-  Optional,
-  optionalString,
+  type Optional,
   page,
   personName,
   requireBool,
   requireString,
 } from "@/lib/api/json";
-import { hashPassword, verifyPassword } from "@/lib/api/security";
 import { isOwnedAvatarBlob, isVercelBlobUrl } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
 
@@ -58,8 +55,6 @@ export function userJson(user: Account, includePrivate = true) {
 export type UpdateUserRequest = {
   username: Optional<string>;
   email: Optional<string>;
-  password: Optional<string>;
-  currentPassword: string | null;
   firstName: Optional<string>;
   lastName: Optional<string>;
   displayName: Optional<string | null>;
@@ -73,22 +68,9 @@ export type UpdateUserRequest = {
 };
 
 export function parseUpdateUser(body: Body): UpdateUserRequest {
-  const username = optional(body, "username", (b, k) => normalizeUsername(requireString(b, k)));
-  const email = optional(body, "email", (b, k) => normalizeEmail(requireString(b, k)));
-  const password = optional(body, "password", (b, k) => normalizePassword(requireString(b, k)));
-  let currentPassword: string | null = null;
-  if (password.set) {
-    currentPassword = optionalString(body, "currentPassword") ?? null;
-    if (!currentPassword) {
-      validation("currentPassword is required to change the password.");
-    }
-  }
-
   return {
-    username,
-    email,
-    password,
-    currentPassword,
+    username: optional(body, "username", (b, k) => normalizeUsername(requireString(b, k))),
+    email: optional(body, "email", (b, k) => normalizeEmail(requireString(b, k))),
     firstName: optional(body, "firstName", (b, k) => personName(requireString(b, k), k)),
     lastName: optional(body, "lastName", (b, k) => personName(requireString(b, k), k)),
     displayName: optional(body, "displayName", (b, k) => limited(b, k, 100, "displayName is required.")),
@@ -165,7 +147,7 @@ export async function updateUser(access: Access, userId: string, request: Update
       forbidden();
     }
 
-    if (request.username.set || request.email.set || request.password.set || request.isSuperAdmin.set) {
+    if (request.username.set || request.email.set || request.isSuperAdmin.set) {
       forbidden();
     }
   }
@@ -174,19 +156,6 @@ export async function updateUser(access: Access, userId: string, request: Update
     forbidden();
   }
 
-  if (caller.mustChangePassword && caller.id === user.id && !request.password.set) {
-    passwordChangeRequired();
-  }
-
-  if (request.password.set && !(await verifyPassword(request.currentPassword!, user.passwordHash))) {
-    validation("The current password is incorrect.");
-  }
-
-  if (user.mustChangePassword && request.password.set && (await verifyPassword(request.password.value, user.passwordHash))) {
-    validation("Choose a different password.");
-  }
-
-  const passwordHash = request.password.set ? await hashPassword(request.password.value) : undefined;
   const updated = await transaction(async (tx) => {
     if (request.isSuperAdmin.set && !request.isSuperAdmin.value && user.isSuperAdmin) {
       await lockSuperAdmins(tx);
@@ -196,13 +165,11 @@ export async function updateUser(access: Access, userId: string, request: Update
       }
     }
 
-    const saved = await tx.user.update({
+    return tx.user.update({
       where: { id: user.id },
       data: {
         username: request.username.set ? request.username.value : undefined,
         email: request.email.set ? request.email.value : undefined,
-        passwordHash,
-        mustChangePassword: request.password.set ? false : undefined,
         isSuperAdmin: request.isSuperAdmin.set ? request.isSuperAdmin.value : undefined,
         profile: {
           update: {
@@ -220,15 +187,6 @@ export async function updateUser(access: Access, userId: string, request: Update
       },
       include: accountInclude,
     });
-    if (request.password.set) {
-      const now = new Date();
-      await tx.refreshToken.updateMany({
-        where: { userId: user.id, expiresAt: { gt: now } },
-        data: { revokedAt: now, expiresAt: now },
-      });
-    }
-
-    return saved;
   });
   return userJson(updated);
 }

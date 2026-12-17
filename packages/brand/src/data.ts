@@ -1,5 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import { put } from "@vercel/blob";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
@@ -103,7 +105,22 @@ function colors(input: TenantInput) {
   if (input.websiteUrl && !/^https?:\/\//i.test(input.websiteUrl)) throw new Error("Website must start with http:// or https://.");
 }
 
-function themeData(input: Pick<TenantInput, "name" | "primary" | "primaryForeground" | "highlight" | "accent" | "success" | "surface" | "surfaceForeground" | "foreground" | "headingFont" | "bodyFont">) {
+function themeData(
+  input: Pick<
+    TenantInput,
+    | "name"
+    | "primary"
+    | "primaryForeground"
+    | "highlight"
+    | "accent"
+    | "success"
+    | "surface"
+    | "surfaceForeground"
+    | "foreground"
+    | "headingFont"
+    | "bodyFont"
+  >,
+) {
   return {
     name: input.name.trim(),
     primary: input.primary,
@@ -148,17 +165,25 @@ async function ensureAdminRole(db: Db) {
 
 async function requireMembership(userId: string, tenantId: string) {
   const row = await getDb()
-    .orm.platform.TenantMembership.where((membership) => and(membership.userId.eq(userId), membership.tenantId.eq(tenantId), membership.isActive.eq(true)))
+    .orm.platform.TenantMembership.where((membership) =>
+      and(membership.userId.eq(userId), membership.tenantId.eq(tenantId), membership.isActive.eq(true)),
+    )
     .first();
   if (!row) throw new Error("That tenant is not yours.");
   return row;
 }
 
 export async function ensureVoluntimeUser(input: { subject: string; email: string; name: string }) {
-  const byId = await getDb().orm.auth.User.where((row) => row.id.eq(input.subject)).first();
+  const byId = await getDb()
+    .orm.auth.User.where((row) => row.id.eq(input.subject))
+    .first();
   if (byId) return { id: byId.id };
   const email = input.email.trim().toLowerCase();
-  const byEmail = email ? await getDb().orm.auth.User.where((row) => row.email.eq(email)).first() : null;
+  const byEmail = email
+    ? await getDb()
+        .orm.auth.User.where((row) => row.email.eq(email))
+        .first()
+    : null;
   if (!byEmail) throw new Error("This account is not linked. Accounts are created in the auth service.");
   return { id: byEmail.id };
 }
@@ -236,39 +261,54 @@ export async function updateMyTenant(userId: string, tenantId: string, input: Te
 
 export async function deleteMyTenant(userId: string, tenantId: string) {
   await requireMembership(userId, tenantId);
-  await getDb().orm.platform.Tenant.where((row) => row.id.eq(tenantId)).delete();
+  await getDb()
+    .orm.platform.Tenant.where((row) => row.id.eq(tenantId))
+    .delete();
 }
 
 export async function uploadMyLogo(userId: string, tenantId: string, kind: BrandKind, file: File) {
   await requireMembership(userId, tenantId);
   if (!(file instanceof File) || file.size === 0) throw new Error("Choose an image to upload.");
   if (file.size > 4 * 1024 * 1024) throw new Error("Image must be 4 MB or smaller.");
+  const pathname = `orgs/${tenantId}/${kind}-${randomUUID()}`;
   const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) throw new Error("Blob storage is not configured.");
-  const blob = await put(`orgs/${tenantId}/${kind}-${randomUUID()}`, file, {
-    access: "public",
-    token,
-    addRandomSuffix: false,
-  });
+  let url: string;
+  if (token) {
+    const blob = await put(pathname, file, { access: "public", token, addRandomSuffix: false });
+    url = blob.url;
+  } else {
+    // Local/CI: write under .data/blob and serve from the app's /api/storage/file route.
+    const filePath = resolve(process.cwd(), ".data", "blob", "brand", pathname);
+    await mkdir(dirname(filePath), { recursive: true });
+    await writeFile(filePath, Buffer.from(await file.arrayBuffer()));
+    url = `/api/storage/file/brand/${pathname.split("/").map(encodeURIComponent).join("/")}`;
+  }
   const field = kind === "mark" ? "markUrl" : kind === "wordmark" ? "wordmarkUrl" : "wordmarkOnLightUrl";
   await getDb()
     .orm.platform.Tenant.where((row) => row.id.eq(tenantId))
-    .update({ [field]: blob.url });
+    .update({ [field]: url });
 }
 
 async function saveTheme(tenantId: string, current: { id: string; tenantId: string | null }, input: TenantInput) {
   const data = themeData(input);
   if (current.tenantId === tenantId) {
-    await getDb().orm.platform.Theme.where((row) => row.id.eq(current.id)).update(data);
+    await getDb()
+      .orm.platform.Theme.where((row) => row.id.eq(current.id))
+      .update(data);
   } else {
     const theme = await getDb().orm.platform.Theme.create({ ...data, tenantId });
-    await getDb().orm.platform.Tenant.where((row) => row.id.eq(tenantId)).update({ themeId: theme.id });
+    await getDb()
+      .orm.platform.Tenant.where((row) => row.id.eq(tenantId))
+      .update({ themeId: theme.id });
   }
   return getOwned(tenantId);
 }
 
 async function ownedTenant(tenantId: string) {
-  return getDb().orm.platform.Tenant.where((row) => row.id.eq(tenantId)).include("theme").first();
+  return getDb()
+    .orm.platform.Tenant.where((row) => row.id.eq(tenantId))
+    .include("theme")
+    .first();
 }
 
 async function getOwned(tenantId: string) {

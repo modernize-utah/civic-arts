@@ -1,6 +1,7 @@
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { fieldClass, formActionsClass, formGridClass, hintClass } from "@mc/portal-core/ui-classes";
+import { Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";
 import { calendarLists, calendarSettings, proposableOrgs } from "@/lib/calendar/data";
 import { addEvent } from "../actions";
@@ -34,11 +35,11 @@ export default async function NewEventPage({ searchParams }: { searchParams: Pro
       {orgs.length === 0 ? (
         <p>You can see the calendar, but you do not lead an organization that can add events. Ask the Executive Director.</p>
       ) : (
-        <form action={addEvent} className="form form-grid">
-          {!access.is_admin && <p className="hint field-wide">Your event is added as Tentative. An administrator confirms it.</p>}
+        <form action={addEvent} data-ui="form form-grid" className={formGridClass}>
+          {!access.is_admin && <p data-ui="hint" className={hintClass + " field-wide"}>Your event is added as Tentative. An administrator confirms it.</p>}
           <EventFields orgs={orgs} partners={access.is_admin ? lists.partners : []} venues={lists.venues} isAdmin={access.is_admin} />
           {access.is_admin && (
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="ev-status">Status</label>
               <select id="ev-status" name="status" defaultValue="tentative">
                 <option value="tentative">Tentative</option>
@@ -46,7 +47,7 @@ export default async function NewEventPage({ searchParams }: { searchParams: Pro
               </select>
             </div>
           )}
-          <div className="form-actions">
+          <div data-ui="form-actions" className={formActionsClass}>
             <SubmitButton label="Add event" pendingLabel="Adding…" />
           </div>
         </form>

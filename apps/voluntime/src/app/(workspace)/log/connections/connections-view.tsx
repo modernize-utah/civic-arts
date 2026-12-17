@@ -81,7 +81,7 @@ export function ConnectionsTimeView() {
         open={adding}
         onOpenChange={setAdding}
         title="Add volunteer"
-        description="They will choose a new password the first time they sign in. Tell them how you are related."
+        description="Accounts are created in the auth service. Tell them how you are related."
       >
         <AddVolunteerForm onCancel={() => setAdding(false)} onSaved={() => setAdding(false)} />
       </EntityFormDialog>

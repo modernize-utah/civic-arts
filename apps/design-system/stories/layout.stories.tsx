@@ -30,6 +30,7 @@ const brand = <span className="font-heading text-sm font-bold tracking-wide">NOR
 
 const meta = {
   title: "Layout/App shell",
+  tags: ["autodocs"],
   component: AppShell,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof AppShell>;

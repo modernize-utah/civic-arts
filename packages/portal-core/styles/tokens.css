@@ -1,0 +1,241 @@
+/* CASWJ Portal design tokens. Source: docs/brand.md and docs/design-system.md. Do not edit values here without
+   updating those docs. Every color the portal draws comes from this file (tests/app/theme.test.ts checks it).
+
+   Themes (THM-01, Style batch 5): light values below. Dark applies on screens when <html data-theme="dark">, or when
+   there is no data-theme and the device prefers dark (Match my device). Print always uses the light values. The two
+   dark blocks hold the same values; the test checks they match. */
+:root {
+  color-scheme: light;
+
+  /* Roles named after their light colors (text, surface, page, shaded, dividers, secondary, supporting, links). */
+  --caswj-navy: #202848;
+  --caswj-paper: #ffffff;
+  --caswj-muted: #4a5a70;
+  --caswj-ink-soft: #3d4a66;
+  --caswj-mist: #edf1f6;
+  --caswj-panel: #f4f6f9;
+  --caswj-rule: #d6dde7;
+  --caswj-teal-deep: #202848;
+
+  /* Brand accents: the same in both themes. */
+  --caswj-gold: #e8a030;
+  --caswj-gold-hover: #f0b448;
+  --caswj-pink: #a33b24;
+  --caswj-teal: #e85838;
+  --caswj-orange: #c46a28;
+  --caswj-lime: #f0c56a;
+
+  /* Role tokens (THM-01). Brand: navy surfaces and their text (sidebar, report cover, score cards, banners).
+     Strong: selected states (pressed chips, approved sections). On-accent: navy text on gold, pink or teal. */
+  --caswj-fill-brand: #202848;
+  --caswj-on-brand: #ffffff;
+  --caswj-on-brand-soft: #d9e0ea;
+  --caswj-edge-brand: transparent;
+  --caswj-fill-strong: #202848;
+  --caswj-on-strong: #ffffff;
+  --caswj-on-accent: #202848;
+  /* Primary button (BTN-01): navy with a gold edge in light; gold with navy text in dark (BTN-03 look). */
+  --caswj-fill-action: #202848;
+  --caswj-fill-action-hover: #3a4468;
+  --caswj-on-action: #ffffff;
+  --caswj-edge-action: #e8a030;
+
+  /* Focus ring (P-02): one 2px ring. On brand surfaces it is white in both themes. */
+  --caswj-focus: #202848;
+  --caswj-focus-on-brand: #ffffff;
+
+  /* Messages and status labels. */
+  --caswj-problem-tint: #fff0f6;
+  --caswj-status-good-bg: #e2f4f1;
+  --caswj-status-good-line: #9fd9cf;
+  --caswj-status-warn-bg: #faf0d9;
+  --caswj-status-warn-line: #e6cd94;
+  --caswj-status-bad-bg: #fbecef;
+  --caswj-status-bad-line: #eab0bf;
+
+  /* Charts (brand palette, Style batch 3): series 1 and 2 are --caswj-teal and --caswj-gold in both themes. */
+  --caswj-chart-track: #e3f4f3;
+  --caswj-chart-grid: #e6ebf1;
+  --caswj-chart-axis: #9aa6b5;
+  --caswj-chart-mid: #c3ccd8;
+  --caswj-chart-missing: #a3aebd;
+
+  /* Layers and shadows. --caswj-shade is the shadow color as RGB channels, for rgb(var(--caswj-shade) / alpha). */
+  --caswj-scrim: rgba(244, 246, 249, 0.78);
+  --caswj-shade: 32 40 72;
+  --caswj-shadow-hover: 0 4px 12px rgb(32 40 72 / 0.18);
+  --caswj-shadow-tip: 0 6px 20px rgb(32 40 72 / 0.14);
+  --caswj-shadow-float: 0 8px 24px rgb(32 40 72 / 0.25);
+  --caswj-select-tint: rgba(32, 40, 72, 0.1);
+  --caswj-select-tint-all: rgba(32, 40, 72, 0.16);
+
+  /* Same order as @mc/brand and @mc/ui: the loaded web fonts first, so every device renders the same type. */
+  --caswj-font-heading: Arimo, "Helvetica Neue", Arial, sans-serif;
+  --caswj-font-body: "Nunito Sans", "Avenir Next", Avenir, sans-serif;
+
+  --caswj-control-height: 44px;
+  /* O-1 (Style batch 5): buttons 6px (BTN-01), sidebar links 10px. */
+  --caswj-radius-button: 6px;
+  --caswj-radius-nav: 10px;
+  --caswj-radius-cta: 12px;
+  --caswj-radius-menu: 8px;
+  --caswj-sidebar-width: 288px;
+
+  /* Spacing scale (approved on the Style Guide; in code since 0.37.0, Step 17). The same in light and dark. Only SPC-01
+     uses them so far; other spacing moves onto them later, section by section (docs/ui-ux-principles.md, Part 7). */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --caswj-sidebar-current: rgba(255, 255, 255, 0.12);
+
+  /* Wordmark (LOG-01 white, LOG-02 navy): the navy one only on light backgrounds. */
+  --caswj-show-on-light: block;
+  --caswj-show-on-dark: none;
+
+  --caswj-gradient-band: linear-gradient(90deg, #202848, #e85838, #e8a030);
+}
+
+/* THM-01 dark (approved by Dillon 2026-11-12). Built from the brand navy, darkened or mixed with a little white. */
+@media screen {
+  :root[data-theme="dark"] {
+    /* dark-tokens:start */
+    color-scheme: dark;
+    --caswj-navy: #eef2f7;
+    --caswj-paper: #08192e;
+    --caswj-panel: #000d1e;
+    --caswj-mist: #0f2642;
+    --caswj-rule: #2b3f58;
+    --caswj-muted: #a3b3c6;
+    --caswj-ink-soft: #c8d3e0;
+    --caswj-teal-deep: #e8a030;
+    --caswj-fill-brand: #000d1e;
+    --caswj-edge-brand: #2b3f58;
+    --caswj-fill-strong: #eef2f7;
+    --caswj-on-strong: #202848;
+    --caswj-fill-action: #e8a030;
+    --caswj-fill-action-hover: #f0b448;
+    --caswj-on-action: #202848;
+    --caswj-edge-action: #202848;
+    --caswj-focus: #eef2f7;
+    --caswj-problem-tint: #3a1730;
+    --caswj-status-good-bg: #10362f;
+    --caswj-status-good-line: #2f6e63;
+    --caswj-status-warn-bg: #3b2f12;
+    --caswj-status-warn-line: #7d6630;
+    --caswj-status-bad-bg: #3f1626;
+    --caswj-status-bad-line: #80344f;
+    --caswj-chart-track: #102a4c;
+    --caswj-chart-grid: #122844;
+    --caswj-chart-axis: #617082;
+    --caswj-chart-mid: #42546a;
+    --caswj-chart-missing: #6b798a;
+    --caswj-scrim: rgba(0, 13, 30, 0.8);
+    --caswj-shade: 0 0 0;
+    --caswj-shadow-hover: 0 4px 12px rgb(0 0 0 / 0.45);
+    --caswj-shadow-tip: 0 6px 20px rgb(0 0 0 / 0.5);
+    --caswj-shadow-float: 0 8px 24px rgb(0 0 0 / 0.55);
+    --caswj-select-tint: rgba(238, 242, 247, 0.14);
+    --caswj-select-tint-all: rgba(238, 242, 247, 0.22);
+    --caswj-show-on-light: none;
+    --caswj-show-on-dark: block;
+    /* dark-tokens:end */
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    /* dark-tokens:start */
+    color-scheme: dark;
+    --caswj-navy: #eef2f7;
+    --caswj-paper: #08192e;
+    --caswj-panel: #000d1e;
+    --caswj-mist: #0f2642;
+    --caswj-rule: #2b3f58;
+    --caswj-muted: #a3b3c6;
+    --caswj-ink-soft: #c8d3e0;
+    --caswj-teal-deep: #e8a030;
+    --caswj-fill-brand: #000d1e;
+    --caswj-edge-brand: #2b3f58;
+    --caswj-fill-strong: #eef2f7;
+    --caswj-on-strong: #202848;
+    --caswj-fill-action: #e8a030;
+    --caswj-fill-action-hover: #f0b448;
+    --caswj-on-action: #202848;
+    --caswj-edge-action: #202848;
+    --caswj-focus: #eef2f7;
+    --caswj-problem-tint: #3a1730;
+    --caswj-status-good-bg: #10362f;
+    --caswj-status-good-line: #2f6e63;
+    --caswj-status-warn-bg: #3b2f12;
+    --caswj-status-warn-line: #7d6630;
+    --caswj-status-bad-bg: #3f1626;
+    --caswj-status-bad-line: #80344f;
+    --caswj-chart-track: #102a4c;
+    --caswj-chart-grid: #122844;
+    --caswj-chart-axis: #617082;
+    --caswj-chart-mid: #42546a;
+    --caswj-chart-missing: #6b798a;
+    --caswj-scrim: rgba(0, 13, 30, 0.8);
+    --caswj-shade: 0 0 0;
+    --caswj-shadow-hover: 0 4px 12px rgb(0 0 0 / 0.45);
+    --caswj-shadow-tip: 0 6px 20px rgb(0 0 0 / 0.5);
+    --caswj-shadow-float: 0 8px 24px rgb(0 0 0 / 0.55);
+    --caswj-select-tint: rgba(238, 242, 247, 0.14);
+    --caswj-select-tint-all: rgba(238, 242, 247, 0.22);
+    --caswj-show-on-light: none;
+    --caswj-show-on-dark: block;
+    /* dark-tokens:end */
+  }
+}
+
+/* @mc/ui components read these names. In the portal and admin they follow the tokens above, so one set drives both
+   (dark mode included, through data-theme). :root:root outranks @mc/ui's own :root and .dark defaults. */
+:root:root {
+  --background: var(--caswj-panel);
+  --foreground: var(--caswj-navy);
+  --card: var(--caswj-paper);
+  --card-foreground: var(--caswj-navy);
+  --popover: var(--caswj-paper);
+  --popover-foreground: var(--caswj-navy);
+  --primary: var(--caswj-fill-action);
+  --primary-foreground: var(--caswj-on-action);
+  --secondary: var(--caswj-panel);
+  --secondary-foreground: var(--caswj-navy);
+  --muted: var(--caswj-mist);
+  --muted-foreground: var(--caswj-muted);
+  --accent: var(--caswj-mist);
+  --accent-foreground: var(--caswj-navy);
+  --border: var(--caswj-rule);
+  --input: var(--caswj-muted);
+  --ring: var(--caswj-focus);
+  --edge: var(--caswj-edge-action);
+  --navy: var(--caswj-navy);
+  --paper: var(--caswj-paper);
+  --panel: var(--caswj-panel);
+  --mist: var(--caswj-mist);
+  --rule: var(--caswj-rule);
+  --ink-soft: var(--caswj-ink-soft);
+  --teal-deep: var(--caswj-teal-deep);
+  --gold: var(--caswj-gold);
+  --gold-hover: var(--caswj-gold-hover);
+  --pink: var(--caswj-pink);
+  --teal: var(--caswj-teal);
+  --orange: var(--caswj-orange);
+  --lime: var(--caswj-lime);
+  --chart-track: var(--caswj-chart-track);
+  --status-good: var(--caswj-status-good-bg);
+  --status-good-line: var(--caswj-status-good-line);
+  --status-warn: var(--caswj-status-warn-bg);
+  --status-warn-line: var(--caswj-status-warn-line);
+  --status-bad: var(--caswj-status-bad-bg);
+  --status-bad-line: var(--caswj-status-bad-line);
+  --sidebar: var(--caswj-fill-brand);
+  --sidebar-foreground: var(--caswj-on-brand);
+  --sidebar-accent: var(--caswj-sidebar-current);
+  --sidebar-ring: var(--caswj-focus-on-brand);
+  --radius-button: var(--caswj-radius-button);
+}

@@ -1,15 +1,22 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
-import { AREAS, ENTRIES, FREQUENCIES, PERIOD_TYPES, REPORTED_BY, STATUSES, UNITS, isKey } from "@/lib/admin/metrics-format";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { errorCode } from "@mc/portal-core/admin/messages";
+import { AREAS, ENTRIES, FREQUENCIES, PERIOD_TYPES, REPORTED_BY, STATUSES, UNITS, isKey } from "@mc/portal-core/admin/metrics-format";
+import { UUID } from "@mc/portal-core/validation";
 
 // Task 2.2 actions. The database checks every rule again; these only shape the request.
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+
+function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
+}
 
 // A duplicate here is a metric name already in the catalog.
 const code = (error: Parameters<typeof errorCode>[0]) => {
@@ -60,23 +67,26 @@ export async function addMetric(formData: FormData) {
   const l = labels(formData);
   const m = meaning(formData);
   if (!l || !m) toList("invalid", "add-metric");
-  const db = await createClient();
-  const { data, error } = await db.rpc("add_metric", {
-    p_name: l.name,
-    p_area: l.area,
-    p_reported_by: l.reported_by,
-    p_source: l.source,
-    p_frequency: l.frequency,
-    p_status: l.status,
-    p_definition: m.definition,
-    p_unit: m.unit,
-    p_calculated: m.calculated,
-    p_formula: m.formula,
-    p_period_type: m.period_type,
-    p_entry: l.entry,
-  });
-  if (error || !data) toList(code(error), "add-metric");
-  toMetric(String(data), "metric-added");
+  try {
+    const data = await callProcedure(await currentActorId(), "add_metric", {
+      p_name: l.name,
+      p_area: l.area,
+      p_reported_by: l.reported_by,
+      p_source: l.source,
+      p_frequency: l.frequency,
+      p_status: l.status,
+      p_definition: m.definition,
+      p_unit: m.unit,
+      p_calculated: m.calculated,
+      p_formula: m.formula,
+      p_period_type: m.period_type,
+      p_entry: l.entry,
+    });
+    if (!data) toList("failed", "add-metric");
+    toMetric(String(data), "metric-added");
+  } catch (error) {
+    toList(code(asPgError(error)), "add-metric");
+  }
 }
 
 // Labels change in place, only if the metric is still at the version the page loaded.
@@ -85,17 +95,25 @@ export async function saveLabels(formData: FormData) {
   if (!UUID.test(id)) redirect("/metrics");
   const l = labels(formData);
   if (!l) toMetric(id, "invalid", "labels");
-  const db = await createClient();
   const expected = str(formData, "expected");
-  const { data, error } = await db
-    .from("metrics")
-    .update({ ...l, source: l.source || null })
-    .eq("id", id)
-    .eq("updated_at", expected)
-    .select("id");
-  if (error) toMetric(id, code(error), "labels");
-  if (!data || data.length !== 1) toMetric(id, await conflictOrRefused(id, expected), "labels");
-  toMetric(id, "metric-saved", "labels");
+  const current = await getDb().orm.portal.Metric.where((row) => row.id.eq(id)).first();
+  if (!current) toMetric(id, "not-allowed", "labels");
+  if (new Date(current.updatedAt).getTime() !== new Date(expected).getTime()) toMetric(id, "conflict", "labels");
+  try {
+    const saved = await getDb().orm.portal.Metric.where((row) => row.id.eq(id)).update({
+      name: l.name,
+      area: l.area,
+      reportedBy: l.reported_by,
+      source: l.source || null,
+      frequency: l.frequency,
+      status: l.status,
+      entry: l.entry,
+    });
+    if (!saved) toMetric(id, await conflictOrRefused(id, expected), "labels");
+    toMetric(id, "metric-saved", "labels");
+  } catch (error) {
+    toMetric(id, code(asPgError(error)), "labels");
+  }
 }
 
 // A meaning change is a new version with a reason and the date it takes effect.
@@ -108,20 +126,25 @@ export async function addVersion(formData: FormData) {
   if (!m) toMetric(id, "invalid", "new-version");
   if (!reason) toMetric(id, "metric-reason-required", "new-version");
   if (!DATE.test(effectiveOn)) toMetric(id, "metric-effective-required", "new-version");
-  const db = await createClient();
-  const { data: me } = await db.rpc("my_access");
-  const { error } = await db.from("metric_versions").insert({
-    metric_id: id,
-    definition: m.definition,
-    unit: m.unit,
-    calculated: m.calculated,
-    formula: m.formula || null,
-    period_type: m.period_type,
-    effective_on: effectiveOn,
-    reason,
-    created_by: me?.person_id,
-  });
-  toMetric(id, error ? code(error) : "metric-version-added", error ? "new-version" : "versions");
+  const metric = await getDb().orm.portal.Metric.where((row) => row.id.eq(id)).first();
+  if (!metric) toMetric(id, "not-allowed", "new-version");
+  const versions = await getDb().orm.portal.MetricVersion.where((row) => row.metricId.eq(id)).all();
+  const next = Math.max(0, ...versions.map((v) => v.version), metric.currentVersion) + 1;
+  try {
+    await getDb().orm.portal.MetricVersion.create({
+      metricId: id,
+      version: next,
+      definition: m.definition,
+      unit: m.unit,
+      calculated: m.calculated,
+      formula: m.formula || null,
+      periodType: m.period_type,
+    });
+    await getDb().orm.portal.Metric.where((row) => row.id.eq(id)).update({ currentVersion: next });
+    toMetric(id, "metric-version-added", "versions");
+  } catch (error) {
+    toMetric(id, code(asPgError(error)), "new-version");
+  }
 }
 
 export async function setRetired(formData: FormData) {
@@ -129,20 +152,21 @@ export async function setRetired(formData: FormData) {
   if (!UUID.test(id)) redirect("/metrics");
   const retire = str(formData, "retire") === "yes";
   const expected = str(formData, "expected");
-  const db = await createClient();
-  const { data, error } = await db
-    .from("metrics")
-    .update({ retired_at: retire ? new Date().toISOString() : null })
-    .eq("id", id)
-    .eq("updated_at", expected)
-    .select("id");
-  if (error) toMetric(id, code(error));
-  if (!data || data.length !== 1) toMetric(id, await conflictOrRefused(id, expected));
-  toMetric(id, retire ? "metric-retired" : "metric-restored");
+  const current = await getDb().orm.portal.Metric.where((row) => row.id.eq(id)).first();
+  if (!current) toMetric(id, "not-allowed");
+  if (new Date(current.updatedAt).getTime() !== new Date(expected).getTime()) toMetric(id, "conflict");
+  try {
+    const saved = await getDb().orm.portal.Metric.where((row) => row.id.eq(id)).update({
+      retiredAt: retire ? new Date() : null,
+    });
+    if (!saved) toMetric(id, await conflictOrRefused(id, expected));
+    toMetric(id, retire ? "metric-retired" : "metric-restored");
+  } catch (error) {
+    toMetric(id, code(asPgError(error)));
+  }
 }
 
 async function conflictOrRefused(id: string, expected: string) {
-  const db = await createClient();
-  const { data: current } = await db.from("metrics").select("updated_at").eq("id", id).maybeSingle();
-  return current && new Date(current.updated_at).getTime() !== new Date(expected).getTime() ? "conflict" : "not-allowed";
+  const current = await getDb().orm.portal.Metric.where((row) => row.id.eq(id)).first();
+  return current && new Date(current.updatedAt).getTime() !== new Date(expected).getTime() ? "conflict" : "not-allowed";
 }

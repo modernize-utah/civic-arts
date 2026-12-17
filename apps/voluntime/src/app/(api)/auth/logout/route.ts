@@ -5,7 +5,7 @@ import { respond } from "@/lib/api/respond";
 
 export function POST(request: Request) {
   return respond(async () => {
-    const access = await authenticate(request, { allowPasswordChange: true });
+    const access = await authenticate(request);
     return logOut(access, parseRefreshToken(await readBody(request)));
   });
 }

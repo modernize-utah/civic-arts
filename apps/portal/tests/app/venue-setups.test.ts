@@ -1,7 +1,7 @@
 // Task 2.4c checks (docs/tasks/task-2-4c-criteria.md, approved 2026-11-11).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkSetup, setupChoices, setupLabel, type VenueSetup } from "../../lib/reporting/items-format.ts";
+import { checkSetup, setupChoices, setupLabel, type VenueSetup } from "@mc/portal-core/reporting/items-format";
 
 test("1. a setup needs a name and a whole-number capacity; notes are optional", () => {
   assert.deepEqual(checkSetup("  Concert   rows ", "220", ""), { ok: true, name: "Concert rows", capacity: 220, notes: null });

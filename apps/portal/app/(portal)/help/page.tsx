@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { cardClass, hintClass } from "@mc/portal-core/ui-classes";
 import { ArrowRight } from "lucide-react";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { getAccess } from "@/lib/data/client";
 import { GUIDES, guidesFor } from "@/lib/help";
 import { loadGuide } from "@/lib/help-files";
@@ -21,7 +22,7 @@ export default async function HelpPage() {
     <>
       <Breadcrumb items={[{ label: "Help" }]} />
       <h1>Help</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Step-by-step guides for what you can do in the portal. Each page also has a <strong>Help for this page</strong> link at the bottom of
         the menu. Each guide shows the portal version it was last revised for.
       </p>
@@ -33,10 +34,10 @@ export default async function HelpPage() {
             <li key={id}>
               {/* Linked card (CRD-03): the whole card is one link, so one Tab stop opens the guide. */}
               {/* The link's name is the guide title; "For …" is its description (review fix, Dillon 2026-11-15). */}
-              <Link href={`/help/${id}`} className="card card-link" aria-labelledby={`guide-${id}`} aria-describedby={`guide-${id}-for`}>
+              <Link href={`/help/${id}`} data-ui="card" className={`${cardClass} card-link`} aria-labelledby={`guide-${id}`} aria-describedby={`guide-${id}-for`}>
                 <h2 id={`guide-${id}`}>{g.title}</h2>
                 <p id={`guide-${id}-for`}>For {g.for}.</p>
-                {m["Last Revised"] && <p className="hint">Last revised {m["Last Revised"]}, reviewed for portal version {m["Reviewed for portal version"]}.</p>}
+                {m["Last Revised"] && <p data-ui="hint" className={hintClass}>Last revised {m["Last Revised"]}, reviewed for portal version {m["Reviewed for portal version"]}.</p>}
                 <span className="go" aria-hidden="true">
                   <ArrowRight focusable="false" />
                 </span>

@@ -27,7 +27,8 @@ export function MainContent({
         className={cn(
           "mx-auto flex w-full flex-col",
           scroll ? "min-h-full" : "min-h-0 flex-1 overflow-hidden",
-          className ?? cn("gap-6 p-4 sm:p-6 lg:p-8", wide ? "max-w-none" : "max-w-7xl"),
+          // Match portal-core MainContent: 1140px column, ~40/48px padding (space-40 / space-48).
+          className ?? cn("gap-6 px-4 py-10 sm:px-12 sm:py-10", wide ? "max-w-none" : "max-w-[1140px]"),
         )}
       >
         {children}

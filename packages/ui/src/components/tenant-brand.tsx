@@ -41,6 +41,7 @@ export function TenantBrand({
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={pending}
+        aria-label={selected?.name ?? "Choose organization"}
         className="flex min-w-0 cursor-pointer items-center gap-1 text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:opacity-50"
       >
         {img}

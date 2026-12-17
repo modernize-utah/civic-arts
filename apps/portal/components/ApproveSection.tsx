@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SubmitButton } from "./SubmitButton";
+import { formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 
 // Task 4.3: the chair's approval at the bottom of a section (approved design): a round person icon with a
 // check; its label shows on hover or keyboard focus. Approving first says it locks the section. Once
@@ -92,9 +94,9 @@ export function ApproveSection({
         <form action={unlockAction} className="confirm section-confirm">
           {hidden}
           <p ref={question} tabIndex={-1}>Unlock {title}? It becomes a draft again, and its answers can be changed. The approval and the unlock stay in the history.</p>
-          <div className="form-actions">
-            <SubmitButton label="Unlock" pendingLabel="Unlocking…" className="btn btn-secondary" />
-            <button type="button" className="btn btn-secondary" onClick={cancel}>Cancel</button>
+          <div data-ui="form-actions" className={formActionsClass}>
+            <SubmitButton label="Unlock" pendingLabel="Unlocking…" variant="outline" />
+            <button type="button" className={buttonVariants({ variant: "outline" })} onClick={cancel}>Cancel</button>
           </div>
         </form>
       );
@@ -119,7 +121,7 @@ export function ApproveSection({
   if (!canApprove) {
     return (
       <div className="section-foot">
-        <p className="hint">The AO&apos;s Chair or Vice Chair approves each section.</p>
+        <p data-ui="hint" className={hintClass}>The AO&apos;s Chair or Vice Chair approves each section.</p>
       </div>
     );
   }
@@ -129,9 +131,9 @@ export function ApproveSection({
       <form action={approveAction} className="confirm section-confirm">
         {hidden}
         <p ref={question} tabIndex={-1}>Approving {title} locks it, so other people can no longer change its answers. You or a CASWJ administrator can unlock it later.</p>
-        <div className="form-actions">
+        <div data-ui="form-actions" className={formActionsClass}>
           <SubmitButton label="Approve and lock" pendingLabel="Approving…" />
-          <button type="button" className="btn btn-secondary" onClick={cancel}>Cancel</button>
+          <button type="button" className={buttonVariants({ variant: "outline" })} onClick={cancel}>Cancel</button>
         </div>
       </form>
     );

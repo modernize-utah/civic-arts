@@ -1,7 +1,19 @@
 import { aggregateHandlers } from "./aggregates";
 import { and } from "@prisma/orm-postgres/orm-client";
 import type { Actor, Handler, Row } from "./procedure-context";
-import { ProcedureError, blank, canEnterReports, canSeeReports, canSubmitReports, context, integer, organizationFor, requireAdmin, requireReports, today } from "./procedure-context";
+import {
+  ProcedureError,
+  blank,
+  canEnterReports,
+  canSeeReports,
+  canSubmitReports,
+  context,
+  integer,
+  organizationFor,
+  requireAdmin,
+  requireReports,
+  today,
+} from "./procedure-context";
 
 const questions = new Set(["story", "went_well", "caswj_help", "coming_up", "budget"]);
 const photoTypes: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", heic: "image/heic" };
@@ -69,7 +81,9 @@ async function saveCheckinAnswer(actorId: string | null, args: Row) {
   if (body && body.length > 3000) throw new ProcedureError("answer_too_long");
   const checkin = await openCheckin(actor, organizationId, year, month);
   const expected = integer(args.p_expected) ?? 0;
-  const current = await actor.db.orm.portal.CheckinAnswer.where((row) => and(row.checkinId.eq(checkin.id), row.question.eq(question))).first();
+  const current = await actor.db.orm.portal.CheckinAnswer.where((row) =>
+    and(row.checkinId.eq(checkin.id), row.question.eq(question)),
+  ).first();
   if (!current && expected !== 0) throw new ProcedureError("checkin_conflict");
   if (current && current.rowVersion !== expected) throw new ProcedureError("checkin_conflict");
   const bodyDoc = (args.p_doc ?? null) as never;
@@ -313,14 +327,17 @@ async function checkinMonths(actorId: string | null, args: Row) {
     const start = monthStart(checkin.year, checkin.month);
     if (start < cursor) cursor = start;
   }
-  const months: { year: number; month: number; due_on: string; status: string; submitted_at: Date | null; checkin_id: string | null }[] = [];
+  const months: { year: number; month: number; due_on: string; status: string; submitted_at: Date | null; checkin_id: string | null }[] =
+    [];
   while (cursor <= end) {
     const [yearText, monthText] = cursor.split("-");
     const year = Number(yearText);
     const month = Number(monthText);
     const checkin = checkins.find((row) => row.year === year && row.month === month) ?? null;
     const answers = checkin ? await actor.db.orm.portal.CheckinAnswer.where((row) => row.checkinId.eq(checkin.id)).all() : [];
-    const photos = checkin ? (await actor.db.orm.portal.ReportPhoto.where((row) => row.checkinId.eq(checkin.id)).all()).filter((row) => !row.removedAt) : [];
+    const photos = checkin
+      ? (await actor.db.orm.portal.ReportPhoto.where((row) => row.checkinId.eq(checkin.id)).all()).filter((row) => !row.removedAt)
+      : [];
     months.push({
       year,
       month,
@@ -369,14 +386,17 @@ function dayString(value: unknown) {
 }
 
 async function myCheckinReminders(actorId: string | null) {
-  const actor = await context(actorId);
+  await context(actorId);
   const organizations = await myCheckinOrgs(actorId);
   const reminders: { organization_id: string; short_name: string; year: number; month: number; due_on: string; status: string }[] = [];
   for (const organization of organizations) {
     const months = await checkinMonths(actorId, { p_org: organization.id });
     for (const month of months) {
       const dueDistance = dateDistance(month.due_on, today());
-      if (month.status === "overdue" || ((month.status === "not_started" || month.status === "draft") && dueDistance >= 0 && dueDistance <= 7)) {
+      if (
+        month.status === "overdue" ||
+        ((month.status === "not_started" || month.status === "draft") && dueDistance >= 0 && dueDistance <= 7)
+      ) {
         reminders.push({
           organization_id: organization.id,
           short_name: organization.short_name,

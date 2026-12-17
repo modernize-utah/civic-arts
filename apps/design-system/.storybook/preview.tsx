@@ -1,4 +1,5 @@
 import type { Preview } from "@storybook/nextjs-vite";
+import { brandFontVariables } from "@mc/brand";
 import "../app/globals.css";
 
 const preview: Preview = {
@@ -15,19 +16,14 @@ const preview: Preview = {
       },
     },
     a11y: {
-      test: "todo",
+      test: "error",
     },
   },
   decorators: [
     (Story) => (
-      <>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
-        <div className="min-h-screen bg-background font-sans text-foreground antialiased">
-          <Story />
-        </div>
-      </>
+      <div className={`min-h-screen bg-background font-sans text-foreground antialiased ${brandFontVariables}`}>
+        <Story />
+      </div>
     ),
   ],
 };

@@ -1,4 +1,4 @@
-import { Access } from "@/lib/api/access";
+import { type Access } from "@/lib/api/access";
 import { validation } from "@/lib/api/errors";
 import { getUser, parseUpdateUser, updateUser } from "@/lib/api/features/users";
 import { deleteAvatarAsset, uploadAvatar } from "@/lib/server/avatar-assets";

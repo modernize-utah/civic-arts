@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { listOrgs } from "@/lib/admin/data";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge } from "@/components/Notice";
+import { hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { listOrgs } from "@mc/portal-core/admin/data";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge } from "@mc/portal-core/components/Notice";
 
 export const metadata = { title: "Organizations" };
 
@@ -11,8 +12,8 @@ export default async function OrganizationsPage() {
     <>
       <Breadcrumb items={[{ label: "Organizations" }]} />
       <h1>Organizations</h1>
-      <p className="hint">The Cultural Arts Society of West Jordan and its artistic organizations.</p>
-      <div className="table-wrap">
+      <p data-ui="hint" className={hintClass}>The Cultural Arts Society of West Jordan and its artistic organizations.</p>
+      <div data-ui="table-wrap" className={tableWrapClass}>
         <table className="table">
           <thead>
             <tr>

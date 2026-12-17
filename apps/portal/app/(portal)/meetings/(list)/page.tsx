@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { dayText } from "@/lib/annual/format";
+import { formActionsClass, formGridClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { dayText } from "@mc/portal-core/annual/format";
 import { utahToday } from "@/lib/annual/review";
 import { listMeetings, meetingAccess, myActions, type Meeting } from "@/lib/meetings/data";
-import { agendaStatus, isOverdue, minutesStatus, splitMeetings } from "@/lib/meetings/format";
+import { agendaStatus, isOverdue, minutesStatus, splitMeetings } from "@mc/portal-core/meetings/format";
 import { saveMeeting, setActionDone } from "../actions";
 import { MeetingFields } from "../MeetingFields";
 
@@ -25,7 +26,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
     <>
       <Breadcrumb items={[{ label: "Board meetings" }]} />
       <h1>Board meetings</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         {access.reads
           ? "Agendas, documents, minutes, and action items for CASWJ Board meetings. The President approves each agenda; the Board approves minutes by a recorded roll-call vote."
           : "Action items assigned to you at CASWJ Board meetings."}
@@ -33,11 +34,11 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
       <Notice msg={s.msg} />
 
       {(mine.length > 0 || !access.reads) && (
-        <section className="section" aria-labelledby="my-actions-h" id="my-actions">
+        <section data-ui="section" className={sectionClass} aria-labelledby="my-actions-h" id="my-actions">
           <h2 id="my-actions-h">Your action items</h2>
           {open.length === 0 && <p>You have no open action items.</p>}
           {mine.length > 0 && (
-            <div className="table-wrap">
+            <div data-ui="table-wrap" className={tableWrapClass}>
               <table className="table">
                 <thead>
                   <tr><th scope="col">Action</th><th scope="col">Due</th><th scope="col">Meeting</th><th scope="col">Status</th></tr>
@@ -58,7 +59,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
                           <input type="hidden" name="row_version" value={a.row_version} />
                           <input type="hidden" name="done" value={a.done_at ? "false" : "true"} />
                           <input type="hidden" name="return" value="list" />
-                          <SubmitButton label={a.done_at ? "Open again" : "Mark done"} pendingLabel="Saving…" className="btn btn-small btn-secondary" />
+                          <SubmitButton label={a.done_at ? "Open again" : "Mark done"} pendingLabel="Saving…" variant="outline" size="sm" />
                         </form>
                       </td>
                     </tr>
@@ -71,11 +72,11 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
       )}
 
       {access.manages && (
-        <section className="section" aria-labelledby="add-meeting-h" id="details">
+        <section data-ui="section" className={sectionClass} aria-labelledby="add-meeting-h" id="details">
           <h2 id="add-meeting-h">Add a meeting</h2>
-          <form action={saveMeeting} className="form form-grid">
+          <form action={saveMeeting} data-ui="form form-grid" className={formGridClass}>
             <MeetingFields prefix="new" />
-            <div className="form-actions">
+            <div data-ui="form-actions" className={formActionsClass}>
               <SubmitButton label="Add meeting" pendingLabel="Adding…" />
             </div>
           </form>
@@ -94,12 +95,12 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
 
 function MeetingTable({ id, title, list, manages, empty }: { id: string; title: string; list: (Meeting & { items: number })[]; manages: boolean; empty: string }) {
   return (
-    <section className="section" aria-labelledby={`${id}-h`}>
+    <section data-ui="section" className={sectionClass} aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`}>{title}</h2>
       {list.length === 0 ? (
         <p>{empty}</p>
       ) : (
-        <div className="table-wrap">
+        <div data-ui="table-wrap" className={tableWrapClass}>
           <table className="table">
             <thead>
               <tr><th scope="col">Meeting</th><th scope="col">Date</th><th scope="col">Agenda</th><th scope="col">Minutes</th></tr>

@@ -1,13 +1,16 @@
 import Form from "next/form";
+import { cardClass, fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { AnswerField, type AnswerHistory } from "@/components/AnswerField";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { PhotoPanel, type PanelPhoto } from "@/components/PhotoPanel";
-import { createClient, getAccess } from "@/lib/data/client";
-import type { RichDoc } from "@/lib/annual/rich-text";
+import { callProcedure, currentActorId, getAccess, serverStorage } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+import type { RichDoc } from "@mc/portal-core/annual/rich-text";
 import {
   CHECKIN_QUESTIONS,
   CHECKIN_STATUS,
@@ -20,7 +23,7 @@ import {
   utahDateTime,
   type CheckinStatus,
   volunteersText,
-} from "@/lib/annual/format";
+} from "@mc/portal-core/annual/format";
 import { reopenCheckin, submitCheckin } from "./actions";
 
 export const metadata = { title: "Monthly check-in" };
@@ -29,15 +32,23 @@ type Search = { org?: string; month?: string; msg?: string };
 type Org = { id: string; name: string; short_name: string; can_enter: boolean; can_submit: boolean };
 type MonthRow = { year: number; month: number; due_on: string; status: CheckinStatus; submitted_at: string | null; checkin_id: string | null };
 
+function asIso(value: Date | string | null | undefined) {
+  if (value == null) return null;
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
 // Task 4.1: each AO's short report for a month. The month's numbers come from the portal; five answers
 // save on their own; photos save as they upload; Submit is separate and locks the month.
 export default async function CheckinsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const s = await searchParams;
-  const db = await createClient();
-  const [access, orgsRes] = await Promise.all([getAccess(), db.rpc("my_checkin_orgs")]);
-  const orgs = (orgsRes.data ?? []) as Org[];
+  const actorId = await currentActorId();
+  const [access, orgsRaw] = await Promise.all([
+    getAccess(),
+    callProcedure(actorId, "my_checkin_orgs").catch(() => []),
+  ]);
+  const orgs = (orgsRaw ?? []) as Org[];
   const org = orgs.find((o) => o.id === s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
-  const months = org ? (((await db.rpc("checkin_months", { p_org: org.id })).data ?? []) as MonthRow[]) : [];
+  const months = org ? (((await callProcedure(actorId, "checkin_months", { p_org: org.id }).catch(() => [])) ?? []) as MonthRow[]) : [];
   const chosen = parseMonth(s.month);
   const now = new Date();
   const thisMonth = monthValue(Number(now.toLocaleString("en-US", { year: "numeric", timeZone: "America/Denver" })),
@@ -47,7 +58,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
     <>
       <Breadcrumb items={chosen && org ? [{ href: `/checkins?org=${org.id}`, label: "Monthly check-in" }, { label: monthTitle(chosen.year, chosen.month) }] : [{ label: "Monthly check-in" }]} />
       <h1>Monthly check-in</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         A short report for each month: the month&apos;s numbers from the portal, five written answers, and photos. Answers save on
         their own as you type. Submitting is a separate step. Each month is due the second Wednesday of the next month.
       </p>
@@ -56,8 +67,8 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
       {orgs.length === 0 ? (
         <p>You do not have access to any organization&apos;s check-ins.</p>
       ) : (
-        <Form prefetch={false} action="/checkins" key={JSON.stringify(s)} className="filters" aria-label="Choose a check-in">
-          <div className="field">
+        <Form prefetch={false} action="/checkins" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a check-in">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="ci-org">Organization</label>
             <select id="ci-org" name="org" defaultValue={org?.id ?? ""} required>
               {!org && <option value="">Choose</option>}
@@ -65,22 +76,22 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
             </select>
           </div>
           {org && (
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="ci-month">Month</label>
               <input id="ci-month" type="month" name="month" max={thisMonth} defaultValue={chosen ? monthValue(chosen.year, chosen.month) : thisMonth} required />
             </div>
           )}
-          <SubmitButton label={org ? "Open" : "Next"} pendingLabel="Opening…" className="btn btn-primary" />
+          <SubmitButton label={org ? "Open" : "Next"} pendingLabel="Opening…" />
         </Form>
       )}
 
       {org && !chosen && (
-        <section className="card" aria-labelledby="months-h">
+        <section data-ui="card" className={cardClass} aria-labelledby="months-h">
           <h2 id="months-h">{org.short_name} months</h2>
           {months.length === 0 ? (
-            <p className="hint">No submitted check-ins yet.</p>
+            <p data-ui="hint" className={hintClass}>No submitted check-ins yet.</p>
           ) : (
-            <div className="table-wrap">
+            <div data-ui="table-wrap" className={tableWrapClass}>
               <table className="table">
                 <thead><tr><th scope="col">Month</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead>
                 <tbody>
@@ -95,7 +106,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
               </table>
             </div>
           )}
-          <p className="hint">Check-ins start with December 2026. Earlier months can be filled in, but they are never marked overdue.</p>
+          <p data-ui="hint" className={hintClass}>Check-ins start with December 2026. Earlier months can be filled in, but they are never marked overdue.</p>
         </section>
       )}
 
@@ -105,37 +116,76 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
 }
 
 async function Checkin({ org, year, month, months, personName, isAdmin }: { org: Org; year: number; month: number; months: MonthRow[]; personName: string; isAdmin: boolean }) {
-  const db = await createClient();
+  const actorId = await currentActorId();
+  const db = getDb();
   const row = months.find((m) => m.year === year && m.month === month);
-  const { data: due } = await db.rpc("checkin_numbers", { p_org: org.id, p_year: year, p_month: month });
-  const numbers = due as null | { events: number; attendance: number | null; attendance_events: number; attendance_estimate: boolean; rehearsals: number; volunteer_hours: number | null; volunteers: number | null };
-  const { data: c } = await db.from("monthly_checkins").select("id, locked, submitted_by, submitted_at")
-    .eq("organization_id", org.id).eq("year", year).eq("month", month).maybeSingle();
+  const numbers = (await callProcedure(actorId, "checkin_numbers", { p_org: org.id, p_year: year, p_month: month }).catch(() => null)) as null | {
+    events: number; attendance: number | null; attendance_events: number; attendance_estimate: boolean; rehearsals: number; volunteer_hours: number | null; volunteers: number | null;
+  };
+  const checkin = await db.orm.portal.MonthlyCheckin.where((r) =>
+    and(r.organizationId.eq(org.id), r.year.eq(year), r.month.eq(month)),
+  ).first();
+  const c = checkin
+    ? { id: checkin.id, locked: checkin.locked, submitted_by: checkin.submittedById, submitted_at: asIso(checkin.submittedAt) }
+    : null;
   const future = new Date(Date.UTC(year, month - 1, 1)) > new Date();
   if (!c && !org.can_enter) {
     return <p>This month has no submitted check-in.</p>;
   }
-  const [answersRes, historyRes, peopleRes, photosRes, eventsRes] = c
+  const [answerRows, historyRows, peopleRaw, photoRaw, eventRows] = c
     ? await Promise.all([
-        db.from("checkin_answers").select("id, question, body, body_doc, row_version, updated_by, updated_at").eq("checkin_id", c.id),
-        db.from("checkin_answer_history").select("answer_id, row_version, body, changed_by, changed_at").eq("organization_id", org.id).order("row_version", { ascending: false }),
-        db.rpc("checkin_people", { p_org: org.id }),
-        db.from("report_photos").select("id, storage_path, photographer, caption, row_version, content_type, added_by, added_at").eq("checkin_id", c.id).order("added_at"),
-        db.from("checkin_events").select("action, reason, actor_person_id, created_at").eq("checkin_id", c.id).order("created_at"),
+        db.orm.portal.CheckinAnswer.where((r) => r.checkinId.eq(c.id)).all(),
+        db.orm.portal.CheckinAnswerHistory.where((r) => r.organizationId.eq(org.id)).all(),
+        callProcedure(actorId, "checkin_people", { p_org: org.id }).catch(() => []),
+        db.orm.portal.ReportPhoto.where((r) => r.checkinId.eq(c.id)).all(),
+        db.orm.portal.CheckinEvent.where((r) => r.checkinId.eq(c.id)).all(),
       ])
-    : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }, { data: [] }];
-  const names = Object.fromEntries(((peopleRes.data ?? []) as { id: string; display_name: string }[]).map((p) => [p.id, p.display_name]));
-  const answers = (answersRes.data ?? []) as { id: string; question: string; body: string | null; body_doc: RichDoc | null; row_version: number; updated_by: string; updated_at: string }[];
-  const history = (historyRes.data ?? []) as { answer_id: string; row_version: number; body: string | null; changed_by: string; changed_at: string }[];
-  const photoRows = (photosRes.data ?? []) as { id: string; storage_path: string; photographer: string | null; caption: string | null; row_version: number; content_type: string; added_by: string }[];
+    : [[], [], [], [], []];
+  const names = Object.fromEntries(((peopleRaw ?? []) as { id: string; display_name: string }[]).map((p) => [p.id, p.display_name]));
+  const answers = [...answerRows].map((a) => ({
+    id: a.id,
+    question: a.question,
+    body: a.body,
+    body_doc: a.bodyDoc as RichDoc | null,
+    row_version: a.rowVersion,
+    updated_by: a.updatedById,
+    updated_at: asIso(a.updatedAt)!,
+  }));
+  const history = [...historyRows]
+    .sort((a, b) => b.rowVersion - a.rowVersion)
+    .map((h) => ({
+      answer_id: h.answerId,
+      row_version: h.rowVersion,
+      body: h.body,
+      changed_by: h.changedById,
+      changed_at: asIso(h.changedAt)!,
+    }));
+  const photoRows = [...photoRaw]
+    .sort((a, b) => asIso(a.addedAt)!.localeCompare(asIso(b.addedAt)!))
+    .map((p) => ({
+      id: p.id,
+      storage_path: p.storagePath,
+      photographer: p.photographer,
+      caption: p.caption,
+      row_version: p.rowVersion,
+      content_type: p.contentType,
+      added_by: p.addedById,
+    }));
   const signed = photoRows.length
-    ? (await db.storage.from("report-photos").createSignedUrls(photoRows.map((p) => p.storage_path), 3600)).data ?? []
+    ? (await serverStorage("report-photos").createSignedUrls(photoRows.map((p) => p.storage_path), 3600)).data ?? []
     : [];
   const photos: PanelPhoto[] = photoRows.map((p, i) => ({
     id: p.id, url: signed[i]?.signedUrl ?? null, photographer: p.photographer, caption: p.caption, row_version: p.row_version,
     content_type: p.content_type, added_by: names[p.added_by] ?? "someone",
   }));
-  const events = (eventsRes.data ?? []) as { action: string; reason: string | null; actor_person_id: string; created_at: string }[];
+  const events = [...eventRows]
+    .sort((a, b) => asIso(a.createdAt)!.localeCompare(asIso(b.createdAt)!))
+    .map((e) => ({
+      action: e.action,
+      reason: e.reason,
+      actor_person_id: e.actorUserId,
+      created_at: asIso(e.createdAt)!,
+    }));
   const locked = Boolean(c?.locked);
   const canEdit = org.can_enter && !locked && !future;
   const status: CheckinStatus = row?.status ?? (locked ? "submitted_on_time" : "not_started");
@@ -156,14 +206,16 @@ async function Checkin({ org, year, month, months, personName, isAdmin }: { org:
           <Badge tone={CHECKIN_STATUS[status].tone}>{CHECKIN_STATUS[status].text}</Badge>
         </p>
         {/* Email reminders Part 1 (criterion 11): administrators send a reminder about a finished month not yet submitted (a month is due the month after). */}
+        {/* Request-time: show send-reminder only once the month has begun. */}
+        {/* eslint-disable-next-line react-hooks/purity -- intentional request clock */}
         {isAdmin && !locked && Date.UTC(year, month, 1) <= Date.now() && (
           <p><Link href={`/reminders/send?type=checkin&ref=${encodeURIComponent(JSON.stringify({ org: org.id, year, month }))}`}>Send a reminder</Link></p>
         )}
       </header>
 
-      <section className="card" aria-labelledby="ci-numbers">
+      <section data-ui="card" className={cardClass} aria-labelledby="ci-numbers">
         <h3 id="ci-numbers">The month&apos;s numbers</h3>
-        <p className="hint">From what is entered in the portal for {monthTitle(year, month)}. Read only.</p>
+        <p data-ui="hint" className={hintClass}>From what is entered in the portal for {monthTitle(year, month)}. Read only.</p>
         {numbers ? (
           <div className="beside">
             <p className="fact"><b>{n(numbers.events)}</b>Events held</p>
@@ -172,14 +224,14 @@ async function Checkin({ org, year, month, months, personName, isAdmin }: { org:
             <p className="fact"><b>{n(numbers.volunteer_hours, " hours")}</b>Volunteer hours{numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""}</p>
           </div>
         ) : (
-          <p className="hint">The numbers are not available.</p>
+          <p data-ui="hint" className={hintClass}>The numbers are not available.</p>
         )}
-        {org.can_enter && <p className="hint"><Link href={`/reporting?org=${org.id}`}>Events and rehearsals are entered on Reporting</Link>; <Link href="/volunteers">volunteer hours on Volunteer hours</Link>.</p>}
+        {org.can_enter && <p data-ui="hint" className={hintClass}><Link href={`/reporting?org=${org.id}`}>Events and rehearsals are entered on Reporting</Link>; <Link href="/volunteers">volunteer hours on Volunteer hours</Link>.</p>}
       </section>
 
-      <section className="card" aria-labelledby="ci-answers">
+      <section data-ui="card" className={cardClass} aria-labelledby="ci-answers">
         <h3 id="ci-answers">Answers</h3>
-        {future && <p className="hint">This month has not started yet.</p>}
+        {future && <p data-ui="hint" className={hintClass}>This month has not started yet.</p>}
         {CHECKIN_QUESTIONS.map((q) => {
           const a = answers.find((x) => x.question === q.key);
           const h: AnswerHistory[] = a
@@ -208,12 +260,12 @@ async function Checkin({ org, year, month, months, personName, isAdmin }: { org:
         })}
       </section>
 
-      <section className="card" aria-labelledby="ci-photos">
+      <section data-ui="card" className={cardClass} aria-labelledby="ci-photos">
         <h3 id="ci-photos">Photos</h3>
         <PhotoPanel target={{ org: org.id, kind: "checkin", year, month }} photos={photos} canEdit={canEdit} />
       </section>
 
-      <section className="card" id="submit" aria-labelledby="ci-submit">
+      <section data-ui="card" className={cardClass} id="submit" aria-labelledby="ci-submit">
         <h3 id="ci-submit">Submit</h3>
         {locked ? (
           <p>
@@ -231,18 +283,18 @@ async function Checkin({ org, year, month, months, personName, isAdmin }: { org:
             disabledReason={noPhotographer > 0 ? "Add the photographer's name to every photo before submitting." : undefined}
           />
         ) : (
-          <p className="hint">An AO leader or a CASWJ administrator submits the check-in.</p>
+          <p data-ui="hint" className={hintClass}>An AO leader or a CASWJ administrator submits the check-in.</p>
         )}
         {locked && isAdmin && (
           <form action={reopenCheckin} className="confirm">
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="year" value={year} />
             <input type="hidden" name="month" value={month} />
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="ci-reason">Reason for reopening</label>
               <input id="ci-reason" name="reason" required maxLength={1000} />
             </div>
-            <SubmitButton label="Reopen" pendingLabel="Reopening…" className="btn btn-secondary" />
+            <SubmitButton label="Reopen" pendingLabel="Reopening…" variant="outline" />
           </form>
         )}
         {events.length > 0 && (

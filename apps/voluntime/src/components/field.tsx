@@ -1,5 +1,6 @@
+import { cloneElement, isValidElement } from "react";
 import { cn } from "cn";
-import { Label } from "@mc/ui";
+import { Alert, AlertDescription, Label } from "@mc/ui";
 
 export function Field({
   label,
@@ -18,6 +19,11 @@ export function Field({
   className?: string;
   children: React.ReactNode;
 }) {
+  const messageId = htmlFor && (error || hint) ? `${htmlFor}-message` : undefined;
+  const control =
+    messageId && isValidElement<{ "aria-describedby"?: string; "aria-invalid"?: boolean }>(children)
+      ? cloneElement(children, { "aria-describedby": messageId, "aria-invalid": error ? true : undefined })
+      : children;
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       <div className="flex min-h-5 items-center justify-between gap-2">
@@ -26,8 +32,16 @@ export function Field({
         </Label>
         {action}
       </div>
-      {children}
-      {error ? <p className="text-xs text-destructive">{error}</p> : hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {control}
+      {error ? (
+        <p id={messageId} className="text-xs text-destructive">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={messageId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -36,15 +50,15 @@ export function FormMessage({ result }: { result: { ok: boolean; error?: string;
   if (!result) return null;
   if (!result.ok) {
     return (
-      <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 font-sans text-sm text-destructive">
-        {result.error}
-      </p>
+      <Alert variant="destructive">
+        <AlertDescription>{result.error}</AlertDescription>
+      </Alert>
     );
   }
 
   return result.message ? (
-    <p role="status" className="rounded-lg bg-success/10 px-3 py-2 font-sans text-sm text-success">
-      {result.message}
-    </p>
+    <Alert role="status">
+      <AlertDescription>{result.message}</AlertDescription>
+    </Alert>
   ) : null;
 }

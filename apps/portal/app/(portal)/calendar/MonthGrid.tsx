@@ -62,7 +62,7 @@ export function MonthGrid({ year, month, events }: { year: number; month: number
           {weeks.map((w) => (
             <tr key={w.days[0].date}>
               <th scope="row" className="cal-week">
-                <span className="visually-hidden">Week </span>
+                <span className="sr-only">Week </span>
                 {w.week}
               </th>
               {w.days.map((d) => {
@@ -96,7 +96,7 @@ export function MonthGrid({ year, month, events }: { year: number; month: number
                             <strong>{ev.owner}</strong> {ev.name}
                             {ev.status !== "confirmed" && <span className="cal-status"> ({STATUS_LABEL[ev.status]})</span>}
                             {ev.start_date !== ev.end_date && (
-                              <span className="visually-hidden">
+                              <span className="sr-only">
                                 , runs {ev.start_date} to {ev.end_date}
                               </span>
                             )}

@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { fieldClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { redirect } from "next/navigation";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Notice, Badge } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { createClient, getAccess } from "@/lib/data/client";
-import { utahDateTime } from "@/lib/annual/format";
-import { buildReminderEmail, SKIP_REASONS, TYPE_LABELS, type ItemDetails, type ReminderType } from "@/lib/reminders/email";
-import { portalBase } from "@/lib/reminders/send";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Notice, Badge } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { utahDateTime } from "@mc/portal-core/annual/format";
+import { buildReminderEmail, SKIP_REASONS, TYPE_LABELS, type ItemDetails, type ReminderType } from "@mc/portal-core/reminders/email";
+import { portalBase } from "@mc/portal-core/reminders/send";
 import { sendAdminReminder } from "../actions";
 import { adminPath } from "@/lib/origins";
 
@@ -23,11 +25,17 @@ export default async function SendReminderPage({ searchParams }: { searchParams:
   const type = s.type as ReminderType;
   let ref: unknown = null;
   try { ref = JSON.parse(s.ref ?? ""); } catch { /* shown as not found below */ }
-  const db = await createClient();
-  const res = ["checkin", "annual", "onboarding"].includes(type) && ref
-    ? await db.rpc("admin_reminder", { p_type: type, p_ref: ref, p_note: null, p_send: false })
-    : { data: null, error: { message: "not_found" } };
-  if (res.error || !res.data) {
+  let data: { details: ItemDetails; sender: string; recipients: Recipient[] } | null = null;
+  if (["checkin", "annual", "onboarding"].includes(type) && ref) {
+    try {
+      data = (await callProcedure(await currentActorId(), "admin_reminder", {
+        p_type: type, p_ref: ref, p_note: null, p_send: false,
+      })) as { details: ItemDetails; sender: string; recipients: Recipient[] };
+    } catch {
+      data = null;
+    }
+  }
+  if (!data) {
     return (
       <>
         <Breadcrumb items={[{ href: "/reminders", label: "Reminders" }, { label: "Send a reminder" }]} />
@@ -36,7 +44,6 @@ export default async function SendReminderPage({ searchParams }: { searchParams:
       </>
     );
   }
-  const data = res.data as { details: ItemDetails; sender: string; recipients: Recipient[] };
   const willSend = data.recipients.filter((r) => r.status === "pending");
   const sample = willSend[0] ?? data.recipients[0];
   const preview = sample
@@ -50,12 +57,12 @@ export default async function SendReminderPage({ searchParams }: { searchParams:
       <p>{TYPE_LABELS[type]}: <strong>{data.details.title}</strong>, {data.details.ao}</p>
       <Notice msg={s.msg} />
 
-      <section className="section" aria-labelledby="to-h">
+      <section data-ui="section" className={sectionClass} aria-labelledby="to-h">
         <h2 id="to-h">Who it goes to</h2>
         {data.recipients.length === 0 ? (
           <p>Nobody gets this reminder yet. Tick roles for it on the <Link href={adminPath("/roles")}>Roles</Link> page{type === "onboarding" ? <>, or positions in <Link href="/reminders/settings#reminders">Reminder settings</Link></> : null}.</p>
         ) : (
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <thead><tr><th scope="col">Person</th><th scope="col">Email</th><th scope="col">Will it send?</th></tr></thead>
               <tbody>
@@ -77,24 +84,24 @@ export default async function SendReminderPage({ searchParams }: { searchParams:
       </section>
 
       {preview && (
-        <section className="section" aria-labelledby="preview-h">
+        <section data-ui="section" className={sectionClass} aria-labelledby="preview-h">
           <h2 id="preview-h">Preview</h2>
           <p><strong>Subject:</strong> {preview.subject}</p>
           <pre className="email-preview">{preview.text}</pre>
         </section>
       )}
 
-      <form action={sendAdminReminder} className="form">
+      <form action={sendAdminReminder} data-ui="form" className={formClass}>
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="ref" value={s.ref} />
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="note">Note (optional, up to 500 characters)</label>
           <textarea id="note" name="note" rows={3} maxLength={500} aria-describedby="note-hint" />
-          <p className="hint" id="note-hint">Shown in the email with your name. Do not include youth names or report answers.</p>
+          <p data-ui="hint" className={hintClass} id="note-hint">Shown in the email with your name. Do not include youth names or report answers.</p>
         </div>
-        <div className="form-actions">
+        <div data-ui="form-actions" className={formActionsClass}>
           <SubmitButton label={willSend.length ? `Send to ${willSend.length} ${willSend.length === 1 ? "person" : "people"}` : "Send"} pendingLabel="Sending…" />
-          <Link href="/reminders" className="btn btn-secondary">Cancel</Link>
+          <Link href="/reminders" className={buttonVariants({ variant: "outline" })}>Cancel</Link>
         </div>
       </form>
     </>

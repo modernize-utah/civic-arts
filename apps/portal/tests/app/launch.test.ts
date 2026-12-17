@@ -1,7 +1,7 @@
 // Launch checklist (docs/tasks/task-launch-checklist-criteria.md): the automatic checks and the counts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HAND_KEYS, SECTIONS, summarize, stepState, openTicks, type LaunchFacts, type Tick } from "../../lib/launch.ts";
+import { HAND_KEYS, SECTIONS, summarize, stepState, openTicks, type LaunchFacts, type Tick } from "@mc/portal-core/launch";
 
 const ao = (name: string, over: Partial<LaunchFacts["aos"][number]> = {}) => ({
   id: name, name, members: 2, budget: true, budget_problem: null, volunteer_hours: true, enrollment: true, ...over,

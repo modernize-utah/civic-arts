@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { chipClass, chipRowClass, fieldClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
 import { saveMyTheme } from "@/app/(portal)/profiles/actions";
-import { THEMES, THEME_LABELS, themeAttribute, type Theme } from "@/lib/theme";
+import { THEMES, THEME_LABELS, themeAttribute, type Theme } from "@mc/portal-core/theme";
 
 // THM-01 Appearance group (Style batch 5, D.1 and D.2): on your own profile only. FLD-09 fieldset and legend with
 // three BTN-11 chips that work as radios: Tab into the group, arrows move, Space chooses. The page changes theme at
@@ -47,17 +48,17 @@ export function AppearanceSetting({ initial }: { initial: Theme }) {
   };
 
   return (
-    <fieldset className="field chip-group" aria-describedby="appearance-state">
+    <fieldset data-ui="field chip-group" className={fieldClass + " m-0 min-w-0 flex-[0_1_auto] border-0 p-0"} aria-describedby="appearance-state">
       <legend>Appearance</legend>
-      <div className="chip-row">
+      <div data-ui="chip-row" className={chipRowClass}>
         {THEMES.map((t) => (
-          <label key={t} className="chip">
+          <label key={t} data-ui="chip" className={chipClass}>
             <input type="radio" name="theme" value={t} checked={theme === t} onChange={() => choose(t)} />
             {THEME_LABELS[t]}
           </label>
         ))}
       </div>
-      <p id="appearance-state" className={status === "problem" ? "save-state field-problem" : "save-state"} aria-live="polite">
+      <p id="appearance-state" data-ui="save-state" className={status === "problem" ? saveStateProblemClass : saveStateClass} aria-live="polite">
         {status === "saving" && "Saving…"}
         {status === "saved" && `Saved. ${THEME_LABELS[saved]} follows you to every device you sign in on.`}
         {status === "idle" && (theme === "device" ? "Follows your device's light or dark setting." : `${THEME_LABELS[theme]} on every device you sign in on.`)}

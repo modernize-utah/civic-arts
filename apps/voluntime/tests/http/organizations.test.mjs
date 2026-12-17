@@ -190,7 +190,7 @@ describe("tenants", suite, () => {
     assert.equal(still.status, 200);
   });
 
-  test("validates tenant slug and pins requests with x-voluntime-tenant", async () => {
+  test("validates tenant slug and pins requests with {slug}.localhost", async () => {
     const slugA = `org-${Date.now().toString(36)}-a`;
     const slugB = `org-${Date.now().toString(36)}-b`;
     const orgA = await createJson(ctx.admin.accessToken, "/tenants", { name: label("Tenant A") });

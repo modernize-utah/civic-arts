@@ -9,7 +9,6 @@ import {
   countSuperAdmins,
   createJson,
   grantSuperAdmin,
-  identity,
   label,
   logIn,
   missingId,
@@ -86,33 +85,6 @@ describe("users", suite, () => {
     });
     assert.equal(restored.status, 200);
     assert.equal(restored.json.email, ctx.owner.email);
-  });
-
-  test("patch me changes the password only with the current password", async () => {
-    const missing = await callApi("/users/me", {
-      method: "PATCH",
-      token: ctx.owner.accessToken,
-      body: { password: "another-password-1" },
-    });
-    assertError(missing, 400, "validation_error", "currentPassword is required to change the password.");
-    const wrong = await callApi("/users/me", {
-      method: "PATCH",
-      token: ctx.owner.accessToken,
-      body: { password: "another-password-1", currentPassword: "wrong-password" },
-    });
-    assertError(wrong, 400, "validation_error", "The current password is incorrect.");
-    const response = await callApi("/users/me", {
-      method: "PATCH",
-      token: ctx.owner.accessToken,
-      body: { password: "another-password-1", currentPassword: ctx.owner.password },
-    });
-    assert.equal(response.status, 200);
-    const oldRefresh = await callApi("/auth/refresh", {
-      method: "POST",
-      body: { refreshToken: ctx.owner.refreshToken },
-    });
-    assertError(oldRefresh, 401, "unauthorized");
-    ctx.owner = { ...ctx.owner, ...(await logIn(ctx.owner.username, "another-password-1")), password: "another-password-1" };
   });
 
   test("list is forbidden until the caller is a SuperAdmin", async () => {
@@ -198,21 +170,14 @@ describe("users / workspace", suite, () => {
   test("returns the apex workspace and ignores a tenant pin", async () => {
     const owner = await signUp("wsowner");
     const member = await signUp("wsmember");
-    const volunteer = identity("wsvol");
     const first = await createJson(owner.accessToken, "/tenants", { name: label("Workspace A") });
     const second = await createJson(owner.accessToken, "/tenants", { name: label("Workspace B") });
     const slug = `ws${Date.now().toString(36)}`;
     await plantTenantSlug(first.id, slug);
 
     await joinOrg(owner.accessToken, first.id, member, { role: "MEMBER" });
-    await createJson(owner.accessToken, `/tenants/${first.id}/memberships`, {
-      email: volunteer.email,
-      username: volunteer.username,
-      password: volunteer.password,
-      firstName: "Vol",
-      lastName: "Unteer",
-      role: "VOLUNTEER",
-    });
+    const volunteerAccount = await signUp("wsvol");
+    await joinOrg(owner.accessToken, first.id, volunteerAccount, { role: "VOLUNTEER" });
 
     const ownerWorkspace = await callApi("/users/me/workspace", {
       token: owner.accessToken,
@@ -254,17 +219,7 @@ describe("users / workspace", suite, () => {
     assert.equal(memberWorkspace.json.permissions.includes("manage_tenant"), false);
     assert.equal(memberWorkspace.json.permissions.includes("log_own_time"), true);
 
-    const temporary = await logIn(volunteer.username, volunteer.password, { mustChangePassword: true });
-    const blocked = await callApi("/users/me/workspace", { token: temporary.accessToken });
-    assertError(blocked, 403, "password_change_required", "You must change your password before continuing.");
-    const changed = await callApi("/users/me", {
-      method: "PATCH",
-      token: temporary.accessToken,
-      body: { password: "volunteer-password-1", currentPassword: volunteer.password },
-    });
-    assert.equal(changed.status, 200);
-    const after = await logIn(volunteer.username, "volunteer-password-1");
-    const volunteerWorkspace = await callApi("/users/me/workspace", { token: after.accessToken });
+    const volunteerWorkspace = await callApi("/users/me/workspace", { token: volunteerAccount.accessToken });
     assert.equal(volunteerWorkspace.status, 200);
     assert.equal(volunteerWorkspace.json.role, "VOLUNTEER");
     assert.equal(volunteerWorkspace.json.isAdmin, false);

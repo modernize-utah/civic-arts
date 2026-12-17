@@ -2,9 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createVerify, createPublicKey } from "node:crypto";
-import { domainOk, hostIsPrivate, redirectUriOk, webhookUrlOk } from "../../lib/services/urls.ts";
-import { decryptSecret, encryptSecret, pkceS256, signJwt, tokenHash, verifierOk, webhookSignature } from "../../lib/services/crypto.ts";
-import { eventBody, type DeliveryRow } from "../../lib/services/deliver.ts";
+import { domainOk, hostIsPrivate, redirectUriOk, webhookUrlOk } from "@mc/portal-core/services/urls";
+import { decryptSecret, encryptSecret, pkceS256, signJwt, tokenHash, verifierOk, webhookSignature } from "@mc/portal-core/services/crypto";
+import { eventBody, type DeliveryRow } from "@mc/portal-core/services/deliver";
 
 test("callbacks are exact https addresses, with localhost only for development", () => {
   assert.equal(redirectUriOk("https://clocked.example/callback"), true);

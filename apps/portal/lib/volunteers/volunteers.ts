@@ -1,4 +1,5 @@
-import { createClient } from "@/lib/data/client";
+import { callProcedure, currentActorId } from "@/lib/data/client";
+import { getDb } from "@mc/db";
 
 // Task 2.7: reading volunteer hours. Totals come from volunteer_totals (anyone who sees the organization's
 // reports); entries with names only reach people who may see names (row-level security).
@@ -15,18 +16,25 @@ export type VolunteerTotals = {
   sources: { period_id: string; kind: "log" | "clockify"; imported_at: string; imported_by: string }[];
 };
 
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
 export async function volunteerTotals(org: string, from: string, to: string): Promise<VolunteerTotals | null> {
-  const db = await createClient();
-  const { data, error } = await db.rpc("volunteer_totals", { p_org: org, p_from: from, p_to: to });
-  if (error || !data) return null;
-  const t = data as VolunteerTotals;
-  return {
-    ...t,
-    hours: t.hours === null ? null : Number(t.hours),
-    by_month: t.by_month.map((m) => ({ ...m, hours: Number(m.hours) })),
-    by_category: t.by_category.map((m) => ({ ...m, hours: Number(m.hours) })),
-    by_project: t.by_project.map((m) => ({ ...m, hours: Number(m.hours) })),
-  };
+  try {
+    const data = await callProcedure(await currentActorId(), "volunteer_totals", { p_org: org, p_from: from, p_to: to });
+    if (!data) return null;
+    const totals = data as VolunteerTotals;
+    return {
+      ...totals,
+      hours: totals.hours === null ? null : Number(totals.hours),
+      by_month: totals.by_month.map((month) => ({ ...month, hours: Number(month.hours) })),
+      by_category: totals.by_category.map((category) => ({ ...category, hours: Number(category.hours) })),
+      by_project: totals.by_project.map((project) => ({ ...project, hours: Number(project.hours) })),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export type VolunteerEntry = {
@@ -42,16 +50,18 @@ export type VolunteerEntry = {
 
 // Named entries from Voluntime. Empty for people who may not see names.
 export async function volunteerEntries(org: string, from: string, to: string): Promise<VolunteerEntry[]> {
-  const db = await createClient();
-  const { data, error } = await db.rpc("volunteer_entries", { p_org: org, p_from: from, p_to: to });
-  if (error || !data) return [];
-  return (data as VolunteerEntry[]).map((entry) => ({ ...entry, hours: Number(entry.hours) }));
+  try {
+    const data = await callProcedure(await currentActorId(), "volunteer_entries", { p_org: org, p_from: from, p_to: to });
+    if (!data) return [];
+    return (data as VolunteerEntry[]).map((entry) => ({ ...entry, hours: Number(entry.hours) }));
+  } catch {
+    return [];
+  }
 }
 
 export async function taskCategories(): Promise<string[]> {
-  const db = await createClient();
-  const { data } = await db.from("volunteer_task_categories").select("name").eq("active", true).order("sort");
-  return ((data ?? []) as { name: string }[]).map((c) => c.name);
+  const rows = await getDb().orm.portal.VolunteerTaskCategory.where((row) => row.active.eq(true)).all();
+  return rows.sort((left, right) => left.sort - right.sort).map((row) => row.name);
 }
 
 export type VolunteerImport = {
@@ -68,17 +78,34 @@ export type VolunteerImport = {
 
 // Import history for a year (administrators only, by row-level security).
 export async function volunteerImports(period: string): Promise<VolunteerImport[]> {
-  const db = await createClient();
-  const { data } = await db
-    .from("volunteer_imports")
-    .select("id, kind, file_name, organizations, rows_ready, rows_problem, problems, created_at, creator:people!volunteer_imports_created_by_fkey(display_name)")
-    .eq("period_id", period)
-    .order("created_at", { ascending: false });
-  return (data ?? []) as unknown as VolunteerImport[];
+  const db = getDb();
+  const rows = await db.orm.portal.VolunteerImport.where((row) => row.periodId.eq(period)).all();
+  const sorted = [...rows].sort((left, right) => asIso(right.createdAt).localeCompare(asIso(left.createdAt)));
+  const creatorIds = [...new Set(sorted.map((row) => row.createdById))];
+  const profiles =
+    creatorIds.length === 0
+      ? []
+      : (
+          await Promise.all(creatorIds.map((id) => db.orm.platform.UserProfile.where((row) => row.userId.eq(id)).first()))
+        ).filter(Boolean);
+  const names = new Map(profiles.map((profile) => [profile!.userId, profile!.displayName]));
+
+  return sorted.map((row) => ({
+    id: row.id,
+    kind: row.kind as "log" | "clockify",
+    file_name: row.fileName,
+    organizations: [...row.organizationIds],
+    rows_ready: row.rowsReady,
+    rows_problem: row.rowsProblem,
+    problems: (row.problems ?? []) as VolunteerImport["problems"],
+    created_at: asIso(row.createdAt),
+    creator: names.has(row.createdById) ? { display_name: names.get(row.createdById)! } : null,
+  }));
 }
 
 export async function activeOrgs(): Promise<{ id: string; name: string; short_name: string }[]> {
-  const db = await createClient();
-  const { data } = await db.from("organizations").select("id, name, short_name").eq("active", true).order("name");
-  return (data ?? []) as { id: string; name: string; short_name: string }[];
+  const rows = await getDb().orm.platform.Organization.where((row) => row.active.eq(true)).all();
+  return rows
+    .map((row) => ({ id: row.id, name: String(row.name), short_name: row.shortName }))
+    .sort((left, right) => left.name.localeCompare(right.name));
 }

@@ -1,4 +1,4 @@
-import { Access, accessForSubject } from "@/lib/api/access";
+import { type Access, accessForSubject } from "@/lib/api/access";
 import { unauthorized } from "@/lib/api/errors";
 import { listTenants } from "@/lib/api/features/tenants";
 import { isCoordinator } from "@/lib/roles";

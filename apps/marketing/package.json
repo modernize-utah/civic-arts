@@ -6,7 +6,8 @@
     "dev": "next dev --port 3006",
     "build": "next build",
     "start": "next start --port 3006",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@mc/brand": "workspace:*",
@@ -18,10 +19,11 @@
   "devDependencies": {
     "@mc/config": "workspace:*",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^22",
+    "@types/node": "catalog:",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "catalog:"
   }
 }

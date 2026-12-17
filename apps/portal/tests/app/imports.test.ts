@@ -9,8 +9,8 @@ import {
   parseCsv,
   readContactFile,
   youthColumns,
-} from "../../lib/imports/csv.ts";
-import { rowStatus, sourceText } from "../../lib/imports/format.ts";
+} from "@mc/portal-core/imports/csv";
+import { rowStatus, sourceText } from "@mc/portal-core/imports/format";
 
 const read = (text: string, name = "contacts.csv", type = "text/csv") =>
   readContactFile(name, type, new TextEncoder().encode(text).length, text);

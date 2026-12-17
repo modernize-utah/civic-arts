@@ -1,18 +1,18 @@
 import Link from "next/link";
+import { formActionsClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
 import { notFound, redirect } from "next/navigation";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice, ProblemMessage } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";
-import { formatDay } from "@/lib/admin/history";
-import { getImport, type ImportRowView } from "@/lib/imports/data";
-import { FIELD_LABEL } from "@/lib/imports/csv";
-import { IMPORT_STATUS, rowStatus } from "@/lib/imports/format";
+import { formatDay } from "@mc/portal-core/admin/history";
+import { getImport, type ImportRowView } from "@mc/portal-core/imports/data";
+import { FIELD_LABEL } from "@mc/portal-core/imports/csv";
+import { IMPORT_STATUS, rowStatus } from "@mc/portal-core/imports/format";
 import { cancelImport, commitImport } from "../actions";
+import { UUID } from "@mc/portal-core/validation";
 
 export const metadata = { title: "Import" };
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Steps 3 and 4 (preview, then save all ready rows or none), and one attempt's row-by-row results.
 export default async function ImportPage({
@@ -103,7 +103,7 @@ export default async function ImportPage({
       </ul>
 
       {open && (
-        <section aria-labelledby="save-h" className="section">
+        <section aria-labelledby="save-h" data-ui="section" className={sectionClass}>
           <h2 id="save-h">Save</h2>
           <p>
             {ready > 0
@@ -111,7 +111,7 @@ export default async function ImportPage({
               : "No rows are ready to add. You can cancel this preview, fix the file, and try again."}{" "}
             Rows with problems and existing contacts are not added and stay listed here.
           </p>
-          <div className="form-actions">
+          <div data-ui="form-actions" className={formActionsClass}>
             {ready > 0 && (
               <form action={commitImport}>
                 <input type="hidden" name="batch_id" value={batch.id} />
@@ -120,13 +120,13 @@ export default async function ImportPage({
             )}
             <form action={cancelImport}>
               <input type="hidden" name="batch_id" value={batch.id} />
-              <SubmitButton label="Cancel preview" pendingLabel="Cancelling…" className="btn btn-secondary" />
+              <SubmitButton label="Cancel preview" pendingLabel="Cancelling…" variant="outline" />
             </form>
           </div>
         </section>
       )}
 
-      <section aria-labelledby="problems-h" className="section">
+      <section aria-labelledby="problems-h" data-ui="section" className={sectionClass}>
         <h2 id="problems-h">
           {problemsHeading} ({notAdded.length})
         </h2>
@@ -134,14 +134,14 @@ export default async function ImportPage({
           <p>No rows have problems.</p>
         ) : (
           <>
-            <p className="hint">Row numbers match the spreadsheet, where the heading row is row 1.</p>
+            <p data-ui="hint" className={hintClass}>Row numbers match the spreadsheet, where the heading row is row 1.</p>
             <RowTable rows={notAdded} batchStatus={batch.status} caption="Rows not added, with the reason" reason />
           </>
         )}
       </section>
 
       {fine.length > 0 && (
-        <section aria-labelledby="fine-h" className="section">
+        <section aria-labelledby="fine-h" data-ui="section" className={sectionClass}>
           <h2 id="fine-h">
             {fineHeading} ({fine.length})
           </h2>
@@ -167,9 +167,9 @@ function RowTable({
   reason?: boolean;
 }) {
   return (
-    <div className="table-wrap">
+    <div data-ui="table-wrap" className={tableWrapClass}>
       <table className="table">
-        <caption className="visually-hidden">{caption}</caption>
+        <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
             <th scope="col" className="num">

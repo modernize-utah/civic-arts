@@ -17,7 +17,9 @@ async function ensureProfile(db: Database, userId: string, actorId: string) {
   if (existing) return existing;
   const user = await db.orm.auth.User.where((row) => row.id.eq(userId)).first();
   if (!user) throw new ProcedureError("not_allowed", "42501");
-  const parts = String(user.name || "Member").trim().split(/\s+/);
+  const parts = String(user.name || "Member")
+    .trim()
+    .split(/\s+/);
   return db.orm.platform.UserProfile.create({
     userId,
     firstName: parts[0] || "Member",
@@ -226,17 +228,17 @@ async function removeDepartedProfiles(actorId: string | null) {
   const cutoff = new Date();
   cutoff.setUTCDate(cutoff.getUTCDate() - 30);
   const cutoffDay = cutoff.toISOString().slice(0, 10);
+  const tenantId = requireTenant(actor);
   const memberships = await actor.db.orm.platform.OrganizationMembership.all();
+  const tenantPeople = new Set(memberships.filter((row) => row.tenantId === tenantId).map((row) => String(row.userId)));
   const active = new Set(
-    memberships
-      .filter((row) => !row.endsOn || String(row.endsOn).slice(0, 10) >= cutoffDay)
-      .map((row) => String(row.userId)),
+    memberships.filter((row) => !row.endsOn || String(row.endsOn).slice(0, 10) >= cutoffDay).map((row) => String(row.userId)),
   );
   const profiles = await actor.db.orm.platform.UserProfile.all();
   const files: string[] = [];
   for (const profile of profiles) {
     const hasContent = profile.bio || profile.dayJob || profile.whyArts || profile.funFact || profile.photoPath || profile.pendingPhotoPath;
-    if (!hasContent || active.has(String(profile.userId))) continue;
+    if (!hasContent || !tenantPeople.has(String(profile.userId)) || active.has(String(profile.userId))) continue;
     if (profile.photoPath) files.push(String(profile.photoPath));
     if (profile.pendingPhotoPath) files.push(String(profile.pendingPhotoPath));
     await actor.db.orm.platform.UserProfile.where((row) => row.userId.eq(profile.userId)).update({
@@ -308,9 +310,8 @@ async function saveOnboardingGroup(actorId: string | null, args: Row) {
   const name = blank(args.p_name);
   if (!name) throw new ProcedureError("invalid");
   const items = Array.isArray(args.p_items) ? args.p_items.map(String) : [];
-  let group = args.p_group
-    ? await actor.db.orm.portal.OnboardingGroup.where((row) => row.id.eq(String(args.p_group))).first()
-    : null;
+  let group = args.p_group ? await actor.db.orm.portal.OnboardingGroup.where((row) => row.id.eq(String(args.p_group))).first() : null;
+  if (group && group.tenantId !== tenantId) throw new ProcedureError("not_found");
   if (group && args.p_expected && !sameInstant(group.updatedAt, args.p_expected)) throw new ProcedureError("conflict");
   if (!group) {
     group = await actor.db.orm.portal.OnboardingGroup.create({
@@ -354,7 +355,7 @@ async function removeOnboardingGroup(actorId: string | null, args: Row) {
   const actor = await context(actorId);
   requireAdmin(actor);
   const row = await actor.db.orm.portal.PersonOnboardingGroup.where((item) => item.id.eq(String(args.p_assignment))).first();
-  if (!row) throw new ProcedureError("conflict");
+  if (!row || row.tenantId !== requireTenant(actor)) throw new ProcedureError("conflict");
   await actor.db.orm.portal.PersonOnboardingGroup.where((item) => item.id.eq(row.id)).delete();
   return { id: row.id };
 }
@@ -377,7 +378,7 @@ async function undoOnboarding(actorId: string | null, args: Row) {
   const actor = await context(actorId);
   requireAdmin(actor);
   const row = await actor.db.orm.portal.OnboardingCompletion.where((item) => item.id.eq(String(args.p_completion))).first();
-  if (!row || row.undoneAt) throw new ProcedureError("conflict");
+  if (!row || row.undoneAt || row.tenantId !== requireTenant(actor)) throw new ProcedureError("conflict");
   return actor.db.orm.portal.OnboardingCompletion.where((item) => item.id.eq(row.id)).update({
     undoneAt: new Date(),
     undoneById: actor.actorId,
@@ -389,7 +390,9 @@ async function onboardingOverview(actorId: string | null, args: Row) {
   requireAdmin(actor);
   const tenantId = requireTenant(actor);
   const person = args.p_person ? String(args.p_person) : null;
-  const groups = (await actor.db.orm.portal.PersonOnboardingGroup.where((row) => row.tenantId.eq(tenantId)).all()).filter((row) => !person || row.userId === person);
+  const groups = (await actor.db.orm.portal.PersonOnboardingGroup.where((row) => row.tenantId.eq(tenantId)).all()).filter(
+    (row) => !person || row.userId === person,
+  );
   const completions = (await actor.db.orm.portal.OnboardingCompletion.where((row) => row.tenantId.eq(tenantId)).all()).filter(
     (row) => !row.undoneAt && (!person || row.userId === person),
   );

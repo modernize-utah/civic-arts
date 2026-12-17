@@ -7,24 +7,30 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
-    "test:db": "tsx --test --test-force-exit tests/db/*.test.mjs",
-    "test:app": "node --test tests/app/*.test.ts",
-    "test": "npm run test:db && npm run test:app"
+    "test:db": "node --import tsx tests/db/support/seed.mjs && tsx --conditions=react-server --test --test-force-exit --test-concurrency=1 tests/db/*.test.mjs",
+    "test:app": "node --import tsx --test tests/app/*.test.ts",
+    "test": "pnpm run test:app",
+    "lint": "eslint .",
+    "test:smoke": "playwright test -c tests/smoke/playwright.config.ts"
   },
   "dependencies": {
     "@mc/auth": "workspace:*",
     "@mc/brand": "workspace:*",
+    "@mc/config": "workspace:*",
+    "@mc/db": "workspace:*",
+    "@mc/portal-core": "workspace:*",
     "@mc/portal-data": "workspace:*",
     "@mc/ui": "workspace:*",
+    "@prisma/orm-postgres": "catalog:",
     "@react-pdf/renderer": "^4.9.0",
     "@tiptap/extension-list": "3.32.2",
     "@tiptap/pm": "3.32.2",
     "@tiptap/react": "3.32.2",
     "@tiptap/starter-kit": "3.32.2",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/blob": "^2.2.0",
+    "@vercel/blob": "catalog:",
     "jspdf": "^4.2.1",
-    "lucide-react": "0.460.0",
+    "lucide-react": "catalog:",
     "next": "16.5.1",
     "nodemailer": "^10.6.0",
     "react": "19.3.0",
@@ -32,12 +38,15 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@types/node": "^22",
+    "@playwright/test": "^1.64.1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "catalog:",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@tailwindcss/postcss": "^4",
+    "eslint": "^9",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "catalog:",
+    "typescript": "catalog:"
   }
 }

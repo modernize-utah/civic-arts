@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hintClass } from "@mc/portal-core/ui-classes";
 
 export const metadata = { title: "Privacy Policy" };
 
@@ -13,7 +14,7 @@ export default function Page() {
         </Link>
       </p>
       <h1>Privacy Policy</h1>
-      <p className="hint">Effective when the portal goes live. Last updated November 17, 2026.</p>
+      <p data-ui="hint" className={hintClass}>Effective when the portal goes live. Last updated November 17, 2026.</p>
 
       <h2>Who we are</h2>
       <p>

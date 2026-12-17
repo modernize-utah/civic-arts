@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { Access } from "@/lib/api/access";
+import { type Access } from "@/lib/api/access";
 
 const current = new AsyncLocalStorage<Access>();
 

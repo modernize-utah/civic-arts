@@ -4,7 +4,7 @@ import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { Loader2Icon, MoreHorizontalIcon, PencilIcon, Trash2Icon, UsersIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { deleteGroupSessionAction } from "@/app/actions/collective";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { EmptyState } from "@/components/empty-state";
 import { GroupSessionDialog, GroupSessionForm } from "@/components/entity-forms/group-session-form";
 import { EntryList } from "@/components/entry-row";

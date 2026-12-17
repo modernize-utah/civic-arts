@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { Access } from "@/lib/api/access";
+import { type Access } from "@/lib/api/access";
 import { combineApiKey, formatScopes, hashApiKey, isKnownScope, issueApiKey, parseScopes } from "@/lib/api/api-key";
 import { guard } from "@/lib/api/db";
 import { notFound, validation } from "@/lib/api/errors";
-import { Body, has, list, optional, page, requireInstant, requireString } from "@/lib/api/json";
+import { type Body, has, list, optional, page, requireInstant, requireString } from "@/lib/api/json";
 import { prisma } from "@/lib/prisma";
 
 type KeyRow = {

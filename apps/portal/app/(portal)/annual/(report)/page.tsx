@@ -1,22 +1,26 @@
 import Form from "next/form";
+import { cardClass, fieldClass, filtersClass, hintClass, inlineFormClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { Fragment } from "react";
-import { DrawnCheck } from "@/components/DrawnCheck";
+import { DrawnCheck } from "@mc/portal-core/components/DrawnCheck";
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Notice, ProblemMessage, Badge } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Notice, ProblemMessage, Badge } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { AnswerField, type AnswerHistory } from "@/components/AnswerField";
 import { ApproveSection } from "@/components/ApproveSection";
-import type { RichDoc } from "@/lib/annual/rich-text";
+import type { RichDoc } from "@mc/portal-core/annual/rich-text";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { PhotoPanel, type PanelPhoto } from "@/components/PhotoPanel";
 import { CommentThreads } from "@/components/CommentThreads";
 import { TrackedNumbers } from "@/components/TrackedNumbers";
 import { loadComments, type ReportComment } from "@/lib/annual/report-data";
 import { ProfileView } from "@/components/ProfileView";
-import { reportProfile } from "@/lib/annual/profile-data";
-import { FOLLOW_UP, needsFollowUp, type ProfileSnap } from "@/lib/annual/org-profile";
-import { createClient, getAccess } from "@/lib/data/client";
+import { reportProfile } from "@mc/portal-core/annual/profile-data";
+import { FOLLOW_UP, needsFollowUp, type ProfileSnap } from "@mc/portal-core/annual/org-profile";
+import { callProcedure, currentActorId, getAccess, serverStorage } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import { adminPath } from "@/lib/origins";
 import { daysLeft, daysLeftText } from "@/lib/annual/review";
 import { budgetSummary } from "@/lib/finance/budgets";
@@ -34,19 +38,28 @@ import {
   type ReportWindow,
   type SectionKey,
   type SectionStatus,
-} from "@/lib/annual/format";
+} from "@mc/portal-core/annual/format";
 import { approveSection, reopenAnnual, savePriorReportUrl, submitAnnual, unlockSection } from "../actions";
 
 export const metadata = { title: "Annual report" };
 
 type Search = { org?: string; year?: string; msg?: string };
 type Org = { id: string; name: string; short_name: string; can_enter: boolean; can_approve: boolean; window_state: ReportWindow };
-type Year = { year: number; opens_at: string | null; deadline_at: string | null; board_review_starts_on: string | null; board_review_ends_on: string | null };
+type Year = { id: string; year: number; opens_at: string | null; deadline_at: string | null; board_review_starts_on: string | null; board_review_ends_on: string | null };
 type Question = {
   id: string; key: string; version: number; section: string; position: number; label: string | null; title: string | null; prompt: string;
   factors: string[]; answer_type: AnswerType; max_entries: number | null; required: boolean; shows: string | null; retired_at: string | null;
 };
 type Answer = { id: string; question_key: string; question_id: string; text_value: string | null; text_doc: RichDoc | null; number_value: number | null; list_value: unknown; row_version: number; updated_by: string; updated_at: string };
+
+function asIso(value: Date | string | null | undefined) {
+  if (value == null) return null;
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+function asDay(value: Date | string | null | undefined) {
+  const iso = asIso(value);
+  return iso ? iso.slice(0, 10) : null;
+}
 
 // History rows stay plain text (FLD-15 C.4), so only the current answer brings its document.
 const valueOf = (a: { text_value: string | null; text_doc?: RichDoc | null; number_value: number | null; list_value: unknown }): AnswerValue => ({
@@ -95,20 +108,28 @@ const Factors = ({ list }: { list: readonly string[] }) => (
 // approves and locks each section, then signs the acknowledgment and submits.
 export default async function AnnualPage({ searchParams }: { searchParams: Promise<Search> }) {
   const s = await searchParams;
-  const db = await createClient();
   const access = await getAccess();
-  const { data: yearsData } = await db.from("report_years")
-    .select("year, opens_at, deadline_at, board_review_starts_on, board_review_ends_on").order("year", { ascending: false });
-  const years = (yearsData ?? []) as Year[];
+  const actorId = await currentActorId();
+  const yearRows = await getDb().orm.portal.ReportYear.all();
+  const years: Year[] = [...yearRows]
+    .sort((a, b) => b.year - a.year)
+    .map((y) => ({
+      id: y.id,
+      year: y.year,
+      opens_at: asIso(y.opensAt),
+      deadline_at: asIso(y.deadlineAt),
+      board_review_starts_on: asDay(y.boardReviewStartsOn),
+      board_review_ends_on: asDay(y.boardReviewEndsOn),
+    }));
   const year = years.find((y) => String(y.year) === s.year) ?? years[0];
-  const orgs = year ? (((await db.rpc("my_annual_orgs", { p_year: year.year })).data ?? []) as Org[]) : [];
+  const orgs = year ? (((await callProcedure(actorId, "my_annual_orgs", { p_year: year.year }).catch(() => [])) ?? []) as Org[]) : [];
   const org = orgs.find((o) => o.id === s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
 
   return (
     <>
       <Breadcrumb items={[{ label: "Annual report" }]} />
       <h1>Annual report</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Each organization&apos;s annual report, answered in the portal. Answers save on their own as you type. The Chair or Vice Chair
         approves each section, then signs and submits.
         {access?.is_admin && <> Administrators set each year&apos;s dates and questions on <Link href="/annual/years">Report years</Link>.</>}
@@ -119,21 +140,21 @@ export default async function AnnualPage({ searchParams }: { searchParams: Promi
       ) : orgs.length === 0 ? (
         <p>You do not have access to any organization&apos;s annual report.</p>
       ) : (
-        <Form prefetch={false} action="/annual" key={JSON.stringify(s)} className="filters" aria-label="Choose a report">
-          <div className="field">
+        <Form prefetch={false} action="/annual" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a report">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="ar-org">Organization</label>
             <select id="ar-org" name="org" defaultValue={org?.id ?? ""} required>
               {!org && <option value="">Choose</option>}
               {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           </div>
-          <div className="field">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="ar-year">Report year</label>
             <select id="ar-year" name="year" defaultValue={year?.year}>
               {years.map((y) => <option key={y.year} value={y.year}>{y.year}</option>)}
             </select>
           </div>
-          <SubmitButton label="Open" pendingLabel="Opening…" className="btn btn-primary" />
+          <SubmitButton label="Open" pendingLabel="Opening…" />
         </Form>
       )}
       {org && year && access && (
@@ -144,52 +165,132 @@ export default async function AnnualPage({ searchParams }: { searchParams: Promi
 }
 
 async function Report({ org, year, personName, isAdmin, personId, staff }: { org: Org; year: Year; personName: string; isAdmin: boolean; personId: string; staff: boolean }) {
-  const db = await createClient();
+  const actorId = await currentActorId();
+  const db = getDb();
   const y = year.year;
-  const [qRes, rRes, sRes, aRes, hRes, pRes, vRes, tRes, cRes, nRes, phRes, eRes, perRes] = await Promise.all([
-    db.from("report_questions").select("id, key, version, section, position, label, title, prompt, factors, answer_type, max_entries, required, shows, retired_at").eq("year", y).order("version", { ascending: false }),
-    db.from("annual_reports").select("id, locked, open_after_deadline, submitted_by, submitted_at, ack_name, ack_role, ack_date, prior_report_url, organization_snapshot").eq("organization_id", org.id).eq("year", y).maybeSingle(),
-    db.rpc("report_sections_status", { p_org: org.id, p_year: y }),
-    db.from("report_answers").select("id, question_key, question_id, text_value, text_doc, number_value, list_value, row_version, updated_by, updated_at").eq("organization_id", org.id).eq("year", y),
-    db.from("report_answer_history").select("answer_id, row_version, question_id, text_value, number_value, list_value, changed_by, changed_at").eq("organization_id", org.id).order("row_version", { ascending: false }),
-    db.rpc("annual_people", { p_org: org.id }),
-    db.rpc("report_venues", { p_org: org.id, p_year: y }),
-    db.rpc("report_tracking", { p_org: org.id, p_year: y }),
-    db.rpc("report_compliance", { p_org: org.id, p_year: y }),
-    db.rpc("report_numbers", { p_org: org.id, p_year: y }),
-    db.from("report_photos").select("id, storage_path, photographer, caption, row_version, content_type, added_by, added_at").eq("organization_id", org.id).eq("report_year", y).order("added_at"),
-    db.from("annual_report_events").select("action, section, reason, actor_person_id, created_at").eq("organization_id", org.id).order("created_at"),
-    db.from("reporting_periods").select("id, kind, name, starts_on").in("kind", ["calendar_year", "fiscal_year"]).in("starts_on", [`${y}-01-01`, `${y}-07-01`, `${y + 1}-07-01`]),
+  const [
+    questionRows, reportRow, sectionsRaw, answerRows, historyRows, peopleRaw, venuesRaw, trackingRaw, complianceRaw, numbersRaw,
+    photoRaw, eventRows, periodRows,
+  ] = await Promise.all([
+    db.orm.portal.ReportQuestion.where((row) => row.yearId.eq(year.id)).all(),
+    db.orm.portal.AnnualReport.where((row) => and(row.organizationId.eq(org.id), row.yearId.eq(year.id))).first(),
+    callProcedure(actorId, "report_sections_status", { p_org: org.id, p_year: y }).catch(() => []),
+    db.orm.portal.ReportAnswer.where((row) => and(row.organizationId.eq(org.id), row.year.eq(y))).all(),
+    db.orm.portal.ReportAnswerHistory.where((row) => row.organizationId.eq(org.id)).all(),
+    callProcedure(actorId, "annual_people", { p_org: org.id }).catch(() => []),
+    callProcedure(actorId, "report_venues", { p_org: org.id, p_year: y }).catch(() => []),
+    callProcedure(actorId, "report_tracking", { p_org: org.id, p_year: y }).catch(() => null),
+    callProcedure(actorId, "report_compliance", { p_org: org.id, p_year: y }).catch(() => []),
+    callProcedure(actorId, "report_numbers", { p_org: org.id, p_year: y }).catch(() => null),
+    db.orm.portal.ReportPhoto.where((row) => and(row.organizationId.eq(org.id), row.reportYear.eq(y))).all(),
+    db.orm.portal.AnnualReportEvent.where((row) => row.organizationId.eq(org.id)).all(),
+    db.orm.platform.ReportingPeriod.where((row) =>
+      or(row.kind.eq("calendar_year"), row.kind.eq("fiscal_year")),
+    ).all(),
   ]);
   // Task 4.4: staff comments and replies; Task 4.6: finalized versions.
   // Step 13: the Organization profile (frozen at submit). Step 15: finance forms moved to the Finance forms page.
-  const frozen = (rRes.data as { organization_snapshot?: ProfileSnap | null } | null)?.organization_snapshot ?? null;
-  const [comments, finalsRes, profile] = await Promise.all([
+  const frozen = (reportRow?.organizationSnapshot as ProfileSnap | null | undefined) ?? null;
+  const [comments, finalRows, profile] = await Promise.all([
     loadComments(org.id, y),
-    db.from("annual_finals").select("version, status, finalized_at").eq("organization_id", org.id).eq("year", y).order("version", { ascending: false }).limit(1),
+    db.orm.portal.AnnualFinal.where((row) => and(row.organizationId.eq(org.id), row.yearId.eq(year.id))).all(),
     reportProfile(org.id, frozen),
   ]);
-  const latestFinal = (finalsRes.data ?? [])[0] as undefined | { version: number; status: string; finalized_at: string };
+  const latestFinal = [...finalRows]
+    .sort((a, b) => b.version - a.version)
+    .slice(0, 1)
+    .map((f) => ({ version: f.version, status: f.status, finalized_at: asIso(f.finalizedAt)! }))[0];
 
   // The current version of each question (the newest), not retired, in order.
-  const allQ = (qRes.data ?? []) as Question[];
+  const allQ: Question[] = [...questionRows]
+    .sort((a, b) => b.version - a.version)
+    .map((q) => ({
+      id: q.id,
+      key: q.key,
+      version: q.version,
+      section: q.section,
+      position: q.position,
+      label: q.label,
+      title: q.title,
+      prompt: q.prompt,
+      factors: [...q.factors],
+      answer_type: q.answerType as AnswerType,
+      max_entries: q.maxEntries,
+      required: q.required,
+      shows: q.shows,
+      retired_at: asIso(q.retiredAt),
+    }));
   const byId = Object.fromEntries(allQ.map((q) => [q.id, q]));
   const current = Object.values(Object.fromEntries([...allQ].reverse().map((q) => [q.key, q]))).filter((q) => !q.retired_at)
     .sort((a, b) => a.section.localeCompare(b.section) || a.position - b.position);
-  const report = rRes.data as null | { id: string; locked: boolean; open_after_deadline: boolean; submitted_by: string | null; submitted_at: string | null; ack_name: string | null; ack_role: string | null; ack_date: string | null; prior_report_url: string | null };
-  const statuses = Object.fromEntries(((sRes.data ?? []) as { section: SectionKey; status: SectionStatus; missing: number; approved_by: string | null; approved_at: string | null }[]).map((x) => [x.section, x]));
-  const answers = (aRes.data ?? []) as Answer[];
-  const history = (hRes.data ?? []) as { answer_id: string; row_version: number; question_id: string; text_value: string | null; number_value: number | null; list_value: unknown; changed_by: string; changed_at: string }[];
-  const names = Object.fromEntries(((pRes.data ?? []) as { id: string; display_name: string }[]).map((p) => [p.id, p.display_name]));
-  const venues = (vRes.data ?? []) as { id: string; name: string; capacity: number | null }[];
-  const tracking = tRes.data as null | { volunteer_hours_imported: boolean; events: number; events_with_attendance: number; events_with_location: number; next_year_events: number; committee_roles: number };
-  const compliance = (cRes.data ?? []) as { person_id: string; display_name: string; item: string; state: string }[];
-  const numbers = nRes.data as null | { events: number; attendance: number | null; attendance_events: number; volunteer_hours: number | null; volunteers: number | null };
-  const photoRows = (phRes.data ?? []) as { id: string; storage_path: string; photographer: string | null; caption: string | null; row_version: number; content_type: string; added_by: string }[];
-  const signed = photoRows.length ? (await db.storage.from("report-photos").createSignedUrls(photoRows.map((p) => p.storage_path), 3600)).data ?? [] : [];
+  const report = reportRow
+    ? {
+        id: reportRow.id,
+        locked: reportRow.locked,
+        open_after_deadline: reportRow.openAfterDeadline,
+        submitted_by: reportRow.submittedById,
+        submitted_at: asIso(reportRow.submittedAt),
+        ack_name: reportRow.ackName,
+        ack_role: reportRow.ackRole,
+        ack_date: asDay(reportRow.ackDate),
+        prior_report_url: reportRow.priorReportUrl,
+      }
+    : null;
+  const statuses = Object.fromEntries(((sectionsRaw ?? []) as { section: SectionKey; status: SectionStatus; missing: number; approved_by: string | null; approved_at: string | null }[]).map((x) => [x.section, x]));
+  const answers: Answer[] = answerRows.map((a) => ({
+    id: a.id,
+    question_key: a.questionKey,
+    question_id: a.questionId,
+    text_value: a.textValue,
+    text_doc: a.textDoc as RichDoc | null,
+    number_value: a.numberValue,
+    list_value: a.listValue,
+    row_version: a.rowVersion,
+    updated_by: a.updatedById,
+    updated_at: asIso(a.updatedAt)!,
+  }));
+  const history = [...historyRows]
+    .sort((a, b) => b.rowVersion - a.rowVersion)
+    .map((h) => ({
+      answer_id: h.answerId,
+      row_version: h.rowVersion,
+      question_id: h.questionId,
+      text_value: h.textValue,
+      number_value: h.numberValue,
+      list_value: h.listValue,
+      changed_by: h.changedById,
+      changed_at: asIso(h.changedAt)!,
+    }));
+  const names = Object.fromEntries(((peopleRaw ?? []) as { id: string; display_name: string }[]).map((p) => [p.id, p.display_name]));
+  const venues = (venuesRaw ?? []) as { id: string; name: string; capacity: number | null }[];
+  const tracking = trackingRaw as null | { volunteer_hours_imported: boolean; events: number; events_with_attendance: number; events_with_location: number; next_year_events: number; committee_roles: number };
+  const compliance = (complianceRaw ?? []) as { person_id: string; display_name: string; item: string; state: string }[];
+  const numbers = numbersRaw as null | { events: number; attendance: number | null; attendance_events: number; volunteer_hours: number | null; volunteers: number | null };
+  const photoRows = [...photoRaw]
+    .sort((a, b) => asIso(a.addedAt)!.localeCompare(asIso(b.addedAt)!))
+    .map((p) => ({
+      id: p.id,
+      storage_path: p.storagePath,
+      photographer: p.photographer,
+      caption: p.caption,
+      row_version: p.rowVersion,
+      content_type: p.contentType,
+      added_by: p.addedById,
+    }));
+  const signed = photoRows.length ? (await serverStorage("report-photos").createSignedUrls(photoRows.map((p) => p.storage_path), 3600)).data ?? [] : [];
   const photos: PanelPhoto[] = photoRows.map((p, i) => ({ id: p.id, url: signed[i]?.signedUrl ?? null, photographer: p.photographer, caption: p.caption, row_version: p.row_version, content_type: p.content_type, added_by: names[p.added_by] ?? "someone" }));
-  const events = (eRes.data ?? []) as { action: string; section: string | null; reason: string | null; actor_person_id: string; created_at: string }[];
-  const periods = (perRes.data ?? []) as { id: string; kind: string; name: string; starts_on: string }[];
+  const events = [...eventRows]
+    .sort((a, b) => asIso(a.createdAt)!.localeCompare(asIso(b.createdAt)!))
+    .map((e) => ({
+      action: e.action,
+      section: e.section,
+      reason: e.reason,
+      actor_person_id: e.actorUserId,
+      created_at: asIso(e.createdAt)!,
+    }));
+  const periods = periodRows
+    .map((p) => ({ id: p.id, kind: p.kind, name: p.name, starts_on: asDay(p.startsOn)! }))
+    .filter((p) => [`${y}-01-01`, `${y}-07-01`, `${y + 1}-07-01`].includes(p.starts_on));
   const calendar = periods.find((p) => p.kind === "calendar_year" && p.starts_on === `${y}-01-01`);
   const nextFy = periods.find((p) => p.kind === "fiscal_year" && p.starts_on === `${y + 1}-07-01`);
   const nextBudget = nextFy ? await budgetSummary(org.id, nextFy.id) : null;
@@ -227,9 +328,9 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
       return <div className="beside"><p className="fact"><b>{fact(numbers.volunteer_hours, " hours")}</b>Volunteer hours in the portal{numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""}</p></div>;
     }
     if (q.shows === "goals") {
-      return <p className="hint">{calendar ? <Link href={`/summary?org=${org.id}&period=${calendar.id}`}>See {y} goals and results on the Annual summary</Link> : `No ${y} reporting period yet.`}</p>;
+      return <p data-ui="hint" className={hintClass}>{calendar ? <Link href={`/summary?org=${org.id}&period=${calendar.id}`}>See {y} goals and results on the Annual summary</Link> : `No ${y} reporting period yet.`}</p>;
     }
-    if (q.shows === "budget") return <p className="hint"><Link href="/budgets">See the budget figures on Budgets</Link> (finance readers only).</p>;
+    if (q.shows === "budget") return <p data-ui="hint" className={hintClass}><Link href="/budgets">See the budget figures on Budgets</Link> (finance readers only).</p>;
     return null;
   };
 
@@ -246,9 +347,9 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
     return (
       <div key={q.key} className={needs ? "q needs" : "q"} id={`q-${q.key}`}>
         {q.title && <h4>{q.label ? `${q.label}. ` : ""}{fillPrompt(q.title, y)}</h4>}
-        <p>{fillPrompt(q.prompt, y)}{!q.required && <span className="hint"> (optional)</span>}</p>
+        <p>{fillPrompt(q.prompt, y)}{!q.required && <span data-ui="hint" className={hintClass}> (optional)</span>}</p>
         {(q.factors.length > 0 || needs) && <p className="meta"><Factors list={q.factors} />{needs && <Flag />}</p>}
-        {older && <p className="hint">Answered when the question read: &ldquo;{fillPrompt(older.prompt, y)}&rdquo;</p>}
+        {older && <p data-ui="hint" className={hintClass}>Answered when the question read: &ldquo;{fillPrompt(older.prompt, y)}&rdquo;</p>}
         {beside(q)}
         <AnswerField
           kind="annual"
@@ -359,7 +460,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
       <div className="annual-body">
       <section className="cover" aria-labelledby="cover-h">
         <div className="cover-art">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          { }
           <img src="/brand/caswj_text_white_transparent.svg" alt="Cultural Arts Society of West Jordan" />
         </div>
         <div className="inner">
@@ -387,6 +488,8 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
       {/* Dillon 2026-11-11: administrators work outside the dates until a final report exists (the database
           says the report is open for them); say so, so the dates do not look wrong. */}
       {isAdmin && win === "open" && !locked && !latestFinal && (() => {
+        // Request-time snapshot for the outside-dates admin note (server render).
+        // eslint-disable-next-line react-hooks/purity -- intentional request clock
         const now = Date.now();
         const outside = !year.opens_at || !year.deadline_at
           ? "this year's dates are not set"
@@ -419,7 +522,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
       )}
       {locked && <div className="message message-info" role="status"><p>Submitted by {report?.ack_name}, {report?.ack_role}, on {report?.ack_date ? utahDate(`${report.ack_date}T12:00:00Z`) : ""}. The report is read-only.</p></div>}
 
-      <section className="card" aria-labelledby="intro-h">
+      <section data-ui="card" className={cardClass} aria-labelledby="intro-h">
         <h3 id="intro-h">Introduction</h3>
         <p className="lede">
           <em>
@@ -428,24 +531,24 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
             evaluate each organization&apos;s submissions to assess growth, impact, and the effective use of allocated funds.
           </em>
         </p>
-        <p className="hint">A pink flag marks something that needs attention. Wellness and Impact tags show which score a question supports.</p>
+        <p data-ui="hint" className={hintClass}>A pink flag marks something that needs attention. Wellness and Impact tags show which score a question supports.</p>
         {report?.prior_report_url ? (
           <p><a href={report.prior_report_url} target="_blank" rel="noopener noreferrer">{org.short_name}&apos;s earlier annual report (Google Doc, opens in a new tab)</a></p>
         ) : null}
         {isAdmin && (
-          <form action={savePriorReportUrl} className="inline-form">
+          <form action={savePriorReportUrl} data-ui="inline-form" className={inlineFormClass}>
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="year" value={y} />
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="prior-url">Link to {org.short_name}&apos;s earlier report (administrators)</label>
               <input id="prior-url" name="url" type="url" defaultValue={report?.prior_report_url ?? ""} placeholder="https://docs.google.com/..." />
             </div>
-            <SubmitButton label="Save link" pendingLabel="Saving…" className="btn btn-secondary" />
+            <SubmitButton label="Save link" pendingLabel="Saving…" variant="outline" />
           </form>
         )}
       </section>
 
-      <section className="card report-section" id="s-organization" aria-label={sectionTitle("organization")}>
+      <section data-ui="card" className={`${cardClass} report-section`} id="s-organization" aria-label={sectionTitle("organization")}>
         {headWithComments("organization", [])}
         <p>
           {org.name}&apos;s Organization profile: mission, communication and documents. It carries over from year to year.
@@ -454,14 +557,14 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
             : " It is shown here as it is now, and a copy is kept when the report is submitted."}
         </p>
         {!locked && org.can_approve && (
-          <p><Link className="btn btn-secondary" href={adminPath(`/organizations/${encodeURIComponent(org.short_name)}/profile`)}>Edit on the Profile page</Link></p>
+          <p><Link className={buttonVariants({ variant: "outline" })} href={adminPath(`/organizations/${encodeURIComponent(org.short_name)}/profile`)}>Edit on the Profile page</Link></p>
         )}
         {needsFollowUp(profile.channels, profile.other_channel) && <ProblemMessage as="p">{FOLLOW_UP}</ProblemMessage>}
         <ProfileView profile={profile} />
         {foot("organization")}
       </section>
 
-      <section className="card report-section" id="s-data_tracking" aria-label={sectionTitle("data_tracking")}>
+      <section data-ui="card" className={`${cardClass} report-section`} id="s-data_tracking" aria-label={sectionTitle("data_tracking")}>
         {headWithComments("data_tracking", ["wellness"])}
         <p>The records this report relies on for January to December {y}, with their state in the portal.</p>
         {tracking ? (
@@ -473,11 +576,11 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
             <li><strong>{y + 1} events:</strong> {tracking.next_year_events} entered so far.</li>
             <li><strong>CASWJ Corner building requests:</strong> confirm every building use request was submitted. <a href="https://wjarts.org/portal#building-use-request-form" target="_blank" rel="noopener noreferrer">Building use request form (wjarts.org, opens in a new tab)</a></li>
           </ul>
-        ) : <p className="hint">Not available.</p>}
+        ) : <p data-ui="hint" className={hintClass}>Not available.</p>}
         {foot("data_tracking")}
       </section>
 
-      <section className="card report-section tracked-section" id="s-tracked" aria-labelledby="tracked-h">
+      <section data-ui="card" className={`${cardClass} report-section tracked-section`} id="s-tracked" aria-labelledby="tracked-h">
         <div className="section-head">
           <h3 id="tracked-h">Numbers tracked for {org.short_name}, {y}</h3>
         </div>
@@ -485,7 +588,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         <TrackedNumbers org={{ id: org.id, name: org.name, short_name: org.short_name, kind: "ao", can_submit: false }} year={y} />
       </section>
 
-      <section className="card report-section" id="s-compliance" aria-label={sectionTitle("compliance")}>
+      <section data-ui="card" className={`${cardClass} report-section`} id="s-compliance" aria-label={sectionTitle("compliance")}>
         {headWithComments("compliance", ["wellness"])}
         <p>
           Key volunteers and committee members, with their compliance items, as of January 31, {y + 1}. CASWJ administrators update these on
@@ -493,7 +596,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         </p>
         <p><strong>Compliance status for {org.short_name}:</strong> {compliance.length === 0 ? "No key volunteers or committee members listed yet" : complianceDone ? "Complete" : "In progress"}</p>
         {compliance.length > 0 && (
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <thead><tr><th scope="col">Person</th><th scope="col">Items</th></tr></thead>
               <tbody>
@@ -511,7 +614,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
       </section>
 
       {(["reflection", "financial_compliance", "financial_planning"] as const).map((key) => (
-        <section key={key} className="card report-section" id={`s-${key}`} aria-label={sectionTitle(key)}>
+        <section key={key} data-ui="card" className={`${cardClass} report-section`} id={`s-${key}`} aria-label={sectionTitle(key)}>
           {headWithComments(key, SECTIONS.find((x) => x.key === key)!.factors)}
           {key === "reflection" && <p>Please respond on behalf of your organization as a whole. These questions give context for the Wellness and Impact scores.</p>}
           {key === "financial_planning" && (
@@ -529,14 +632,14 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         </section>
       ))}
 
-      <section className="card report-section" id="s-photos" aria-label={sectionTitle("photos")}>
+      <section data-ui="card" className={`${cardClass} report-section`} id="s-photos" aria-label={sectionTitle("photos")}>
         {headWithComments("photos", [])}
         <p>Photos from the year. Each needs the photographer&apos;s name; the credit shows as &ldquo;Photo: [photographer]&rdquo;.</p>
         <PhotoPanel target={{ org: org.id, kind: "annual", year: y }} photos={photos} canEdit={canWrite && !sectionLocked("photos")} />
         {foot("photos")}
       </section>
 
-      <section className="card report-section" id="s-agreement" aria-labelledby="agree-h">
+      <section data-ui="card" className={`${cardClass} report-section`} id="s-agreement" aria-labelledby="agree-h">
         <div className="section-head"><h3 id="agree-h">Final agreement and acknowledgment</h3></div>
         <p>
           By submitting this Annual Report, we confirm that the information provided is accurate and complete to the best of our knowledge and
@@ -563,16 +666,16 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
             disabledReason={notApproved.length ? `Approve every section first. Not approved yet: ${notApproved.join(", ")}.` : undefined}
           />
         )}
-        {!locked && !org.can_approve && <p className="hint">The AO&apos;s Chair or Vice Chair signs and submits the report.</p>}
+        {!locked && !org.can_approve && <p data-ui="hint" className={hintClass}>The AO&apos;s Chair or Vice Chair signs and submits the report.</p>}
         {isAdmin && (locked || win === "closed") && (
           <form action={reopenAnnual} className="confirm">
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="year" value={y} />
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="ar-reason">Reason for reopening {org.short_name}&apos;s report</label>
               <input id="ar-reason" name="reason" required maxLength={1000} />
             </div>
-            <SubmitButton label="Reopen" pendingLabel="Reopening…" className="btn btn-secondary" />
+            <SubmitButton label="Reopen" pendingLabel="Reopening…" variant="outline" />
           </form>
         )}
         {events.length > 0 && (

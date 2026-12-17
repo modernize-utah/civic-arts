@@ -1,11 +1,13 @@
 import Form from "next/form";
+import { fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice, ProblemMessage } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { createClient, getAccess } from "@/lib/data/client";
-import { dayText, utahDateTime } from "@/lib/annual/format";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { dayText, utahDateTime } from "@mc/portal-core/annual/format";
 import { boardWindow, REVIEW_STATUS, utahToday, type ReviewStatus } from "@/lib/annual/review";
 import { setReadyForBoard } from "./actions";
 
@@ -19,12 +21,34 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   const s = await searchParams;
   const access = await getAccess();
   if (!access?.sees_staff_review) redirect("/");
-  const db = await createClient();
-  const { data: yearsData } = await db.from("report_years").select("year, deadline_at, board_review_starts_on, board_review_ends_on").order("year", { ascending: false });
-  const years = (yearsData ?? []) as { year: number; deadline_at: string | null; board_review_starts_on: string | null; board_review_ends_on: string | null }[];
+  function asDay(value: Date | string | null | undefined) {
+    if (value == null) return null;
+    const iso = value instanceof Date ? value.toISOString() : String(value);
+    return iso.slice(0, 10);
+  }
+  function asIso(value: Date | string | null | undefined) {
+    if (value == null) return null;
+    return value instanceof Date ? value.toISOString() : String(value);
+  }
+  const yearRows = await getDb().orm.portal.ReportYear.all();
+  const years = [...yearRows]
+    .sort((a, b) => b.year - a.year)
+    .map((y) => ({
+      year: y.year,
+      deadline_at: asIso(y.deadlineAt),
+      board_review_starts_on: asDay(y.boardReviewStartsOn),
+      board_review_ends_on: asDay(y.boardReviewEndsOn),
+    }));
   const year = years.find((y) => String(y.year) === s.year) ?? years[0];
-  const { data, error } = year ? await db.rpc("staff_review_list", { p_year: year.year }) : { data: [], error: null };
-  const rows = (data ?? []) as Row[];
+  let rows: Row[] = [];
+  let error: unknown = null;
+  if (year) {
+    try {
+      rows = ((await callProcedure(await currentActorId(), "staff_review_list", { p_year: year.year })) ?? []) as Row[];
+    } catch (e) {
+      error = e;
+    }
+  }
   const win = year ? boardWindow(year.board_review_starts_on, year.board_review_ends_on, utahToday()) : "unset";
   const canUndo = win === "unset" || win === "before";
 
@@ -32,7 +56,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
     <>
       <Breadcrumb items={[{ label: "Staff review" }]} />
       <h1>Staff review</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Each organization&apos;s submitted annual report. Open a report to leave comments on a section or question; the AO sees them and
         can reply. Comments never change an answer. Mark a report ready for the Board when you are done.
       </p>
@@ -41,14 +65,14 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
         <p>No report years yet.</p>
       ) : (
         <>
-          <Form prefetch={false} action="/review" key={JSON.stringify(s)} className="filters" aria-label="Choose a report year">
-            <div className="field">
+          <Form prefetch={false} action="/review" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a report year">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="rv-year">Report year</label>
               <select id="rv-year" name="year" defaultValue={year.year}>
                 {years.map((y) => <option key={y.year} value={y.year}>{y.year}</option>)}
               </select>
             </div>
-            <SubmitButton label="Show" pendingLabel="Opening…" className="btn btn-secondary" />
+            <SubmitButton label="Show" pendingLabel="Opening…" variant="outline" />
           </Form>
           <p>
             Deadline: <strong>{year.deadline_at ? utahDateTime(year.deadline_at) : "not set"}</strong>. Board review:{" "}
@@ -58,9 +82,9 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
           {error ? (
             <ProblemMessage><p>The list could not be loaded. Reload the page to try again.</p></ProblemMessage>
           ) : (
-            <div className="table-wrap">
+            <div data-ui="table-wrap" className={tableWrapClass}>
               <table className="table">
-                <caption className="visually-hidden">Annual reports for {year.year}</caption>
+                <caption className="sr-only">Annual reports for {year.year}</caption>
                 <thead>
                   <tr>
                     <th scope="col">Organization</th>
@@ -81,7 +105,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
                         <td>{r.submitted_at ? utahDateTime(r.submitted_at) : "Not yet"}</td>
                         <td>
                           {r.status === "not_submitted" ? (
-                            <span className="hint">After the AO submits</span>
+                            <span data-ui="hint" className={hintClass}>After the AO submits</span>
                           ) : r.status === "ready" && !canUndo ? (
                             <span>Ready</span>
                           ) : (
@@ -92,7 +116,8 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
                               <SubmitButton
                                 label={r.status === "ready" ? `Undo ready for ${r.short_name}` : `Mark ${r.short_name} ready`}
                                 pendingLabel="Saving…"
-                                className={r.status === "ready" ? "btn btn-secondary btn-small" : "btn btn-primary btn-small"}
+                                variant={r.status === "ready" ? "outline" : "default"}
+                                size="sm"
                               />
                             </form>
                           )}

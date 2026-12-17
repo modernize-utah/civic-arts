@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { Access } from "@/lib/api/access";
+import { type Access } from "@/lib/api/access";
 import { guard, transaction } from "@/lib/api/db";
 import { parseGuid } from "@/lib/api/guid";
 import { ApiError, conflict, forbidden, notFound, validation } from "@/lib/api/errors";
-import { Body, has, ids, list, normalizeEmail, optionalUuid, page, requireString } from "@/lib/api/json";
+import { type Body, has, ids, list, normalizeEmail, optionalUuid, page, requireString } from "@/lib/api/json";
 import { sendEmail } from "@/lib/api/mail";
 import { resolveRole, roleId } from "@/lib/api/features/memberships";
 import { assertCanGrant, effectivePermissions } from "@/lib/api/features/roles";

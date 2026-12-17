@@ -1,10 +1,10 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { guard } from "@/lib/api/db";
 import { fail, forbidden, notFound, unauthorized, validation } from "@/lib/api/errors";
 import {
   activeFeedbackStatuses,
-  Body,
+  type Body,
   feedbackTitle,
   isActiveFeedback,
   isCompletedFeedback,
@@ -127,7 +127,18 @@ function feedbackJson(feedback: FeedbackRow, includeActions: boolean) {
     user: personJson(feedback.user),
     tenant: feedback.tenant ? { id: feedback.tenant.id, name: feedback.tenant.name } : null,
     actions: includeActions
-      ? (feedback.actions ?? []).map((action: any) => ({
+      ? (feedback.actions ?? []).map(
+          (action: {
+            id: string;
+            feedbackId: string;
+            previousStatus: string;
+            updatedStatus: string;
+            updatedAt: Date;
+            description: string | null;
+            takenByUserId: string | null;
+            ticketUrl: string | null;
+            takenBy: Parameters<typeof personJson>[0] | null;
+          }) => ({
           id: action.id,
           feedbackId: action.feedbackId,
           previousStatus: action.previousStatus,
@@ -137,7 +148,8 @@ function feedbackJson(feedback: FeedbackRow, includeActions: boolean) {
           takenByUserId: action.takenByUserId,
           ticketUrl: action.ticketUrl,
           takenBy: action.takenBy ? personJson(action.takenBy) : null,
-        }))
+        }),
+        )
       : [],
   };
 }

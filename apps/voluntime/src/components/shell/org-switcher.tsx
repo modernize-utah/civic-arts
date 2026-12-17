@@ -38,6 +38,7 @@ export function OrgSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={pending}
+        aria-label={label}
         className="flex min-w-0 cursor-pointer items-center gap-2 text-left outline-hidden ring-sidebar-ring transition-opacity focus-visible:ring-2 disabled:opacity-50"
       >
         <OrgMark tenant={tenant} label={label} />

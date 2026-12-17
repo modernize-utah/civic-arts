@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 const meta = {
   title: "Components/Charts",
+  tags: ["autodocs"],
   parameters: { layout: "padded" },
 } satisfies Meta;
 

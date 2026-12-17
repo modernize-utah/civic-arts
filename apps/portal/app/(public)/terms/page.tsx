@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hintClass } from "@mc/portal-core/ui-classes";
 
 export const metadata = { title: "Terms of Use" };
 
@@ -13,7 +14,7 @@ export default function Page() {
         </Link>
       </p>
       <h1>Terms of Use</h1>
-      <p className="hint">Effective when the portal goes live. Last updated November 6, 2026.</p>
+      <p data-ui="hint" className={hintClass}>Effective when the portal goes live. Last updated November 6, 2026.</p>
       <ol>
         <li>
           <strong>The portal.</strong> The CASWJ Portal is provided by the Cultural Arts Society of West Jordan (&quot;CASWJ&quot;) for CASWJ and its

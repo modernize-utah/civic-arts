@@ -1,4 +1,4 @@
-import { SkeletonFilters, SkeletonLines, SkeletonPage } from "@/components/Skeletons";
+import { SkeletonFilters, SkeletonLines, SkeletonPage } from "@mc/portal-core/components/Skeletons";
 
 // LDG-04 (Step 9): shown only while the server prepares Reporting. No minimum time. It cannot know whether a report
 // is chosen, so it shows only the heading, hint and drop-downs; each report zone then shows its own skeleton

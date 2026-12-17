@@ -1,8 +1,9 @@
 import { ExternalLink, FileText } from "lucide-react";
-import { RichText } from "@/components/RichText";
+import { hintClass } from "@mc/portal-core/ui-classes";
+import { RichText } from "@mc/portal-core/components/RichText";
 import {
   APPROVED_CHANNELS, AVOIDED_CHANNELS, CHANNEL_LABEL, NOT_APPROVED, PROFILE_QUESTIONS, docTypeText, isAvoided, type ProfileSnap,
-} from "@/lib/annual/org-profile";
+} from "@mc/portal-core/annual/org-profile";
 
 // Step 13, criteria C.1 and C.5: the Organization profile drawn read only, from the live profile or the copy frozen at
 // submit. Ticked channels only, avoided ones marked; document names open the file when a signed link is given
@@ -49,7 +50,7 @@ export function ProfileView({ profile, docUrls = {} }: { profile: ProfileSnap | 
                     <span className="doc-action">Open<ExternalLink aria-hidden="true" /></span>
                   </a>
                 ) : (
-                  <span className="doc-name">{d.name} <span className="hint">({docTypeText(d.type)}, version {d.version})</span></span>
+                  <span className="doc-name">{d.name} <span data-ui="hint" className={hintClass}>({docTypeText(d.type)}, version {d.version})</span></span>
                 )}
               </li>
             ))}

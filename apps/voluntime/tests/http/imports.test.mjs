@@ -36,7 +36,7 @@ describe("imports", suite, () => {
     assertError(denied, 403, "forbidden", "Forbidden.");
   });
 
-  test("creates people, skips existing emails, and reports row errors", async () => {
+  test("does not create accounts; skips existing emails and reports row errors", async () => {
     const person = identity("imported");
     const second = identity("importedtwo");
     const created = await callApi(`/tenants/${ctx.org.id}/imports/people`, {
@@ -60,46 +60,48 @@ describe("imports", suite, () => {
       },
     });
     assert.equal(created.status, 200, created.text);
-    assertKeys(created.json, ["created", "skipped", "errors", "passwords"]);
-    assert.equal(created.json.created, 1);
-    assert.equal(created.json.skipped, 1);
+    assertKeys(created.json, ["created", "skipped", "errors"]);
+    assert.equal(created.json.created, 0);
+    assert.equal(created.json.skipped, 0);
     assert.deepEqual(
       created.json.errors.map((error) => error.row),
-      [1, 3],
+      [1, 2, 3, 4],
     );
-    assert.equal(created.json.errors[1].message, "lastName is required.");
-    assert.equal(created.json.passwords.length, 1);
-    assert.equal(created.json.passwords[0].email, person.email);
-    assert.match(created.json.passwords[0].username, /^alovelace\d*$/);
-    assert.ok(created.json.passwords[0].temporaryPassword.length >= 16);
+    assert.match(created.json.errors[0].message, /email/i);
+    assert.equal(
+      created.json.errors[1].message,
+      "Accounts are created in the auth service. This person must already have an account.",
+    );
+    assert.equal(
+      created.json.errors[2].message,
+      "Accounts are created in the auth service. This person must already have an account.",
+    );
 
-    const session = await logIn(created.json.passwords[0].username, created.json.passwords[0].temporaryPassword, {
-      email: person.email,
-      firstName: "Ada",
-      lastName: "Lovelace",
-      mustChangePassword: true,
+    const planted = await signUp("importedplant");
+    await joinOrg(ctx.admin.accessToken, ctx.org.id, planted, {
+      role: "VOLUNTEER",
+      organizationIds: [ctx.tenant.id],
     });
-    assert.equal(session.user.profile.memberNumber, "014");
+    const session = await logIn(planted.username, planted.password, {
+      email: planted.email,
+      firstName: planted.firstName,
+      lastName: planted.lastName,
+    });
+    assert.equal(session.user.id, planted.user.id);
 
     const members = await callApi(`/tenants/${ctx.org.id}/memberships?limit=100`, { token: ctx.admin.accessToken });
-    const membership = members.json.items.find((item) => item.user.email === person.email);
+    const membership = members.json.items.find((item) => item.user.email === planted.email);
     assert.equal(membership.role.code, "VOLUNTEER");
     assert.deepEqual(membership.organizationIds, [ctx.tenant.id]);
 
     const again = await callApi(`/tenants/${ctx.org.id}/imports/people`, {
       method: "POST",
       token: ctx.admin.accessToken,
-      body: { rows: [{ email: person.email, firstName: "Changed", lastName: "Name" }] },
+      body: { rows: [{ email: planted.email, firstName: "Changed", lastName: "Name" }] },
     });
     assert.equal(again.status, 200, again.text);
     assert.equal(again.json.created, 0);
     assert.equal(again.json.skipped, 1);
-    assert.deepEqual(again.json.passwords, []);
-    const unchanged = await logIn(created.json.passwords[0].username, created.json.passwords[0].temporaryPassword, {
-      firstName: "Ada",
-      mustChangePassword: true,
-    });
-    assert.equal(unchanged.user.profile.firstName, "Ada");
 
     const skipped = await callApi(`/tenants/${ctx.org.id}/imports/people`, {
       method: "POST",

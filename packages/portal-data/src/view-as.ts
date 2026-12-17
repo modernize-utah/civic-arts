@@ -1,6 +1,7 @@
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { ProcedureError, day, today } from "./procedure-context";
+import { resolveTenantId } from "./tenant";
 
 export type ActiveView = {
   id: string;
@@ -25,8 +26,9 @@ export async function personIsAdmin(userId: string) {
   const user = await db.orm.auth.User.where((row) => row.id.eq(userId)).first();
   if (!user || user.standInForId) return false;
   if (user.isSuperAdmin) return true;
+  const tenantId = await resolveTenantId(userId);
   const tenantMemberships = await db.orm.platform.TenantMembership.where((row) => and(row.userId.eq(userId), row.isActive.eq(true))).all();
-  for (const membership of tenantMemberships) {
+  for (const membership of tenantMemberships.filter((row) => String(row.tenantId) === tenantId)) {
     const role = await db.orm.platform.Role.where((row) => row.id.eq(membership.roleId)).first();
     if (role?.code === "ADMIN" || role?.name === "Admin" || role?.name === "Administrator") return true;
   }
@@ -101,8 +103,8 @@ async function displayName(userId: string) {
 export async function startViewAs(actorId: string | null, args: Record<string, unknown>, mode: "role" | "person") {
   if (!actorId || !(await personIsAdmin(actorId))) throw new ProcedureError("not_allowed", "42501");
   const db = getDb();
-  const membership = await db.orm.platform.TenantMembership.where((row) => and(row.userId.eq(actorId), row.isActive.eq(true))).first();
-  if (!membership) throw new ProcedureError("not_allowed", "42501");
+  const tenantId = await resolveTenantId(actorId);
+  if (!tenantId) throw new ProcedureError("not_allowed", "42501");
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
   if (mode === "person") {
     const personId = String(args.p_person ?? "");
@@ -113,7 +115,7 @@ export async function startViewAs(actorId: string | null, args: Record<string, u
     await endView(actorId, "replaced");
     const label = await displayName(personId);
     await db.orm.platform.ViewAsSession.create({
-      tenantId: membership.tenantId,
+      tenantId: tenantId,
       adminId: actorId,
       mode: "person",
       personId,
@@ -133,13 +135,13 @@ export async function startViewAs(actorId: string | null, args: Record<string, u
   const grants = await db.orm.platform.RolePermission.where((row) => row.roleId.eq(role.id)).all();
   if (grants.some((grant) => grant.allowed && grant.permissionKey === "system.admin")) throw new ProcedureError("admin_role");
   const organization = organizationId ? await db.orm.platform.Organization.where((row) => row.id.eq(organizationId)).first() : null;
-  if (!organization?.active || organization.tenantId !== membership.tenantId || (role.scope === "society") !== (organization.kind === "society")) {
+  if (!organization?.active || organization.tenantId !== tenantId || (role.scope === "society") !== (organization.kind === "society")) {
     throw new ProcedureError("bad_org");
   }
   let positionName = "";
   if (positionId) {
     const position = await db.orm.portal.Position.where((row) => row.id.eq(positionId)).first();
-    if (organization.kind !== "ao" || !position?.active || position.tenantId !== membership.tenantId || !viewAsPositions.has(position.name)) {
+    if (organization.kind !== "ao" || !position?.active || position.tenantId !== tenantId || !viewAsPositions.has(position.name)) {
       throw new ProcedureError("bad_position");
     }
     positionName = position.name;
@@ -160,7 +162,7 @@ export async function startViewAs(actorId: string | null, args: Record<string, u
       });
   if (!standIn) throw new ProcedureError("not_allowed", "42501");
   await db.orm.platform.ViewAsSession.create({
-    tenantId: membership.tenantId,
+    tenantId: tenantId,
     adminId: actorId,
     mode: "role",
     personId: standIn.id,

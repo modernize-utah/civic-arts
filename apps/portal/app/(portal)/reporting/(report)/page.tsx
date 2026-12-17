@@ -1,20 +1,20 @@
 import { Suspense } from "react";
+import { fieldClass, filtersClass, formActionsClass, formClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
 import Form from "next/form";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Notice, ProblemMessage } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { ReportEntry, type EntryMetric } from "@/components/ReportEntry";
 import { ReportSubmit } from "@/components/ReportSubmit";
 import { getAccess } from "@/lib/data/client";
-import { formatDay } from "@/lib/admin/history";
+import { formatDay } from "@mc/portal-core/admin/history";
 import { fieldKey, utahDay, loadReport, metricsFor, MONTHS, myReportOrgs, periodsFor } from "@/lib/reporting/reporting";
 import { reopenReport } from "../actions";
 import { ItemsSection } from "../ItemsSection";
 import { EnrollmentSection } from "../EnrollmentSection";
 import { TotalsSection } from "../TotalsSection";
 import { EnrollmentSkeleton, ItemsSkeleton, NumbersSkeleton, TotalsSkeleton } from "../ZoneSkeletons";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { UUID } from "@mc/portal-core/validation";
 
 export const metadata = { title: "Reporting" };
 
@@ -36,7 +36,7 @@ export default async function ReportingPage({ searchParams }: { searchParams: Pr
     <>
       <Breadcrumb items={[{ label: "Reporting" }]} />
       <h1>Reporting</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Choose an organization and a period, then enter its numbers. Each number saves on its own. Leave a field empty when the
         number is not known; 0 means zero. Submitting is a separate step.
       </p>
@@ -45,8 +45,8 @@ export default async function ReportingPage({ searchParams }: { searchParams: Pr
       {orgs.length === 0 ? (
         <p>You do not have access to any organization&apos;s numbers.</p>
       ) : (
-        <Form prefetch={false} action="/reporting" className="filters" aria-label="Choose a report" key={zone}>
-          <div className="field">
+        <Form prefetch={false} action="/reporting" data-ui="filters" className={filtersClass} aria-label="Choose a report" key={zone}>
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="report-org">Organization</label>
             <select id="report-org" name="org" defaultValue={org?.id ?? ""} required>
               {!org && <option value="">Choose</option>}
@@ -58,7 +58,7 @@ export default async function ReportingPage({ searchParams }: { searchParams: Pr
             </select>
           </div>
           {org && (
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="report-period">Period</label>
               <select id="report-period" name="period" defaultValue={period?.id ?? ""} required>
                 {!period && <option value="">Choose</option>}
@@ -162,9 +162,9 @@ async function Report({
   });
 
   return (
-    <section aria-labelledby="report-h" className="section" id="report">
+    <section aria-labelledby="report-h" data-ui="section" className={sectionClass} id="report">
       <h2 id="report-h">{title}</h2>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         {formatDay(period.starts_on)} to {formatDay(period.ends_on)}.
       </p>
       {r.failed && (
@@ -193,28 +193,28 @@ async function Report({
         />
       )}
 
-      <div className="section" id="submit">
+      <div data-ui="section" className={sectionClass} id="submit">
         <h3>Submit</h3>
         {locked ? (
           access.is_admin ? (
-            <form action={reopenReport} className="form">
+            <form action={reopenReport} data-ui="form" className={formClass}>
               <input type="hidden" name="org" value={org.id} />
               <input type="hidden" name="period" value={period.id} />
-              <div className="field">
+              <div data-ui="field" className={fieldClass}>
                 <label htmlFor="reopen-reason">Why it is being reopened</label>
                 <textarea id="reopen-reason" name="reason" required maxLength={1000} rows={2} />
               </div>
-              <div className="form-actions">
-                <SubmitButton label="Reopen report" pendingLabel="Reopening…" className="btn btn-secondary" />
+              <div data-ui="form-actions" className={formActionsClass}>
+                <SubmitButton label="Reopen report" pendingLabel="Reopening…" variant="outline" />
               </div>
             </form>
           ) : (
-            <p className="hint">Only an administrator can reopen a submitted report.</p>
+            <p data-ui="hint" className={hintClass}>Only an administrator can reopen a submitted report.</p>
           )
         ) : org.can_submit && metrics.length > 0 ? (
           <ReportSubmit org={org.id} period={period.id} title={title} />
         ) : (
-          <p className="hint">
+          <p data-ui="hint" className={hintClass}>
             {metrics.length === 0 ? "Nothing to submit for this period." : "The organization's leaders or an administrator submit the report."}
           </p>
         )}

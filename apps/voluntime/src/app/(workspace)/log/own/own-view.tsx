@@ -18,7 +18,7 @@ import { usePlacement } from "@/hooks/use-placement";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { dayLabel, formatClock, formatMinutes, formatTime } from "@/lib/format";
 import type { DateRange, TimeEntry } from "@/lib/types";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { UnclassifiedBanner } from "@/components/unclassified-banner";
 import { logPaneClass, logScrollClass } from "../pane";
 

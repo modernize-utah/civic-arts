@@ -1,0 +1,242 @@
+@layer components {
+  /* Task 2.5: totals, goals, and comparisons. Chart colors from the brand chart palette (approved by
+   Dillon 2026-11-12, docs/design-system.md; Style batch 3): brand teal then gold, pink below and teal
+   above a baseline, missing in hatched gray, text in navy or gray. The second series is dashed with
+   square points (CHT-01), so it is told apart without color. The table reuses the approved table and badge
+   styles; the chart card layout, change rows, and goal meters were approved by Dillon 2026-11-06. */
+  .totals-name {
+    @apply min-w-56;
+  }
+  .totals-name summary {
+    @apply flex min-h-11 cursor-pointer items-center;
+  }
+  .totals-table td:last-child {
+    @apply min-w-52;
+  }
+  .totals-table td:nth-child(4) {
+    @apply min-w-36;
+  }
+  .chart-grid-cards {
+    @apply my-6 grid gap-6;
+  }
+  .chart-card {
+    @apply min-w-0;
+  }
+  .chart-head {
+    @apply flex flex-wrap items-start justify-between gap-3;
+  }
+  .chart-head h3 {
+    @apply m-0;
+  }
+  .chart {
+    @apply relative w-full [container-type:inline-size];
+  }
+  .chart svg {
+    @apply block h-auto w-full overflow-visible;
+  }
+  .chart text {
+    @apply fill-[var(--caswj-muted)] font-sans text-xs tabular-nums;
+  }
+  .chart text.ink {
+    @apply fill-navy font-heading font-bold;
+  }
+  .chart text.row-label {
+    @apply fill-ink-soft text-[13px];
+  }
+  .chart-grid {
+    @apply stroke-[var(--caswj-chart-grid)] stroke-1;
+  }
+  .chart-axis {
+    @apply stroke-[var(--caswj-chart-axis)] stroke-1;
+  }
+  .chart-line {
+    @apply stroke-2 [stroke-linejoin:round];
+  }
+  .line-s1 {
+    @apply stroke-teal;
+  }
+  .line-s2 {
+    @apply stroke-gold [stroke-dasharray:6_4];
+  }
+  .dot-s1 {
+    @apply fill-teal;
+  }
+  .dot-s2 {
+    @apply fill-gold;
+  }
+  /* Step 8 (#47): line points about 10px on screen on phones (9 to 12px from 360px to 767px wide).
+   The chart SVG (520 units wide) scales with its width, so the points shrink on phones (about 5px at
+   390px). The steps go by the chart's own width (container query), so card padding can change without
+   moving them; each grows the point around its own center. Screens only: desktop (768px and up) and
+   print are unchanged. */
+  .dot-s1,
+  .dot-s2 {
+    @apply origin-center [transform-box:fill-box] [transform:scale(var(--chart-point-scale,_1))];
+  }
+  @media screen and (max-width: 767px) {
+    .dot-s1,
+    .dot-s2 {
+      --chart-point-scale: 1.1;
+    }
+    @container (max-width: 599px) {
+      .dot-s1,
+      .dot-s2 {
+        --chart-point-scale: 1.25;
+      }
+    }
+    @container (max-width: 519px) {
+      .dot-s1,
+      .dot-s2 {
+        --chart-point-scale: 1.45;
+      }
+    }
+    @container (max-width: 439px) {
+      .dot-s1,
+      .dot-s2 {
+        --chart-point-scale: 1.72;
+      }
+    }
+    @container (max-width: 349px) {
+      .dot-s1,
+      .dot-s2 {
+        --chart-point-scale: 2.2;
+      }
+    }
+  }
+  .bar-pos {
+    @apply fill-teal;
+  }
+  .bar-neg {
+    @apply fill-pink;
+  }
+  .bar-mid {
+    @apply fill-[var(--caswj-chart-mid)];
+  }
+  .bar-none {
+    @apply fill-paper stroke-[var(--caswj-chart-missing)] stroke-[1.5];
+  }
+  .chart-mark {
+    @apply cursor-default outline-none;
+  }
+  .chart-mark:focus-visible {
+    @apply stroke-[var(--caswj-focus)] stroke-2;
+  }
+  .chart-tip {
+    @apply pointer-events-none absolute z-[2] max-w-[260px] -translate-x-1/2 rounded-lg border border-border bg-paper px-3 py-2 text-[0.8125rem] text-navy shadow-[var(--caswj-shadow-tip)] [transform:translate(-50%,_calc(-100%-10px))];
+  }
+  .legend {
+    @apply mb-3 mt-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-ink-soft;
+  }
+  .legend li {
+    @apply inline-flex items-center gap-2;
+  }
+  .key-line {
+    @apply inline-block h-0.5 w-[18px] shrink-0 rounded-sm;
+  }
+  .key-s1 {
+    @apply bg-teal;
+  }
+  /* Second series key: dash, square, dash, like the CHT-01 second line (dashes 6 4 on .line-s2, 8px
+   square points). Scaled down to fit 22px; change both together. On phones the points are drawn
+   larger (Step 8, --chart-point-scale); the key stays this size, as Dillon decided 2026-11-16. */
+  .key-s2 {
+    @apply relative w-[22px] bg-[linear-gradient(90deg,_var(--caswj-gold)_0_5px,_transparent_5px_17px,_var(--caswj-gold)_17px_22px)];
+  }
+  .key-s2::after {
+    @apply absolute left-2 top-[-2px] h-1.5 w-1.5 bg-gold content-[''];
+  }
+  .meter {
+    @apply mb-6 mt-0;
+  }
+  .meter-top {
+    @apply flex flex-wrap justify-between gap-3 text-sm;
+  }
+  .meter-track {
+    @apply relative mt-2 h-3 overflow-hidden rounded-full bg-[var(--caswj-chart-track)];
+  }
+  .meter-track:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-[var(--caswj-focus)];
+  }
+  .meter-missing {
+    @apply bg-[repeating-linear-gradient(45deg,_var(--caswj-chart-missing)_0_2px,_var(--caswj-paper)_2px_5px)];
+  }
+  .meter-fill {
+    @apply absolute inset-y-0 left-0 right-auto rounded-full bg-teal;
+  }
+  .change-rows {
+    @apply m-0 list-none p-0;
+  }
+  .change-row {
+    @apply grid min-h-9 grid-cols-[minmax(0,_14rem)_minmax(6rem,_1fr)_minmax(0,_12rem)] items-center gap-3 border-b border-border py-1 text-sm;
+  }
+  .change-row:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-[var(--caswj-focus)];
+  }
+  .change-name {
+    @apply text-ink-soft;
+  }
+  .change-track {
+    @apply relative h-4 bg-[linear-gradient(var(--caswj-chart-axis),_var(--caswj-chart-axis))_center/1px_100%_no-repeat];
+  }
+  .change-bar {
+    @apply absolute inset-y-0 rounded-[3px];
+  }
+  .change-bar.bar-pos {
+    @apply bg-teal;
+  }
+  .change-bar.bar-neg {
+    @apply bg-pink;
+  }
+  .change-dot {
+    @apply absolute left-1/2 top-1/2 h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full;
+  }
+  .change-dot.bar-mid {
+    @apply bg-[var(--caswj-chart-mid)];
+  }
+  .change-dot.bar-none {
+    @apply border-[1.5px] border-[var(--caswj-chart-missing)] bg-paper;
+  }
+  .change-value {
+    @apply text-muted-foreground;
+  }
+  .change-strong {
+    @apply font-bold text-navy;
+  }
+  @media (max-width: 560px) {
+    .change-row {
+      @apply grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)];
+    }
+    .change-name {
+      @apply col-span-full;
+    }
+  }
+
+  /* Chart styles (approved 2026-11-05): amounts in the teal ramp on a light grid track; missing is hatched gray. */
+  .per-org-bar {
+    @apply h-2.5 overflow-hidden rounded-[5px] bg-[var(--caswj-chart-grid)];
+  }
+  .per-org-bar > span {
+    @apply block h-full rounded-[5px] bg-teal;
+  }
+  .per-org li:has(.missing) .per-org-bar {
+    @apply bg-[repeating-linear-gradient(135deg,_var(--caswj-chart-grid)_0_4px,_var(--caswj-chart-mid)_4px_6px)];
+  }
+  .per-org-value {
+    @apply text-right font-bold tabular-nums;
+  }
+  .per-org-value.missing,
+  .figure-value.missing {
+    @apply font-semibold text-muted-foreground;
+  }
+  @media (max-width: 767px) {
+    .combined-figure {
+      @apply grid-cols-[minmax(0,_1fr)];
+    }
+    .per-org li {
+      @apply grid-cols-[minmax(0,_1fr)_auto];
+    }
+    .per-org-bar {
+      @apply col-span-full row-start-2;
+    }
+  }
+}

@@ -1,5 +1,7 @@
 import "server-only";
-import { createClient } from "@/lib/data/client";
+import { callProcedure, currentActorId } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
 
 // Task 5.1: reads for the Board meetings pages. Row-level security decides what comes back.
 
@@ -28,80 +30,230 @@ export type MinutesVote = {
 export type HistoryRow = { id: string; action: string; note: string | null; details: Record<string, unknown>; changed_by: string; changed_at: string };
 export type MyAction = { id: string; title: string; due_on: string; done_at: string | null; row_version: number; meeting_id: string; meeting_title: string; meeting_on: string };
 
-const MEETING_COLS =
-  "id, title, meeting_on, start_time, location, notes, cancelled_at, agenda_approved_on, agenda_approved_by, agenda_approved_for_president, minutes_version, minutes_approved, row_version";
 const NO_ACCESS: MeetingAccess = { reads: false, manages: false, approves_agenda: false, for_president: false, feedback_source: false };
 
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function asDay(value: Date | string | null | undefined) {
+  if (value == null) return null;
+  return asIso(value).slice(0, 10);
+}
+
+function asTime(value: unknown) {
+  if (value == null) return null;
+  if (value instanceof Date) return value.toISOString().slice(11, 19);
+  const text = String(value);
+  return text.length >= 8 ? text.slice(0, 8) : text;
+}
+
+function mapMeeting(row: {
+  id: string;
+  title: string;
+  meetingOn: Date | string;
+  startTime: unknown;
+  location: string | null;
+  notes: string | null;
+  cancelledAt: Date | string | null;
+  agendaApprovedOn: Date | string | null;
+  agendaApprovedById: string | null;
+  agendaApprovedForPresident: boolean;
+  minutesVersion: number;
+  minutesApproved: boolean;
+  rowVersion: number;
+}): Meeting {
+  return {
+    id: row.id,
+    title: row.title,
+    meeting_on: asDay(row.meetingOn)!,
+    start_time: asTime(row.startTime),
+    location: row.location,
+    notes: row.notes,
+    cancelled_at: row.cancelledAt ? asIso(row.cancelledAt) : null,
+    agenda_approved_on: asDay(row.agendaApprovedOn),
+    agenda_approved_by: row.agendaApprovedById,
+    agenda_approved_for_president: row.agendaApprovedForPresident,
+    minutes_version: row.minutesVersion,
+    minutes_approved: row.minutesApproved,
+    row_version: row.rowVersion,
+  };
+}
+
 export async function meetingAccess(): Promise<MeetingAccess> {
-  const db = await createClient();
-  const { data } = await db.rpc("my_meeting_access");
-  return (data as MeetingAccess | null) ?? NO_ACCESS;
+  try {
+    const data = await callProcedure(await currentActorId(), "my_meeting_access");
+    return (data as MeetingAccess | null) ?? NO_ACCESS;
+  } catch {
+    return NO_ACCESS;
+  }
 }
 
 export async function listMeetings(): Promise<(Meeting & { items: number })[]> {
-  const db = await createClient();
-  const { data } = await db.from("board_meetings").select(`${MEETING_COLS}, board_agenda_items(count)`).is("board_agenda_items.removed_at", null);
-  return ((data ?? []) as (Meeting & { board_agenda_items: { count: number }[] })[]).map(({ board_agenda_items, ...m }) => ({
-    ...m,
-    items: board_agenda_items?.[0]?.count ?? 0,
-  }));
+  const db = getDb();
+  const [meetings, agendaItems] = await Promise.all([
+    db.orm.portal.BoardMeeting.all(),
+    db.orm.portal.BoardAgendaItem.where((row) => row.removedAt.isNull()).all(),
+  ]);
+  const counts = new Map<string, number>();
+  for (const item of agendaItems) counts.set(item.meetingId, (counts.get(item.meetingId) ?? 0) + 1);
+  return meetings.map((meeting) => ({ ...mapMeeting(meeting), items: counts.get(meeting.id) ?? 0 }));
 }
 
 export async function myActions(): Promise<MyAction[]> {
-  const db = await createClient();
-  const { data } = await db.rpc("my_board_actions");
-  return (data ?? []) as MyAction[];
+  try {
+    const data = await callProcedure(await currentActorId(), "my_board_actions");
+    return (data ?? []) as MyAction[];
+  } catch {
+    return [];
+  }
 }
 
 // Everything on one meeting's page. Names of people on the meeting come from meeting_names; managers also get
 // the picker list of people with portal access and the roll call for rollCallOn (the minutes vote date).
 export async function loadMeeting(id: string, manages: boolean, rollCallOn?: string) {
-  const db = await createClient();
-  const { data: meeting } = await db.from("board_meetings").select(MEETING_COLS).eq("id", id).maybeSingle();
-  if (!meeting) return null;
-  const [items, docs, minutes, actions, history, people, named, orgs, votes, rollCall] = await Promise.all([
-    db.from("board_agenda_items").select("id, position, title, item_type, presenter_id, presenter_name, minutes, details, source_kind, source_org_id, source_year, source_section, source_feedback_id, row_version").eq("meeting_id", id).is("removed_at", null).order("position"),
-    db.from("board_meeting_documents").select("id, agenda_item_id, label, url").eq("meeting_id", id).is("removed_at", null).order("added_at"),
-    db.from("board_minutes_versions").select("version, body, saved_by, saved_at, approved_on").eq("meeting_id", id).order("version", { ascending: false }),
-    db.from("board_action_items").select("id, title, owner_id, owner_name, due_on, done_at, agenda_item_id, row_version").eq("meeting_id", id).is("removed_at", null).order("due_on"),
-    db.from("board_meeting_history").select("id, action, note, details, changed_by, changed_at").eq("meeting_id", id).order("changed_at", { ascending: false }),
-    manages ? db.rpc("meeting_people") : Promise.resolve({ data: [] }),
-    db.rpc("meeting_names", { p_meeting: id }),
-    db.from("organizations").select("id, name, kind, active").order("name"),
-    db.from("board_minutes_votes")
-      .select("id, version, voted_on, motion, mover_id, seconder_id, result, recorded_by, recorded_at, members:board_minutes_vote_members(person_id, vote)")
-      .eq("meeting_id", id).order("recorded_at", { ascending: false }),
-    manages && rollCallOn ? db.rpc("board_roll_call", { p_on: rollCallOn }) : Promise.resolve({ data: [] }),
+  const db = getDb();
+  const actorId = await currentActorId();
+  const meetingRow = await db.orm.portal.BoardMeeting.where((row) => row.id.eq(id)).first();
+  if (!meetingRow) return null;
+
+  const [itemRows, docRows, minuteRows, actionRows, historyRows, people, named, orgRows, voteRows, rollCall] = await Promise.all([
+    db.orm.portal.BoardAgendaItem.where((row) => and(row.meetingId.eq(id), row.removedAt.isNull())).all(),
+    db.orm.portal.BoardMeetingDocument.where((row) => and(row.meetingId.eq(id), row.removedAt.isNull())).all(),
+    db.orm.portal.BoardMinutesVersion.where((row) => row.meetingId.eq(id)).all(),
+    db.orm.portal.BoardActionItem.where((row) => and(row.meetingId.eq(id), row.removedAt.isNull())).all(),
+    db.orm.portal.BoardMeetingHistory.where((row) => row.meetingId.eq(id)).all(),
+    manages ? callProcedure(actorId, "meeting_people").catch(() => []) : Promise.resolve([]),
+    callProcedure(actorId, "meeting_names", { p_meeting: id }).catch(() => []),
+    db.orm.platform.Organization.all(),
+    db.orm.portal.BoardMinutesVote.where((row) => row.meetingId.eq(id)).all(),
+    manages && rollCallOn
+      ? callProcedure(actorId, "board_roll_call", { p_on: rollCallOn }).catch(() => [])
+      : Promise.resolve([]),
   ]);
+
+  const voteIds = voteRows.map((vote) => vote.id);
+  const memberRows =
+    voteIds.length === 0
+      ? []
+      : (await Promise.all(voteIds.map((voteId) => db.orm.portal.BoardMinutesVoteMember.where((row) => row.voteId.eq(voteId)).all()))).flat();
+  const membersByVote = new Map<string, { person_id: string; vote: string }[]>();
+  for (const member of memberRows) {
+    const list = membersByVote.get(member.voteId) ?? [];
+    list.push({ person_id: member.userId, vote: member.vote });
+    membersByVote.set(member.voteId, list);
+  }
+
   type Named = { id: string; display_name: string };
-  const roll = ((rollCall.data ?? []) as { person_id: string; display_name: string }[]).map((r) => ({ id: r.person_id, display_name: r.display_name }));
-  const names = new Map<string, string>([...((named.data ?? []) as Named[]), ...((people.data ?? []) as Named[]), ...roll].map((p) => [p.id, p.display_name]));
+  const roll = ((rollCall ?? []) as { person_id: string; display_name: string }[]).map((row) => ({
+    id: row.person_id,
+    display_name: row.display_name,
+  }));
+  const names = new Map<string, string>(
+    [...((named ?? []) as Named[]), ...((people ?? []) as Named[]), ...roll].map((person) => [person.id, person.display_name]),
+  );
+
   return {
-    meeting: meeting as Meeting,
-    items: (items.data ?? []) as AgendaItem[],
-    docs: (docs.data ?? []) as MeetingDocument[],
-    minutes: (minutes.data ?? []) as MinutesVersion[],
-    actions: (actions.data ?? []) as ActionItem[],
-    history: (history.data ?? []) as HistoryRow[],
-    people: ((people.data ?? []) as { id: string; display_name: string }[]),
-    votes: (votes.data ?? []) as MinutesVote[],
+    meeting: mapMeeting(meetingRow),
+    items: itemRows
+      .map((row) => ({
+        id: row.id,
+        position: row.position,
+        title: row.title,
+        item_type: row.itemType,
+        presenter_id: row.presenterId,
+        presenter_name: row.presenterName,
+        minutes: row.minutes,
+        details: row.details,
+        source_kind: row.sourceKind,
+        source_org_id: row.sourceOrgId,
+        source_year: row.sourceYear,
+        source_section: row.sourceSection,
+        source_feedback_id: row.sourceFeedbackId,
+        row_version: row.rowVersion,
+      }))
+      .sort((left, right) => left.position - right.position) as AgendaItem[],
+    docs: docRows
+      .map((row) => ({
+        id: row.id,
+        agenda_item_id: row.agendaItemId,
+        label: row.label,
+        url: row.url,
+        added_at: asIso(row.addedAt),
+      }))
+      .sort((left, right) => left.added_at.localeCompare(right.added_at))
+      .map(({ added_at: _addedAt, ...doc }) => doc) as MeetingDocument[],
+    minutes: minuteRows
+      .map((row) => ({
+        version: row.version,
+        body: row.body,
+        saved_by: row.savedById,
+        saved_at: asIso(row.savedAt),
+        approved_on: asDay(row.approvedOn),
+      }))
+      .sort((left, right) => right.version - left.version) as MinutesVersion[],
+    actions: actionRows
+      .map((row) => ({
+        id: row.id,
+        title: row.title,
+        owner_id: row.ownerId,
+        owner_name: row.ownerName,
+        due_on: asDay(row.dueOn)!,
+        done_at: row.doneAt ? asIso(row.doneAt) : null,
+        agenda_item_id: row.agendaItemId,
+        row_version: row.rowVersion,
+      }))
+      .sort((left, right) => left.due_on.localeCompare(right.due_on)) as ActionItem[],
+    history: historyRows
+      .map((row) => ({
+        id: row.id,
+        action: row.action,
+        note: row.note,
+        details: (row.details ?? {}) as Record<string, unknown>,
+        changed_by: row.changedById,
+        changed_at: asIso(row.changedAt),
+      }))
+      .sort((left, right) => right.changed_at.localeCompare(left.changed_at)) as HistoryRow[],
+    people: ((people ?? []) as { id: string; display_name: string }[]),
+    votes: voteRows
+      .map((row) => ({
+        id: row.id,
+        version: row.version,
+        voted_on: asDay(row.votedOn)!,
+        motion: row.motion,
+        mover_id: row.moverId,
+        seconder_id: row.seconderId,
+        result: row.result,
+        recorded_by: row.recordedById,
+        recorded_at: asIso(row.recordedAt),
+        members: membersByVote.get(row.id) ?? [],
+      }))
+      .sort((left, right) => right.recorded_at.localeCompare(left.recorded_at)) as MinutesVote[],
     rollCall: roll,
     name: (pid: string | null) => (pid ? names.get(pid) ?? "A portal person" : null),
-    orgs: (orgs.data ?? []) as { id: string; name: string; kind: string; active: boolean }[],
+    orgs: orgRows
+      .map((row) => ({ id: row.id, name: String(row.name), kind: row.kind, active: row.active }))
+      .sort((left, right) => left.name.localeCompare(right.name)),
   };
 }
 
 // Choices for "Start an item from" (criterion 6). Feedback only for administrators.
 export async function sourceChoices(feedback: boolean) {
-  const db = await createClient();
-  const [years, fb] = await Promise.all([
-    db.from("report_years").select("year").order("year", { ascending: false }),
-    feedback
-      ? db.from("feedback").select("id, created_at, directed_to, status").order("created_at", { ascending: false }).limit(50)
-      : Promise.resolve({ data: [] }),
+  const db = getDb();
+  const [yearRows, feedbackRows] = await Promise.all([
+    db.orm.portal.ReportYear.all(),
+    feedback ? db.orm.portal.PortalFeedback.all() : Promise.resolve([]),
   ]);
   return {
-    years: ((years.data ?? []) as { year: number }[]).map((y) => y.year),
-    feedback: (fb.data ?? []) as { id: string; created_at: string; directed_to: string; status: string }[],
+    years: yearRows.map((row) => row.year).sort((left, right) => right - left),
+    feedback: feedbackRows
+      .map((row) => ({
+        id: row.id,
+        created_at: asIso(row.createdAt),
+        directed_to: row.directedTo,
+        status: row.status,
+      }))
+      .sort((left, right) => right.created_at.localeCompare(left.created_at))
+      .slice(0, 50),
   };
 }

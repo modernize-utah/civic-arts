@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 
+export { readCookie, safeRedirectPath } from "./redirect";
+
 export type AuthSession = {
   sub: string;
   email: string;

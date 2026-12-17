@@ -6,7 +6,7 @@ import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { decideNeedAction, deleteNeedAction } from "@/app/actions/volunteer-needs";
 import { NeedForm } from "@/app/(workspace)/needs/need-form";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { DataTable, type Column } from "@/components/data-table";
 import { EntityFormDialog } from "@/components/entity-forms/entity-form-dialog";
 import { PageHeader } from "@/components/page-header";

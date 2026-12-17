@@ -1,11 +1,11 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { guard } from "@/lib/api/db";
 import { conflict, forbidden, notFound, validation } from "@/lib/api/errors";
 import {
-  AccessType,
+  type AccessType,
   asDateOnly,
-  Body,
+  type Body,
   description,
   has,
   ids,
@@ -14,7 +14,7 @@ import {
   normalizeProjectType,
   type ProjectType,
   optional,
-  Optional,
+  type Optional,
   optionalDate,
   optionalDescription,
   optionalString,
@@ -43,7 +43,7 @@ function projectJson(project: ProjectRow) {
     startDate: project.startDate ? asDateOnly(project.startDate) : null,
     endDate: project.endDate ? asDateOnly(project.endDate) : null,
     isActive: project.isActive,
-    editorIds: project.editors.map((editor: any) => editor.userId).sort(),
+    editorIds: project.editors.map((editor: { userId: string }) => editor.userId).sort(),
   };
 }
 
@@ -121,7 +121,7 @@ async function requireRead(access: Access, project: ProjectRow) {
     (await access.isOrgAdmin(project.tenantId)) ||
     project.accessType === "Public" ||
     project.ownerUserId === access.actorUserId ||
-    project.editors.some((editor: any) => editor.userId === access.actorUserId)
+    project.editors.some((editor: { userId: string }) => editor.userId === access.actorUserId)
   ) {
     return;
   }
@@ -150,7 +150,7 @@ async function assertManage(access: Access, project: ProjectRow) {
     access.isSuperAdmin ||
     (await access.isOrgAdmin(project.tenantId)) ||
     project.ownerUserId === access.actorUserId ||
-    project.editors.some((editor: any) => editor.userId === access.actorUserId)
+    project.editors.some((editor: { userId: string }) => editor.userId === access.actorUserId)
   ) {
     return;
   }

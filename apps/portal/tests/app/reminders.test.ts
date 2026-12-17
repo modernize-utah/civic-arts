@@ -2,7 +2,7 @@
 // settings history sentences (criterion 2). Sample values only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildReminderEmail, longDate, portalLink, type ReminderLine } from "../../lib/reminders/email.ts";
+import { buildReminderEmail, longDate, portalLink, type ReminderLine } from "@mc/portal-core/reminders/email";
 import { historySentence } from "../../lib/reminders/settings.ts";
 
 const checkin = (over: Partial<ReminderLine> = {}): ReminderLine => ({

@@ -1,3 +1,20 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Versions shared across workspaces. Reference with "catalog:" in package.json.
+catalog:
+  "@prisma/orm-postgres": 8.0.0-rc.28
+  "@prisma/orm-postgres-contrib": 8.0.0-rc.28
+  "@types/node": ^22
+  "@vercel/blob": ^2.9.0
+  lucide-react: ^1.84.0
+  # Prisma ships CLI and ORM on different version lines. CLI rc.43 (and rc.42) declare a dependency on
+  # @prisma/orm-postgres@8.0.0-rc.28 — that is the published matched set. Pinning the CLI to rc.28 is not
+  # viable: that CLI lacks `contract emit` / migrate tooling this monorepo needs. Do not bump ORM past
+  # what the pinned CLI depends on, and do not pin CLI below the line that still depends on ORM rc.28.
+  prisma: 8.0.0-rc.43
+  tsx: ^4.23.15
+  typescript: ^5.9.0
+  vite: ^8.4.0
+  zod: ^4.6.7

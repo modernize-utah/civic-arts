@@ -1,7 +1,7 @@
 // Task 7b checks (docs/tasks/task-7b-criteria.md, approved 2026-11-11).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkIssueNumber, feedbackRef, handoffText, issueUrl, type HandoffItem } from "../../lib/feedback.ts";
+import { checkIssueNumber, feedbackRef, handoffText, issueUrl, type HandoffItem } from "@mc/portal-core/feedback";
 
 const message: HandoffItem = {
   id: "3f2a9c1e-1111-4222-8333-444455556666",

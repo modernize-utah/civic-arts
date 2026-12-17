@@ -1,11 +1,12 @@
 import Form from "next/form";
-import { SubmitButton } from "@/components/SubmitButton";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Notice, ProblemMessage } from "@/components/Notice";
+import { fieldClass, filtersClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { getAccess } from "@/lib/data/client";
-import { formatDay } from "@/lib/admin/history";
+import { formatDay } from "@mc/portal-core/admin/history";
 import { myReportOrgs, periodsFor } from "@/lib/reporting/reporting";
-import { hoursText, monthLabel } from "@/lib/volunteers/volunteer-format";
+import { hoursText, monthLabel } from "@mc/portal-core/volunteers/volunteer-format";
 import { volunteerEntries, volunteerTotals } from "@/lib/volunteers/volunteers";
 
 export const metadata = { title: "Volunteer hours" };
@@ -24,15 +25,15 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
     <>
       <Breadcrumb items={[{ label: "Volunteer hours" }]} />
       <h1>Volunteer hours</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Volunteer hours recorded in Voluntime for each organization and calendar year. Paid and professional time is not included.
       </p>
       <Notice msg={s.msg} />
       {orgs.length === 0 ? (
         <p>You do not have access to any organization&apos;s numbers.</p>
       ) : (
-        <Form prefetch={false} action="/volunteers" key={JSON.stringify(s)} className="filters" aria-label="Choose an organization and year">
-          <div className="field">
+        <Form prefetch={false} action="/volunteers" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose an organization and year">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="vol-org">Organization</label>
             <select id="vol-org" name="org" defaultValue={org?.id ?? ""} required>
               {!org && <option value="">Choose</option>}
@@ -44,7 +45,7 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
             </select>
           </div>
           {org && (
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="vol-period">Calendar year</label>
               <select id="vol-period" name="period" defaultValue={period?.id ?? ""} required>
                 {!period && <option value="">Choose</option>}
@@ -56,7 +57,7 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
               </select>
             </div>
           )}
-          <SubmitButton label={org ? "Open" : "Next"} pendingLabel="Opening…" className="btn btn-primary" />
+          <SubmitButton label={org ? "Open" : "Next"} pendingLabel="Opening…" />
         </Form>
       )}
       {org && periods.length === 0 && <p>There are no calendar-year periods yet. An administrator adds them on Reporting periods.</p>}
@@ -78,7 +79,7 @@ async function Volunteers({
   ]);
 
   return (
-    <section className="section" aria-labelledby="vol-h">
+    <section data-ui="section" className={sectionClass} aria-labelledby="vol-h">
       <h2 id="vol-h">
         {org.short_name} {period.name}
       </h2>
@@ -88,7 +89,7 @@ async function Volunteers({
         </ProblemMessage>
       ) : (
         <>
-          <p className="hint">From Voluntime.</p>
+          <p data-ui="hint" className={hintClass}>From Voluntime.</p>
           <dl className="item-facts">
             <dt>Volunteer hours</dt>
             <dd>{hoursText(t.hours ?? 0)}</dd>
@@ -100,7 +101,7 @@ async function Volunteers({
               {t.youth_entries > 0 ? ` (${t.youth_entries} by youth volunteers)` : ""}
             </dd>
           </dl>
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <caption>Hours by month</caption>
               <thead>
@@ -119,7 +120,7 @@ async function Volunteers({
               </tbody>
             </table>
           </div>
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <caption>Hours by task category</caption>
               <thead>
@@ -138,7 +139,7 @@ async function Volunteers({
               </tbody>
             </table>
           </div>
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <caption>Hours by project or event</caption>
               <thead>
@@ -160,10 +161,10 @@ async function Volunteers({
           {entries.length > 0 && (
             <details className="report-extra">
               <summary>Entries ({entries.length})</summary>
-              <p className="hint">Names and emails are shown only to administrators, CASWJ staff, and the organization&apos;s leaders.</p>
-              <div className="table-wrap">
+              <p data-ui="hint" className={hintClass}>Names and emails are shown only to administrators, CASWJ staff, and the organization&apos;s leaders.</p>
+              <div data-ui="table-wrap" className={tableWrapClass}>
                 <table className="table">
-                  <caption className="visually-hidden">Volunteer entries</caption>
+                  <caption className="sr-only">Volunteer entries</caption>
                   <thead>
                     <tr>
                       <th scope="col">Date</th>

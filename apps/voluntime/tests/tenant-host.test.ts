@@ -6,7 +6,6 @@ import {
   isValidTenantSlug,
   resolveRequestTenantSlug,
   tenantAddress,
-  tenantHeader,
   tenantOrigin,
 } from "../src/lib/portal";
 
@@ -148,18 +147,9 @@ describe("classifyTenantHost", () => {
     assert.equal(tenantAddress("https://voluntime.app", null), "https://voluntime.app");
   });
 
-  test("resolveRequestTenantSlug resolves Host/X-Forwarded-Host and blocks header spoofing on configured hosts", () => {
-    const prodHeaders = new Headers({
-      host: "caswj.voluntime.app",
-      [tenantHeader]: "spoofed",
-    });
-    assert.equal(resolveRequestTenantSlug(prodHeaders, "voluntime.app"), "caswj");
-
-    const apexSpoofHeaders = new Headers({
-      host: "voluntime.app",
-      [tenantHeader]: "spoofed",
-    });
-    assert.equal(resolveRequestTenantSlug(apexSpoofHeaders, "voluntime.app"), null);
+  test("resolveRequestTenantSlug resolves Host/X-Forwarded-Host; local pins use {slug}.localhost", () => {
+    assert.equal(resolveRequestTenantSlug(new Headers({ host: "caswj.voluntime.app" }), "voluntime.app"), "caswj");
+    assert.equal(resolveRequestTenantSlug(new Headers({ host: "voluntime.app" }), "voluntime.app"), null);
 
     const stagingForwardedHeaders = new Headers({
       host: "internal.vercel.app",
@@ -167,17 +157,9 @@ describe("classifyTenantHost", () => {
     });
     assert.equal(resolveRequestTenantSlug(stagingForwardedHeaders, "staging.voluntime.app"), "caswj");
 
-    const localSubdomainHeaders = new Headers({
-      host: "caswj.localhost:3025",
-    });
-    assert.equal(resolveRequestTenantSlug(localSubdomainHeaders, ""), "caswj");
-
-    const localHeaderFallback = new Headers({
-      host: "127.0.0.1:3025",
-      [tenantHeader]: "CASWJ",
-    });
-    assert.equal(resolveRequestTenantSlug(localHeaderFallback, ""), "caswj");
-    assert.equal(resolveRequestTenantSlug(localHeaderFallback, "", "http://localhost:3025"), "caswj");
+    assert.equal(resolveRequestTenantSlug(new Headers({ host: "caswj.localhost:3025" }), ""), "caswj");
+    assert.equal(resolveRequestTenantSlug(new Headers({ host: "127.0.0.1:3025" }), ""), null);
+    assert.equal(resolveRequestTenantSlug(new Headers({ host: "caswj.localhost:3025" }), "", "http://localhost:3025"), "caswj");
 
     const stagingWithoutAppHost = new Headers({
       host: "internal.vercel.app",

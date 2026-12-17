@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { getDb } from "@mc/db";
 import type { Actor, Handler, Row } from "./procedure-context";
 import { ProcedureError, blank, context, requireAdmin, requireTenant, today } from "./procedure-context";
 
@@ -51,7 +52,13 @@ async function setReminderTick(actorId: string | null, args: Row) {
     return null;
   }
   if (ticks.length) return ticks[0].id;
-  const tick = await actor.db.orm.portal.ReminderTick.create({ tenantId, reminderType: type, roleId, positionId, createdById: actor.actorId });
+  const tick = await actor.db.orm.portal.ReminderTick.create({
+    tenantId,
+    reminderType: type,
+    roleId,
+    positionId,
+    createdById: actor.actorId,
+  });
   return tick.id;
 }
 
@@ -138,7 +145,17 @@ async function retryReminder(actorId: string | null, args: Row) {
     retryOfId: line.id,
   });
   const user = await actor.db.orm.auth.User.where((row) => row.id.eq(line.userId)).first();
-  return { log_id: retry.id, status: "pending", name: user?.name ?? "", email: String(line.email), reminder_type: line.reminderType, step: line.step, details: {}, note: line.note, sender: "" };
+  return {
+    log_id: retry.id,
+    status: "pending",
+    name: user?.name ?? "",
+    email: String(line.email),
+    reminder_type: line.reminderType,
+    step: line.step,
+    details: {},
+    note: line.note,
+    sender: "",
+  };
 }
 
 async function reminderTestSend(actorId: string | null) {
@@ -146,19 +163,54 @@ async function reminderTestSend(actorId: string | null) {
   requireAdmin(actor);
   const user = await actor.db.orm.auth.User.where((row) => row.id.eq(actor.actorId)).first();
   const line = await logLine(actor, "weekly", String(user?.email ?? ""), actor.actorId, "test");
-  return { log_id: line.id, status: "pending", name: user?.name ?? "", email: String(user?.email ?? ""), reminder_type: "weekly", step: "test", details: {}, note: "test", sender: user?.name ?? "" };
+  return {
+    log_id: line.id,
+    status: "pending",
+    name: user?.name ?? "",
+    email: String(user?.email ?? ""),
+    reminder_type: "weekly",
+    step: "test",
+    details: {},
+    note: "test",
+    sender: user?.name ?? "",
+  };
 }
 
 async function reminderRunClaim(actorId: string | null, args: Row) {
-  const actor = await context(actorId);
-  const key = await actor.db.orm.portal.AppSetting.where((row) => row.key.eq("reminder-run-key")).first();
+  const actor = await context(actorId).catch(() => null);
+  const db = actor?.db ?? getDb();
+  const key = await db.orm.portal.AppSetting.where((row) => row.key.eq("reminder-run-key")).first();
   if (!key || key.value !== String(args.p_key ?? "")) throw new ProcedureError("not_allowed", "42501");
-  const lines = await actor.db.orm.portal.ReminderLog.where((row) => row.tenantId.eq(requireTenant(actor))).all();
-  return lines.filter((row) => row.status === "pending").map((row) => ({ log_id: row.id, email: row.email, reminder_type: row.reminderType }));
+  const lines = actor?.tenantId
+    ? await db.orm.portal.ReminderLog.where((row) => row.tenantId.eq(actor.tenantId!)).all()
+    : await db.orm.portal.ReminderLog.all();
+  return lines
+    .filter((row) => row.status === "pending")
+    .map((row) => ({
+      log_id: row.id,
+      email: row.email,
+      reminder_type: row.reminderType,
+      name: "",
+      step: row.step,
+      details: row.details ?? {},
+      note: row.note,
+    }));
 }
 
 async function reminderRunFinish(actorId: string | null, args: Row) {
-  return finishReminder(actorId, args);
+  const actor = await context(actorId).catch(() => null);
+  if (actor) return finishReminder(actorId, args);
+  const db = getDb();
+  const key = await db.orm.portal.AppSetting.where((row) => row.key.eq("reminder-run-key")).first();
+  if (!key || key.value !== String(args.p_key ?? "")) throw new ProcedureError("not_allowed", "42501");
+  const line = await db.orm.portal.ReminderLog.where((row) => row.id.eq(String(args.p_id ?? ""))).first();
+  if (!line) throw new ProcedureError("not_found");
+  await db.orm.portal.ReminderLog.where((row) => row.id.eq(line.id)).update({
+    status: args.p_ok ? "sent" : "failed",
+    reason: blank(args.p_reason),
+    finishedAt: new Date(),
+  });
+  return null;
 }
 
 async function addPersonalReminder(actorId: string | null, args: Row) {

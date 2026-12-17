@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cardClass, checkClass, fieldClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { saveBoardCard, saveBoardScore, type CardField, type CardResult } from "@/app/(portal)/board/actions";
 import { BANDS, bandIndex, memberScores, REVIEW_PROBLEMS, scoreTone, varietyNote, type RubricCriterion } from "@/lib/annual/review";
 import { ScoreCards } from "./ScoreCards";
@@ -30,7 +32,7 @@ function Criterion({
     refs.current[Math.max(0, Math.min(10, n + move))]?.focus();
   };
   return (
-    <div className="card criterion" id={id}>
+    <div data-ui="card" className={`${cardClass} criterion`} id={id}>
       <div className="section-head">
         <h4 id={`${id}-h`}>{c.position}. {c.title}</h4>
         <span className={`factor ${c.score}`}>{c.score === "wellness" ? "Wellness factor" : "Impact factor"}</span>
@@ -58,14 +60,14 @@ function Criterion({
           </button>
         ))}
       </div>
-      <p id={`${id}-state`} className={status?.state === "problem" ? "save-state field-problem" : "save-state"}>
+      <p id={`${id}-state`} data-ui="save-state" className={status?.state === "problem" ? saveStateProblemClass : saveStateClass}>
         {status?.state === "saving" && "Saving…"}
         {status?.state === "saved" && `Your score: ${value}. Saved at ${status.at ? time(status.at) : ""}.`}
         {status?.state === "problem" && problemText(status.problem)}
         {!status && (value === null ? "Not scored yet" : `Your score: ${value}. Saved.`)}
       </p>
       {status?.state === "problem" && status.tried !== null && status.tried !== undefined && (
-        <button type="button" className="btn btn-secondary btn-small" onClick={() => save(status.tried as number)}>Retry</button>
+        <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => save(status.tried as number)}>Retry</button>
       )}
     </div>
   );
@@ -78,11 +80,15 @@ function RecText({
   saveCard: (field: CardField, value: string | null) => Promise<CardResult>;
 }) {
   const [text, setText] = useState(initial);
+  const [baseText, setBaseText] = useState(initial);
   const [st, setSt] = useState<SaveState | null>(null);
   const base = useRef(initial);
   const latest = useRef(text);
-  latest.current = text;
+  useEffect(() => {
+    latest.current = text;
+  });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const saveRef = useRef<() => Promise<void>>(async () => {});
   useEffect(() => () => clearTimeout(timer.current), []);
   const save = async () => {
     clearTimeout(timer.current);
@@ -92,13 +98,17 @@ function RecText({
     const r = await saveCard(field, sent);
     if (r.status === "saved") {
       base.current = sent;
+      setBaseText(sent);
       setSt(latest.current === sent ? { state: "saved", at: r.updated_at } : null);
-      if (latest.current !== sent) timer.current = setTimeout(() => void save(), DEBOUNCE_MS);
+      if (latest.current !== sent) timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS);
     } else setSt({ state: "problem", problem: r.problem });
   };
+  useEffect(() => {
+    saveRef.current = save;
+  });
   const id = `rec-${field}`;
   return (
-    <div className="field">
+    <div data-ui="field" className={fieldClass}>
       <label htmlFor={id}>{label}</label>
       {disabled ? (
         <div className="answer-locked" id={id}>{text || <span className="muted">Nothing written</span>}</div>
@@ -109,19 +119,19 @@ function RecText({
           value={text}
           maxLength={3200}
           aria-describedby={`${id}-state`}
-          onChange={(e) => { setText(e.target.value); setSt(null); clearTimeout(timer.current); timer.current = setTimeout(() => void save(), DEBOUNCE_MS); }}
-          onBlur={() => void save()}
+          onChange={(e) => { setText(e.target.value); setSt(null); clearTimeout(timer.current); timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS); }}
+          onBlur={() => void saveRef.current()}
         />
       )}
       {!disabled && (
-        <p id={`${id}-state`} className={st?.state === "problem" ? "save-state field-problem" : "save-state"}>
-          {!st && (text.trim() !== base.current.trim() ? "Not saved yet" : "Saves on its own as you type.")}
+        <p id={`${id}-state`} data-ui="save-state" className={st?.state === "problem" ? saveStateProblemClass : saveStateClass}>
+          {!st && (text.trim() !== baseText.trim() ? "Not saved yet" : "Saves on its own as you type.")}
           {st?.state === "saving" && "Saving…"}
           {st?.state === "saved" && st.at && `Saved at ${time(st.at)}`}
           {st?.state === "problem" && problemText(st.problem)}
         </p>
       )}
-      {st?.state === "problem" && <button type="button" className="btn btn-secondary btn-small" onClick={() => void save()}>Retry</button>}
+      {st?.state === "problem" && <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => void saveRef.current()}>Retry</button>}
     </div>
   );
 }
@@ -205,7 +215,7 @@ export function ScoringPanel({
 
   return (
     <div className="scoring" aria-labelledby="scoring-h">
-      <p className="visually-hidden" role="status" aria-live="polite">{announce}</p>
+      <p className="sr-only" role="status" aria-live="polite">{announce}</p>
       <h2 id="scoring-h">Your scores for {orgName}</h2>
       {readOnlyReason && <div className="message message-info" role="status"><p>{readOnlyReason}</p></div>}
       <ScoreCards wellness={mine.wellness.average} impact={mine.impact.average} overall={mine.overall} />
@@ -214,8 +224,8 @@ export function ScoringPanel({
           : mine.complete ? counted ? `All ${rubric.length} criteria are scored. Your scores count in the Board's averages.` : `All ${rubric.length} criteria are scored. As an administrator, your scores are shown apart for reference and not counted in the averages.`
           : `${mine.left} of ${rubric.length} criteria left to score. Your scores count only when all ${rubric.length} are scored.`}
       </p>
-      <div className="field check-field">
-        <label className="check">
+      <div data-ui="field" className={fieldClass + " check-field"}>
+        <label data-ui="check" className={checkClass}>
           <input
             type="checkbox"
             checked={conflict}
@@ -232,19 +242,19 @@ export function ScoringPanel({
           I have a conflict of interest with this organization (skip scoring it)
         </label>
         {cardState && (
-          <p className={cardState.state === "problem" ? "save-state field-problem" : "save-state"}>
+          <p data-ui="save-state" className={cardState.state === "problem" ? saveStateProblemClass : saveStateClass}>
             {cardState.state === "saving" ? "Saving…" : cardState.state === "saved" ? `Saved at ${cardState.at ? time(cardState.at) : ""}` : problemText(cardState.problem)}
           </p>
         )}
       </div>
       {group("wellness")}
       {group("impact")}
-      <section className="card score-group" aria-labelledby="rec-h">
+      <section data-ui="card" className={`${cardClass} score-group`} aria-labelledby="rec-h">
         <h3 id="rec-h">Your funding recommendation</h3>
-        <fieldset className="field">
+        <fieldset data-ui="field" className={fieldClass}>
           <legend>Do you recommend full funding as requested?</legend>
           {([true, false] as const).map((v) => (
-            <label key={String(v)} className="check">
+            <label key={String(v)} data-ui="check" className={checkClass}>
               <input
                 type="radio"
                 name="full_funding"
@@ -263,7 +273,7 @@ export function ScoringPanel({
             </label>
           ))}
           {fundState && (
-            <p className={fundState.state === "problem" ? "save-state field-problem" : "save-state"} role="status">
+            <p data-ui="save-state" className={fundState.state === "problem" ? saveStateProblemClass : saveStateClass} role="status">
               {fundState.state === "saving" ? "Saving…" : fundState.state === "saved" ? `Saved at ${fundState.at ? time(fundState.at) : ""}` : problemText(fundState.problem)}
             </p>
           )}

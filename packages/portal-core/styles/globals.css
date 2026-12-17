@@ -1,0 +1,7 @@
+/* Domain styles moved to ./domains/.
+ * Apps should import @mc/portal-core/styles/domains/index.css
+ * (or individual domain files). This file remains as a pointer only.
+ *
+ * Domains: base, messages, fields, tables, onboarding, feedback, import, reporting, charts, annual, board, misc, rte, calendar, print
+ */
+

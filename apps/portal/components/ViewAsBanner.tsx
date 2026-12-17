@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { stopViewAs } from "@/app/(portal)/view-as/actions";
-import { SubmitButton } from "./SubmitButton";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 
 // View as (issue #22): on every page while an administrator views the portal as a role or a person.
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Denver" });

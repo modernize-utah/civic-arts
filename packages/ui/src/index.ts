@@ -9,9 +9,12 @@ export {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
+  Breadcrumbs,
+  type Crumb,
 } from "./components/breadcrumb";
 export { Button } from "./components/button";
-export { buttonVariants } from "./components/button-variants";
+export { ConfirmDialog, ConfirmSubmit } from "./components/confirm-dialog";
+export { buttonVariants, iconButtonClassName, type ButtonVariantProps } from "./components/button-variants";
 export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./components/card";
 export { Checkbox } from "./components/checkbox";
 export { Input } from "./components/input";
@@ -82,7 +85,7 @@ export {
 } from "./components/dropdown-menu";
 export { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "./components/progress";
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "./components/sheet";
-export { Toaster } from "./components/sonner";
+export { Toaster, toast } from "./components/sonner";
 export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from "./components/tabs";
 export { ToggleGroup, ToggleGroupItem } from "./components/toggle-group";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/tooltip";

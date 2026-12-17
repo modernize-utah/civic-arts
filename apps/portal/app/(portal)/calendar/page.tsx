@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice, ProblemMessage } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { ChipGroup, FilterForm } from "@/components/ChipGroup";
+import { chipClass, chipRowClass, fieldClass, filtersClass, hintClass, inlineFormClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { ChipGroup, FilterForm } from "@mc/portal-core/components/ChipGroup";
 import { getAccess } from "@/lib/data/client";
 import {
   calendarLists,
@@ -118,27 +120,27 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <Breadcrumb items={[{ label: "Calendar" }]} />
-      <div className="page-head">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <h1>Calendar</h1>
         <div className="actions">
           {canAdd && (
-            <Link href="/calendar/new" className="btn btn-primary">
+            <Link href="/calendar/new" className={buttonVariants({ variant: "default" })}>
               Add an event
             </Link>
           )}
           {isAdmin && (
             <>
-              <Link href="/calendar/import" className="btn btn-secondary">
+              <Link href="/calendar/import" className={buttonVariants({ variant: "outline" })}>
                 Import events
               </Link>
-              <Link href="/calendar/settings" className="btn btn-secondary">
+              <Link href="/calendar/settings" className={buttonVariants({ variant: "outline" })}>
                 Calendar settings
               </Link>
             </>
           )}
         </div>
       </div>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Every organization&apos;s season events in one place, to plan venues and avoid clashes. AO leaders add or change their own
         organization&apos;s events as Tentative; administrators confirm them. Confirmed events are copied to the venue&apos;s Google
         calendar and to CASWJ Events. Week numbers run Sunday to Saturday; week 1 contains January 1.
@@ -158,7 +160,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       )}
 
       {imports.length > 0 && (
-        <section aria-labelledby="imports-h" className="section" id="imports">
+        <section aria-labelledby="imports-h" data-ui="section" className={sectionClass} id="imports">
           <h2 id="imports-h">Import problems</h2>
           {imports.map((i) => (
             <ProblemMessage key={i.id}>
@@ -175,14 +177,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               </ul>
               <form action={dismissImport}>
                 <input type="hidden" name="id" value={i.id} />
-                <SubmitButton label="Dismiss" pendingLabel="Dismissing…" className="btn btn-secondary btn-small" />
+                <SubmitButton label="Dismiss" pendingLabel="Dismissing…" variant="outline" size="sm" />
               </form>
             </ProblemMessage>
           ))}
         </section>
       )}
 
-      <FilterForm prefetch={false} action="/calendar" key={JSON.stringify(s)} className="filters" role="search">
+      <FilterForm prefetch={false} action="/calendar" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
         <ChipGroup
           legend="View"
           name="view"
@@ -195,7 +197,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             { value: "google", label: "Google calendars" },
           ]}
         />
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="filter-year">Year</label>
           <select id="filter-year" name="year" defaultValue={String(year)}>
             {yearChoices.map((y) => (
@@ -205,7 +207,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             ))}
           </select>
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="filter-venue">Venue</label>
           <select id="filter-venue" name="venue" defaultValue={venueFilter}>
             <option value="">All venues</option>
@@ -232,48 +234,48 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             { value: "all", label: "All" },
           ]}
         />
-        <fieldset className="field chip-group">
+        <fieldset data-ui="field chip-group" className={fieldClass + " m-0 min-w-0 flex-[0_1_auto] border-0 p-0"}>
           <legend>Organizations (none ticked shows all)</legend>
-          <div className="chip-row">
+          <div data-ui="chip-row" className={chipRowClass}>
             {owners.map((o) => (
-              <label key={o.id} className="chip">
-                <input type="checkbox" name="org" value={o.id} defaultChecked={orgFilter.has(o.id)} className="visually-hidden" />
+              <label key={o.id} data-ui="chip" className={chipClass}>
+                <input type="checkbox" name="org" value={o.id} defaultChecked={orgFilter.has(o.id)} className="sr-only" />
                 {o.short_name.length <= 8 ? o.short_name : o.name}
               </label>
             ))}
           </div>
         </fieldset>
         {view === "month" && <input type="hidden" name="month" value={monthNo} />}
-        <SubmitButton label="Filter" pendingLabel="Filtering…" className="btn btn-secondary" />
+        <SubmitButton label="Filter" pendingLabel="Filtering…" variant="outline" />
       </FilterForm>
 
       {isAdmin && waiting > 0 && (
-        <form action={sendWaiting} className="inline-form">
+        <form action={sendWaiting} data-ui="inline-form" className={inlineFormClass}>
           <input type="hidden" name="year" value={year} />
           <p>
             Google calendars: {waiting} Confirmed {waiting === 1 ? "event is" : "events are"} waiting to be sent or {waiting === 1 ? "has" : "have"} a problem.{" "}
             {settings.google_sync_on ? "" : "Sending to Google is Paused (Calendar settings)."}
           </p>
-          {settings.google_sync_on && <SubmitButton label="Send to Google now" pendingLabel="Sending…" className="btn btn-secondary btn-small" />}
+          {settings.google_sync_on && <SubmitButton label="Send to Google now" pendingLabel="Sending…" variant="outline" size="sm" />}
         </form>
       )}
 
       {view === "list" && <EventList {...listProps} />}
 
       {view === "month" && (
-        <section aria-labelledby="month-h" className="section" id="month">
+        <section aria-labelledby="month-h" data-ui="section" className={sectionClass} id="month">
           <div className="month-head">
             <h2 id="month-h">
               {MONTH_NAMES[monthNo - 1]} {year}
             </h2>
             <nav aria-label="Months" className="month-nav">
               {monthNo > 1 && (
-                <Link href={qs({ month: String(monthNo - 1) })} className="btn btn-secondary btn-small">
+                <Link href={qs({ month: String(monthNo - 1) })} className={buttonVariants({ variant: "outline", size: "sm" })}>
                   Previous month
                 </Link>
               )}
               {monthNo < 12 && (
-                <Link href={qs({ month: String(monthNo + 1) })} className="btn btn-secondary btn-small">
+                <Link href={qs({ month: String(monthNo + 1) })} className={buttonVariants({ variant: "outline", size: "sm" })}>
                   Next month
                 </Link>
               )}
@@ -306,7 +308,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       )}
 
       {view === "google" && (
-        <section aria-labelledby="google-h" className="section" id="google">
+        <section aria-labelledby="google-h" data-ui="section" className={sectionClass} id="google">
           <h2 id="google-h">Google calendars</h2>
           <p>Backup view from Google. Weekly rehearsals and room bookings are here.</p>
           {(() => {
@@ -317,7 +319,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               <p>No Google calendars are set yet. An administrator adds them in Calendar settings.</p>
             );
           })()}
-          <p className="hint">Ask the Executive Director for access to a calendar you cannot see.</p>
+          <p data-ui="hint" className={hintClass}>Ask the Executive Director for access to a calendar you cannot see.</p>
         </section>
       )}
     </>
@@ -348,9 +350,9 @@ function EventList({
         {groupByMonth(events).map((g) => (
           <div key={g.key}>
             <h3>{g.label}</h3>
-            <div className="table-wrap">
+            <div data-ui="table-wrap" className={tableWrapClass}>
               <table className="table">
-                <caption className="visually-hidden">
+                <caption className="sr-only">
                   {g.label}, {g.events.length} {g.events.length === 1 ? "event" : "events"}
                 </caption>
                 <thead>
@@ -364,7 +366,7 @@ function EventList({
                     {isAdmin && <th scope="col">Google</th>}
                     {marketing && (
                       <th scope="col">
-                        <span className="visually-hidden">Marketing</span>
+                        <span className="sr-only">Marketing</span>
                       </th>
                     )}
                   </tr>
@@ -380,7 +382,7 @@ function EventList({
                         <td>{o?.name ?? ""}</td>
                         <td>
                           <Link href={`/calendar/${e.id}`}>{e.name}</Link>
-                          {e.changed_after_confirm && <div className="hint">Changed after confirming</div>}
+                          {e.changed_after_confirm && <div data-ui="hint" className={hintClass}>Changed after confirming</div>}
                         </td>
                         <td>{venueText(e, lists.venues)}</td>
                         <td>
@@ -411,7 +413,7 @@ function EventList({
   // In the Month view on phones, the list sits inside the month section (no second heading).
   if (nested) return body;
   return (
-    <section aria-labelledby="list-h" className="section" id="list">
+    <section aria-labelledby="list-h" data-ui="section" className={sectionClass} id="list">
       <h2 id="list-h">
         {year}, {events.length} {events.length === 1 ? "event" : "events"}
       </h2>

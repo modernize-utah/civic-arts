@@ -79,9 +79,6 @@ export function SignupForm({
           className={email ? "bg-muted" : undefined}
         />
       </Field>
-      <Field label="Password" htmlFor="password">
-        <Input id="password" name="password" type="password" autoComplete="new-password" required />
-      </Field>
       <FormMessage result={result} />
       <SubmitButton className="w-full">Create account</SubmitButton>
     </form>

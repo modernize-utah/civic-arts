@@ -1,9 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
-import { HAND_KEYS } from "@/lib/launch";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { errorCode } from "@mc/portal-core/admin/messages";
+import { HAND_KEYS } from "@mc/portal-core/launch";
 
 // Launch checklist (docs/tasks/task-launch-checklist-criteria.md): tick and untick hand steps. System administrators
 // only; the database refuses everyone else (tick_launch_step, untick_launch_step).
@@ -12,6 +12,12 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 function back(msg: string, key?: string): never {
   redirect(`/launch?msg=${msg}${key ? `#step-${key}` : ""}`);
+}
+
+function asError(error: unknown): Parameters<typeof errorCode>[0] {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
 }
 
 function code(error: Parameters<typeof errorCode>[0]): string {
@@ -26,9 +32,12 @@ function code(error: Parameters<typeof errorCode>[0]): string {
 export async function tickStep(formData: FormData) {
   const key = str(formData, "key");
   if (!HAND_KEYS.includes(key)) back("invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("tick_launch_step", { p_key: key });
-  back(error ? code(error) : key === "announcement_sent" ? "launch-announced" : "launch-ticked", key);
+  try {
+    await callProcedure(await currentActorId(), "tick_launch_step", { p_key: key });
+    back(key === "announcement_sent" ? "launch-announced" : "launch-ticked", key);
+  } catch (error) {
+    back(code(asError(error)), key);
+  }
 }
 
 export async function untickStep(formData: FormData) {
@@ -36,7 +45,10 @@ export async function untickStep(formData: FormData) {
   const reason = str(formData, "reason");
   if (!HAND_KEYS.includes(key)) back("invalid");
   if (!reason || reason.length > 500) back("launch-reason", key);
-  const db = await createClient();
-  const { error } = await db.rpc("untick_launch_step", { p_key: key, p_reason: reason });
-  back(error ? code(error) : "launch-unticked", key);
+  try {
+    await callProcedure(await currentActorId(), "untick_launch_step", { p_key: key, p_reason: reason });
+    back("launch-unticked", key);
+  } catch (error) {
+    back(code(asError(error)), key);
+  }
 }

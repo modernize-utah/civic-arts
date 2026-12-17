@@ -1,3 +1,5 @@
 import "server-only";
 
-export { createClient, ensurePerson, getAccess } from "./client";
+export { currentActorId, ensurePerson, getAccess } from "./client";
+export { callProcedure, ProcedureError } from "./procedures";
+export { serverStorage } from "./storage";

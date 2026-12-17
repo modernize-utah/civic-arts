@@ -7,7 +7,7 @@ const scopes = ["openid", "profile", "email"];
 const grantTypes = ["authorization_code", "refresh_token"];
 const responseTypes = ["code"];
 
-function clientsFor(env: string): Client[] {
+export function clientsFor(env: string): Client[] {
   if (env === "production") {
     return [
       { clientId: "portal", name: "Portal", redirectUris: ["https://portal.artsis.org/auth/callback", "https://portal.civic-arts.org/auth/callback"] },
@@ -23,7 +23,7 @@ function clientsFor(env: string): Client[] {
     ];
   }
   return [
-    { clientId: "portal", name: "Portal", redirectUris: ["http://localhost:3000/auth/callback", "http://localhost:3004/auth/callback"] },
+    { clientId: "portal", name: "Portal", redirectUris: ["http://localhost:3000/auth/callback"] },
     { clientId: "admin", name: "Admin", redirectUris: ["http://localhost:3005/auth/callback"] },
     { clientId: "voluntime", name: "Voluntime", redirectUris: ["http://localhost:3025/auth/callback"] },
   ];

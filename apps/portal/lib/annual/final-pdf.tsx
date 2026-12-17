@@ -1,25 +1,26 @@
 import "server-only";
 import { readFileSync } from "node:fs";
+import { brandPalette } from "@mc/brand";
 import path from "node:path";
 import type { ReactNode } from "react";
 import { Circle, Document, Image, Link, Page, Path, Polygon, Rect, Svg, Text, View, Defs, LinearGradient, Stop, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
-import { cleanDoc, isLeadItem, type RichDoc, type RichNode } from "./rich-text";
-import { BUDGET_ANSWER, BUDGET_PROMPT, CAPACITY_CHOICES, fillPrompt, photoCredit, SECTIONS, utahDate, utahDateTime, volunteersText } from "./format";
+import { cleanDoc, isLeadItem, type RichDoc, type RichNode } from "@mc/portal-core/annual/rich-text";
+import { BUDGET_ANSWER, BUDGET_PROMPT, CAPACITY_CHOICES, fillPrompt, photoCredit, SECTIONS, utahDate, utahDateTime, volunteersText } from "@mc/portal-core/annual/format";
 import { finalFileName, scoreText } from "./review";
 import type { ReportData, SnapAnswer, SnapQuestion } from "./report-data";
-import { APPROVED_CHANNELS, AVOIDED_CHANNELS, CHANNEL_LABEL, NOT_APPROVED, PROFILE_QUESTIONS, docTypeText, isAvoided } from "./org-profile";
+import { APPROVED_CHANNELS, AVOIDED_CHANNELS, CHANNEL_LABEL, NOT_APPROVED, PROFILE_QUESTIONS, docTypeText, isAvoided } from "@mc/portal-core/annual/org-profile";
 
 // Task 4.6: the final report PDF (US Letter, portrait), made on the server from the frozen snapshot only.
 // The cover follows the approved design: the gradient and the official white wordmark (drawn from the
 // official SVG file's own shapes, never retyped or recolored).
 
-const NAVY = "#001836";
-const TEAL = "#3A9E8C";
-const PINK = "#FF5E9F";
-const GOLD = "#F6B92B";
-const RULE = "#D9E0EA";
-const MUTED = "#4D5B6E";
-const LINK = "#0E6E73";
+const NAVY = brandPalette.navy;
+const TEAL = brandPalette.accent;
+const PINK = brandPalette.accentDeep;
+const GOLD = brandPalette.gold;
+const RULE = brandPalette.rule;
+const MUTED = brandPalette.muted;
+const LINK = brandPalette.navy;
 
 type Shape = { kind: "path" | "polygon" | "rect"; attrs: Record<string, string> };
 let wordmark: { viewBox: string; shapes: Shape[] } | null = null;
@@ -43,22 +44,22 @@ function Wordmark({ width }: { width: number }) {
   return (
     <Svg viewBox={w.viewBox} style={{ width, height: (width * vh) / vw }}>
       {w.shapes.map((s, i) =>
-        s.kind === "path" ? <Path key={i} d={s.attrs.d} fill="#FFFFFF" />
-        : s.kind === "polygon" ? <Polygon key={i} points={s.attrs.points} fill="#FFFFFF" />
-        : <Rect key={i} x={s.attrs.x} y={s.attrs.y} width={s.attrs.width} height={s.attrs.height} fill="#FFFFFF" />)}
+        s.kind === "path" ? <Path key={i} d={s.attrs.d} fill={brandPalette.paper} />
+        : s.kind === "polygon" ? <Polygon key={i} points={s.attrs.points} fill={brandPalette.paper} />
+        : <Rect key={i} x={s.attrs.x} y={s.attrs.y} width={s.attrs.width} height={s.attrs.height} fill={brandPalette.paper} />)}
     </Svg>
   );
 }
 
 const st = StyleSheet.create({
   page: { paddingTop: 54, paddingBottom: 60, paddingHorizontal: 54, fontFamily: "Helvetica", fontSize: 10.5, color: NAVY, lineHeight: 1.45 },
-  cover: { padding: 0, fontFamily: "Helvetica", color: "#FFFFFF", backgroundColor: NAVY },
+  cover: { padding: 0, fontFamily: "Helvetica", color: brandPalette.paper, backgroundColor: NAVY },
   coverArt: { height: 300, position: "relative", alignItems: "center", justifyContent: "center" },
   coverInner: { paddingHorizontal: 54, paddingTop: 36 },
   kicker: { fontFamily: "Helvetica-Bold", fontSize: 10, letterSpacing: 1.5, color: GOLD, textTransform: "uppercase" },
   coverTitle: { fontFamily: "Helvetica-Bold", fontSize: 34, marginTop: 10 },
   coverOrg: { fontFamily: "Helvetica-Bold", fontSize: 18, marginTop: 8 },
-  coverMeta: { fontSize: 11, marginTop: 18, color: "#D9E0EA" },
+  coverMeta: { fontSize: 11, marginTop: 18, color: brandPalette.onBrandSoft },
   h2: { fontFamily: "Helvetica-Bold", fontSize: 16, paddingBottom: 6, borderBottomWidth: 2, borderBottomColor: NAVY, marginBottom: 10, marginTop: 4 },
   h4: { fontFamily: "Helvetica-Bold", fontSize: 11.5, marginBottom: 3 },
   section: { marginBottom: 18 },
@@ -74,7 +75,7 @@ const st = StyleSheet.create({
   photoImg: { width: 240, height: 180, objectFit: "cover", borderRadius: 4 },
   credit: { fontSize: 9, color: MUTED, marginTop: 3 },
   scores: { flexDirection: "row", gap: 10, marginBottom: 12 },
-  score: { flexGrow: 1, backgroundColor: NAVY, color: "#FFFFFF", borderRadius: 6, padding: 12, borderBottomWidth: 4 },
+  score: { flexGrow: 1, backgroundColor: NAVY, color: brandPalette.paper, borderRadius: 6, padding: 12, borderBottomWidth: 4 },
   scoreBig: { fontFamily: "Helvetica-Bold", fontSize: 28 },
   scoreName: { fontFamily: "Helvetica-Bold", fontSize: 8.5, letterSpacing: 1, textTransform: "uppercase", marginTop: 4 },
   // Placed from the top of the US Letter page (792 pt): a "bottom" position is misplaced for the page-number
@@ -172,11 +173,11 @@ function FinalDoc({ f, photos }: { f: PdfFinal; photos: Record<string, { data: B
           <Svg viewBox="0 0 612 300" style={{ position: "absolute", top: 0, left: 0, width: 612, height: 300 }}>
             <Defs>
               <LinearGradient id="g" x1="0" y1="0" x2="1" y2="0.3">
-                <Stop offset="0" stopColor="#F77AA8" />
-                <Stop offset="0.35" stopColor="#B9877E" />
-                <Stop offset="0.6" stopColor="#5F8C8A" />
-                <Stop offset="0.85" stopColor="#7FAE6A" />
-                <Stop offset="1" stopColor="#A9D058" />
+                <Stop offset="0" stopColor={brandPalette.navy} />
+                <Stop offset="0.35" stopColor={brandPalette.accentDeep} />
+                <Stop offset="0.6" stopColor={brandPalette.accent} />
+                <Stop offset="0.85" stopColor={brandPalette.gold} />
+                <Stop offset="1" stopColor={brandPalette.lime} />
               </LinearGradient>
             </Defs>
             <Rect x="0" y="0" width="612" height="300" fill="url(#g)" />
@@ -315,6 +316,8 @@ function FinalDoc({ f, photos }: { f: PdfFinal; photos: Record<string, { data: B
             <View style={st.photos}>
               {d.photos.map((p) => (
                 <View key={p.path} style={st.photo} wrap={false}>
+                  {/* react-pdf Image has no alt; jsx-a11y still flags it. */}
+                  {/* eslint-disable-next-line jsx-a11y/alt-text -- PDF image, not HTML */}
                   {photos[p.path] ? <Image style={st.photoImg} src={photos[p.path]} /> : <Text style={st.muted}>{p.type === "image/heic" ? "HEIC photo (not shown in the PDF)" : "Photo not available"}</Text>}
                   <Text style={st.credit}>{photoCredit(p.photographer)}{p.caption ? `. ${p.caption}` : ""}</Text>
                 </View>

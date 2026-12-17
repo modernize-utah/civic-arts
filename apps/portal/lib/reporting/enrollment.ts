@@ -1,11 +1,12 @@
-import { createClient } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
 import { listMetrics } from "@/lib/admin/metrics";
-import type { BreakdownRole } from "./enrollment-format";
+import type { BreakdownRole } from "@mc/portal-core/reporting/enrollment-format";
 
 // Task 2.4b: reading one organization's enrollment counts for one calendar year. The database decides
 // who sees what.
 
-export * from "./enrollment-format";
+export * from "@mc/portal-core/reporting/enrollment-format";
 
 export type EnrollmentCount = {
   id: string;
@@ -50,35 +51,85 @@ export const BREAKDOWN_METRICS: Record<BreakdownRole, string> = {
   zip: "Enrolled participants by ZIP code",
 };
 
+function asIso(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function num(value: unknown) {
+  return value === null || value === undefined ? null : Number(value);
+}
+
 export async function loadEnrollment(orgId: string, periodId: string) {
-  const db = await createClient();
-  const [metrics, counts, history, imports] = await Promise.all([
+  const db = getDb();
+  let countsFailed = false;
+  let historyFailed = false;
+  let importsFailed = false;
+
+  const [metrics, countRows, importRows] = await Promise.all([
     listMetrics(),
-    db
-      .from("enrollment_counts")
-      .select("id, metric_id, category, value, metric_version_id, is_estimate, note, row_version, updated_by, updated_at")
-      .eq("organization_id", orgId)
-      .eq("period_id", periodId),
-    db
-      .from("enrollment_count_history")
-      .select("count_id, row_version, value, is_estimate, note, source, changed_by, changed_at, enrollment_counts!inner(period_id)")
-      .eq("organization_id", orgId)
-      .eq("enrollment_counts.period_id", periodId)
-      .order("row_version", { ascending: false }),
-    db
-      .from("enrollment_imports")
-      .select("id, rows_counted, rows_skipped, created_by, created_at")
-      .eq("organization_id", orgId)
-      .eq("period_id", periodId)
-      .order("created_at", { ascending: false }),
+    Promise.resolve(db.orm.portal.EnrollmentCount.where((row) => and(row.organizationId.eq(orgId), row.periodId.eq(periodId))).all()).catch(
+      () => {
+        countsFailed = true;
+        return [];
+      },
+    ),
+    Promise.resolve(
+      db.orm.portal.EnrollmentImport.where((row) => and(row.organizationId.eq(orgId), row.periodId.eq(periodId))).all(),
+    ).catch(() => {
+      importsFailed = true;
+      return [];
+    }),
   ]);
+
+  const counts: EnrollmentCount[] = countRows.map((row) => ({
+    id: row.id,
+    metric_id: row.metricId,
+    category: row.category,
+    value: num(row.value),
+    metric_version_id: row.metricVersionId,
+    is_estimate: row.isEstimate,
+    note: row.note,
+    row_version: row.rowVersion,
+    updated_by: row.updatedById,
+    updated_at: asIso(row.updatedAt),
+  }));
+
+  const countIds = new Set(counts.map((count) => count.id));
+  let history: EnrollmentHistory[] = [];
+  try {
+    const historyRows = await db.orm.portal.EnrollmentCountHistory.where((row) => row.organizationId.eq(orgId)).all();
+    history = historyRows
+      .filter((row) => countIds.has(row.countId))
+      .map((row) => ({
+        count_id: row.countId,
+        row_version: row.rowVersion,
+        value: num(row.value),
+        is_estimate: row.isEstimate,
+        note: row.note,
+        source: row.source as "typed" | "csv",
+        changed_by: row.changedById,
+        changed_at: asIso(row.changedAt),
+      }))
+      .sort((left, right) => right.row_version - left.row_version);
+  } catch {
+    historyFailed = true;
+  }
+
+  const imports: EnrollmentImport[] = importRows
+    .map((row) => ({
+      id: row.id,
+      rows_counted: row.rowsCounted,
+      rows_skipped: row.rowsSkipped,
+      created_by: row.createdById,
+      created_at: asIso(row.createdAt),
+    }))
+    .sort((left, right) => right.created_at.localeCompare(left.created_at));
+
   return {
     metrics,
-    counts: (counts.data ?? []) as EnrollmentCount[],
-    history: ((history.data ?? []) as (EnrollmentHistory & { enrollment_counts?: unknown })[]).map(
-      ({ enrollment_counts: _c, ...h }) => h,
-    ),
-    imports: (imports.data ?? []) as EnrollmentImport[],
-    failed: Boolean(counts.error || history.error || imports.error),
+    counts,
+    history,
+    imports,
+    failed: Boolean(countsFailed || historyFailed || importsFailed),
   };
 }

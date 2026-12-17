@@ -4,21 +4,32 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./browser": "./src/browser-client.ts"
+    "./browser": "./src/browser-client.ts",
+    "./storage-route": "./src/storage-route.ts",
+    "./fishbone": "./src/fishbone.ts"
   },
   "dependencies": {
     "@mc/auth": "workspace:*",
+    "@mc/brand": "workspace:*",
+    "@mc/config": "workspace:*",
     "@mc/db": "workspace:*",
-    "@prisma/orm-postgres": "8.0.0-rc.28",
-    "@vercel/blob": "^2.2.0",
+    "@prisma/orm-postgres": "catalog:",
+    "@vercel/blob": "catalog:",
     "next": "16.5.1",
     "react": "19.3.0",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@mc/config": "workspace:*",
-    "@types/node": "^22",
+    "@types/node": "catalog:",
     "@types/react": "^19.3.0",
-    "typescript": "^5"
-  }
+    "eslint": "^9",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "type": "module"
 }

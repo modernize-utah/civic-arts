@@ -1,0 +1,187 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  checks:
+    name: Typecheck, lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: mc_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: local
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/mc_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm typecheck
+
+      - run: pnpm lint
+
+      - run: pnpm test
+
+      - name: Apply the shared schema
+        working-directory: packages/db
+        run: pnpm exec prisma db migrate --db "$DATABASE_URL" --no-advance-ref
+
+      - name: Database tests (authorization and behavior)
+        run: pnpm --filter portal test:db
+
+      - run: pnpm build
+
+      - name: Voluntime OpenAPI contract
+        run: pnpm --filter voluntime openapi
+
+  voluntime-http:
+    name: Voluntime HTTP contract tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: clocked_in
+          POSTGRES_PASSWORD: clocked_in
+          POSTGRES_DB: clocked_in
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: local
+      DATABASE_PROVIDER: postgresql
+      DATABASE_URL: postgresql://clocked_in:clocked_in@127.0.0.1:5432/clocked_in?schema=public
+      # One connection, like a busy production instance, so a query that waits on its own transaction fails here.
+      DATABASE_POOL_MAX: "1"
+      JWT_SIGNING_KEY: ci-only-clocked-in-jwt-signing-key-0123456789
+      JWT_ISSUER: clocked-in
+      JWT_AUDIENCE: clocked-in
+      API_KEY_PEPPER: ci-only-api-key-pepper-0123456789
+      RESEND_API_KEY: ci
+      EMAIL_FROM: VolunTime CI <noreply@voluntime.app>
+      RESEND_API_URL: http://127.0.0.1:5399/emails
+      LINEAR_API_URL: http://127.0.0.1:5400
+      LINEAR_API_KEY: ci
+      LINEAR_TEAM_KEY: VolunTime
+      LINEAR_WEBHOOK_SECRET: ci-only-linear-webhook-secret
+      CRON_SECRET: ci-only-cron-secret
+      APP_URL: http://localhost:3025
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Apply the shared schema
+        working-directory: packages/db
+        run: pnpm exec prisma db migrate --db "$DATABASE_URL" --no-advance-ref
+
+      - name: Start mail and Linear sinks and the app
+        working-directory: apps/voluntime
+        run: |
+          node tests/http/mail-sink.mjs > mail-sink.log 2>&1 &
+          node tests/http/linear-sink.mjs > linear-sink.log 2>&1 &
+          pnpm exec next build
+          pnpm exec next start --port 3025 > next.log 2>&1 &
+          for attempt in $(seq 1 90); do
+            curl -sf http://127.0.0.1:3025/health && exit 0
+            sleep 2
+          done
+          cat next.log
+          exit 1
+
+      - run: pnpm run test:http
+        working-directory: apps/voluntime
+
+      - name: Server log
+        if: failure()
+        working-directory: apps/voluntime
+        run: tail -n 300 next.log
+
+  smoke:
+    name: Portal and admin smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: mc_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: local
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/mc_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Apply the shared schema
+        working-directory: packages/db
+        run: pnpm exec prisma db migrate --db "$DATABASE_URL" --no-advance-ref
+
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/portal
+
+      - name: Portal and admin smoke
+        working-directory: apps/portal
+        run: pnpm run test:smoke

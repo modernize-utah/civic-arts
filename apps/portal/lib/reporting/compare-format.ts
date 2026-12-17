@@ -1,7 +1,7 @@
 // Task 2.5: comparisons and goal status, shared by the server and the browser. No database access, so tests
 // can import it. Rules from docs/tasks/task-2-5-criteria.md criteria 13 to 21 and decisions 7 to 10 and 15.
 
-import type { PeriodLite } from "./reporting-format.ts";
+import type { PeriodLite } from "@mc/portal-core/reporting/reporting-format";
 
 export type Unit = "count" | "percent" | "dollars" | "hours" | "status";
 
@@ -211,4 +211,3 @@ export function runningTotal(months: string[], byMonth: Record<string, number>, 
     return sum;
   });
 }
-

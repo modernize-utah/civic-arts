@@ -63,6 +63,23 @@ export const defaultTheme: BrandTheme = {
   divergingPalette: ["#A33B24", "#E85838", "#F8F8F0", "#F4F6F9", "#E8A030", "#8A93B0", "#202848"],
 };
 
+/**
+ * Light-theme brand colors for output that cannot read CSS variables: PDFs, exported images, and email.
+ * Matches the light values of the --caswj-* tokens in @mc/portal-core/styles/tokens.css.
+ */
+export const brandPalette = {
+  navy: "#202848",
+  paper: "#FFFFFF",
+  muted: "#4A5A70",
+  rule: "#D6DDE7",
+  onBrandSoft: "#D9E0EA",
+  accent: "#E85838",
+  accentDeep: "#A33B24",
+  gold: "#E8A030",
+  orange: "#C46A28",
+  lime: "#F0C56A",
+} as const;
+
 const hexColor = /^#[0-9A-Fa-f]{6}$/;
 export const chartColorCount = 10;
 
@@ -128,7 +145,8 @@ export function brandStyle(theme: BrandTheme | null): CSSProperties {
     "--secondary": "#f4f6f9",
     "--secondary-foreground": theme.foreground,
     "--border": "#d6dde7",
-    "--input": "#d6dde7",
+    // Form field borders need 3:1 against the surface; --border is for decorative rules.
+    "--input": "#7b8799",
     "--font-sans": fontVars[theme.bodyFont] ?? "var(--font-geist)",
     "--font-heading": fontVars[theme.headingFont] ?? "var(--font-geist)",
     "--caswj-navy": theme.primary,

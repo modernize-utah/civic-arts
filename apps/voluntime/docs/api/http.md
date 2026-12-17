@@ -2,7 +2,7 @@
 
 The Next.js app implements this contract. Authentication uses user JWTs or scoped tenant API keys; human-only operations require a user JWT.
 
-Instants are UTC ISO-8601. `occurredOn` is `YYYY-MM-DD`. Ids are UUIDs. Unknown JSON fields are ignored. Passwords, password hashes, and secret codes are never returned.
+Instants are UTC ISO-8601. `occurredOn` is `YYYY-MM-DD`. Ids are UUIDs. Unknown JSON fields are ignored. Secret codes and refresh tokens are never echoed back except in session responses.
 
 ## Errors
 
@@ -15,7 +15,6 @@ Instants are UTC ISO-8601. `occurredOn` is `YYYY-MM-DD`. Ids are UUIDs. Unknown 
 | 400    | `validation_error`         |
 | 401    | `unauthorized`             |
 | 403    | `forbidden`                |
-| 403    | `password_change_required` |
 | 404    | `not_found`                |
 | 405    | `method_not_allowed`       |
 | 409    | `conflict`                 |
@@ -54,30 +53,17 @@ Conflict messages:
 
 ## Auth
 
+Accounts and passwords live in the central auth service. Voluntime issues refresh-token sessions after an authority callback (or, locally, via `POST /auth/dev-session`).
+
 Access tokens last 15 minutes and are HS256 JWTs. Claims are `sub` (user id), `email`, `username`, and `isSuperAdmin`. Issuer, audience, and signing key come from `JWT_ISSUER`, `JWT_AUDIENCE`, and `JWT_SIGNING_KEY`. Send `Authorization: Bearer <accessToken>`.
 
-Refresh tokens last 30 days. Only their hash is stored. Refresh rotates the refresh token. A second use of that same token within 2 minutes also returns a session, so overlapping requests keep the user signed in. After 2 minutes the old token is rejected. Logout and password changes reject the token immediately.
+Refresh tokens last 30 days. Only their hash is stored. Refresh rotates the refresh token. A second use of that same token within 2 minutes also returns a session, so overlapping requests keep the user signed in. After 2 minutes the old token is rejected. Logout rejects the token immediately.
 
-`POST /auth/user` (201) creates a user and profile and signs them in. `isSuperAdmin` cannot be set here.
+`POST /auth/user` and `POST /auth/login` return 401 (`Create an account in the auth service.` / `Sign in through the auth service.`). Local password signup, login, and forgot-password are retired.
 
-```json
-{
-  "username": "",
-  "email": "",
-  "password": "",
-  "firstName": "",
-  "lastName": "",
-  "displayName": null,
-  "timezone": "UTC",
-  "phone": null
-}
-```
+When `APP_ENV=local`, `POST /auth/dev-session` issues a session for HTTP tests. Body may include `username` and/or `email`. When both `username` and `email` are sent and the person does not exist, the route creates the user and profile (optional `firstName`, `lastName`, `displayName`, `timezone`, `phone`). Otherwise it looks up an existing user. Outside local it returns 404.
 
-`displayName`, `timezone`, and `phone` are optional. `timezone` is an IANA name and defaults to `UTC`.
-
-`POST /auth/login` (200) body `{ "username": "", "password": "" }`. A user created with a temporary password has `mustChangePassword: true`. They can sign in, call `GET /users/me`, change the password with `PATCH /users/me`, and log out. Other authenticated routes return 403 `password_change_required`: `You must change your password before continuing.` Reusing the temporary password fails with `Choose a different password.` Changing the password or completing a reset clears the flag.
-
-Both return:
+Session shape:
 
 ```json
 {
@@ -90,21 +76,11 @@ Both return:
 
 `expiresAt` is when the access token expires. `user` is the user object below.
 
-`POST /auth/refresh` (200) body `{ "refreshToken": "" }` returns a new pair. The first use rotates the token. Another use within 2 minutes also returns a new pair. After that, or after logout or a password change, reuse returns 401.
+`POST /auth/refresh` (200) body `{ "refreshToken": "" }` returns a new pair. The first use rotates the token. Another use within 2 minutes also returns a new pair. After that, or after logout, reuse returns 401.
 
 `POST /auth/logout` (200) requires auth. Body `{ "refreshToken": "" }`. Returns `{ "ok": true }`.
 
-`GET /auth/user/forgot-password?email=` stores a code, emails it with Resend, and always returns `{ "ok": true }` when `email` is present. Another request for the same user within 60 seconds does not send a second mail. Codes expire in 15 minutes. On a tenant host, the tenant's PasswordReset template and address are used only when the person is an active member of that tenant; otherwise the request gets the platform email. `RESEND_API_KEY`, `EMAIL_FROM`, and optional `RESEND_API_URL` configure mail. Mail failures return 502 `email_failed`: `Email is not configured.` when the key or sender is missing, and `The email could not be sent.` when Resend rejects the request or cannot be reached.
-
-`POST /auth/user/forgot-password` body `{ "email": "", "code": "", "password": "" }` sets the password, consumes the code, clears `mustChangePassword`, revokes refresh tokens, and returns `{ "ok": true }`. Each wrong code counts against the person's active codes, and a code stops working after five wrong guesses.
-
-Rate limits return 429 `rate_limited` (`Too many attempts. Wait a few minutes and try again.`):
-
-- Login: 10 failed attempts per username, and 50 per client IP, in 15 minutes. A correct password is refused too while the limit holds.
-- Reset confirm: 30 failed attempts per client IP in 15 minutes.
-- Reset request and sign-up: 20 requests per client IP per hour.
-
-The client IP is the first `x-forwarded-for` value, which Vercel sets. Loopback and private addresses are not limited by IP.
+Tenant pinning for HTTP uses `{slug}.localhost` (RFC 6761) on local hosts, not an `x-voluntime-tenant` header.
 
 ## User
 
@@ -134,15 +110,15 @@ The client IP is the first `x-forwarded-for` value, which Vercel sets. Loopback 
 ```
 
 - `GET /users/me` and `PATCH /users/me`
-- `GET /users/me/workspace?tenantId=` returns the caller's apex workspace. `tenantId` is optional. An unknown or inaccessible id is ignored and the first tenant is selected, matching the website when no tenant cookie is stored. The response is `{ "viewer", "tenants", "tenant", "isAdmin", "isCoordinator", "canSelectRate", "role", "permissions", "groupOrganizations" }`. `viewer` is `{ "id", "username", "email", "isSuperAdmin", "name", "initials", "avatarUrl", "timezone" }`. `tenants` is the same list as `GET /tenants` with `limit=100`. `tenant` is the selected item or null. `role` is the active membership role code, or null. `permissions` is that tenant's permission set. `groupOrganizations` is `"all"` for an admin and otherwise the organization ids the caller administers. `isCoordinator` is true when `groupOrganizations` is a non-empty list. A tenant host and `x-voluntime-tenant` do not pin this route. An API key is forbidden. `mustChangePassword` still returns 403 `password_change_required`.
+- `GET /users/me/workspace?tenantId=` returns the caller's apex workspace. `tenantId` is optional. An unknown or inaccessible id is ignored and the first tenant is selected, matching the website when no tenant cookie is stored. The response is `{ "viewer", "tenants", "tenant", "isAdmin", "isCoordinator", "canSelectRate", "role", "permissions", "groupOrganizations" }`. `viewer` is `{ "id", "username", "email", "isSuperAdmin", "name", "initials", "avatarUrl", "timezone" }`. `tenants` is the same list as `GET /tenants` with `limit=100`. `tenant` is the selected item or null. `role` is the active membership role code, or null. `permissions` is that tenant's permission set. `groupOrganizations` is `"all"` for an admin and otherwise the organization ids the caller administers. `isCoordinator` is true when `groupOrganizations` is a non-empty list. A tenant host does not pin this route. An API key is forbidden.
 - `GET /users` is SuperAdmin only, sorted by `username`
 - `GET /users/{id}` is the user, a SuperAdmin, or someone who shares an tenant. Sharing means the caller has an active membership in an tenant the user belongs to. `phone`, `zipCode`, and `notes` are null unless the caller is the user, a SuperAdmin, or an admin of a shared tenant.
 - `PATCH /users/{id}` is the user or a SuperAdmin
 - `DELETE /users/{id}` is the user or a SuperAdmin, and fails with 409 while time entries or projects still reference them
 
-Patch fields: `username`, `email`, `password`, `currentPassword`, `firstName`, `lastName`, `displayName` (up to 100 characters), `timezone`, `phone` (up to 40), `zipCode` (up to 20), `notes` (up to 2000), `avatarUrl` (up to 2000), and `description` (Markdown, up to 8000). `password` requires a non-empty `currentPassword`, or the request fails with `currentPassword is required to change the password.`. A wrong `currentPassword` fails with `The current password is incorrect.`. While `mustChangePassword` is true, `PATCH /users/me` must include a new password; other profile-only patches return 403 `password_change_required`. The update and the refresh-token revocation for a password change are saved together and clear `mustChangePassword`. Null or blank clears `displayName`, `phone`, `zipCode`, `notes`, `avatarUrl`, and `description`. `PATCH /users/me` rejects `isSuperAdmin`. `PATCH /users/{id}` accepts `isSuperAdmin` only from a SuperAdmin. The last SuperAdmin cannot be removed.
+Patch fields: `username`, `email`, `firstName`, `lastName`, `displayName` (up to 100 characters), `timezone`, `phone` (up to 40), `zipCode` (up to 20), `notes` (up to 2000), `avatarUrl` (up to 2000), and `description` (Markdown, up to 8000). Null or blank clears `displayName`, `phone`, `zipCode`, `notes`, `avatarUrl`, and `description`. `PATCH /users/me` rejects `isSuperAdmin`. `PATCH /users/{id}` accepts `isSuperAdmin` only from a SuperAdmin. The last SuperAdmin cannot be removed.
 
-Usernames are stored lowercase, 3 to 50 characters, matching `[a-z0-9][a-z0-9._-]*`. Emails are stored lowercase. Passwords are 8 to 200 characters and are bcrypt hashes.
+Usernames are stored lowercase, 3 to 50 characters, matching `[a-z0-9][a-z0-9._-]*`. Emails are stored lowercase. Passwords are managed in the auth service, not in Voluntime.
 
 ## Roles, tenants, organizations, tags
 
@@ -154,7 +130,7 @@ Tenant `{ "id", "name", "slug", "volunteerHourlyRate", "defaultRateType", "prefe
 
 - `GET /tenants` lists tenants the caller belongs to. SuperAdmin lists all.
 - `GET /tenants/{id}` requires membership or SuperAdmin
-- `PATCH /tenants/{id}` requires an tenant admin. Writable fields are `volunteerHourlyRate`, `defaultRateType`, and `preferences`. `name`, `slug`, `themeId`, logo URLs, `description`, `websiteUrl`, and `publicSlug` are managed in Admin. A patch that sends only those identity fields returns 400. A patch that also sends an operational field ignores the identity fields. Changing `slug` is still forbidden when the request is pinned to a tenant host via `x-voluntime-tenant`. `volunteerHourlyRate` updates the tenant's default volunteer rate.
+- `PATCH /tenants/{id}` requires an tenant admin. Writable fields are `volunteerHourlyRate`, `defaultRateType`, and `preferences`. `name`, `slug`, `themeId`, logo URLs, `description`, `websiteUrl`, and `publicSlug` are managed in Admin. A patch that sends only those identity fields returns 400. A patch that also sends an operational field ignores the identity fields. Changing `slug` is still forbidden when the request is pinned to a tenant host (`{slug}.localhost` locally). `volunteerHourlyRate` updates the tenant's default volunteer rate.
 - `GET/POST /tenants/{id}/themes` and `PATCH/DELETE /tenants/{id}/themes/{themeId}`. List requires membership. Create, edit, and delete require an tenant admin and apply only to org-owned themes. Global themes are read-only; saving edits of a global theme creates a new org-owned copy in the UI. Theme body: `name`, hex colors `primary`, `primaryForeground`, `highlight`, `accent`, `success`, `surface`, `surfaceForeground`, `foreground`, and `chartColor`, fonts `headingFont` and `bodyFont` (`HelveticaNeue`, `AvenirNext`, `SourceSans3`, `NunitoSans`, or `Geist`), `categoricalPalette` (6–8 colors), `sequentialPalette` (5–10), and `divergingPalette` (7). Helvetica Neue and Avenir Next use system fonts with Source Sans 3 / Nunito Sans fallbacks. `chartColor` is the single color used by every chart. Deleting the active org theme reassigns the tenant to VolunTime.
 - `GET/POST /tenants/{id}/hourly-rates` and `PATCH/DELETE /hourly-rates/{id}`. Create and edit require an tenant admin. List requires membership. Body `{ "type", "name", "perHourRate", "isDefault", "isArchived", "source" }`. `type` is `Volunteer`, `Professional`, or `Paid`. `source` is optional, 1 to 200 characters, and empty when omitted or blank. A patch can set `source` to `null` to clear it. Each tenant has exactly one default volunteer rate. Only a volunteer rate can be the default, and that rate cannot be archived or deleted. Archived rates stay in this list. Time entries snapshot `hourlyRateId` and `hourlyRate`; deleting a rate that is still referenced fails with 409 `Archive this rate instead. Time entries still use it.`.
 - `GET/POST /tenants/{id}/task-categories` and `PATCH/DELETE /task-categories/{id}`. Create and edit require an tenant admin. Body `{ "name" }`. Delete fails with 409 while time entries remain.
@@ -224,7 +200,7 @@ Tenant memberships leave `organizationId` null. Organization memberships set bot
 Only active tenant memberships grant access. An inactive member cannot read or write the tenant, and their organization roles in it stop counting. Their time entries are kept.
 
 - `GET /tenants/{id}/memberships` and `GET /tenants/{id}/memberships` require membership in the tenant. Other members' `user.email` is null unless the caller has `manage_members` or `invite_members`, and their `rateType` and `professionalBillingRate` are null unless the caller has `manage_members`. Your own membership always shows them.
-- `POST /tenants/{id}/memberships` requires an tenant admin, unless `preferences.allowVolunteersToAddVolunteers` is true and the caller is an active volunteer. Body `{ "email", "username", "password", "firstName", "lastName", "displayName", "timezone", "phone", "zipCode", "notes", "avatarUrl", "description", "title", "memberDescription", "role", "organizationIds", "relationship", "emailUser" }`. `firstName`, `lastName`, `email`, and `role` are required. The request always creates a new account, so it also needs `username` and `password`, and the account starts with `mustChangePassword` true. An email that already has an account fails with 409 `account_exists` (`This email already has an account. Send them an invitation instead.`, or for a volunteer `This person already has an account. Ask an admin to invite them.`); existing accounts join an tenant only by accepting an invitation. `organizationIds` is optional. `emailUser` defaults to false. When it is true, the new person is emailed their username and temporary password, with a link to sign in. If that mail fails, the new account is removed and the request returns 502 `email_failed`. A duplicate membership fails with 409 `This person is already in the tenant.` A volunteer can only create a `VOLUNTEER`, cannot send `organizationIds`, and must send `relationship` (how the new person relates to the volunteer). That request also creates a member connection. If the email is already a member, a volunteer gets 409 `This person is already a member. Ask an admin to connect you.` Any other role, or the setting off, is rejected.
+- `POST /tenants/{id}/memberships` requires an tenant admin, unless `preferences.allowVolunteersToAddVolunteers` is true and the caller is an active volunteer. Body may include `{ "email", "username", "firstName", "lastName", "displayName", "timezone", "phone", "zipCode", "notes", "avatarUrl", "description", "title", "memberDescription", "role", "organizationIds", "relationship", "emailUser" }`. `firstName`, `lastName`, `email`, and `role` are required. Accounts are created in the auth service; this route does not create local passwords. An email that already has an account fails with 409 `account_exists` (`This email already has an account. Send them an invitation instead.`, or for a volunteer `This person already has an account. Ask an admin to invite them.`); existing accounts join a tenant only by accepting an invitation. A new email fails with 400 `Accounts are created in the auth service. Invite this person after they have signed up.` `organizationIds` is optional. `emailUser` defaults to false. A duplicate membership fails with 409 `This person is already in the tenant.` A volunteer can only create a `VOLUNTEER`, cannot send `organizationIds`, and must send `relationship` (how the new person relates to the volunteer). If the email is already a member, a volunteer gets 409 `This person is already a member. Ask an admin to connect you.` Any other role, or the setting off, is rejected.
 - `GET /tenants/{id}/connections` requires membership. An tenant admin sees every connection. Anyone else sees only connections they are part of. `relationship` is how user B relates to user A.
 - `POST /tenants/{id}/connections` requires an tenant admin. Body `{ "userId", "connectedUserId", "relationship" }`. `relationship` is how `connectedUserId` relates to `userId`. Both people must be active members. A pair can be connected once. Connecting someone to themselves fails validation. A duplicate fails with 409 `These people are already connected.`
 - `PATCH /tenants/{id}/connections/{connectionId}` requires an tenant admin. Body `{ "userId", "relationship" }`. `userId` is one end of the connection, and `relationship` is from that person's point of view.

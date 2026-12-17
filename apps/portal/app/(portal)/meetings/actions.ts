@@ -1,16 +1,16 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { errorCode } from "@mc/portal-core/admin/messages";
 import {
   checkMinutes, cleanText, isDate, isHttpsUrl, isVoteChoice, MAX_DETAILS, MAX_MINUTES_TEXT, MAX_NOTE, MAX_TITLE, meetingProblem,
-} from "@/lib/meetings/format";
+} from "@mc/portal-core/meetings/format";
+import { UUID } from "@mc/portal-core/validation";
 
 // Task 5.1: every change goes through a database function that checks who may do it, the row version, and
 // writes the history (migration 20261115000001). These actions only tidy the input and report the result.
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const uuidOrNull = (f: FormData, k: string) => (UUID.test(str(f, k)) ? str(f, k) : null);
 const int = (f: FormData, k: string) => (/^\d+$/.test(str(f, k)) ? Number(str(f, k)) : null);
@@ -21,14 +21,23 @@ const code = (error: PgError) => {
   return k ? `meeting-${k}` : errorCode(error);
 };
 
+function asPgError(error: unknown): PgError {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
+}
+
 function back(path: string, msg: string, anchor?: string): never {
   redirect(`${path}?msg=${msg}${anchor ? `#${anchor}` : ""}`);
 }
 
 async function run(path: string, anchor: string, ok: string, fn: string, args: Record<string, unknown>): Promise<never> {
-  const db = await createClient();
-  const { error } = await db.rpc(fn, args);
-  back(path, error ? code(error) : ok, anchor);
+  try {
+    await callProcedure(await currentActorId(), fn, args);
+    back(path, ok, anchor);
+  } catch (error) {
+    back(path, code(asPgError(error)), anchor);
+  }
 }
 
 function meetingPath(f: FormData) {
@@ -48,12 +57,14 @@ export async function saveMeeting(f: FormData) {
   if (!title) back(path, "meeting-title_required", "details");
   if (!isDate(date)) back(path, "meeting-meeting_date_required", "details");
   if ((start && !/^\d{2}:\d{2}$/.test(start)) || location === false || notes === false) back(path, "invalid", "details");
-  const db = await createClient();
-  const { data, error } = await db.rpc("save_board_meeting", {
-    p_id: id, p_expected: int(f, "row_version"), p_title: title, p_date: date, p_start: start || null, p_location: location, p_notes: notes,
-  });
-  if (error) back(path, code(error), "details");
-  back(`/meetings/${data as string}`, id ? "meeting-saved" : "meeting-added", "details");
+  try {
+    const data = await callProcedure(await currentActorId(), "save_board_meeting", {
+      p_id: id, p_expected: int(f, "row_version"), p_title: title, p_date: date, p_start: start || null, p_location: location, p_notes: notes,
+    });
+    back(`/meetings/${data as string}`, id ? "meeting-saved" : "meeting-added", "details");
+  } catch (error) {
+    back(path, code(asPgError(error)), "details");
+  }
 }
 
 export async function setCancelled(f: FormData) {
@@ -153,12 +164,15 @@ export async function recordVote(f: FormData) {
     if (!UUID.test(pid) || !isVoteChoice(String(v))) back(path, "meeting-votes_invalid", "minutes");
     votes[pid] = String(v);
   }
-  const db = await createClient();
-  const { error } = await db.rpc("record_minutes_vote", {
-    p_meeting: id, p_version: int(f, "version"), p_on: on, p_motion: motion, p_mover: uuidOrNull(f, "mover_id"),
-    p_seconder: uuidOrNull(f, "seconder_id"), p_votes: votes, p_result: result,
-  });
-  back(path, error ? code(error) : result === "passed" ? "meeting-minutes-approved" : "meeting-vote-failed", "minutes");
+  try {
+    await callProcedure(await currentActorId(), "record_minutes_vote", {
+      p_meeting: id, p_version: int(f, "version"), p_on: on, p_motion: motion, p_mover: uuidOrNull(f, "mover_id"),
+      p_seconder: uuidOrNull(f, "seconder_id"), p_votes: votes, p_result: result,
+    });
+    back(path, result === "passed" ? "meeting-minutes-approved" : "meeting-vote-failed", "minutes");
+  } catch (error) {
+    back(path, code(asPgError(error)), "minutes");
+  }
 }
 
 export async function reopenMinutes(f: FormData) {

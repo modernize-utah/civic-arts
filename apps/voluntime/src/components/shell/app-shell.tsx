@@ -157,7 +157,8 @@ export function AppShell({
       ],
     }));
 
-  const frame = wide || locked ? "max-w-none gap-4 overflow-hidden p-4 sm:p-6" : "max-w-[1140px] gap-6 px-6 py-10 sm:px-12";
+  // Wide/locked views opt out of the shared 1140px MainContent frame.
+  const frame = wide || locked ? "max-w-none gap-4 overflow-hidden p-4 sm:p-6" : undefined;
 
   return (
     <>

@@ -1,14 +1,11 @@
 "use client";
 
-import { LockIcon, UserRoundIcon } from "lucide-react";
+import { UserRoundIcon } from "lucide-react";
 import { SectionNav } from "@/components/section-nav";
 
-export type ProfileSection = "about" | "password";
+export type ProfileSection = "about";
 
-const items = [
-  { id: "about" as const, label: "About you", icon: UserRoundIcon },
-  { id: "password" as const, label: "Password", icon: LockIcon },
-];
+const items = [{ id: "about" as const, label: "About you", icon: UserRoundIcon }];
 
 export function ProfileNav({
   section,

@@ -23,8 +23,10 @@ export function HeaderNav({
   onMenuClick?: () => void;
   className?: string;
 }) {
+  // With no title or actions the bar only holds the phone menu button, so it hides on wider screens.
+  const empty = !title && !children && !start;
   return (
-    <header className={cn("sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-3 sm:px-4 md:px-6", className)}>
+    <header className={cn("sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-3 sm:px-4 md:px-6", empty && "md:hidden", className)}>
       {onMenuClick ? (
         <button
           type="button"

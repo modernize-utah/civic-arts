@@ -1,5 +1,5 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { lockTenant, transaction } from "@/lib/api/db";
 import { ApiError, validation } from "@/lib/api/errors";
 import {
@@ -16,22 +16,18 @@ import {
   requireName,
 } from "@/lib/api/json";
 import { maxImportRows } from "@/lib/import/parse-csv";
-import { sendEmail } from "@/lib/api/mail";
-import { appUrl } from "@/lib/api/security";
 import { prisma } from "@/lib/prisma";
 
 export type ImportError = { row: number; message: string };
-export type ImportedPassword = { email: string; username: string; temporaryPassword: string };
 export type ImportResult = {
   created: number;
   skipped: number;
   errors: ImportError[];
-  passwords?: ImportedPassword[];
 };
 
 type RowResult =
   | { kind: "skip"; email?: string; username?: string; name?: string }
-  | { kind: "created"; email?: string; username?: string; name?: string; password?: ImportedPassword };
+  | { kind: "created"; email?: string; username?: string; name?: string };
 
 export function parseImportRows(body: Body) {
   if (!has(body, "rows") || !Array.isArray(body.rows)) {
@@ -133,10 +129,6 @@ async function importRows(rows: unknown[], importRow: (row: Body) => Promise<Row
         result.skipped += 1;
       } else {
         result.created += 1;
-        if (outcome.password) {
-          result.passwords ??= [];
-          result.passwords.push(outcome.password);
-        }
       }
     } catch (error) {
       if (error instanceof ApiError && (error.status === 400 || error.status === 409)) {
@@ -158,7 +150,7 @@ async function organizationByName(tx: Prisma.TransactionClient, tenantId: string
   });
 }
 
-export async function importPeople(access: Access, tenantId: string, rows: unknown[], emailUsers = false) {
+export async function importPeople(access: Access, tenantId: string, rows: unknown[], _emailUsers = false) {
   const { assertPeopleRolesMutable } = await import("@/lib/api/features/external-sync");
   await assertPeopleRolesMutable(tenantId);
   await access.requirePermission(tenantId, "import_people");
@@ -213,24 +205,7 @@ export async function importPeople(access: Access, tenantId: string, rows: unkno
 
     return outcome;
   });
-  if (emailUsers) {
-
-    const org = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { name: true, slug: true } });
-    const tenantName = org?.name ?? "VolunTime";
-    for (const item of result.passwords ?? []) {
-      await sendEmail({
-        to: item.email,
-        tenantId,
-        for: "Welcome",
-        context: {
-          tenant: { name: tenantName },
-          user: { username: item.username, password: item.temporaryPassword },
-          account: { url: appUrl("/login", org?.slug) },
-        },
-      }).catch(() => undefined);
-    }
-  }
-  return { ...result, passwords: result.passwords ?? [] };
+  return result;
 }
 
 export async function importOrganizations(access: Access, tenantId: string, rows: unknown[]) {

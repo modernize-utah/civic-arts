@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { Access } from "@/lib/api/access";
+import { type Access } from "@/lib/api/access";
 import { guard } from "@/lib/api/db";
 import { ApiError, conflict, forbidden, notFound, validation } from "@/lib/api/errors";
-import { Body, has, list, page, requireString } from "@/lib/api/json";
+import { type Body, has, list, page, requireString } from "@/lib/api/json";
 import {
   allPermissions,
   defaultPermissionsForCode,

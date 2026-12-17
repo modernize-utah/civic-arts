@@ -24,6 +24,8 @@ export type PrismaClient = {
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
+// Mirrors the generated client's `Prisma` namespace so existing imports keep compiling.
+// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Prisma {
   export type JsonValue = Json;
   export type InputJsonValue = Json;

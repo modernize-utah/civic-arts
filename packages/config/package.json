@@ -2,5 +2,33 @@
   "name": "@mc/config",
   "version": "0.0.0",
   "private": true,
-  "files": ["tsconfig.base.json", "tsconfig.next.json"]
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./tsconfig.next.json": "./tsconfig.next.json",
+    "./eslint/next": "./eslint/next.mjs",
+    "./eslint/library": "./eslint/library.mjs",
+    "./prettier": "./prettier.config.mjs",
+    "./env": "./src/env.ts",
+    "./security-headers": {
+      "types": "./security-headers.d.mts",
+      "default": "./security-headers.mjs"
+    }
+  },
+  "type": "module",
+  "dependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "16.5.1",
+    "prettier": "^3.6.2",
+    "zod": "catalog:"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
 }

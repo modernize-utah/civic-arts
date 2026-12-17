@@ -1,83 +1,33 @@
-function chain() {
-  const query: Record<string, unknown> = {};
-  const api = {
-    select() {
-      return api;
-    },
-    insert() {
-      return api;
-    },
-    update() {
-      return api;
-    },
-    delete() {
-      return api;
-    },
-    eq() {
-      return api;
-    },
-    order() {
-      return api;
-    },
-    limit() {
-      return api;
-    },
-    async then(resolve: (value: { data: unknown; error: null }) => unknown) {
-      return resolve({ data: [], error: null });
-    },
-  };
-  return Object.assign(query, api);
-}
+// Browser uploads only. Reads and writes go through server actions.
 
-const storage = {
-  async uploadToSignedUrl(..._args: any[]) {
-    return { data: { pathname: "local" }, error: null };
-  },
-  async createSignedUrl(...args: any[]) {
-    return { data: { signedUrl: String(args[0] ?? "") }, error: null };
-  },
-  async upload(..._args: any[]) {
-    return { data: { path: "local" }, error: null };
-  },
-  async remove(..._args: any[]) {
-    return { data: null, error: null };
-  },
-};
+const UPLOAD_ROUTE = "/api/storage/upload";
 
-export function createClient(..._args: unknown[]): any {
-  return {
-    from(..._fromArgs: unknown[]) {
-      return chain();
-    },
-    async rpc() {
-      return { data: [], error: null };
-    },
-    storage: { from: (..._fromArgs: unknown[]) => storage },
-    getChannels() {
-      return [];
-    },
-    removeChannel() {},
-    channel() {
-      const stub = {
-        on() {
-          return stub;
-        },
-        subscribe() {
-          return stub;
-        },
-        unsubscribe() {},
-        track() {
-          return stub;
-        },
-        presenceState() {
-          return {};
-        },
-      };
-      return stub;
-    },
-  };
-}
+export type UploadResult =
+  | { ok: true; pathname: string }
+  | { ok: false; error: string };
 
-export function createPublicBrowserClient() {
-  return createClient();
+/** Upload a file with a one-time signed path/token from a start*Upload server action. */
+export async function uploadToSignedUrl(input: {
+  bucket: string;
+  path: string;
+  token: string;
+  file: Blob;
+  contentType?: string;
+}): Promise<UploadResult> {
+  const form = new FormData();
+  form.set("bucket", input.bucket);
+  form.set("path", input.path);
+  form.set("token", input.token);
+  if (input.contentType) form.set("contentType", input.contentType);
+  form.set("file", input.file);
+  try {
+    const response = await fetch(UPLOAD_ROUTE, { method: "POST", body: form, credentials: "same-origin" });
+    const body = (await response.json().catch(() => ({}))) as { pathname?: string; error?: string };
+    if (!response.ok || !body.pathname) {
+      return { ok: false, error: body.error ?? `upload_failed_${response.status}` };
+    }
+    return { ok: true, pathname: body.pathname };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "upload_failed" };
+  }
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { hintClass, labelClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 
 type Item = { id: string; name: string; every_year: boolean };
 
@@ -24,7 +26,7 @@ export function GroupItemsEditor({ groupName, items, initial }: { groupName: str
 
   return (
     <div className="group-editor">
-      <p className="visually-hidden" aria-live="polite">
+      <p className="sr-only" aria-live="polite">
         {said}
       </p>
       <ol className="order-list" aria-label={`Items in ${groupName}, in order`}>
@@ -52,7 +54,7 @@ export function GroupItemsEditor({ groupName, items, initial }: { groupName: str
               <span className="drag-handle" aria-hidden="true" title="Drag to reorder">
                 ⋮⋮
               </span>
-              <label className="visually-hidden" htmlFor={`pos-${groupName}-${id}`}>
+              <label className="sr-only" htmlFor={`pos-${groupName}-${id}`}>
                 Order number for {item.name}
               </label>
               <input
@@ -80,48 +82,48 @@ export function GroupItemsEditor({ groupName, items, initial }: { groupName: str
                 {item.every_year && <span className="cell-sub"> Every year</span>}
               </span>
               <span className="order-buttons">
-                <button type="button" className="btn btn-secondary btn-small" disabled={index === 0} onClick={() => moveTo(id, index - 1)}>
-                  Move up<span className="visually-hidden">: {item.name}</span>
+                <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} disabled={index === 0} onClick={() => moveTo(id, index - 1)}>
+                  Move up<span className="sr-only">: {item.name}</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn-secondary btn-small"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
                   disabled={index === order.length - 1}
                   onClick={() => moveTo(id, index + 1)}
                 >
-                  Move down<span className="visually-hidden">: {item.name}</span>
+                  Move down<span className="sr-only">: {item.name}</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn-secondary btn-small"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
                   onClick={() => {
                     setOrder((cur) => cur.filter((x) => x !== id));
                     setSaid(`${item.name} taken out of the group.`);
                   }}
                 >
-                  Take out<span className="visually-hidden">: {item.name}</span>
+                  Take out<span className="sr-only">: {item.name}</span>
                 </button>
               </span>
             </li>
           );
         })}
-        {order.length === 0 && <li className="hint">No items yet. Add some below.</li>}
+        {order.length === 0 && <li data-ui="hint" className={hintClass}>No items yet. Add some below.</li>}
       </ol>
       {left.length > 0 && (
         <div className="order-add">
-          <p className="label">Not in this group</p>
+          <p data-ui="label" className={labelClass}>Not in this group</p>
           <ul className="plain-list">
             {left.map((i) => (
               <li key={i.id}>
                 <button
                   type="button"
-                  className="btn btn-secondary btn-small"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
                   onClick={() => {
                     setOrder((cur) => [...cur, i.id]);
                     setSaid(`${i.name} added at number ${order.length + 1}.`);
                   }}
                 >
-                  Add<span className="visually-hidden">: {i.name}</span>
+                  Add<span className="sr-only">: {i.name}</span>
                 </button>{" "}
                 {i.name}
               </li>

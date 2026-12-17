@@ -1,4 +1,4 @@
-import { SkeletonLines, SkeletonPage, SkeletonSection } from "@/components/Skeletons";
+import { SkeletonLines, SkeletonPage, SkeletonSection } from "@mc/portal-core/components/Skeletons";
 
 // LDG-04 (Step 9): shown only while the server prepares an event or rehearsal. Its name is the heading, so a bar
 // shows in its place (criterion 2.3).

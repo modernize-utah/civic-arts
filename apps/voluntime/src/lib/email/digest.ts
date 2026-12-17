@@ -1,4 +1,4 @@
-import { Prisma } from "@/lib/prisma-types";
+import { type Prisma } from "@/lib/prisma-types";
 import { ApiError } from "@/lib/api/errors";
 import { hoursFromMinutes } from "@/lib/api/json";
 import { sendEmail } from "@/lib/api/mail";

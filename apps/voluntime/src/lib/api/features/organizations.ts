@@ -1,8 +1,8 @@
-import { Access } from "@/lib/api/access";
+import { type Access } from "@/lib/api/access";
 import { guard } from "@/lib/api/db";
 import { conflict, notFound } from "@/lib/api/errors";
 import { list, page } from "@/lib/api/json";
-import { NameRequest } from "@/lib/api/features/tenants";
+import { type NameRequest } from "@/lib/api/features/tenants";
 import { prisma } from "@/lib/prisma";
 
 function organizationJson(organization: { id: string; tenantId: string; name: string; externalId?: string | null }) {

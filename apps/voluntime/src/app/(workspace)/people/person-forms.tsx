@@ -17,7 +17,7 @@ import { useActionMutation } from "@/hooks/use-action-mutation";
 import { useTenant } from "@/hooks/use-workspace";
 import { keys, userQuery } from "@/lib/queries";
 import type { Membership } from "@/lib/types";
-import { OrganizationChecks, GroupAssignment, useOrgRoleOptions } from "./member-shared";
+import { OrganizationChecks, type GroupAssignment, useOrgRoleOptions } from "./member-shared";
 import { PersonIdentityFields, readPersonIdentity } from "@/components/entity-forms/person-identity-fields";
 
 export function PersonDialog({
@@ -34,7 +34,7 @@ export function PersonDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={member ? "Edit person" : "Add person"}
-      description={member ? "Update their membership and profile." : "Create an account with a temporary password."}
+      description={member ? "Update their membership and profile." : "Accounts are created in the auth service. Invite people who already have an account."}
       className="sm:max-w-lg"
     >
       {member ? (
@@ -82,7 +82,7 @@ export function AddPersonForm({ onCancel, onSaved }: { onCancel: () => void; onS
             Email user
           </label>
           <p className="text-xs text-muted-foreground">
-            They will get an email with their username and temporary password.
+            They will get a welcome email with a link to sign in.
           </p>
         </div>
         <Field label="Role">
@@ -184,7 +184,7 @@ export function EditPersonForm({
           <OrganizationChecks value={groups} onChange={setGroups} />
         </TabsContent>
         <TabsContent value="profile" className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Field label="Email" htmlFor="edit-email" className="sm:col-span-2" hint="Invite and password codes go to this address.">
+          <Field label="Email" htmlFor="edit-email" className="sm:col-span-2" hint="Invite codes go to this address.">
             <Input
               id="edit-email"
               type="email"

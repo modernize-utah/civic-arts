@@ -1,7 +1,8 @@
 import "server-only";
 import { createSign } from "node:crypto";
-import { PORTAL_URL } from "@/lib/reminders/email";
+import { PORTAL_URL } from "@mc/portal-core/reminders/email";
 import { googleEventBody, type Status } from "./format";
+import type { ActionResult } from "@mc/portal-core/validation";
 
 // Step 14 Part D: one-way copies of Confirmed season events to Google Calendar, through one service account
 // (no package: a signed token over HTTPS). The key lives only in Vercel environment settings:
@@ -120,7 +121,7 @@ export async function sendCopy(
   e: SendEvent,
   owner: string,
   venue: string | null,
-): Promise<{ ok: true; googleId: string | null; cancelled: boolean } | { ok: false; problem: string }> {
+): Promise<ActionResult<{ googleId: string | null; cancelled: boolean }>> {
   if (!configured()) return { ok: false, problem: "The Google service account is not set up on this site yet." };
   const cal = encodeURIComponent(t.calendarId);
   try {

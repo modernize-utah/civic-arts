@@ -1,16 +1,17 @@
 import Form from "next/form";
-import { SubmitButton } from "@/components/SubmitButton";
+import { fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { TableSearch } from "@/components/TableSearch";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { TableSearch } from "@mc/portal-core/components/TableSearch";
 import { getAccess } from "@/lib/data/client";
-import { listOrgs } from "@/lib/admin/data";
-import { listContacts } from "@/lib/imports/data";
-import { sourceText } from "@/lib/imports/format";
+import { listOrgs } from "@mc/portal-core/admin/data";
+import { listContacts } from "@mc/portal-core/imports/data";
+import { sourceText } from "@mc/portal-core/imports/format";
+import { UUID } from "@mc/portal-core/validation";
 
 export const metadata = { title: "Contacts" };
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Step 6: read-only list of sample contacts. The database shows each person only the organizations
 // where they have contacts.read (administrators and CASWJ staff see all).
@@ -24,15 +25,15 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <Breadcrumb items={[{ label: "Contacts" }]} />
-      <div className="page-head">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <h1>Contacts</h1>
         {isAdmin && (
-          <Link href="/imports" className="btn btn-primary">
+          <Link href="/imports" className={buttonVariants({ variant: "default" })}>
             Import contacts
           </Link>
         )}
       </div>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Sample adult contacts only. {isAdmin
           ? "Contacts are added by import."
           : readsAll
@@ -40,8 +41,8 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
             : "You can see contacts for your own organization."}
       </p>
 
-      <Form prefetch={false} action="/contacts" key={JSON.stringify(s)} className="filters" role="search">
-        <div className="field">
+      <Form prefetch={false} action="/contacts" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
           <select id="org" name="org" defaultValue={org ?? ""}>
             <option value="">All I can see</option>
@@ -52,14 +53,14 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
             ))}
           </select>
         </div>
-        <SubmitButton label="Filter" pendingLabel="Filtering…" className="btn btn-secondary" />
+        <SubmitButton label="Filter" pendingLabel="Filtering…" variant="outline" />
       </Form>
 
       <TableSearch tableId="contacts-table" label="Search name or email" />
 
-      <div className="table-wrap">
+      <div data-ui="table-wrap" className={tableWrapClass}>
         <table className="table" id="contacts-table">
-          <caption className="visually-hidden">Contacts, {contacts.length} shown</caption>
+          <caption className="sr-only">Contacts, {contacts.length} shown</caption>
           <thead>
             <tr>
               <th scope="col">Name</th>
@@ -102,7 +103,7 @@ function Dash() {
       <span className="cell-missing" aria-hidden="true">
         –
       </span>
-      <span className="visually-hidden">None</span>
+      <span className="sr-only">None</span>
     </>
   );
 }

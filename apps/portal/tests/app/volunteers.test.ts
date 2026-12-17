@@ -2,7 +2,7 @@
 // Clockify Import tab (read 2026-11-06); every name and email is a made-up example.com sample.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detectKind, parseDate, parseHours, previewTotals, readVolunteers } from "../../lib/volunteers/volunteer-format.ts";
+import { detectKind, parseDate, parseHours, previewTotals, readVolunteers } from "@mc/portal-core/volunteers/volunteer-format";
 
 const ORGS = [
   { id: "wjs", name: "West Jordan Symphony", short_name: "WJS" },

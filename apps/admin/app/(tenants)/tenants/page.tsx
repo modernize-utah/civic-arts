@@ -10,7 +10,7 @@ export default async function TenantListPage() {
   return (
     <main className="mx-auto grid max-w-3xl gap-6 px-6 py-12">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-heading text-4xl">Your tenants</h1>
+        <h1 className="font-heading text-h1-sm md:text-h1">Your tenants</h1>
         <form action={signOut}>
           <Button type="submit" variant="outline">Sign out</Button>
         </form>

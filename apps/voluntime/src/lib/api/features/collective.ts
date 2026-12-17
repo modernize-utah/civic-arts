@@ -1,16 +1,16 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { guard } from "@/lib/api/db";
 import { notFound, validation } from "@/lib/api/errors";
 import {
-  Body,
+  type Body,
   collectiveInKind,
   description,
   has,
   ids,
   list,
   optional,
-  Optional,
+  type Optional,
   optionalDescription,
   optionalString,
   optionalUuid,
@@ -43,7 +43,7 @@ function collectiveJson(entry: CollectiveRow) {
     hourlyRate: Number(entry.hourlyRate),
     inKindValue: Number(entry.inKindValue),
     createdAt: entry.createdAt.toISOString(),
-    tagIds: entry.tags.map((row: any) => row.tagId).sort(),
+    tagIds: entry.tags.map((row: { tagId: string }) => row.tagId).sort(),
   };
 }
 

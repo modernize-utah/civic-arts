@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { fieldClass, filtersClass, formActionsClass, formGridClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { iconButtonClassName } from "@mc/ui";
 import { Pencil } from "lucide-react";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { ChipGroup, FilterForm } from "@/components/ChipGroup";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { ChipGroup, FilterForm } from "@mc/portal-core/components/ChipGroup";
 import { LabelFields, MeaningFields } from "@/components/MetricFields";
 import { getAccess } from "@/lib/data/client";
 import { listMetrics } from "@/lib/admin/metrics";
@@ -16,7 +18,7 @@ import {
   currentVersion,
   isKey,
   type Area,
-} from "@/lib/admin/metrics-format";
+} from "@mc/portal-core/admin/metrics-format";
 import { addMetric } from "../actions";
 
 export const metadata = { title: "Metrics" };
@@ -40,14 +42,14 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
     <>
       <Breadcrumb items={[{ label: "Metrics" }]} />
       <h1>Metrics</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         What each reported number means. A change of meaning makes a new version, and
         numbers keep the version they were entered under. {isAdmin ? "" : "Only administrators can change the catalog."}
       </p>
       <Notice msg={s.msg} />
 
-      <FilterForm prefetch={false} action="/metrics" key={JSON.stringify(s)} className="filters" role="search">
-        <div className="field">
+      <FilterForm prefetch={false} action="/metrics" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="filter-area">Area</label>
           <select id="filter-area" name="area" defaultValue={area}>
             <option value="">All</option>
@@ -71,10 +73,10 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
             { value: "retired", label: "Retired" },
           ]}
         />
-        <SubmitButton label="Filter" pendingLabel="Filtering…" className="btn btn-secondary" />
+        <SubmitButton label="Filter" pendingLabel="Filtering…" variant="outline" />
       </FilterForm>
 
-      <section aria-labelledby="metrics-h" className="section" id="metrics">
+      <section aria-labelledby="metrics-h" data-ui="section" className={sectionClass} id="metrics">
         <h2 id="metrics-h">
           Catalog, {shown.length} {shown.length === 1 ? "metric" : "metrics"}
         </h2>
@@ -85,9 +87,9 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
           return (
             <div key={a}>
               <h3>{AREAS[a]}</h3>
-              <div className="table-wrap">
+              <div data-ui="table-wrap" className={tableWrapClass}>
                 <table className="table">
-                  <caption className="visually-hidden">
+                  <caption className="sr-only">
                     {AREAS[a]} metrics, {list.length} shown
                   </caption>
                   <thead>
@@ -101,7 +103,7 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
                       <th scope="col">Status</th>
                       {isAdmin && (
                         <th scope="col" className="row-edit">
-                          <span className="visually-hidden">Edit</span>
+                          <span className="sr-only">Edit</span>
                         </th>
                       )}
                     </tr>
@@ -113,7 +115,7 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
                         <tr key={m.id}>
                           <td>
                             <Link href={`/metrics/${m.id}`}>{m.name}</Link>
-                            <div className="hint">Version {m.current_version}</div>
+                            <div data-ui="hint" className={hintClass}>Version {m.current_version}</div>
                           </td>
                           <td>{v ? UNITS[v.unit] : ""}</td>
                           <td>{v ? (v.calculated ? "Calculated" : "Entered") : ""}</td>
@@ -131,7 +133,7 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
                           </td>
                           {isAdmin && (
                             <td className="row-edit">
-                              <Link href={`/metrics/${m.id}`} className="icon-btn" aria-label={`Edit ${m.name}`} title="Edit">
+                              <Link href={`/metrics/${m.id}`} className={iconButtonClassName} aria-label={`Edit ${m.name}`} title="Edit">
                                 <Pencil aria-hidden="true" focusable="false" />
                               </Link>
                             </td>
@@ -148,13 +150,13 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
       </section>
 
       {isAdmin && (
-        <section aria-labelledby="add-metric-h" className="section" id="add-metric">
+        <section aria-labelledby="add-metric-h" data-ui="section" className={sectionClass} id="add-metric">
           <h2 id="add-metric-h">Add a metric</h2>
-          <form action={addMetric} className="form form-grid">
+          <form action={addMetric} data-ui="form form-grid" className={formGridClass}>
             <LabelFields prefix="new" />
             <MeaningFields prefix="new" />
-            <p className="hint">Use a definition from the CASWJ files or confirmed by Dillon. Mark it Open if any part is unclear.</p>
-            <div className="form-actions">
+            <p data-ui="hint" className={hintClass}>Use a definition from the CASWJ files or confirmed by Dillon. Mark it Open if any part is unclear.</p>
+            <div data-ui="form-actions" className={formActionsClass}>
               <SubmitButton label="Add metric" pendingLabel="Adding…" />
             </div>
           </form>

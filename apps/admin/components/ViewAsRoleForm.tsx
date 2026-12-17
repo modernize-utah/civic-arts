@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { fieldClass, hintClass } from "@mc/portal-core/ui-classes";
 import { startViewAsRole } from "@/app/(admin)/view-as/actions";
-import { SubmitButton } from "./SubmitButton";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 
 // View as a role (issue #22): the organization list follows the role (CASWJ for CASWJ roles, an artistic
 // organization for AO roles), and Chair or Vice Chair applies to AO roles only.
@@ -21,16 +22,16 @@ export function ViewAsRoleForm({
   const choices = orgs.filter((o) => (role?.scope === "society" ? o.kind === "society" : o.kind === "ao"));
   return (
     <form action={startViewAsRole} className="stack-form">
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor="va-role">Role</label>
         <select id="va-role" name="role" required value={roleId} onChange={(e) => setRoleId(e.target.value)}>
           <option value="" disabled>Choose a role</option>
           {roles.map((r) => <option key={r.id} value={r.id}>{r.name}{r.scope === "society" ? " (CASWJ)" : ""}</option>)}
         </select>
-        <p className="hint">Administrator roles are not listed.</p>
+        <p data-ui="hint" className={hintClass}>Administrator roles are not listed.</p>
       </div>
       {role && (
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="va-org">Organization</label>
           <select id="va-org" name="org" required key={role.scope} defaultValue={choices.length === 1 ? choices[0].id : ""}>
             {choices.length !== 1 && <option value="" disabled>Choose an organization</option>}
@@ -39,14 +40,14 @@ export function ViewAsRoleForm({
         </div>
       )}
       {role?.scope === "ao" && (
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="va-pos">Position (optional)</label>
           <select id="va-pos" name="position" defaultValue="">
             <option value="">None</option>
             <option value={CHAIR}>Chair</option>
             <option value={VICE}>Vice Chair</option>
           </select>
-          <p className="hint">Chair or Vice Chair approves and submits the annual report.</p>
+          <p data-ui="hint" className={hintClass}>Chair or Vice Chair approves and submits the annual report.</p>
         </div>
       )}
       <SubmitButton label="View as this role" pendingLabel="Starting…" />

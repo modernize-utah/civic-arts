@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { endSentence } from "../../lib/annual/format.ts";
+import { endSentence } from "@mc/portal-core/annual/format";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -19,11 +19,11 @@ test("problem 5: a typed reason ends with exactly one stop", () => {
 });
 
 test("problem 3: report screens refresh before redirecting back to an #anchor", () => {
-  const helper = read("lib/fresh-redirect.ts");
+  const helper = read("../../packages/portal-core/src/fresh-redirect.ts");
   assert.match(helper, /refresh\(\);\s*redirect\(url\);/, "refresh first, then redirect");
   for (const file of ["app/(portal)/annual/actions.ts", "app/(portal)/review/actions.ts", "app/(portal)/board/actions.ts", "app/(portal)/checkins/actions.ts"]) {
     const src = read(file);
-    assert.match(src, /import \{ redirectFresh \} from "@\/lib\/fresh-redirect";/, file);
+    assert.match(src, /import \{ redirectFresh \} from "@mc\/portal-core\/fresh-redirect";/, file);
     // Every redirect whose address has a "#" goes through redirectFresh.
     const plain = [...src.matchAll(/(?<![A-Za-z])redirect\(`[^`]*#[^`]*`\)/g)].map((m) => m[0]);
     assert.deepEqual(plain, [], `${file} still has a plain redirect to an #anchor`);

@@ -1,5 +1,5 @@
-import { Button } from "@mc/ui";
-import { safeNext } from "@/lib/auth/session";
+import { buttonVariants } from "@mc/ui";
+import { safeNext } from "@mc/portal-core/auth/session";
 
 export const metadata = { title: "Sign in" };
 
@@ -11,11 +11,13 @@ export default async function SignInPage({
   const params = await searchParams;
   const next = safeNext(params.next);
   return (
-    <div className="signin">
+    <div className="max-w-[440px]">
       <h1>Sign in to Arts IS</h1>
       <p>Information Systems for the Arts</p>
       <p>Use the shared auth service. Email codes are issued there.</p>
-      <Button render={<a href={`/auth/start?next=${encodeURIComponent(next)}`} />}>Sign in</Button>
+      <a className={buttonVariants()} href={`/auth/start?next=${encodeURIComponent(next)}`}>
+        Sign in
+      </a>
     </div>
   );
 }

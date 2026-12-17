@@ -1,8 +1,11 @@
-import { Badge, ProblemMessage } from "@/components/Notice";
+import { Badge, ProblemMessage } from "@mc/portal-core/components/Notice";
+import { hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
 import { ReportEntry, type EntryMetric } from "@/components/ReportEntry";
-import { formatDay } from "@/lib/admin/history";
+import { formatDay } from "@mc/portal-core/admin/history";
 import { listMetrics } from "@/lib/admin/metrics";
-import { createClient } from "@/lib/data/client";
+import { callProcedure, currentActorId } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
 import {
   GOAL_WORDS,
   goalLabel,
@@ -13,7 +16,7 @@ import {
   runningTotal,
   type GoalStatus,
 } from "@/lib/reporting/compare-format";
-import { fieldKey, type OrgLite, type PeriodLite } from "@/lib/reporting/reporting-format";
+import { fieldKey, type OrgLite, type PeriodLite } from "@mc/portal-core/reporting/reporting-format";
 import { loadTotals, type Row } from "@/lib/reporting/totals";
 import { TotalsCharts, type ChartData } from "@/components/TotalsCharts";
 
@@ -41,16 +44,18 @@ export async function TotalsSection({
   periods: PeriodLite[];
   personName: string;
 }) {
-  const db = await createClient();
+  const actorId = await currentActorId();
   const [metrics, submission, people] = await Promise.all([
     listMetrics(),
-    db.from("report_submissions").select("locked").eq("organization_id", org.id).eq("period_id", period.id).maybeSingle(),
-    db.rpc("report_people", { p_org: org.id }),
+    getDb()
+      .orm.portal.ReportSubmission.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(period.id)))
+      .first(),
+    callProcedure(actorId, "report_people", { p_org: org.id }).catch(() => []),
   ]);
   const t = await loadTotals(org, period, periods, metrics);
-  const locked = Boolean(submission.data?.locked);
+  const locked = Boolean(submission?.locked);
   const names: Record<string, string> = {};
-  for (const p of (people.data ?? []) as { id: string; display_name: string }[]) names[p.id] = p.display_name;
+  for (const p of (people ?? []) as { id: string; display_name: string }[]) names[p.id] = p.display_name;
   const name = (id: string | null | undefined) => (id ? (names[id] ?? "someone") : "someone");
   const { spans, earlier } = t;
   const word = periodWord(period);
@@ -149,16 +154,16 @@ export async function TotalsSection({
   };
 
   return (
-    <section aria-labelledby="totals-h" className="section" id="totals">
+    <section aria-labelledby="totals-h" data-ui="section" className={sectionClass} id="totals">
       <h2 id="totals-h">Totals, goals, and comparisons</h2>
-      <p className="hint">{comparedWith}</p>
+      <p data-ui="hint" className={hintClass}>{comparedWith}</p>
       {t.failed && (
         <ProblemMessage>
           <p>Some totals could not be loaded. Reload the page to try again.</p>
         </ProblemMessage>
       )}
       {org.kind === "ao" && t.current && (
-        <p className="hint">
+        <p data-ui="hint" className={hintClass}>
           Counted from events and rehearsals dated in the period. Auditions are not activities ({t.current.auditions}). Cancelled:{" "}
           {t.current.cancelled_events} {t.current.cancelled_events === 1 ? "event" : "events"}, {t.current.cancelled_rehearsals}{" "}
           {t.current.cancelled_rehearsals === 1 ? "rehearsal" : "rehearsals"}. Removed items are left out.
@@ -168,9 +173,9 @@ export async function TotalsSection({
       {t.rows.length === 0 ? (
         <p>No totals for this kind of period yet.</p>
       ) : (
-        <div className="table-wrap">
+        <div data-ui="table-wrap" className={tableWrapClass}>
           <table className="table totals-table">
-            <caption className="visually-hidden">Totals for {period.name}, with {earlier ? earlier.name : "no earlier period"} and goals</caption>
+            <caption className="sr-only">Totals for {period.name}, with {earlier ? earlier.name : "no earlier period"} and goals</caption>
             <thead>
               <tr>
                 <th scope="col">Number</th>
@@ -196,14 +201,14 @@ export async function TotalsSection({
       <TotalsCharts data={chart} />
 
       {goalRows.length > 0 && (
-        <div className="section" id="goals">
+        <div data-ui="section" className={sectionClass} id="goals">
           <h3>Goals</h3>
           {locked ? (
-            <p className="hint">The report is submitted, so goals are read-only until an administrator reopens it.</p>
+            <p data-ui="hint" className={hintClass}>The report is submitted, so goals are read-only until an administrator reopens it.</p>
           ) : org.can_submit ? (
             <details className="item-add">
               <summary>Set goals</summary>
-              <p className="hint">
+              <p data-ui="hint" className={hintClass}>
                 Leave a goal empty for no goal; 0 is a real goal. Tick &ldquo;At most&rdquo; when less is better. Goals save on their own.
               </p>
               <ReportEntry
@@ -218,7 +223,7 @@ export async function TotalsSection({
               />
             </details>
           ) : (
-            <p className="hint">The organization&apos;s leaders or an administrator set goals.</p>
+            <p data-ui="hint" className={hintClass}>The organization&apos;s leaders or an administrator set goals.</p>
           )}
         </div>
       )}

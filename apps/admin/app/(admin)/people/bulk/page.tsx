@@ -1,12 +1,14 @@
 import Form from "next/form";
+import { fieldClass, formActionsClass, formGridClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { redirect } from "next/navigation";
 import { getAccess } from "@/lib/data/client";
-import { listOrgs, listPeople, listRoles } from "@/lib/admin/data";
-import { Notice } from "@/components/Notice";
-import { formatDay } from "@/lib/admin/history";
-import { SubmitButton } from "@/components/SubmitButton";
+import { listOrgs, listPeople, listRoles } from "@mc/portal-core/admin/data";
+import { Notice } from "@mc/portal-core/components/Notice";
+import { formatDay } from "@mc/portal-core/admin/history";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { bulkAssign } from "../actions";
 
 export const metadata = { title: "Bulk assign" };
@@ -39,11 +41,11 @@ export default async function BulkPage({
       <h1>Bulk assign</h1>
       <Notice msg={s.msg} />
 
-      <Form prefetch={false} action="/people/bulk" key={JSON.stringify(s)} className="form form-grid">
+      <Form prefetch={false} action="/people/bulk" key={JSON.stringify(s)} data-ui="form form-grid" className={formGridClass}>
         {chosen.map((p) => (
           <input key={p.id} type="hidden" name="id" value={p.id} />
         ))}
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
           <select id="org" name="organization_id" required defaultValue={s.organization_id ?? ""}>
             <option value="" disabled>
@@ -56,7 +58,7 @@ export default async function BulkPage({
             ))}
           </select>
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="role">Role</label>
           <select id="role" name="role_id" required defaultValue={s.role_id ?? ""}>
             <option value="" disabled>
@@ -69,19 +71,19 @@ export default async function BulkPage({
             ))}
           </select>
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="start">Start date</label>
           <input id="start" type="date" name="starts_on" defaultValue={s.starts_on ?? ""} aria-describedby="start-hint" />
-          <p id="start-hint" className="hint">
+          <p id="start-hint" data-ui="hint" className={hintClass}>
             Leave blank for today.
           </p>
         </div>
-        <div className="form-actions">
-          <SubmitButton label="Preview" pendingLabel="Loading preview…" className="btn btn-secondary" />
+        <div data-ui="form-actions" className={formActionsClass}>
+          <SubmitButton label="Preview" pendingLabel="Loading preview…" variant="outline" />
         </div>
       </Form>
 
-      <section aria-labelledby="preview-h" className="section">
+      <section aria-labelledby="preview-h" data-ui="section" className={sectionClass}>
         <h2 id="preview-h">
           {ready
             ? `Preview: ${role!.name}, ${org!.name}, starting ${s.starts_on ? formatDay(s.starts_on) : "today"}`
@@ -96,7 +98,7 @@ export default async function BulkPage({
           ))}
         </ul>
         {ready && (
-          <form action={bulkAssign} className="form-secondary">
+          <form action={bulkAssign} data-ui="form-actions" className={formActionsClass}>
             {chosen.map((p) => (
               <input key={p.id} type="hidden" name="person_id" value={p.id} />
             ))}
@@ -104,7 +106,7 @@ export default async function BulkPage({
             <input type="hidden" name="role_id" value={role!.id} />
             <input type="hidden" name="starts_on" value={s.starts_on ?? ""} />
             <SubmitButton label="Save all" pendingLabel="Saving…" />
-            <Link href="/people" className="btn btn-secondary">
+            <Link href="/people" className={buttonVariants({ variant: "outline" })}>
               Cancel
             </Link>
           </form>

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@mc/ui/styles.css";
 @source "../../../../packages/ui/src";
@@ -51,11 +50,14 @@
   }
   h1 {
     margin: 0 0 1rem;
-    font-size: 2.5rem;
+    font-size: var(--heading-1);
     letter-spacing: -0.01em;
   }
   h2 {
-    font-size: 1.25rem;
+    font-size: var(--heading-2);
+  }
+  h3 {
+    font-size: var(--heading-3);
   }
   a {
     color: var(--brand-accent);

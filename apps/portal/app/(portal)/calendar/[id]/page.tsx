@@ -1,8 +1,9 @@
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice, ProblemMessage } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { fieldClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";
-import { when } from "@/lib/admin/history";
+import { when } from "@mc/portal-core/admin/history";
 import {
   calendarLists,
   calendarSettings,
@@ -24,10 +25,9 @@ import {
 } from "@/lib/calendar/format";
 import { removeEvent, retrySync, saveEvent, setStatus } from "../actions";
 import { EventFields } from "../EventFields";
+import { UUID } from "@mc/portal-core/validation";
 
 export const metadata = { title: "Calendar event" };
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const ACTION_TEXT: Record<string, string> = {
   added: "Added",
@@ -72,7 +72,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       <Notice msg={s.msg} />
       {e.removed_at && <Notice msg="calendar-removed" />}
 
-      <section aria-labelledby="details-h" className="section">
+      <section aria-labelledby="details-h" data-ui="section" className={sectionClass}>
         <h2 id="details-h">Details</h2>
         <dl className="details">
           <dt>Organization</dt>
@@ -88,7 +88,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           <dt>Status</dt>
           <dd>
             <Badge tone={STATUS_TONE[e.status]}>{STATUS_LABEL[e.status]}</Badge>
-            {e.changed_after_confirm && <span className="hint"> Changed after confirming: an administrator confirms the change.</span>}
+            {e.changed_after_confirm && <span data-ui="hint" className={hintClass}> Changed after confirming: an administrator confirms the change.</span>}
           </dd>
           <dt>Notes</dt>
           <dd className="history-text">{e.notes ?? "None"}</dd>
@@ -103,10 +103,10 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       </section>
 
       {isAdmin && !e.removed_at && (
-        <section aria-labelledby="status-h" className="section">
+        <section aria-labelledby="status-h" data-ui="section" className={sectionClass}>
           <h2 id="status-h">Status</h2>
-          <p className="hint">Only Confirmed events are copied to Google. Cancelling removes the Google copies; the event stays here, marked Cancelled.</p>
-          <div className="inline-form">
+          <p data-ui="hint" className={hintClass}>Only Confirmed events are copied to Google. Cancelling removes the Google copies; the event stays here, marked Cancelled.</p>
+          <div data-ui="inline-form" className={inlineFormClass}>
             {(["confirmed", "tentative", "cancelled"] as const)
               .filter((st) => st !== e.status || (st === "confirmed" && e.changed_after_confirm))
               .map((st) => (
@@ -117,7 +117,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
                   <SubmitButton
                     label={st === "confirmed" ? (e.changed_after_confirm ? "Confirm the change" : "Confirm") : st === "tentative" ? "Set back to Tentative" : "Cancel event"}
                     pendingLabel="Saving…"
-                    className={st === "confirmed" ? "btn btn-primary" : "btn btn-secondary"}
+                    variant={st === "confirmed" ? "default" : "outline"}
                   />
                 </form>
               ))}
@@ -126,11 +126,11 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       )}
 
       {isAdmin && (
-        <section aria-labelledby="google-h" className="section" id="google">
+        <section aria-labelledby="google-h" data-ui="section" className={sectionClass} id="google">
           <h2 id="google-h">Google calendars</h2>
           <p>
             <Badge tone={state === "sent" ? "good" : state === "problem" ? "bad" : state === "waiting" ? "warn" : "muted"}>{SYNC_LABEL[state]}</Badge>
-            {!settings.google_sync_on && <span className="hint"> Sending to Google is Paused (Calendar settings).</span>}
+            {!settings.google_sync_on && <span data-ui="hint" className={hintClass}> Sending to Google is Paused (Calendar settings).</span>}
           </p>
           <ul>
             <li>Venue calendar: {venueCal ? "yes" : "this venue has no Google calendar, so only CASWJ Events gets a copy"}</li>
@@ -152,24 +152,24 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           {settings.google_sync_on && (state === "problem" || state === "waiting") && (
             <form action={retrySync}>
               <input type="hidden" name="id" value={e.id} />
-              <SubmitButton label="Try again" pendingLabel="Sending…" className="btn btn-secondary" />
+              <SubmitButton label="Try again" pendingLabel="Sending…" variant="outline" />
             </form>
           )}
         </section>
       )}
 
       {canEdit && (
-        <section aria-labelledby="edit-h" className="section" id="edit">
+        <section aria-labelledby="edit-h" data-ui="section" className={sectionClass} id="edit">
           <h2 id="edit-h">Change this event</h2>
           {!isAdmin && e.status === "confirmed" && (
-            <p className="hint">This event is Confirmed. Saving a change sets it back to Tentative until an administrator confirms it.</p>
+            <p data-ui="hint" className={hintClass}>This event is Confirmed. Saving a change sets it back to Tentative until an administrator confirms it.</p>
           )}
-          <form action={saveEvent} className="form form-grid">
+          <form action={saveEvent} data-ui="form form-grid" className={formGridClass}>
             <input type="hidden" name="id" value={e.id} />
             <input type="hidden" name="row_version" value={e.row_version} />
             <input type="hidden" name="was_status" value={e.status} />
             <EventFields e={e} orgs={editOrgs} partners={isAdmin ? lists.partners : []} venues={lists.venues} isAdmin={isAdmin} />
-            <div className="form-actions">
+            <div data-ui="form-actions" className={formActionsClass}>
               <SubmitButton label="Save changes" pendingLabel="Saving…" />
             </div>
           </form>
@@ -177,22 +177,22 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       )}
 
       {isAdmin && !e.removed_at && (
-        <section aria-labelledby="remove-h" className="section" id="remove">
+        <section aria-labelledby="remove-h" data-ui="section" className={sectionClass} id="remove">
           <h2 id="remove-h">Remove a wrong entry</h2>
-          <p className="hint">For an event entered by mistake. It leaves the calendar but stays in the history with the reason. To call an event off, cancel it instead.</p>
-          <form action={removeEvent} className="inline-form">
+          <p data-ui="hint" className={hintClass}>For an event entered by mistake. It leaves the calendar but stays in the history with the reason. To call an event off, cancel it instead.</p>
+          <form action={removeEvent} data-ui="inline-form" className={inlineFormClass}>
             <input type="hidden" name="id" value={e.id} />
             <input type="hidden" name="row_version" value={e.row_version} />
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="rm-reason">Reason</label>
               <input id="rm-reason" name="reason" required maxLength={1000} />
             </div>
-            <SubmitButton label="Remove event" pendingLabel="Removing…" className="btn btn-secondary" />
+            <SubmitButton label="Remove event" pendingLabel="Removing…" variant="outline" />
           </form>
         </section>
       )}
 
-      <section aria-labelledby="history-h" className="section">
+      <section aria-labelledby="history-h" data-ui="section" className={sectionClass}>
         <h2 id="history-h">Change history</h2>
         <ol className="history">
           {history.map((h) => (

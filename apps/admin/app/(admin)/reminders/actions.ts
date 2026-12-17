@@ -2,17 +2,23 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
-import { sendReminder } from "@/lib/reminders/send";
-import type { ReminderLine, ReminderType } from "@/lib/reminders/email";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { errorCode } from "@mc/portal-core/admin/messages";
+import { sendReminder } from "@mc/portal-core/reminders/send";
+import type { ReminderLine, ReminderType } from "@mc/portal-core/reminders/email";
+import { UUID } from "@mc/portal-core/validation";
 
 // Email reminders Part 1 (docs/tasks/task-email-reminders-criteria.md). Administrators only; every function below
 // is refused by the database for anyone else. Sending happens here, after the database has logged each line.
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const TYPES: ReminderType[] = ["checkin", "annual", "onboarding", "weekly"];
+
+function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
+}
 
 function code(error: Parameters<typeof errorCode>[0]): string {
   const text = `${error?.message ?? ""}`;
@@ -56,9 +62,12 @@ export async function saveReminderSettings(formData: FormData) {
   if (formData.has("dev_test_list")) {
     values.dev_test_list = str(formData, "dev_test_list").split(/[\s,;]+/).filter(Boolean);
   }
-  const db = await createClient();
-  const { error } = await db.rpc("save_reminder_settings", { p_values: values, p_expected: expected });
-  back(error ? code(error) : "reminder-settings-saved");
+  try {
+    await callProcedure(await currentActorId(), "save_reminder_settings", { p_values: values, p_expected: expected });
+    back("reminder-settings-saved");
+  } catch (error) {
+    back(code(asPgError(error)));
+  }
 }
 
 // Ticks for one role (check-in, annual report, weekly summary) or for the onboarding positions.
@@ -66,21 +75,27 @@ export async function saveReminderTicks(formData: FormData) {
   const role = str(formData, "role_id");
   const back = role ? `/roles/${role}` : "/reminders/settings";
   const go = (m: string): never => redirect(`${back}?msg=${m}#reminders`);
-  const db = await createClient();
+  const actorId = await currentActorId();
   if (role) {
     if (!UUID.test(role)) go("invalid");
     const wanted = new Set(formData.getAll("types").map(String));
     const offered = str(formData, "scope") === "ao" ? (["checkin", "annual"] as const) : (["weekly"] as const);
     for (const t of offered) {
-      const { error } = await db.rpc("set_reminder_tick", { p_type: t, p_role: role, p_position: null, p_on: wanted.has(t) });
-      if (error) go(code(error));
+      try {
+        await callProcedure(actorId, "set_reminder_tick", { p_type: t, p_role: role, p_position: null, p_on: wanted.has(t) });
+      } catch (error) {
+        go(code(asPgError(error)));
+      }
     }
   } else {
     const all = formData.getAll("all_positions").map(String).filter((p) => UUID.test(p));
     const wanted = new Set(formData.getAll("positions").map(String));
     for (const p of all) {
-      const { error } = await db.rpc("set_reminder_tick", { p_type: "onboarding", p_role: null, p_position: p, p_on: wanted.has(p) });
-      if (error) go(code(error));
+      try {
+        await callProcedure(actorId, "set_reminder_tick", { p_type: "onboarding", p_role: null, p_position: p, p_on: wanted.has(p) });
+      } catch (error) {
+        go(code(asPgError(error)));
+      }
     }
   }
   go("reminder-ticks-saved");
@@ -88,10 +103,14 @@ export async function saveReminderTicks(formData: FormData) {
 
 // A new run key, shown once on the settings page to paste into Vercel as CRON_SECRET.
 export async function newRunKey(): Promise<{ key?: string; error?: string }> {
-  const db = await createClient();
-  const { data, error } = await db.rpc("new_reminder_run_key");
-  revalidatePath("/reminders/settings");
-  return error ? { error: code(error) } : { key: String(data) };
+  try {
+    const data = await callProcedure(await currentActorId(), "new_reminder_run_key");
+    revalidatePath("/reminders/settings");
+    return { key: String(data) };
+  } catch (error) {
+    revalidatePath("/reminders/settings");
+    return { error: code(asPgError(error)) };
+  }
 }
 
 type Recipient = { log_id: string | null; status: string; name: string; email: string };
@@ -111,10 +130,13 @@ export async function sendAdminReminder(formData: FormData) {
   } catch {
     redirect("/reminders?msg=invalid");
   }
-  const db = await createClient();
-  const { data, error } = await db.rpc("admin_reminder", { p_type: type, p_ref: parsed, p_note: note || null, p_send: true });
-  if (error) redirect(`/reminders/send?type=${type}&ref=${encodeURIComponent(ref)}&msg=${code(error)}`);
-  const prepared = data as Prepared;
+  const actorId = await currentActorId();
+  let prepared: Prepared;
+  try {
+    prepared = (await callProcedure(actorId, "admin_reminder", { p_type: type, p_ref: parsed, p_note: note || null, p_send: true })) as Prepared;
+  } catch (error) {
+    redirect(`/reminders/send?type=${type}&ref=${encodeURIComponent(ref)}&msg=${code(asPgError(error))}`);
+  }
   let sent = 0;
   let failed = 0;
   for (const r of prepared.recipients) {
@@ -123,8 +145,9 @@ export async function sendAdminReminder(formData: FormData) {
       log_id: r.log_id, name: r.name, email: r.email, reminder_type: type, step: "admin",
       details: prepared.details, note: prepared.note, sender: prepared.sender,
     });
-    result.ok ? sent++ : failed++;
-    await db.rpc("finish_reminder", { p_id: r.log_id, p_ok: result.ok, p_reason: result.ok ? null : result.reason });
+    if (result.ok) sent++;
+    else failed++;
+    await callProcedure(actorId, "finish_reminder", { p_id: r.log_id, p_ok: result.ok, p_reason: result.ok ? null : result.reason }).catch(() => null);
   }
   const skipped = prepared.recipients.length - sent - failed;
   redirect(`/reminders?msg=${failed ? "reminder-some-failed" : sent ? "reminder-sent" : "reminder-none-sent"}&sent=${sent}&failed=${failed}&skipped=${skipped}`);
@@ -134,25 +157,31 @@ export async function sendAdminReminder(formData: FormData) {
 export async function retryReminder(formData: FormData) {
   const id = str(formData, "id");
   if (!UUID.test(id)) redirect("/reminders?msg=invalid");
-  const db = await createClient();
-  const { data, error } = await db.rpc("retry_reminder", { p_id: id });
-  if (error) redirect(`/reminders?msg=${code(error)}`);
-  const line = data as ReminderLine & { status: string };
+  const actorId = await currentActorId();
+  let line: ReminderLine & { status: string };
+  try {
+    line = (await callProcedure(actorId, "retry_reminder", { p_id: id })) as ReminderLine & { status: string };
+  } catch (error) {
+    redirect(`/reminders?msg=${code(asPgError(error))}`);
+  }
   if (line.status !== "pending") redirect("/reminders?msg=reminder-retry-skipped");
   const result = await sendReminder(line);
-  await db.rpc("finish_reminder", { p_id: line.log_id, p_ok: result.ok, p_reason: result.ok ? null : result.reason });
+  await callProcedure(actorId, "finish_reminder", { p_id: line.log_id, p_ok: result.ok, p_reason: result.ok ? null : result.reason }).catch(() => null);
   redirect(`/reminders?msg=${result.ok ? "reminder-retried" : "reminder-retry-failed"}`);
 }
 
 // Send the signed-in administrator a test email (Dillon 2026-11-16): the weekly summary as it looks today. Logged,
 // follows the dev test list, and works while reminder emails are Paused.
 export async function sendTestEmail() {
-  const db = await createClient();
-  const { data, error } = await db.rpc("reminder_test_send");
-  if (error) redirect(`/reminders/settings?msg=${code(error)}`);
-  const line = data as ReminderLine & { status: string };
+  const actorId = await currentActorId();
+  let line: ReminderLine & { status: string };
+  try {
+    line = (await callProcedure(actorId, "reminder_test_send")) as ReminderLine & { status: string };
+  } catch (error) {
+    redirect(`/reminders/settings?msg=${code(asPgError(error))}`);
+  }
   if (line.status !== "pending") redirect("/reminders?msg=reminder-test-skipped");
   const result = await sendReminder(line);
-  await db.rpc("finish_reminder", { p_id: line.log_id, p_ok: result.ok, p_reason: result.ok ? null : result.reason });
+  await callProcedure(actorId, "finish_reminder", { p_id: line.log_id, p_ok: result.ok, p_reason: result.ok ? null : result.reason }).catch(() => null);
   redirect(`/reminders?msg=${result.ok ? "reminder-test-sent" : "reminder-test-failed"}`);
 }

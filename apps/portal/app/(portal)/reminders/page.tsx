@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
 import { redirect } from "next/navigation";
-import { Notice, Badge } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { createClient, getAccess } from "@/lib/data/client";
-import { utahDateTime } from "@/lib/annual/format";
-import { SKIP_REASONS, STEP_LABELS, TYPE_LABELS, type ReminderStep, type ReminderType } from "@/lib/reminders/email";
+import { Notice, Badge } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { utahDateTime } from "@mc/portal-core/annual/format";
+import { SKIP_REASONS, STEP_LABELS, TYPE_LABELS, type ReminderStep, type ReminderType } from "@mc/portal-core/reminders/email";
 import { retryReminder } from "./actions";
 
 export const metadata = { title: "Reminders" };
@@ -31,18 +33,45 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
   const s = await searchParams;
   const access = await getAccess();
   if (!access) redirect("/sign-in");
-  const db = await createClient();
-  const { data, error } = await db
-    .from("reminder_log")
-    .select("id, person_id, email, reminder_type, step, details, sent_by, status, reason, retry_of, created_at")
-    .order("created_at", { ascending: false })
-    .limit(200);
-  const lines = (data ?? []) as Line[];
+  function asIso(value: Date | string) {
+    return value instanceof Date ? value.toISOString() : String(value);
+  }
+  let lines: Line[] = [];
+  let error: unknown = null;
+  try {
+    const rows = await getDb().orm.portal.ReminderLog.all();
+    lines = [...rows]
+      .filter((row) => access.is_admin || row.userId === access.person_id)
+      .sort((a, b) => asIso(b.createdAt).localeCompare(asIso(a.createdAt)))
+      .slice(0, 200)
+      .map((row) => ({
+        id: row.id,
+        person_id: row.userId,
+        email: row.email,
+        reminder_type: row.reminderType as ReminderType,
+        step: row.step as ReminderStep,
+        details: (row.details ?? {}) as Line["details"],
+        sent_by: row.sentById,
+        status: row.status as Line["status"],
+        reason: row.reason,
+        retry_of: row.retryOfId,
+        created_at: asIso(row.createdAt),
+      }));
+  } catch (e) {
+    error = e;
+  }
   const ids = [...new Set(lines.flatMap((l) => [l.person_id, l.sent_by]).filter((x): x is string => Boolean(x)))];
-  const names: Record<string, string> = ids.length
-    ? Object.fromEntries(((await db.from("people").select("id, display_name").in("id", ids)).data ?? []).map((p) => [p.id, p.display_name]))
-    : {};
+  const profiles = ids.length
+    ? await Promise.all(ids.map((id) => getDb().orm.platform.UserProfile.where((row) => row.userId.eq(id)).first()))
+    : [];
+  const names: Record<string, string> = Object.fromEntries(
+    profiles
+      .filter((p): p is NonNullable<typeof p> => Boolean(p?.displayName))
+      .map((p) => [p.userId, p.displayName as string]),
+  );
   const retried = new Set(lines.map((l) => l.retry_of).filter(Boolean));
+  // Request-time snapshot for stale/sending badges (server render).
+  // eslint-disable-next-line react-hooks/purity -- intentional request clock
   const now = Date.now();
   const status = (l: Line) => {
     if (l.status === "sent") return <Badge tone="good">Sent</Badge>;
@@ -59,7 +88,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <h1>Reminders</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         {access.is_admin
           ? "Every reminder email the portal has sent, skipped or failed, newest first (the latest 200)."
           : "The reminder emails the portal has sent you, newest first."}
@@ -73,7 +102,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
       {lines.length === 0 ? (
         <p>No reminder emails yet.</p>
       ) : (
-        <div className="table-wrap">
+        <div data-ui="table-wrap" className={tableWrapClass}>
           <table className="table">
             <thead>
               <tr>
@@ -110,13 +139,13 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
                           <p className="cell-sub">The send never reported back, so this email may already have arrived. Retrying could send it twice.</p>
                           <form action={retryReminder}>
                             <input type="hidden" name="id" value={l.id} />
-                            <SubmitButton label="Send it again" pendingLabel="Sending…" className="btn btn-secondary btn-small" />
+                            <SubmitButton label="Send it again" pendingLabel="Sending…" variant="outline" size="sm" />
                           </form>
                         </details>
                       ) : canRetry(l) ? (
                         <form action={retryReminder}>
                           <input type="hidden" name="id" value={l.id} />
-                          <SubmitButton label="Retry" pendingLabel="Sending…" className="btn btn-secondary btn-small" />
+                          <SubmitButton label="Retry" pendingLabel="Sending…" variant="outline" size="sm" />
                         </form>
                       ) : <span className="cell-missing">None</span>}
                     </td>

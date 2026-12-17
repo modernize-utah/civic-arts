@@ -2,13 +2,13 @@ import { oauthProvider } from "@better-auth/oauth-provider";
 import { betterAuth } from "better-auth";
 import { emailOTP, jwt } from "better-auth/plugins";
 import { authNamespaceAdapter } from "./adapter";
+import { isLocalEnvironment, sendSignInCode } from "./mail";
 import { registerOAuthClients } from "./oauth-clients";
 
 const localOrigins = [
   "http://localhost:3000",
   "http://localhost:3001",
   "http://localhost:3002",
-  "http://localhost:3004",
   "http://localhost:3005",
   "http://localhost:3006",
   "http://localhost:3025",
@@ -19,7 +19,7 @@ function trustedOrigins() {
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
-  return [...new Set([...localOrigins, ...configured])];
+  return [...new Set([...(isLocalEnvironment() ? localOrigins : []), ...configured])];
 }
 
 export const auth = betterAuth({
@@ -32,7 +32,7 @@ export const auth = betterAuth({
     jwt(),
     emailOTP({
       async sendVerificationOTP({ email, otp, type }) {
-        console.log(`[auth] ${type} code for ${email}: ${otp}`);
+        await sendSignInCode(email, otp, type);
       },
     }),
     oauthProvider({

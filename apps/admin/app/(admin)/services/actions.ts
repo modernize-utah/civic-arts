@@ -2,14 +2,20 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
-import { encryptSecret, integrationKeyReady, newSecret, tokenHash } from "@/lib/services/crypto";
-import { postDelivery, type DeliveryRow } from "@/lib/services/deliver";
-import { EVENT_TYPES } from "@/lib/services/scopes";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { errorCode } from "@mc/portal-core/admin/messages";
+import { encryptSecret, integrationKeyReady, newSecret, tokenHash } from "@mc/portal-core/services/crypto";
+import { postDelivery, type DeliveryRow } from "@mc/portal-core/services/deliver";
+import { EVENT_TYPES } from "@mc/portal-core/services/scopes";
+import { UUID } from "@mc/portal-core/validation";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const REVEAL = "caswj_service_reveal";
+
+function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
+}
 
 function back(id: string | null, msg: string) {
   redirect(`${id ? `/services/${id}` : "/services/new"}?msg=${msg}`);
@@ -39,119 +45,142 @@ export async function createService(formData: FormData) {
   const isPublic = formData.get("public_client") === "on";
   const skip = formData.get("skip_confirmation") === "on";
   const secret = isPublic ? null : newSecret("caswj_cs_");
-  const db = await createClient();
-  const { data, error } = await db.rpc("save_service_client", {
-    p_name: name,
-    p_public: isPublic,
-    p_skip_confirmation: skip,
-    p_secret_hash: secret ? tokenHash(secret) : null,
-    p_secret_prefix: secret ? secret.slice(0, 12) : null,
-  });
-  if (error || !data) back(null, errorCode(error));
-  if (secret) await showOnce(String(data), "Client secret", secret);
-  redirect(`/services/${data}?msg=service-saved`);
+  try {
+    const data = await callProcedure(await currentActorId(), "save_service_client", {
+      p_name: name,
+      p_public: isPublic,
+      p_skip_confirmation: skip,
+      p_secret_hash: secret ? tokenHash(secret) : null,
+      p_secret_prefix: secret ? secret.slice(0, 12) : null,
+    });
+    if (!data) back(null, "failed");
+    if (secret) await showOnce(String(data), "Client secret", secret);
+    redirect(`/services/${data}?msg=service-saved`);
+  } catch (error) {
+    back(null, errorCode(asPgError(error)));
+  }
 }
 
 export async function updateService(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!UUID.test(id)) back(null, "invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("update_service_client", {
-    p_id: id,
-    p_name: String(formData.get("name") ?? ""),
-    p_skip_confirmation: formData.get("skip_confirmation") === "on",
-  });
-  if (error) back(id, errorCode(error));
-  redirect(`/services/${id}?msg=service-saved`);
+  try {
+    await callProcedure(await currentActorId(), "update_service_client", {
+      p_id: id,
+      p_name: String(formData.get("name") ?? ""),
+      p_skip_confirmation: formData.get("skip_confirmation") === "on",
+    });
+    redirect(`/services/${id}?msg=service-saved`);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function revokeService(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!UUID.test(id)) back(null, "invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("revoke_service_client", { p_id: id });
-  if (error) back(id, errorCode(error));
-  redirect(`/services/${id}?msg=service-revoked`);
+  try {
+    await callProcedure(await currentActorId(), "revoke_service_client", { p_id: id });
+    redirect(`/services/${id}?msg=service-revoked`);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function rotateServiceSecret(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!UUID.test(id)) back(null, "invalid");
   const secret = newSecret("caswj_cs_");
-  const db = await createClient();
-  const { error } = await db.rpc("set_service_client_secret", {
-    p_id: id,
-    p_secret_hash: tokenHash(secret),
-    p_secret_prefix: secret.slice(0, 12),
-  });
-  if (error) back(id, errorCode(error));
-  await showOnce(id, "Client secret", secret);
+  try {
+    await callProcedure(await currentActorId(), "set_service_client_secret", {
+      p_id: id,
+      p_secret_hash: tokenHash(secret),
+      p_secret_prefix: secret.slice(0, 12),
+    });
+    await showOnce(id, "Client secret", secret);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function addDomain(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const db = await createClient();
-  const { error } = await db.rpc("add_service_domain", { p_id: id, p_host: String(formData.get("host") ?? "") });
-  if (error) back(id, errorCode(error));
-  redirect(`/services/${id}?msg=domain-added`);
+  try {
+    await callProcedure(await currentActorId(), "add_service_domain", { p_id: id, p_host: String(formData.get("host") ?? "") });
+    redirect(`/services/${id}?msg=domain-added`);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function removeDomain(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const db = await createClient();
-  const { error } = await db.rpc("remove_service_domain", { p_id: id, p_host: String(formData.get("host") ?? "") });
-  if (error) back(id, errorCode(error));
-  redirect(`/services/${id}?msg=saved`);
+  try {
+    await callProcedure(await currentActorId(), "remove_service_domain", { p_id: id, p_host: String(formData.get("host") ?? "") });
+    redirect(`/services/${id}?msg=saved`);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function addRedirect(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const db = await createClient();
-  const { error } = await db.rpc("add_service_redirect", { p_id: id, p_uri: String(formData.get("uri") ?? "") });
-  if (error) back(id, errorCode(error));
-  redirect(`/services/${id}?msg=redirect-added`);
+  try {
+    await callProcedure(await currentActorId(), "add_service_redirect", { p_id: id, p_uri: String(formData.get("uri") ?? "") });
+    redirect(`/services/${id}?msg=redirect-added`);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function removeRedirect(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const db = await createClient();
-  const { error } = await db.rpc("remove_service_redirect", { p_id: id, p_uri: String(formData.get("uri") ?? "") });
-  if (error) back(id, errorCode(error));
-  redirect(`/services/${id}?msg=saved`);
+  try {
+    await callProcedure(await currentActorId(), "remove_service_redirect", { p_id: id, p_uri: String(formData.get("uri") ?? "") });
+    redirect(`/services/${id}?msg=saved`);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function saveServiceAccess(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const db = await createClient();
   const orgs = formData.getAll("orgs").map(String).filter((value) => UUID.test(value));
   const scopes = formData.getAll("scopes").map(String);
-  const { error: orgError } = await db.rpc("set_service_organizations", { p_id: id, p_orgs: orgs });
-  if (orgError) back(id, errorCode(orgError));
-  const { error } = await db.rpc("set_service_scopes", { p_id: id, p_scopes: scopes });
-  if (error) back(id, errorCode(error));
-  redirect(`/services/${id}?msg=saved`);
+  const actorId = await currentActorId();
+  try {
+    await callProcedure(actorId, "set_service_organizations", { p_id: id, p_orgs: orgs });
+    await callProcedure(actorId, "set_service_scopes", { p_id: id, p_scopes: scopes });
+    redirect(`/services/${id}?msg=saved`);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function createApiToken(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const token = newSecret("caswj_at_");
-  const db = await createClient();
-  const { error } = await db.rpc("add_service_api_token", {
-    p_id: id,
-    p_token_hash: tokenHash(token),
-    p_token_prefix: token.slice(0, 12),
-  });
-  if (error) back(id, errorCode(error));
-  await showOnce(id, "API token", token);
+  try {
+    await callProcedure(await currentActorId(), "add_service_api_token", {
+      p_id: id,
+      p_token_hash: tokenHash(token),
+      p_token_prefix: token.slice(0, 12),
+    });
+    await showOnce(id, "API token", token);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function revokeApiToken(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const token = String(formData.get("token") ?? "");
-  const db = await createClient();
-  const { error } = await db.rpc("revoke_service_api_token", { p_id: id, p_token: token });
-  if (error) back(id, errorCode(error));
-  redirect(`/services/${id}?msg=token-revoked`);
+  try {
+    await callProcedure(await currentActorId(), "revoke_service_api_token", { p_id: id, p_token: token });
+    redirect(`/services/${id}?msg=token-revoked`);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function addWebhook(formData: FormData) {
@@ -162,53 +191,64 @@ export async function addWebhook(formData: FormData) {
   if (!ciphertext) back(id, "integration-key-missing");
   const events = formData.getAll("events").map(String).filter((value) => (EVENT_TYPES as readonly string[]).includes(value));
   const org = String(formData.get("organization") ?? "");
-  const db = await createClient();
-  const { error } = await db.rpc("add_service_webhook", {
-    p_id: id,
-    p_url: String(formData.get("url") ?? ""),
-    p_ciphertext: ciphertext,
-    p_events: events,
-    p_org: UUID.test(org) ? org : null,
-  });
-  if (error) back(id, errorCode(error));
-  await showOnce(id, "Webhook signing secret", secret);
+  try {
+    await callProcedure(await currentActorId(), "add_service_webhook", {
+      p_id: id,
+      p_url: String(formData.get("url") ?? ""),
+      p_ciphertext: ciphertext,
+      p_events: events,
+      p_org: UUID.test(org) ? org : null,
+    });
+    await showOnce(id, "Webhook signing secret", secret);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function revokeWebhook(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const webhook = String(formData.get("webhook") ?? "");
-  const db = await createClient();
-  const { error } = await db.rpc("revoke_service_webhook", { p_id: id, p_webhook: webhook });
-  if (error) back(id, errorCode(error));
-  redirect(`/services/${id}?msg=webhook-revoked`);
+  try {
+    await callProcedure(await currentActorId(), "revoke_service_webhook", { p_id: id, p_webhook: webhook });
+    redirect(`/services/${id}?msg=webhook-revoked`);
+  } catch (error) {
+    back(id, errorCode(asPgError(error)));
+  }
 }
 
 export async function createDeliveryKey() {
-  const db = await createClient();
-  const { data, error } = await db.rpc("new_integration_run_key");
-  if (error || !data) redirect("/services?msg=" + errorCode(error));
-  const store = await cookies();
-  store.set(REVEAL, `Delivery key\n${data}`, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/services",
-    maxAge: 120,
-    secure: process.env.PORTAL_ENVIRONMENT === "production",
-  });
-  redirect("/services?msg=delivery-key");
+  try {
+    const data = await callProcedure(await currentActorId(), "new_integration_run_key");
+    if (!data) redirect("/services?msg=failed");
+    const store = await cookies();
+    store.set(REVEAL, `Delivery key\n${data}`, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/services",
+      maxAge: 120,
+      secure: process.env.PORTAL_ENVIRONMENT === "production",
+    });
+    redirect("/services?msg=delivery-key");
+  } catch (error) {
+    redirect("/services?msg=" + errorCode(asPgError(error)));
+  }
 }
 
 export async function sendPendingEvents() {
-  const db = await createClient();
-  const claimed = await db.rpc("integration_claim_deliveries_admin");
-  if (claimed.error) redirect("/services?msg=" + errorCode(claimed.error));
-  for (const row of (claimed.data ?? []) as DeliveryRow[]) {
+  const actorId = await currentActorId();
+  let rows: DeliveryRow[];
+  try {
+    rows = ((await callProcedure(actorId, "integration_claim_deliveries_admin")) ?? []) as DeliveryRow[];
+  } catch (error) {
+    redirect("/services?msg=" + errorCode(asPgError(error)));
+  }
+  for (const row of rows) {
     const result = await postDelivery(row);
-    await db.rpc("integration_finish_delivery_admin", {
+    await callProcedure(actorId, "integration_finish_delivery_admin", {
       p_id: row.delivery_id,
       p_ok: result.ok,
       p_error: result.error,
-    });
+    }).catch(() => null);
   }
   redirect("/services?msg=events-sent");
 }

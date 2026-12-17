@@ -18,7 +18,7 @@ export function ContentSection({
   return (
     <section className={cn("grid gap-3", className)}>
       <div className="min-w-0">
-        <Heading className={cn("font-heading font-semibold", level === 2 ? "text-xl" : "text-base")}>{title}</Heading>
+        <Heading className={cn("font-heading font-semibold", level === 2 ? "text-h2" : "text-h3")}>{title}</Heading>
         {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {children}

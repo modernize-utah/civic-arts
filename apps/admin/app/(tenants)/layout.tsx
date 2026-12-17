@@ -13,7 +13,7 @@ export default async function TenantLayout({ children }: { children: React.React
     const message = error instanceof Error ? error.message : "This account is not linked.";
     return (
       <main className="mx-auto grid max-w-xl gap-4 px-6 py-16">
-        <h1 className="font-heading text-4xl">Account not linked</h1>
+        <h1 className="font-heading text-h1-sm md:text-h1">Account not linked</h1>
         <p>{message}</p>
         <Link href="/auth/start" className="text-sm underline">Try signing in again</Link>
       </main>

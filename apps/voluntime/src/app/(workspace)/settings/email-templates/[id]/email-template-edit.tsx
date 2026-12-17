@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { resetEmailTemplateAction, updateEmailTemplateAction } from "@/app/actions/email-templates";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { EmailTemplateEditor, type EmailTemplateEditorHandle } from "@/components/email-template-editor";
 import { EmptyState } from "@/components/empty-state";
 import { Field } from "@/components/field";

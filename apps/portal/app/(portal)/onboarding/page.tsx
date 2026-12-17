@@ -1,13 +1,15 @@
 import Form from "next/form";
-import { SubmitButton } from "@/components/SubmitButton";
+import { checkClass, fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Badge, Notice } from "@/components/Notice";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { getAccess } from "@/lib/data/client";
 import { adminPath } from "@/lib/origins";
-import { listOrgs } from "@/lib/admin/data";
-import { formatDay } from "@/lib/admin/history";
+import { listOrgs } from "@mc/portal-core/admin/data";
+import { formatDay } from "@mc/portal-core/admin/history";
 import {
   columnOrder,
   listChecklists,
@@ -16,7 +18,7 @@ import {
   statusTone,
   utahToday,
   type Checklist,
-} from "@/lib/admin/onboarding";
+} from "@mc/portal-core/admin/onboarding";
 
 export const metadata = { title: "Onboarding" };
 
@@ -44,24 +46,24 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   return (
     <>
       <Breadcrumb items={[{ label: "Onboarding" }]} />
-      <div className="page-head">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <h1>Onboarding</h1>
         {isAdmin && (
-          <Link href="/onboarding/setup" className="btn btn-secondary">
+          <Link href="/onboarding/setup" className={buttonVariants({ variant: "outline" })}>
             Items and groups
           </Link>
         )}
       </div>
       <Notice msg={s.msg} />
       {!isAdmin && (
-        <p className="hint">
+        <p data-ui="hint" className={hintClass}>
           You can see the checklists of committee members and volunteers in the organizations where you are Chair or Vice
           Chair. Only administrators can check items off.
         </p>
       )}
 
-      <Form prefetch={false} action="/onboarding" key={JSON.stringify(s)} className="filters" role="search">
-        <div className="field">
+      <Form prefetch={false} action="/onboarding" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="group">Group</label>
           <select id="group" name="group" defaultValue={s.group ?? ""}>
             <option value="">All</option>
@@ -72,7 +74,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
             ))}
           </select>
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
           <select id="org" name="org" defaultValue={s.org ?? ""}>
             <option value="">All</option>
@@ -83,11 +85,11 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
             ))}
           </select>
         </div>
-        <label className="check">
+        <label data-ui="check" className={checkClass}>
           <input type="checkbox" name="left" value="1" defaultChecked={s.left === "1"} />
           Has items left
         </label>
-        <SubmitButton label="Filter" pendingLabel="Filtering…" className="btn btn-secondary" />
+        <SubmitButton label="Filter" pendingLabel="Filtering…" variant="outline" />
       </Form>
 
       {shown.length === 0 ? (
@@ -99,9 +101,9 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
             : "No checklists match."}
         </p>
       ) : (
-        <div className="table-wrap">
+        <div data-ui="table-wrap" className={tableWrapClass}>
           <table className="table onboarding-table">
-            <caption className="visually-hidden">Onboarding checklists, {shown.length} shown</caption>
+            <caption className="sr-only">Onboarding checklists, {shown.length} shown</caption>
             <thead>
               <tr>
                 <th scope="col">Person</th>
@@ -134,7 +136,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
                             <span className="cell-missing" aria-hidden="true">
                               –
                             </span>
-                            <span className="visually-hidden">Not on their list</span>
+                            <span className="sr-only">Not on their list</span>
                           </td>
                         );
                       return (
@@ -142,7 +144,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
                           {i.status === "done" ? (
                             <span className="done-cell">
                               <span aria-hidden="true">✓ </span>
-                              <span className="visually-hidden">Done </span>
+                              <span className="sr-only">Done </span>
                               {formatDay(i.done_on)}
                             </span>
                           ) : i.status === "not_done" ? (
@@ -154,7 +156,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
                           {isAdmin && i.status !== "done" && !i.automatic && c.groups.length > 0 && (
                             <div className="cell-sub">
                               <Link href={`/reminders/send?type=onboarding&ref=${encodeURIComponent(JSON.stringify({ person: c.person_id, item: i.item_id }))}`}>
-                                Remind<span className="visually-hidden"> about {col.name} for {c.display_name}</span>
+                                Remind<span className="sr-only"> about {col.name} for {c.display_name}</span>
                               </Link>
                             </div>
                           )}

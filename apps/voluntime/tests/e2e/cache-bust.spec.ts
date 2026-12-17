@@ -34,7 +34,6 @@ const viewCopy: Record<string, RegExp | string> = {
   "/": "Track volunteer time",
   "/login": "Sign in to log and review volunteer hours.",
   "/signup": "Create your account",
-  "/forgot-password": "Reset your password",
   "/dashboard": /Welcome back/,
   "/log": "Start timer",
   "/log/own": "Start timer",
@@ -95,11 +94,9 @@ test.beforeEach(async ({ context, page }) => {
 
 test("public pages rebuild a cache and open on the first click", async ({ page }) => {
   const errors = watch(page);
-  await rebuild(page, ["/", "/login", "/signup", "/forgot-password"]);
+  await rebuild(page, ["/", "/login", "/signup"]);
   await page.goto("/");
   await expectView(page, "/");
-  await clickOnce(page, "/login");
-  await clickOnce(page, "/forgot-password");
   await clickOnce(page, "/login");
   await clickOnce(page, "/signup");
   await clickOnce(page, "/login");

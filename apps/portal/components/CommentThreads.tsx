@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { fieldClass, fieldProblemClass, formActionsClass, hintClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { useRouter } from "next/navigation";
 import { resolveComment, saveComment, type CommentResult } from "@/app/(portal)/review/actions";
 import { COMMENT_LIMIT, REVIEW_PROBLEMS } from "@/lib/annual/review";
@@ -31,11 +33,15 @@ function CommentBox({
   const [problem, setProblem] = useState<string>();
   const [savedAt, setSavedAt] = useState<string>();
   const [announce, setAnnounce] = useState("");
+  const [base, setBase] = useState(existing?.body ?? "");
   const ref = useRef({ text, id: existing?.id ?? null, expected: existing?.row_version ?? 0, base: existing?.body ?? "" });
-  ref.current.text = text;
+  useEffect(() => {
+    ref.current.text = text;
+  });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const inFlight = useRef<Promise<void> | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
+  const saveRef = useRef<() => Promise<boolean>>(async () => false);
   useEffect(() => { area.current?.focus(); }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -62,11 +68,12 @@ function CommentBox({
       ref.current.id = result.id;
       ref.current.expected = result.row_version;
       ref.current.base = sent;
+      setBase(sent);
       setSavedAt(result.updated_at);
       const changed = ref.current.text !== sent;
       setStatus(changed ? "typing" : "saved");
       if (!changed) setAnnounce(`${label}: saved at ${time(result.updated_at)}.`);
-      else timer.current = setTimeout(() => void save(), DEBOUNCE_MS);
+      else timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS);
       return !changed;
     }
     setStatus("problem");
@@ -75,7 +82,11 @@ function CommentBox({
     return false;
   }, [label, org, question, replyTo, section, year]);
 
-  const unsaved = text.trim() !== ref.current.base.trim() || status === "saving";
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
+
+  const unsaved = text.trim() !== base.trim() || status === "saving";
   useEffect(() => {
     if (!unsaved || !text.trim()) return;
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
@@ -85,8 +96,8 @@ function CommentBox({
 
   const id = `cb-${replyTo ?? existing?.id ?? `${section}-${question ?? "s"}`}`;
   return (
-    <div className="comment-box field">
-      <p className="visually-hidden" role="status" aria-live="polite">{announce}</p>
+    <div data-ui="field" className={`comment-box ${fieldClass}`}>
+      <p className="sr-only" role="status" aria-live="polite">{announce}</p>
       <label htmlFor={id}>{label}</label>
       <textarea
         id={id}
@@ -100,24 +111,24 @@ function CommentBox({
           setText(e.target.value);
           setStatus("typing");
           clearTimeout(timer.current);
-          timer.current = setTimeout(() => void save(), DEBOUNCE_MS);
+          timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS);
         }}
-        onBlur={() => void save()}
+        onBlur={() => void saveRef.current()}
       />
-      <p id={`${id}-state`} className={status === "problem" ? "save-state field-problem" : "save-state"}>
+      <p id={`${id}-state`} data-ui="save-state" className={status === "problem" ? saveStateProblemClass : saveStateClass}>
         {status === "idle" && (existing ? "Saved" : "Saves on its own as you type.")}
         {status === "typing" && "Not saved yet"}
         {status === "saving" && "Saving…"}
         {status === "saved" && savedAt && `Saved at ${time(savedAt)}`}
         {status === "problem" && problem}
       </p>
-      <div className="form-actions">
-        {status === "problem" && <button type="button" className="btn btn-secondary btn-small" onClick={() => void save()}>Retry</button>}
+      <div data-ui="form-actions" className={formActionsClass}>
+        {status === "problem" && <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => void saveRef.current()}>Retry</button>}
         <button
           type="button"
-          className="btn btn-secondary btn-small"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
           onClick={async () => {
-            if (await save()) onDone();
+            if (await saveRef.current()) onDone();
           }}
         >
           Done
@@ -154,7 +165,7 @@ export function CommentThreads({
       <div className={x.reply_to ? "comment reply" : "comment"} key={x.id}>
         <p className="comment-who">
           <strong>{x.author}</strong>{x.is_staff && <span className="comment-tag">CASWJ staff</span>}
-          <span className="hint"> {when(x.created_at)}{x.updated_at !== x.created_at && x.row_version > 1 ? ", edited" : ""}</span>
+          <span data-ui="hint" className={hintClass}> {when(x.created_at)}{x.updated_at !== x.created_at && x.row_version > 1 ? ", edited" : ""}</span>
         </p>
         {open === `edit-${x.id}` ? (
           <CommentBox org={org} year={year} section={section} question={question} replyTo={x.reply_to}
@@ -174,12 +185,12 @@ export function CommentThreads({
         {!readOnly && !c.resolved_at && canReply && (open === `reply-${c.id}` ? (
           <CommentBox org={org} year={year} section={section} question={question} replyTo={c.id} label="Your reply" onDone={done} />
         ) : (
-          <button type="button" className="btn btn-secondary btn-small" onClick={() => setOpen(`reply-${c.id}`)}>Reply</button>
+          <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => setOpen(`reply-${c.id}`)}>Reply</button>
         ))}
         {!readOnly && canComment && (
           <button
             type="button"
-            className="btn btn-secondary btn-small"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
             disabled={busy}
             onClick={async () => {
               setBusy(true);
@@ -209,12 +220,12 @@ export function CommentThreads({
   return (
     <div className="comments" aria-label={`Staff comments on ${title}`} role="group">
       {top.length > 0 && <p className="comments-head">Staff comments{openCount > 0 ? ` (${openCount} open)` : ""}</p>}
-      {problem && <p className="field-problem" role="alert">{problem}</p>}
+      {problem && <p data-ui="field-problem" className={fieldProblemClass} role="alert">{problem}</p>}
       {top.map(thread)}
       {!readOnly && canComment && (open === "new" ? (
         <CommentBox org={org} year={year} section={section} question={question} replyTo={null} label={`Staff comment on ${title}`} onDone={done} />
       ) : (
-        <button type="button" className="btn btn-secondary btn-small comment-add" onClick={() => setOpen("new")}>Add a staff comment</button>
+        <button type="button" className={buttonVariants({ variant: "outline", size: "sm" }) + " comment-add"} onClick={() => setOpen("new")}>Add a staff comment</button>
       ))}
     </div>
   );

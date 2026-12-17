@@ -1,8 +1,10 @@
 import Form from "next/form";
-import { SubmitButton } from "@/components/SubmitButton";
+import { fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants, iconButtonClassName } from "@mc/ui";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { getAccess } from "@/lib/data/client";
 import {
   listOrgs,
@@ -12,9 +14,9 @@ import {
   overallStatus,
   PORTAL_ACCESS_LABEL,
   type PersonView,
-} from "@/lib/admin/data";
-import { Badge, Notice } from "@/components/Notice";
-import { TableSearch } from "@/components/TableSearch";
+} from "@mc/portal-core/admin/data";
+import { Badge, Notice } from "@mc/portal-core/components/Notice";
+import { TableSearch } from "@mc/portal-core/components/TableSearch";
 
 export const metadata = { title: "People" };
 
@@ -45,10 +47,10 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   return (
     <>
       <Breadcrumb items={[{ label: "People" }]} />
-      <div className="page-head">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <h1>People</h1>
         {isAdmin && (
-          <Link href="/people/new" className="btn btn-primary">
+          <Link href="/people/new" className={buttonVariants({ variant: "default" })}>
             Register a person
           </Link>
         )}
@@ -66,13 +68,13 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       )}
 
       {!isAdmin && (
-        <p className="hint">
+        <p data-ui="hint" className={hintClass}>
           You can see people in {readsAll ? "every organization" : "your own organization"}. Only administrators can make changes.
         </p>
       )}
 
-      <Form prefetch={false} action="/people" key={JSON.stringify(s)} className="filters" role="search">
-        <div className="field">
+      <Form prefetch={false} action="/people" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
           <select id="org" name="org" defaultValue={s.org ?? ""}>
             <option value="">All</option>
@@ -83,7 +85,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             ))}
           </select>
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="role">Role</label>
           <select id="role" name="role" defaultValue={s.role ?? ""}>
             <option value="">All</option>
@@ -94,7 +96,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             ))}
           </select>
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="status">Status</label>
           <select id="status" name="status" defaultValue={s.status ?? ""}>
             <option value="">All</option>
@@ -110,20 +112,20 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             )}
           </select>
         </div>
-        <SubmitButton label="Filter" pendingLabel="Filtering…" className="btn btn-secondary" />
+        <SubmitButton label="Filter" pendingLabel="Filtering…" variant="outline" />
       </Form>
 
       <TableSearch tableId="people-table" label="Search name or email" />
 
       <Form prefetch={false} action="/people/bulk">
-        <div className="table-wrap">
+        <div data-ui="table-wrap" className={tableWrapClass}>
           <table className={isAdmin ? "table freeze-2" : "table"} id="people-table">
-            <caption className="visually-hidden">People, {shown.length} shown</caption>
+            <caption className="sr-only">People, {shown.length} shown</caption>
             <thead>
               <tr>
                 {isAdmin && (
                   <th scope="col">
-                    <span className="visually-hidden">Select for bulk assign</span>
+                    <span className="sr-only">Select for bulk assign</span>
                   </th>
                 )}
                 <th scope="col">Name</th>
@@ -132,7 +134,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                 {isAdmin && <th scope="col">Portal access</th>}
                 {isAdmin && (
                   <th scope="col" className="row-edit">
-                    <span className="visually-hidden">Edit</span>
+                    <span className="sr-only">Edit</span>
                   </th>
                 )}
               </tr>
@@ -165,7 +167,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                               <span className="cell-missing" aria-hidden="true">
                                 –
                               </span>
-                              <span className="visually-hidden">None</span>
+                              <span className="sr-only">None</span>
                             </>
                           )
                         : current.map((m) => `${m.role}, ${m.organization}`).join("; ")}
@@ -180,7 +182,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                     )}
                     {isAdmin && (
                       <td className="row-edit">
-                        <Link href={`/people/${p.id}`} className="icon-btn" aria-label={`Edit ${p.display_name}`} title="Edit">
+                        <Link href={`/people/${p.id}`} className={iconButtonClassName} aria-label={`Edit ${p.display_name}`} title="Edit">
                           <Pencil aria-hidden="true" focusable="false" />
                         </Link>
                       </td>
@@ -198,7 +200,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         </div>
         {isAdmin && shown.length > 0 && (
           <p>
-            <SubmitButton label="Bulk assign selected" pendingLabel="Opening…" className="btn btn-secondary" />
+            <SubmitButton label="Bulk assign selected" pendingLabel="Opening…" variant="outline" />
           </p>
         )}
       </Form>

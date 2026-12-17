@@ -522,7 +522,7 @@ function UpdateFeedbackForm({ feedback, onSaved }: { feedback: Feedback; onSaved
         htmlFor='feedback-ticket'
         hint='Optional extra ticket URL. Linear issues are created automatically.'
       >
-        <Input id='feedback-ticket' name='ticketUrl' type='url' className='h-9' defaultValue={feedback.ticketUrl ?? ""} />
+        <Input id='feedback-ticket' name='ticketUrl' type='url' defaultValue={feedback.ticketUrl ?? ""} />
       </Field>
       <div className='flex items-center justify-end gap-2'>
         <FormMessage result={update.error ? ({ ok: false, error: update.error.message } satisfies ActionResult) : null} />

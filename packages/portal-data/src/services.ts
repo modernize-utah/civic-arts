@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { getDb } from "@mc/db";
 import type { Actor, Handler, Row } from "./procedure-context";
 import { ProcedureError, blank, context, requireAdmin, requireTenant } from "./procedure-context";
 
@@ -119,7 +120,9 @@ async function removeServiceRedirect(actorId: string | null, args: Row) {
   requireAdmin(actor);
   const client = await clientOf(actor, String(args.p_id ?? ""));
   const uri = String(args.p_uri ?? "");
-  const rows = (await actor.db.orm.platform.ServiceRedirectUri.where((row) => row.clientId.eq(client.id)).all()).filter((item) => item.uri !== uri);
+  const rows = (await actor.db.orm.platform.ServiceRedirectUri.where((row) => row.clientId.eq(client.id)).all()).filter(
+    (item) => item.uri !== uri,
+  );
   await actor.db.orm.platform.ServiceRedirectUri.where((row) => row.clientId.eq(client.id)).delete();
   for (const row of rows) await actor.db.orm.platform.ServiceRedirectUri.create({ clientId: client.id, uri: row.uri });
   return null;
@@ -199,14 +202,20 @@ async function revokeServiceWebhook(actorId: string | null, args: Row) {
   const webhook = await actor.db.orm.platform.WebhookSubscription.where((row) => row.id.eq(String(args.p_webhook ?? ""))).first();
   if (!webhook) throw new ProcedureError("not_found");
   await clientOf(actor, webhook.clientId);
-  await actor.db.orm.platform.WebhookSubscription.where((row) => row.id.eq(webhook.id)).update({ status: "revoked", revokedAt: new Date() });
+  await actor.db.orm.platform.WebhookSubscription.where((row) => row.id.eq(webhook.id)).update({
+    status: "revoked",
+    revokedAt: new Date(),
+  });
   return null;
 }
 
 async function createServiceAuthorizationCode(actorId: string | null, args: Row) {
   const actor = await context(actorId);
-  const client = await clientOf(actor, String(args.p_client ?? args.p_id ?? ""));
-  if (client.revokedAt) throw new ProcedureError("invalid_client");
+  const clientKey = String(args.p_client_id ?? args.p_client ?? args.p_id ?? "");
+  const client =
+    (await actor.db.orm.platform.ServiceClient.where((row) => row.clientId.eq(clientKey)).first()) ??
+    (await actor.db.orm.platform.ServiceClient.where((row) => row.id.eq(clientKey)).first());
+  if (!client || client.revokedAt || client.tenantId !== actor.tenantId) throw new ProcedureError("invalid_client");
   const code = randomBytes(24).toString("base64url");
   await actor.db.orm.platform.ServiceAuthorizationCode.create({
     codeHash: hash(code),
@@ -238,19 +247,26 @@ async function tokenPair(actor: Actor, clientId: string, userId: string, scope: 
 }
 
 async function exchangeServiceCode(actorId: string | null, args: Row) {
-  const db = (await context(actorId).catch(() => null))?.db;
-  const database = db ?? (await import("@mc/db")).getDb();
+  const database = (await context(actorId).catch(() => null))?.db ?? getDb();
   const client = await database.orm.platform.ServiceClient.where((row) => row.clientId.eq(String(args.p_client_id ?? ""))).first();
   if (!client || client.revokedAt) throw new ProcedureError("invalid_client");
-  if (client.secretHash && client.secretHash !== String(args.p_client_secret ?? "") && client.secretHash !== hash(String(args.p_client_secret ?? ""))) {
+  if (
+    client.secretHash &&
+    client.secretHash !== String(args.p_client_secret ?? "") &&
+    client.secretHash !== hash(String(args.p_client_secret ?? ""))
+  ) {
     throw new ProcedureError("invalid_client");
   }
-  const code = await database.orm.platform.ServiceAuthorizationCode.where((row) => row.codeHash.eq(hash(String(args.p_code ?? "")))).first();
+  const code = await database.orm.platform.ServiceAuthorizationCode.where((row) =>
+    row.codeHash.eq(hash(String(args.p_code ?? ""))),
+  ).first();
   if (!code || code.usedAt || code.clientId !== client.id || code.redirectUri !== String(args.p_redirect_uri ?? "")) {
     throw new ProcedureError("invalid_grant");
   }
   if (code.codeChallenge) {
-    const challenge = createHash("sha256").update(String(args.p_code_verifier ?? "")).digest("base64url");
+    const challenge = createHash("sha256")
+      .update(String(args.p_code_verifier ?? ""))
+      .digest("base64url");
     if (challenge !== code.codeChallenge) throw new ProcedureError("invalid_grant");
   }
   await database.orm.platform.ServiceAuthorizationCode.where((row) => row.id.eq(code.id)).update({ usedAt: new Date() });
@@ -259,26 +275,35 @@ async function exchangeServiceCode(actorId: string | null, args: Row) {
 }
 
 async function refreshServiceToken(actorId: string | null, args: Row) {
-  const database = (await context(actorId).catch(() => null))?.db ?? (await import("@mc/db")).getDb();
+  const database = (await context(actorId).catch(() => null))?.db ?? getDb();
   const client = await database.orm.platform.ServiceClient.where((row) => row.clientId.eq(String(args.p_client_id ?? ""))).first();
   if (!client || client.revokedAt) throw new ProcedureError("invalid_client");
-  const token = await database.orm.platform.ServiceRefreshToken.where((row) => row.tokenHash.eq(hash(String(args.p_refresh_token ?? "")))).first();
+  const token = await database.orm.platform.ServiceRefreshToken.where((row) =>
+    row.tokenHash.eq(hash(String(args.p_refresh_token ?? ""))),
+  ).first();
   if (!token || token.revokedAt || token.clientId !== client.id) throw new ProcedureError("invalid_grant");
   await database.orm.platform.ServiceRefreshToken.where((row) => row.id.eq(token.id)).update({ revokedAt: new Date() });
-  return tokenPair({ actorId: token.userId, realActorId: token.userId, db: database, isAdmin: false, tenantId: client.tenantId, view: null }, client.clientId, token.userId, token.scope);
+  return tokenPair(
+    { actorId: token.userId, realActorId: token.userId, db: database, isAdmin: false, tenantId: client.tenantId, view: null },
+    client.clientId,
+    token.userId,
+    token.scope,
+  );
 }
 
 async function integrationList(actorId: string | null, args: Row) {
-  const database = (await context(actorId).catch(() => null))?.db ?? (await import("@mc/db")).getDb();
-  const token = await database.orm.platform.ServiceAccessToken.where((row) => row.tokenHash.eq(hash(String(args.p_token ?? "")))).first();
-  const api = token ? null : await database.orm.platform.ServiceApiToken.where((row) => row.tokenHash.eq(hash(String(args.p_token ?? "")))).first();
-  if ((!token || token.revokedAt) && (!api || api.revokedAt)) throw new ProcedureError("invalid_token");
-  const scope = token?.scope ?? "";
-  const resource = String(args.p_resource ?? "");
-  if (token && scope && !scope.split(" ").includes(resource) && !scope.split(" ").includes("read")) {
-    throw new ProcedureError("insufficient_scope");
-  }
-  return { resource, rows: [] };
+  const database = (await context(actorId).catch(() => null))?.db ?? getDb();
+  const { integrationList: list } = await import("./integration-list");
+  const limitRaw = Number(args.p_limit ?? 100);
+  if (!Number.isInteger(limitRaw) || limitRaw < 1) throw new ProcedureError("invalid_request");
+  return list(database, {
+    token: hash(String(args.p_token ?? "")),
+    resource: String(args.p_resource ?? ""),
+    updatedSince: args.p_updated_since == null || args.p_updated_since === "" ? null : String(args.p_updated_since),
+    cursor: args.p_cursor == null || args.p_cursor === "" ? null : String(args.p_cursor),
+    limit: limitRaw,
+    snapshot: Boolean(args.p_snapshot),
+  });
 }
 
 async function serviceAuthorizeContext(actorId: string | null, args: Row) {
@@ -302,24 +327,29 @@ async function newIntegrationRunKey(actorId: string | null) {
   return setting(actor, "integration-run-key", randomBytes(24).toString("base64url"));
 }
 
-async function claimDeliveries(actor: Actor, admin: boolean, key: string | null) {
+async function claimDeliveries(db: ReturnType<typeof getDb>, admin: boolean, key: string | null, actor?: Actor) {
   if (!admin) {
-    const stored = await setting(actor, "integration-run-key");
+    const stored = actor
+      ? await setting(actor, "integration-run-key")
+      : ((await db.orm.portal.AppSetting.where((row) => row.key.eq("integration-run-key")).first())?.value ?? null);
     if (!stored || stored !== key) throw new ProcedureError("not_allowed", "42501");
-  } else requireAdmin(actor);
-  const deliveries = await actor.db.orm.platform.WebhookDelivery.where((row) => row.status.eq("pending")).all();
+  } else {
+    if (!actor) throw new ProcedureError("not_allowed", "42501");
+    requireAdmin(actor);
+  }
+  const deliveries = await db.orm.platform.WebhookDelivery.where((row) => row.status.eq("pending")).all();
   const claimed: typeof deliveries = [];
   for (const delivery of deliveries.filter((row) => !row.claimedAt)) {
-    await actor.db.orm.platform.WebhookDelivery.where((row) => row.id.eq(delivery.id)).update({ claimedAt: new Date(), status: "claimed" });
+    await db.orm.platform.WebhookDelivery.where((row) => row.id.eq(delivery.id)).update({ claimedAt: new Date(), status: "claimed" });
     claimed.push(delivery);
   }
   return claimed;
 }
 
-async function finishDelivery(actor: Actor, id: string, ok: boolean, reason: string | null) {
-  const delivery = await actor.db.orm.platform.WebhookDelivery.where((row) => row.id.eq(id)).first();
+async function finishDelivery(db: ReturnType<typeof getDb>, id: string, ok: boolean, reason: string | null) {
+  const delivery = await db.orm.platform.WebhookDelivery.where((row) => row.id.eq(id)).first();
   if (!delivery) throw new ProcedureError("not_found");
-  await actor.db.orm.platform.WebhookDelivery.where((row) => row.id.eq(id)).update({
+  await db.orm.platform.WebhookDelivery.where((row) => row.id.eq(id)).update({
     status: ok ? "delivered" : "failed",
     deliveredAt: ok ? new Date() : null,
     lastError: reason,
@@ -349,12 +379,26 @@ export const serviceHandlers: Record<string, Handler> = {
   integration_list: integrationList,
   service_authorize_context: serviceAuthorizeContext,
   new_integration_run_key: newIntegrationRunKey,
-  integration_claim_deliveries: async (actorId, args) => claimDeliveries(await context(actorId), false, String(args.p_key ?? "")),
-  integration_claim_deliveries_admin: async (actorId) => claimDeliveries(await context(actorId), true, null),
-  integration_finish_delivery: async (actorId, args) => finishDelivery(await context(actorId), String(args.p_id ?? ""), Boolean(args.p_ok), blank(args.p_reason)),
+  integration_claim_deliveries: async (actorId, args) => {
+    const actor = await context(actorId).catch(() => null);
+    return claimDeliveries(actor?.db ?? getDb(), false, String(args.p_key ?? ""), actor ?? undefined);
+  },
+  integration_claim_deliveries_admin: async (actorId) => {
+    const actor = await context(actorId);
+    return claimDeliveries(actor.db, true, null, actor);
+  },
+  integration_finish_delivery: async (actorId, args) => {
+    const actor = await context(actorId).catch(() => null);
+    const db = actor?.db ?? getDb();
+    if (!actor) {
+      const stored = await db.orm.portal.AppSetting.where((row) => row.key.eq("integration-run-key")).first();
+      if (!stored || stored.value !== String(args.p_key ?? "")) throw new ProcedureError("not_allowed", "42501");
+    }
+    return finishDelivery(db, String(args.p_id ?? ""), Boolean(args.p_ok), blank(args.p_reason ?? args.p_error));
+  },
   integration_finish_delivery_admin: async (actorId, args) => {
     const actor = await context(actorId);
     requireAdmin(actor);
-    return finishDelivery(actor, String(args.p_id ?? ""), Boolean(args.p_ok), blank(args.p_reason));
+    return finishDelivery(actor.db, String(args.p_id ?? ""), Boolean(args.p_ok), blank(args.p_reason ?? args.p_error));
   },
 };

@@ -1,8 +1,8 @@
 // Task 2.1: year periods fill in their own dates and names; period refusals say what went wrong.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { yearPeriod } from "../../lib/admin/periods-format.ts";
-import { errorCode, MESSAGES } from "../../lib/admin/messages.ts";
+import { yearPeriod } from "@mc/portal-core/admin/periods-format";
+import { errorCode, MESSAGES } from "@mc/portal-core/admin/messages";
 
 test("calendar and fiscal years fill in their dates and names", () => {
   assert.deepEqual(yearPeriod("calendar_year", 2026), { name: "2026", starts_on: "2026-01-01", ends_on: "2026-12-31" });

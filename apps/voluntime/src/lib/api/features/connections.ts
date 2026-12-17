@@ -1,8 +1,8 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { transaction, type Db } from "@/lib/api/db";
 import { conflict, notFound, validation } from "@/lib/api/errors";
-import { Body, list, page, requireString, requireUuid } from "@/lib/api/json";
+import { type Body, list, page, requireString, requireUuid } from "@/lib/api/json";
 import {
   canonicalConnection,
   isMemberRelationship,

@@ -1,7 +1,7 @@
 // Task 5 criterion 8: history in plain words.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byWhom, describe, type HistoryRow } from "../../lib/admin/history.ts";
+import { byWhom, describe, type HistoryRow } from "@mc/portal-core/admin/history";
 
 const names = { roles: { r1: "Contributor", r2: "AO leader" }, orgs: { o1: "WJS" } };
 const row = (p: Partial<HistoryRow>): HistoryRow => ({

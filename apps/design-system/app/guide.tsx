@@ -114,10 +114,10 @@ export function Guide() {
     const root = document.documentElement;
     root.classList.remove("dark", "light");
     if (next === "device") {
-      delete root.dataset.theme;
+      root.removeAttribute("data-theme");
       if (window.matchMedia("(prefers-color-scheme: dark)").matches) root.classList.add("dark");
     } else {
-      root.dataset.theme = next;
+      root.setAttribute("data-theme", next);
       root.classList.add(next === "dark" ? "dark" : "light");
     }
   }
@@ -152,7 +152,7 @@ export function Guide() {
       <main id="main" className="mx-auto grid max-w-6xl gap-10 px-6 py-8">
         <section id="overview" className="grid gap-4">
           <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Portal / Design / Style guide</p>
-          <h1 className="font-heading text-4xl leading-tight tracking-tight">Arts IS</h1>
+          <h1 className="font-heading leading-tight tracking-tight text-h1-sm md:text-h1">Arts IS</h1>
           <p className="text-muted-foreground">Information Systems for the Arts</p>
           <p>Sample page. Names and numbers are examples, not real records. Press an ID to copy it.</p>
           <Card>
@@ -220,7 +220,7 @@ export function Guide() {
         <section id="type" className="grid gap-2">
           <h2 className="font-heading text-xl">Typography</h2>
           <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Monthly check-in</p>
-          <h1 className="font-heading text-4xl leading-tight tracking-tight">Annual report</h1>
+          <h1 className="font-heading leading-tight tracking-tight text-h1-sm md:text-h1">Annual report</h1>
           <h2 className="font-heading text-xl">Reporting periods</h2>
           <h3 className="font-heading text-base">Your tasks this month</h3>
           <p className="font-heading text-6xl leading-none font-bold">8.4</p>

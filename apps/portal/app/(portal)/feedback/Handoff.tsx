@@ -4,8 +4,10 @@
 // the GitHub issue that tracks it. Administrators only; the page shows these only to them.
 
 import { useActionState, useRef, useState } from "react";
-import { Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { fieldClass, formClass, hintClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { setFeedbackIssue, type IssueState } from "./actions";
 
 // Criterion 1: copies the prepared text and says "Copied". If the browser refuses the clipboard,
@@ -29,7 +31,7 @@ export function CopyForDeveloper({ text, refLabel }: { text: string; refLabel: s
     <div className="handoff">
       <button
         type="button"
-        className="btn btn-secondary"
+        className={buttonVariants({ variant: "outline" })}
         onClick={copy}
         disabled={state === "busy"}
         aria-disabled={state === "busy"}
@@ -37,13 +39,13 @@ export function CopyForDeveloper({ text, refLabel }: { text: string; refLabel: s
       >
         {state === "busy" ? "Copying…" : "Copy for developer"}
       </button>
-      <p id={`${refLabel}-copy-result`} className="hint" aria-live="polite">
+      <p id={`${refLabel}-copy-result`} data-ui="hint" className={hintClass} aria-live="polite">
         {state === "copied" ? `Copied ${refLabel}. Paste it into a Claude Code session.` : ""}
       </p>
       {state === "manual" && (
         <Notice>
           <p>The browser did not allow copying. Select the text below and copy it yourself.</p>
-          <label className="visually-hidden" htmlFor={`${refLabel}-text`}>
+          <label className="sr-only" htmlFor={`${refLabel}-text`}>
             Handoff text for {refLabel}
           </label>
           <textarea id={`${refLabel}-text`} ref={box} className="handoff-text" readOnly rows={10} value={text} />
@@ -58,10 +60,10 @@ export function IssueForm({ feedbackId, issue }: { feedbackId: string; issue: nu
   const [state, action] = useActionState<IssueState, FormData>(setFeedbackIssue, {});
   const id = `iss-${feedbackId}`;
   return (
-    <form action={action} className="form reply-form" key={state.msg ? JSON.stringify(state) : "fresh"}>
+    <form action={action} data-ui="form" className={formClass + " reply-form"} key={state.msg ? JSON.stringify(state) : "fresh"}>
       <Notice msg={state.msg} />
       <input type="hidden" name="id" value={feedbackId} />
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor={id}>GitHub issue number</label>
         <input
           id={id}
@@ -72,11 +74,11 @@ export function IssueForm({ feedbackId, issue }: { feedbackId: string; issue: nu
           aria-describedby={`${id}-hint`}
           className="issue-input"
         />
-        <p id={`${id}-hint`} className="hint">
+        <p id={`${id}-hint`} data-ui="hint" className={hintClass}>
           Only administrators see this. Leave it empty to clear it.
         </p>
       </div>
-      <SubmitButton label="Save issue" pendingLabel="Saving…" className="btn btn-secondary" />
+      <SubmitButton label="Save issue" pendingLabel="Saving…" variant="outline" />
     </form>
   );
 }

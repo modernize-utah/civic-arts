@@ -1,13 +1,16 @@
 import Form from "next/form";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { Notice, ProblemMessage } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
+import { cardClass, fieldClass, filtersClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { BudgetCsv } from "@/components/BudgetCsv";
-import { createClient, getAccess } from "@/lib/data/client";
-import { formatDay } from "@/lib/admin/history";
+import { getAccess } from "@/lib/data/client";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { formatDay } from "@mc/portal-core/admin/history";
 import { periodsFor, utahDay } from "@/lib/reporting/reporting";
 import { budgetLines, loadBudget, myFinanceOrgs } from "@/lib/finance/budgets";
-import { CATEGORY_LABEL, categoryTotals, money, varianceText, type BudgetLine, type Category } from "@/lib/finance/budget-format";
+import { CATEGORY_LABEL, categoryTotals, money, varianceText, type BudgetLine, type Category } from "@mc/portal-core/finance/budget-format";
 import { amendBudget, approveBudget, saveBudgetSheetUrl } from "./actions";
 import { ArrowRight, CreditCard, ExternalLink, FileSpreadsheet } from "lucide-react";
 
@@ -28,7 +31,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
     <>
       <Breadcrumb items={[{ label: "Budgets" }]} />
       <h1>Budgets</h1>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         Each organization&apos;s General Operating budget and actual figures for a fiscal year (July to June), from its Budget &amp; Actuals
         sheet. Actuals are from the AO sheet; QuickBooks is the official record and is not connected to the portal.
       </p>
@@ -36,8 +39,8 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
       {orgs.length === 0 ? (
         <p>You do not have access to any organization&apos;s finance figures.</p>
       ) : (
-        <Form prefetch={false} action="/budgets" key={JSON.stringify(s)} className="filters" aria-label="Choose a budget">
-          <div className="field">
+        <Form prefetch={false} action="/budgets" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a budget">
+          <div data-ui="field" className={fieldClass}>
             <label htmlFor="budget-org">Organization</label>
             <select id="budget-org" name="org" defaultValue={org?.id ?? ""} required>
               {!org && <option value="">Choose</option>}
@@ -49,7 +52,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
             </select>
           </div>
           {org && (
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="budget-period">Fiscal year</label>
               <select id="budget-period" name="period" defaultValue={period?.id ?? ""} required>
                 {!period && <option value="">Choose</option>}
@@ -61,7 +64,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
               </select>
             </div>
           )}
-          <SubmitButton label={org ? "Open" : "Next"} pendingLabel="Opening…" className="btn btn-primary" />
+          <SubmitButton label={org ? "Open" : "Next"} pendingLabel="Opening…" />
         </Form>
       )}
       {org && periods.length === 0 && <p>There are no fiscal-year periods yet. An administrator adds them on Reporting periods.</p>}
@@ -83,16 +86,12 @@ async function Budget({
 }) {
   const b = await loadBudget(org.id, period.id);
   // The organization's Budget & Actuals sheet for this fiscal year (read only by finance readers).
-  const { data: sheet } = await (await createClient())
-    .from("budget_sheet_links")
-    .select("url")
-    .eq("organization_id", org.id)
-    .eq("period_id", period.id)
-    .maybeSingle();
-  const sheetUrl = (sheet as { url: string } | null)?.url ?? null;
+  const sheet = await getDb()
+    .orm.portal.BudgetSheetLink.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(period.id)))
+    .first();
+  const sheetUrl = sheet?.url ?? null;
   const who = (id: string) => b.names[id] ?? "someone";
   const inForce = b.inForce;
-  const approvedOf = (lineId: string, item: string) => inForce?.lines.find((l) => l.line_id === lineId && l.item_name === item)?.amount ?? null;
   // Every line that has a figure in the current import or the budget in force, in template order.
   const keys = new Map<string, { line: BudgetLine; item: string }>();
   for (const l of [...b.lines, ...(inForce?.lines ?? [])]) {
@@ -117,11 +116,11 @@ async function Budget({
   const stamp = b.current ? `Actuals from AO sheet, imported ${formatDay(utahDay(b.current.created_at))} by ${who(b.current.created_by)}.` : "";
 
   return (
-    <section className="section" aria-labelledby="budget-h">
+    <section data-ui="section" className={sectionClass} aria-labelledby="budget-h">
       <h2 id="budget-h">
         {org.short_name} {period.name}
       </h2>
-      <p className="hint">
+      <p data-ui="hint" className={hintClass}>
         {formatDay(period.starts_on)} to {formatDay(period.ends_on)}.
       </p>
       <SheetCard
@@ -163,9 +162,9 @@ async function Budget({
             </strong>
             . {stamp} QuickBooks is the official record; these figures are not audited or reconciled.
           </p>
-          <div className="table-wrap" id="budget-lines">
+          <div data-ui="table-wrap" className={tableWrapClass} id="budget-lines">
             <table className="table">
-              <caption className="visually-hidden">Budget lines</caption>
+              <caption className="sr-only">Budget lines</caption>
               <thead>
                 <tr>
                   <th scope="col">Line</th>
@@ -208,9 +207,9 @@ async function Budget({
           </div>
 
           <h3>Totals</h3>
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
-              <caption className="visually-hidden">Totals by category</caption>
+              <caption className="sr-only">Totals by category</caption>
               <thead>
                 <tr>
                   <th scope="col">Total</th>
@@ -253,7 +252,7 @@ async function Budget({
               </tbody>
             </table>
           </div>
-          {missingActual > 0 && <p className="hint">Incomplete: {missingActual} revenue or expense lines have no actual yet. Missing is not zero.</p>}
+          {missingActual > 0 && <p data-ui="hint" className={hintClass}>Incomplete: {missingActual} revenue or expense lines have no actual yet. Missing is not zero.</p>}
           {fundingFig && (
             <p>
               CASWJ Funding (the allocation CASWJ approves): {money(fundingFig.proposed)} proposed; {money(fundingFig.projected)} projected;{" "}
@@ -262,7 +261,7 @@ async function Budget({
           )}
 
           <h3>Budget notes</h3>
-          {b.current.notes ? <p className="feedback-body">{b.current.notes}</p> : <p className="hint">No budget notes in the sheet.</p>}
+          {b.current.notes ? <p className="feedback-body">{b.current.notes}</p> : <p data-ui="hint" className={hintClass}>No budget notes in the sheet.</p>}
         </>
       )}
 
@@ -277,21 +276,21 @@ async function Budget({
       )}
 
       {isAdmin && !b.locked && b.current && !inForce && (
-        <details className="card item-add">
+        <details data-ui="card" className={`${cardClass} item-add`}>
           <summary>Record the Board&apos;s approval (administrators)</summary>
-          <p className="hint">The newest import&apos;s Proposed figures become the approved budget. Later imports never change it.</p>
-          <form action={approveBudget} className="form">
+          <p data-ui="hint" className={hintClass}>The newest import&apos;s Proposed figures become the approved budget. Later imports never change it.</p>
+          <form action={approveBudget} data-ui="form" className={formClass}>
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="period" value={period.id} />
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="approve-date">Date of the Board meeting</label>
               <input id="approve-date" name="decided_on" type="date" required />
             </div>
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="approve-note">Note (optional)</label>
               <input id="approve-note" name="note" maxLength={1000} />
             </div>
-            <div className="form-actions">
+            <div data-ui="form-actions" className={formActionsClass}>
               <SubmitButton label="Record approval" pendingLabel="Saving…" />
             </div>
           </form>
@@ -299,17 +298,17 @@ async function Budget({
       )}
 
       {isAdmin && !b.locked && inForce && (
-        <details className="card item-add">
+        <details data-ui="card" className={`${cardClass} item-add`}>
           <summary>Record an amendment (administrators)</summary>
-          <p className="hint">An amendment is a new numbered version. The earlier versions stay. Leave an amount empty when it is not set.</p>
-          <form action={amendBudget} className="form">
+          <p data-ui="hint" className={hintClass}>An amendment is a new numbered version. The earlier versions stay. Leave an amount empty when it is not set.</p>
+          <form action={amendBudget} data-ui="form" className={formClass}>
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="period" value={period.id} />
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="amend-date">Date approved</label>
               <input id="amend-date" name="decided_on" type="date" required />
             </div>
-            <div className="field">
+            <div data-ui="field" className={fieldClass}>
               <label htmlFor="amend-reason">Why it is being amended</label>
               <textarea id="amend-reason" name="reason" required maxLength={1000} rows={2} />
             </div>
@@ -318,7 +317,7 @@ async function Budget({
               .filter((l): l is typeof l & { line: BudgetLine } => Boolean(l.line))
               .sort((x, y) => x.line.sort - y.line.sort)
               .map((l) => (
-                <div className="field" key={`${l.line_id}|${l.item_name}`}>
+                <div data-ui="field" className={fieldClass} key={`${l.line_id}|${l.item_name}`}>
                   <label htmlFor={`amend-${l.line_id}-${l.item_name}`}>
                     {l.line.grp}: {label(l.line, l.item_name)}
                   </label>
@@ -330,7 +329,7 @@ async function Budget({
                   />
                 </div>
               ))}
-            <div className="form-actions">
+            <div data-ui="form-actions" className={formActionsClass}>
               <SubmitButton label="Record amendment" pendingLabel="Saving…" />
             </div>
           </form>
@@ -390,23 +389,30 @@ function SheetCard({
   isAdmin: boolean;
 }) {
   const form = (
-    <form action={saveBudgetSheetUrl} className="file-card-form">
+    <form action={saveBudgetSheetUrl} className="mt-2 flex flex-wrap gap-2">
       <input type="hidden" name="org" value={org.id} />
       <input type="hidden" name="period" value={period.id} />
-      <label htmlFor="sheet-url" className="visually-hidden">
+      <label htmlFor="sheet-url" className="sr-only">
         Google Sheet link for {org.short_name} {period.name}
       </label>
-      <input id="sheet-url" name="url" type="url" defaultValue={url ?? ""} placeholder="https://docs.google.com/spreadsheets/..." />
-      <SubmitButton label="Save link" pendingLabel="Saving…" className="btn btn-secondary" />
+      <input
+        id="sheet-url"
+        name="url"
+        type="url"
+        defaultValue={url ?? ""}
+        placeholder="https://docs.google.com/spreadsheets/..."
+        className="min-h-11 flex-[1_1_240px] rounded-md border border-input bg-paper px-3 font-[inherit] text-navy"
+      />
+      <SubmitButton label="Save link" pendingLabel="Saving…" variant="outline" />
     </form>
   );
   if (!url) {
     return (
-      <div className="file-card file-card-empty">
-        <FileSpreadsheet className="file-card-icon" aria-hidden="true" />
-        <div className="file-card-body">
-          <strong>{isAdmin ? "Add the Budget & Actuals sheet" : "Budget & Actuals sheet"}</strong>
-          <span className="hint">
+      <div className="my-4 mb-6 flex flex-wrap items-center gap-4 rounded-xl border-2 border-dashed border-muted-foreground bg-panel p-6">
+        <FileSpreadsheet className="h-9 w-9 shrink-0 self-start text-teal-deep" aria-hidden="true" />
+        <div className="grid min-w-0 flex-[1_1_260px] gap-1">
+          <strong className="font-heading text-[1.0625rem]">{isAdmin ? "Add the Budget & Actuals sheet" : "Budget & Actuals sheet"}</strong>
+          <span data-ui="hint" className={hintClass}>
             {isAdmin
               ? `Paste the link to ${org.short_name}'s Google Sheet for ${period.name}. Only people who can see these figures will see it. Leave it empty to remove a link.`
               : `No sheet linked for ${org.short_name} ${period.name} yet.`}
@@ -447,8 +453,8 @@ function SheetCard({
         )}
       </div>
       {isAdmin && (
-        <details className="file-card-change">
-          <summary>Change the sheet link</summary>
+        <details className="mt-1">
+          <summary className="w-fit cursor-pointer text-sm text-teal-deep underline">Change the sheet link</summary>
           {form}
         </details>
       )}

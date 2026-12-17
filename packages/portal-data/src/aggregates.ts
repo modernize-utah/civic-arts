@@ -17,7 +17,6 @@ import {
 const itemRoles = ["attendance", "west_jordan", "other_residents", "free_used", "sold", "complimentary", "checked_in"] as const;
 const budgetCategories = ["earned", "public", "private", "expense", "inkind"] as const;
 const officerNames = new Set(["President", "Vice President", "Secretary", "Treasurer"]);
-const viewAsPositionNames = new Set(["Chair", "Vice Chair"]);
 
 type NameRow = { id: string; display_name: string };
 
@@ -134,7 +133,9 @@ function countsAsVolunteer(rateId: string | null, volunteerRates: Set<string>) {
 async function volunteerRows(actor: Actor, organizationId: string, from: string, to: string) {
   const tenantId = requireTenant(actor);
   const volunteerRates = await volunteerRateIds(actor, tenantId);
-  const userEntries = await actor.db.orm.voluntime.UserTimeEntry.where((row) => and(row.tenantId.eq(tenantId), row.organizationId.eq(organizationId))).all();
+  const userEntries = await actor.db.orm.voluntime.UserTimeEntry.where((row) =>
+    and(row.tenantId.eq(tenantId), row.organizationId.eq(organizationId)),
+  ).all();
   const collectiveEntries = await actor.db.orm.voluntime.CollectiveTimeEntry.where((row) =>
     and(row.tenantId.eq(tenantId), row.organizationId.eq(organizationId)),
   ).all();
@@ -198,9 +199,9 @@ async function volunteerTotals(actorId: string | null, args: Row) {
     if (row.userId) people.add(row.userId);
     const month = row.date.slice(0, 7);
     months.set(month, (months.get(month) ?? 0) + row.minutes);
-    const category = row.categoryId ? categoryName.get(row.categoryId) ?? "Unclassified" : "Unclassified";
+    const category = row.categoryId ? (categoryName.get(row.categoryId) ?? "Unclassified") : "Unclassified";
     byCategory.set(category, (byCategory.get(category) ?? 0) + row.minutes);
-    const project = row.projectId ? projectName.get(row.projectId) ?? "No project given" : "No project given";
+    const project = row.projectId ? (projectName.get(row.projectId) ?? "No project given") : "No project given";
     byProject.set(project, (byProject.get(project) ?? 0) + row.minutes);
   }
   return {
@@ -209,7 +210,9 @@ async function volunteerTotals(actorId: string | null, args: Row) {
     entries: rows.length,
     unique_volunteers: people.size,
     youth_entries: 0,
-    by_month: [...months.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([month, total]) => ({ month, hours: hoursFromMinutes(total) })),
+    by_month: [...months.entries()]
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([month, total]) => ({ month, hours: hoursFromMinutes(total) })),
     by_category: [...byCategory.entries()]
       .map(([name, total]) => ({ name, hours: hoursFromMinutes(total) }))
       .sort((left, right) => left.name.localeCompare(right.name)),
@@ -248,7 +251,7 @@ async function volunteerEntryList(actorId: string | null, args: Row) {
     listed.push({
       id: row.id,
       entry_date: row.date,
-      project: row.projectId ? projectName.get(row.projectId) ?? null : null,
+      project: row.projectId ? (projectName.get(row.projectId) ?? null) : null,
       hours: hoursFromMinutes(row.minutes),
       volunteer_name: user ? await displayName(actor, user.id) : row.participants ? `Group session (${row.participants})` : "Group session",
       volunteer_email: user?.email ? String(user.email) : null,
@@ -294,17 +297,19 @@ async function itemTotals(actorId: string | null, args: Row) {
     return {
       month: day(item.itemDate)?.slice(0, 7) ?? "",
       figures,
-      unknown:
-        attendance.value != null && west.value != null && other.value != null
-          ? attendance.value - west.value - other.value
-          : null,
+      unknown: attendance.value != null && west.value != null && other.value != null ? attendance.value - west.value - other.value : null,
       unknownEstimate: attendance.estimate || west.estimate || other.estimate,
       issued: sold.value != null && complimentary.value != null ? sold.value + complimentary.value : null,
       issuedEstimate: sold.estimate || complimentary.estimate,
     };
   });
   const countOf = (itemsInRange: typeof items, kind: string, cancelled: boolean, audition = false) =>
-    itemsInRange.filter((item) => item.kind === kind && Boolean(item.cancelledAt) === cancelled && (audition ? item.activityType === "audition" : item.activityType !== "audition" || kind !== "event")).length;
+    itemsInRange.filter(
+      (item) =>
+        item.kind === kind &&
+        Boolean(item.cancelledAt) === cancelled &&
+        (audition ? item.activityType === "audition" : item.activityType !== "audition" || kind !== "event"),
+    ).length;
   const sums: Record<string, { value: number | null; entered: number; missing: number; estimates: number }> = {};
   const addSum = (role: string, valuesForRole: Array<number | null>, estimates: number) => {
     const entered = valuesForRole.filter((value) => value != null);
@@ -355,24 +360,28 @@ async function itemTotals(actorId: string | null, args: Row) {
 }
 
 export async function budgetFigures(actor: Actor, organizationId: string, periodId: string) {
-  const imports = (await actor.db.orm.portal.BudgetImport.where((row) => and(row.organizationId.eq(organizationId), row.periodId.eq(periodId))).all()).sort(
-    (left, right) => Number(right.seq) - Number(left.seq),
-  );
+  const imports = (
+    await actor.db.orm.portal.BudgetImport.where((row) => and(row.organizationId.eq(organizationId), row.periodId.eq(periodId))).all()
+  ).sort((left, right) => Number(right.seq) - Number(left.seq));
   const imported = imports[0];
   if (!imported) return { imported: false };
-  const approvals = (await actor.db.orm.portal.BudgetApproval.where((row) => and(row.organizationId.eq(organizationId), row.periodId.eq(periodId))).all()).sort(
-    (left, right) => right.number - left.number,
-  );
+  const approvals = (
+    await actor.db.orm.portal.BudgetApproval.where((row) => and(row.organizationId.eq(organizationId), row.periodId.eq(periodId))).all()
+  ).sort((left, right) => right.number - left.number);
   const approval = approvals[0] ?? null;
   const lines = await actor.db.orm.portal.BudgetLine.all();
   const lineById = new Map(lines.map((row) => [row.id, row]));
   const importLines = await actor.db.orm.portal.BudgetImportLine.where((row) => row.importId.eq(imported.id)).all();
   const approvalLines = approval ? await actor.db.orm.portal.BudgetApprovalLine.where((row) => row.approvalId.eq(approval.id)).all() : [];
-  const bucket = () => Object.fromEntries(budgetCategories.map((category) => [category, null])) as Record<(typeof budgetCategories)[number], number | null>;
+  const bucket = () =>
+    Object.fromEntries(budgetCategories.map((category) => [category, null])) as Record<(typeof budgetCategories)[number], number | null>;
   const proposed = bucket();
   const projected = bucket();
   const actual = bucket();
-  const missing = Object.fromEntries(budgetCategories.map((category) => [category, 0])) as Record<(typeof budgetCategories)[number], number>;
+  const missing = Object.fromEntries(budgetCategories.map((category) => [category, 0])) as Record<
+    (typeof budgetCategories)[number],
+    number
+  >;
   const budget = bucket();
   for (const category of budgetCategories) {
     const matching = importLines.filter((row) => lineById.get(row.lineId)?.category === category);
@@ -430,7 +439,9 @@ async function boardRollCall(actorId: string | null, args: Row) {
   if (!(await canManageMeetings(actor))) throw new ProcedureError("not_allowed", "42501");
   const on = day(args.p_on) ?? today();
   const tenantId = requireTenant(actor);
-  const positions = (await actor.db.orm.portal.Position.where((row) => row.tenantId.eq(tenantId)).all()).filter((row) => row.active && row.boardSeat);
+  const positions = (await actor.db.orm.portal.Position.where((row) => row.tenantId.eq(tenantId)).all()).filter(
+    (row) => row.active && row.boardSeat,
+  );
   const positionIds = new Set(positions.map((row) => row.id));
   const organizations = await actor.db.orm.platform.Organization.where((row) => row.tenantId.eq(tenantId)).all();
   const society = new Set(organizations.filter((row) => row.active && row.kind === "society").map((row) => row.id));
@@ -448,8 +459,19 @@ async function boardRollCall(actorId: string | null, args: Row) {
 async function myBoardActions(actorId: string | null) {
   const actor = await context(actorId);
   if (!(await hasPortalAccess(actor, actor.actorId))) return [];
-  const actions = (await actor.db.orm.portal.BoardActionItem.where((row) => row.ownerId.eq(actor.actorId)).all()).filter((row) => !row.removedAt);
-  const rows: { id: string; title: string; due_on: string | null; done_at: Date | null; row_version: number; meeting_id: string; meeting_title: string; meeting_on: string | null }[] = [];
+  const actions = (await actor.db.orm.portal.BoardActionItem.where((row) => row.ownerId.eq(actor.actorId)).all()).filter(
+    (row) => !row.removedAt,
+  );
+  const rows: {
+    id: string;
+    title: string;
+    due_on: string | null;
+    done_at: Date | null;
+    row_version: number;
+    meeting_id: string;
+    meeting_title: string;
+    meeting_on: string | null;
+  }[] = [];
   for (const action of actions) {
     const meeting = await actor.db.orm.portal.BoardMeeting.where((row) => row.id.eq(action.meetingId)).first();
     if (!meeting) continue;
@@ -464,7 +486,12 @@ async function myBoardActions(actorId: string | null) {
       meeting_on: day(meeting.meetingOn),
     });
   }
-  return rows.sort((left, right) => Number(Boolean(left.done_at)) - Number(Boolean(right.done_at)) || String(left.due_on).localeCompare(String(right.due_on)) || left.title.localeCompare(right.title));
+  return rows.sort(
+    (left, right) =>
+      Number(Boolean(left.done_at)) - Number(Boolean(right.done_at)) ||
+      String(left.due_on).localeCompare(String(right.due_on)) ||
+      left.title.localeCompare(right.title),
+  );
 }
 
 async function meetingPeople(actorId: string | null) {
@@ -511,7 +538,7 @@ async function meetingNames(actorId: string | null, args: Row) {
 
 async function reviewPeople(actorId: string | null, args: Row) {
   const actor = await context(actorId);
-  const organizationId = String(args.p_org ?? "");
+  const organizationId = (await organizationFor(actor, String(args.p_org ?? ""))).id;
   const sees = (await canSeeReports(actor, organizationId)) || actor.isAdmin;
   if (!sees) throw new ProcedureError("not_allowed", "42501");
   const comments = await actor.db.orm.portal.ReportComment.where((row) => row.organizationId.eq(organizationId)).all();
@@ -558,7 +585,9 @@ async function importSeasonEvents(actorId: string | null, args: Row) {
   let added = 0;
   let skipped = 0;
   for (const row of rows) {
-    const name = String(row.name ?? "").replace(/\s+/g, " ").trim();
+    const name = String(row.name ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
     const status = String(row.status ?? "tentative");
     const start = day(row.start_date);
     const end = day(row.end_date);
@@ -568,7 +597,9 @@ async function importSeasonEvents(actorId: string | null, args: Row) {
     }
     const organizationId = row.organization_id ? String(row.organization_id) : null;
     if (organizationId) await organizationFor(actor, organizationId);
-    const duplicate = existing.some((event) => event.name === name && day(event.startDate) === start && (event.organizationId ?? null) === organizationId);
+    const duplicate = existing.some(
+      (event) => event.name === name && day(event.startDate) === start && (event.organizationId ?? null) === organizationId,
+    );
     if (duplicate) {
       skipped += 1;
       problems.push({ row: row.row ?? null, reason: "duplicate" });

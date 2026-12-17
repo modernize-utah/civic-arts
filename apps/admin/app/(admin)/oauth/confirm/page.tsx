@@ -1,5 +1,7 @@
-import { createClient } from "@/lib/data/client";
-import { ProblemMessage } from "@/components/Notice";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { formClass, hintClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { ProblemMessage } from "@mc/portal-core/components/Notice";
 
 export const metadata = { title: "Sign in to a service" };
 
@@ -16,25 +18,28 @@ export default async function ConfirmPage({
 }) {
   const params = await searchParams;
   const error = params.error ? PROBLEMS[params.error] : undefined;
-  const db = await createClient();
   let context: { name: string; scope: string } | null = null;
   let contextError: string | null = error ?? null;
   if (!error) {
-    const { data, error: rpcError } = await db.rpc("service_authorize_context", {
-      p_client_id: params.client_id ?? "",
-      p_redirect_uri: params.redirect_uri ?? "",
-      p_scope: params.scope ?? "",
-      p_code_challenge: params.code_challenge ?? "",
-    });
-    if (rpcError || !data) {
-      const message = rpcError?.message ?? "";
+    try {
+      const data = await callProcedure(await currentActorId(), "service_authorize_context", {
+        p_client_id: params.client_id ?? "",
+        p_redirect_uri: params.redirect_uri ?? "",
+        p_scope: params.scope ?? "",
+        p_code_challenge: params.code_challenge ?? "",
+      });
+      if (!data) {
+        contextError = PROBLEMS.invalid_request;
+      } else {
+        context = data as { name: string; scope: string };
+      }
+    } catch (rpcError) {
+      const message = rpcError instanceof ProcedureError ? rpcError.message : rpcError instanceof Error ? rpcError.message : "";
       contextError = /invalid_client/.test(message)
         ? PROBLEMS.invalid_client
         : /invalid_redirect/.test(message)
           ? PROBLEMS.invalid_redirect
           : PROBLEMS.invalid_request;
-    } else {
-      context = data as { name: string; scope: string };
     }
   }
 
@@ -49,15 +54,15 @@ export default async function ConfirmPage({
           <p>
             <strong>{context.name}</strong> is asking to sign you in with your CASWJ Portal account.
           </p>
-          <p className="hint">It will receive: {context.scope.split(" ").join(", ")}.</p>
-          <form action="/oauth/authorize" method="post" className="form">
+          <p data-ui="hint" className={hintClass}>It will receive: {context.scope.split(" ").join(", ")}.</p>
+          <form action="/oauth/authorize" method="post" data-ui="form" className={formClass}>
             {hidden.map((name) => (
               <input key={name} type="hidden" name={name} value={params[name] ?? ""} />
             ))}
-            <button className="btn btn-primary" type="submit" name="decision" value="approve">
+            <button className={buttonVariants({ variant: "default" })} type="submit" name="decision" value="approve">
               Continue
             </button>
-            <button className="btn btn-secondary" type="submit" name="decision" value="deny">
+            <button className={buttonVariants({ variant: "outline" })} type="submit" name="decision" value="deny">
               Cancel
             </button>
           </form>

@@ -9,7 +9,7 @@ import {
   safeNext,
   signInExpired,
   signedInAt,
-} from "../../lib/auth/session.ts";
+} from "@mc/portal-core/auth/session";
 
 const now = 1_800_000_000;
 

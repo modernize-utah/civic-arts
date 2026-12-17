@@ -7,7 +7,8 @@ import contractJson from "./generated/contract.json" with { type: "json" };
 
 const contract = contractFromJson<Contract>(contractJson);
 
-type Database = ReturnType<typeof createDb>;
+export type Database = ReturnType<typeof createDb>;
+export type Orm = Database["orm"];
 
 const globalForDb = globalThis as unknown as { db?: Database };
 
@@ -26,6 +27,14 @@ function createDb() {
 export function getDb() {
   globalForDb.db ??= createDb();
   return globalForDb.db;
+}
+
+/**
+ * The ORM viewed through a caller-supplied shape, for table-driven code that picks models by name at runtime.
+ * Prefer `getDb().orm.<namespace>.<Model>`, which is fully typed, whenever the model is known.
+ */
+export function ormByName<Shape>(): Shape {
+  return getDb().orm as unknown as Shape;
 }
 
 export { contract };

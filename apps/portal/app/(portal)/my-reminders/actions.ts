@@ -1,19 +1,25 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/data/client";
-import { errorCode } from "@/lib/admin/messages";
+import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { errorCode } from "@mc/portal-core/admin/messages";
 import { NOTE_MAX } from "@/lib/reminders/personal";
+import { UUID } from "@mc/portal-core/validation";
 
 // Email reminders Part 2 (criteria 26 to 30): each person adds, changes and removes their own reminders. The
 // database checks who is signed in, that the item is visible to them, the date, the note length and the limit of 20.
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = ["checkin", "annual", "onboarding", "action"];
 const FREQUENCIES = ["once", "daily", "weekly"];
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const back = (m: string, anchor = ""): never => redirect(`/my-reminders?msg=${m}${anchor}`);
+
+function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
+  if (error instanceof ProcedureError) return error;
+  if (error instanceof Error) return { message: error.message };
+  return { message: "failed" };
+}
 
 function code(error: Parameters<typeof errorCode>[0]): string {
   const text = `${error?.message ?? ""}`;
@@ -50,11 +56,14 @@ export async function addPersonalReminder(formData: FormData) {
   if (!v) back("my-reminder-bad-date", "#add");
   if (v && "tooLong" in v) back("my-reminder-note-long", "#add");
   const ok = v as { start: string; frequency: string; note: string | null };
-  const db = await createClient();
-  const { error } = await db.rpc("add_personal_reminder", {
-    p_kind: kind, p_ref: ref, p_start: ok.start, p_frequency: ok.frequency, p_note: ok.note,
-  });
-  back(error ? code(error) : "my-reminder-added", error ? "#add" : "");
+  try {
+    await callProcedure(await currentActorId(), "add_personal_reminder", {
+      p_kind: kind, p_ref: ref, p_start: ok.start, p_frequency: ok.frequency, p_note: ok.note,
+    });
+    back("my-reminder-added");
+  } catch (error) {
+    back(code(asPgError(error)), "#add");
+  }
 }
 
 export async function changePersonalReminder(formData: FormData) {
@@ -65,18 +74,24 @@ export async function changePersonalReminder(formData: FormData) {
   if (!v) back("my-reminder-bad-date");
   if (v && "tooLong" in v) back("my-reminder-note-long");
   const ok = v as { start: string; frequency: string; note: string | null };
-  const db = await createClient();
-  const { error } = await db.rpc("change_personal_reminder", {
-    p_id: id, p_expected: expected, p_start: ok.start, p_frequency: ok.frequency, p_note: ok.note,
-  });
-  back(error ? code(error) : "my-reminder-saved");
+  try {
+    await callProcedure(await currentActorId(), "change_personal_reminder", {
+      p_id: id, p_expected: expected, p_start: ok.start, p_frequency: ok.frequency, p_note: ok.note,
+    });
+    back("my-reminder-saved");
+  } catch (error) {
+    back(code(asPgError(error)));
+  }
 }
 
 export async function removePersonalReminder(formData: FormData) {
   const id = str(formData, "id");
   const expected = Number(str(formData, "expected"));
   if (!UUID.test(id) || !Number.isInteger(expected)) back("invalid");
-  const db = await createClient();
-  const { error } = await db.rpc("remove_personal_reminder", { p_id: id, p_expected: expected });
-  back(error ? code(error) : "my-reminder-removed");
+  try {
+    await callProcedure(await currentActorId(), "remove_personal_reminder", { p_id: id, p_expected: expected });
+    back("my-reminder-removed");
+  } catch (error) {
+    back(code(asPgError(error)));
+  }
 }

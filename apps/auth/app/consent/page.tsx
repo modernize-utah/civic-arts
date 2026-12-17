@@ -40,7 +40,7 @@ export default async function ConsentPage({
       <GradientBand />
       <main className="mx-auto grid max-w-md gap-4 px-6 py-10">
         <Wordmark />
-        <h1 className="font-heading text-4xl leading-tight">Continue</h1>
+        <h1 className="font-heading leading-tight text-h1-sm md:text-h1">Continue</h1>
         <p>
           Signed in as {session.user.email}. {clientId} can use your name and email.
         </p>

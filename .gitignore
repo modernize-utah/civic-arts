@@ -9,7 +9,12 @@ dist
 *.tsbuildinfo
 .vercel
 src/generated
+.data/
 
 *storybook.log
 storybook-static
 .prisma/
+
+apps/portal/tests/smoke/.world.json
+apps/portal/tests/smoke/test-results
+apps/portal/tests/smoke/playwright-report

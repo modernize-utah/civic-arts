@@ -1,5 +1,3 @@
-export const tenantHeader = "x-voluntime-tenant";
-
 export const reservedTenantSlugs = new Set([
   "www",
   "app",
@@ -152,11 +150,7 @@ export function displayAppOrigin(options?: {
     if (fromUrl) return fromUrl;
 
     const protocol: "http" | "https" =
-      requestProtocol === "http" || requestProtocol === "https"
-        ? requestProtocol
-        : apex === "localhost"
-          ? "http"
-          : "https";
+      requestProtocol === "http" || requestProtocol === "https" ? requestProtocol : apex === "localhost" ? "http" : "https";
     return `${protocol}://${apex}${significantPort(protocol, requestPort)}`;
   }
 
@@ -195,11 +189,7 @@ export function classifyTenantHost(
   }
 
   const bases = hostBases(baseHost);
-  if (
-    bases.some((base) => hostname === base || hostname === `www.${base}`) ||
-    hostname === "localhost" ||
-    hostname === "127.0.0.1"
-  ) {
+  if (bases.some((base) => hostname === base || hostname === `www.${base}`) || hostname === "localhost" || hostname === "127.0.0.1") {
     return null;
   }
 
@@ -225,26 +215,14 @@ export function resolveRequestTenantSlug(
     return classifyTenantHost(host, trimmedAppHost);
   }
 
-  // A deployed apex is APP_URL even when APP_HOST was never set. Localhost stays on the
-  // development fallback below so the x-voluntime-tenant header still works.
+  // A deployed apex is APP_URL even when APP_HOST was never set.
   const apexFromUrl = apexHostFromAppUrl(configuredAppUrl);
   if (apexFromUrl && apexFromUrl !== "localhost" && apexFromUrl !== "127.0.0.1") {
     return classifyTenantHost(host, apexFromUrl);
   }
 
-  if (process.env.NODE_ENV !== "production") {
-    const localSubdomain = classifyTenantHost(host, "localhost");
-    if (localSubdomain) {
-      return localSubdomain;
-    }
-
-    const hostname = stripPort(host);
-    if (!hostname || hostname === "127.0.0.1" || hostname === "localhost") {
-      return headers.get(tenantHeader)?.trim().toLowerCase() || null;
-    }
-  }
-
-  return null;
+  // Local and CI pin a tenant the same way production does: {slug}.localhost (RFC 6761).
+  return classifyTenantHost(host, "localhost");
 }
 
 export function tenantOrigin(

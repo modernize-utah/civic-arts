@@ -1,14 +1,15 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Notice } from "@/components/Notice";
-import { SubmitButton } from "@/components/SubmitButton";
-import { FEEDBACK_STATUS, MAX_REPLY_LENGTH, type FeedbackStatus } from "@/lib/feedback";
+import { fieldClass, formClass, hintClass } from "@mc/portal-core/ui-classes";
+import { Notice } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { FEEDBACK_STATUS, MAX_REPLY_LENGTH, type FeedbackStatus } from "@mc/portal-core/feedback";
 import { sendReply, setFeedbackStatus, type ReplyState } from "./actions";
 
 function Counter({ id, n }: { id: string; n: number }) {
   return (
-    <p id={id} className="hint" aria-live="polite">
+    <p id={id} data-ui="hint" className={hintClass} aria-live="polite">
       {n.toLocaleString("en-US")} of {MAX_REPLY_LENGTH.toLocaleString("en-US")} characters
     </p>
   );
@@ -20,10 +21,10 @@ export function ReplyForm({ feedbackId, label }: { feedbackId: string; label: st
   const [length, setLength] = useState(state.body?.length ?? 0);
   const box = `reply-${feedbackId}`;
   return (
-    <form action={action} className="form reply-form" key={state.msg ? JSON.stringify(state) : "fresh"}>
+    <form action={action} data-ui="form" className={formClass + " reply-form"} key={state.msg ? JSON.stringify(state) : "fresh"}>
       <Notice msg={state.msg} />
       <input type="hidden" name="id" value={feedbackId} />
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor={box}>{label}</label>
         <textarea
           id={box}
@@ -37,7 +38,7 @@ export function ReplyForm({ feedbackId, label }: { feedbackId: string; label: st
         />
         <Counter id={`${box}-count`} n={length} />
       </div>
-      <SubmitButton label="Send reply" pendingLabel="Sending…" className="btn btn-secondary" />
+      <SubmitButton label="Send reply" pendingLabel="Sending…" variant="outline" />
     </form>
   );
 }
@@ -48,10 +49,10 @@ export function StatusForm({ feedbackId, status }: { feedbackId: string; status:
   const [length, setLength] = useState(state.body?.length ?? 0);
   const id = `st-${feedbackId}`;
   return (
-    <form action={action} className="form reply-form" key={state.msg ? JSON.stringify(state) : "fresh"}>
+    <form action={action} data-ui="form" className={formClass + " reply-form"} key={state.msg ? JSON.stringify(state) : "fresh"}>
       <Notice msg={state.msg} />
       <input type="hidden" name="id" value={feedbackId} />
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor={id}>Status</label>
         <select id={id} name="status" defaultValue={state.status ?? status}>
           {(Object.keys(FEEDBACK_STATUS) as FeedbackStatus[]).map((k) => (
@@ -61,7 +62,7 @@ export function StatusForm({ feedbackId, status }: { feedbackId: string; status:
           ))}
         </select>
       </div>
-      <div className="field">
+      <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${id}-note`}>Note to the sender (optional)</label>
         <textarea
           id={`${id}-note`}
@@ -72,12 +73,12 @@ export function StatusForm({ feedbackId, status }: { feedbackId: string; status:
           aria-describedby={`${id}-note-hint ${id}-note-count`}
           onChange={(e) => setLength(e.target.value.length)}
         />
-        <p id={`${id}-note-hint`} className="hint">
+        <p id={`${id}-note-hint`} data-ui="hint" className={hintClass}>
           The sender sees this note in the thread. With the same status, the note is added as a reply.
         </p>
         <Counter id={`${id}-note-count`} n={length} />
       </div>
-      <SubmitButton label="Save status" pendingLabel="Saving…" className="btn btn-secondary" />
+      <SubmitButton label="Save status" pendingLabel="Saving…" variant="outline" />
     </form>
   );
 }

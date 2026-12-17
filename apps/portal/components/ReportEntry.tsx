@@ -1,12 +1,14 @@
 "use client";
 
-import { Badge } from "@/components/Notice";
+import { Badge } from "@mc/portal-core/components/Notice";
+import { cardClass, checkClass, fieldClass, hintClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { saveGoal, saveValue, type SaveResult } from "@/app/(portal)/reporting/actions";
 import { saveItemValue } from "@/app/(portal)/reporting/item-actions";
 import { saveEnrollmentCount } from "@/app/(portal)/reporting/enrollment-actions";
-import { ENROLLMENT_PROBLEMS } from "@/lib/reporting/enrollment-format";
-import { calcText, calculate, ITEM_PROBLEMS, type Calc } from "@/lib/reporting/items-format";
+import { ENROLLMENT_PROBLEMS } from "@mc/portal-core/reporting/enrollment-format";
+import { calcText, calculate, ITEM_PROBLEMS, type Calc } from "@mc/portal-core/reporting/items-format";
 import {
   displayValue,
   draftKey,
@@ -15,8 +17,8 @@ import {
   SAVE_PROBLEMS,
   valueText,
   type Draft,
-} from "@/lib/reporting/reporting-format";
-import type { MetricVersion } from "@/lib/admin/metrics-format";
+} from "@mc/portal-core/reporting/reporting-format";
+import type { MetricVersion } from "@mc/portal-core/admin/metrics-format";
 
 // Task 2.3: the entry screen. Each field saves itself a moment after typing stops and when the person
 // leaves it. Typing the server has not confirmed is kept in this browser until it is. A save names the
@@ -172,6 +174,8 @@ export function ReportEntry({
     [storeKey],
   );
 
+  const saveRef = useRef<(key: string) => Promise<void>>(async () => {});
+
   const save = useCallback(
     async (key: string) => {
       clearTimeout(timers.current[key]);
@@ -277,13 +281,17 @@ export function ReportEntry({
       }
       if (again.current[key]) {
         again.current[key] = false;
-        if (result.status === "saved") void save(key);
+        if (result.status === "saved") void saveRef.current(key);
       } else if (result.status === "saved" && dirty(stateRef.current[key])) {
-        timers.current[key] = setTimeout(() => void save(key), DEBOUNCE_MS);
+        timers.current[key] = setTimeout(() => void saveRef.current(key), DEBOUNCE_MS);
       }
     },
     [enrollment, fieldOf, goal, itemId, keepDraft, locked, org, patch, period, personName, unitOf],
   );
+
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
 
   const change = (key: string, p: Partial<Pick<FieldState, "text" | "is_estimate" | "note">>, debounce = true) => {
     const next = { ...stateRef.current[key], ...p };
@@ -291,8 +299,8 @@ export function ReportEntry({
     patch(key, next);
     keepDraft(key, next);
     clearTimeout(timers.current[key]);
-    if (debounce) timers.current[key] = setTimeout(() => void save(key), DEBOUNCE_MS);
-    else void save(key);
+    if (debounce) timers.current[key] = setTimeout(() => void saveRef.current(key), DEBOUNCE_MS);
+    else void saveRef.current(key);
   };
 
   // Restore typing from an earlier visit that was never confirmed, then save it.
@@ -306,7 +314,7 @@ export function ReportEntry({
       patch(k, { text: d.text, is_estimate: d.is_estimate, note: d.note, expected: d.expected, status: "typing" });
     }
     setRestored(keys.length);
-    keys.forEach((k) => void save(k));
+    keys.forEach((k) => void saveRef.current(k));
     // Only on first load of this report.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeKey]);
@@ -340,7 +348,7 @@ export function ReportEntry({
 
   return (
     <div className="report-entry">
-      <p className="visually-hidden" role="status" aria-live="polite">
+      <p className="sr-only" role="status" aria-live="polite">
         {announce}
       </p>
       {restored > 0 && (
@@ -367,7 +375,7 @@ export function ReportEntry({
       )}
 
       {calcs.length > 0 && (
-        <section className="card report-metric" aria-labelledby="calcs-h">
+        <section data-ui="card" className={`${cardClass} report-metric`} aria-labelledby="calcs-h">
           <h3 id="calcs-h">Calculated</h3>
           <dl className="item-calcs">
             {calcs.map((c) => {
@@ -382,7 +390,7 @@ export function ReportEntry({
                   <dt>{c.name}</dt>
                   <dd>
                     {calcText(c.op, calculate(c.op, values))}
-                    <span className="hint"> {c.definition}</span>
+                    <span data-ui="hint" className={hintClass}> {c.definition}</span>
                   </dd>
                 </div>
               );
@@ -392,12 +400,12 @@ export function ReportEntry({
       )}
 
       {metrics.map((m) => (
-        <section key={m.metricId} className="card report-metric" aria-labelledby={`m-${m.metricId}`}>
+        <section key={m.metricId} data-ui="card" className={`${cardClass} report-metric`} aria-labelledby={`m-${m.metricId}`}>
           <h3 id={`m-${m.metricId}`}>
             {m.name}{" "}
             {m.open && <Badge tone="warn">Open: definition not confirmed</Badge>}
           </h3>
-          <p className="hint">
+          <p data-ui="hint" className={hintClass}>
             {m.definition} Unit: {m.unit === "dollars" ? "dollars" : m.unit === "count" ? "count (whole number)" : m.unit}. Version {m.version}.
           </p>
           <div className={m.fields.length > 1 ? "report-fields report-fields-months" : "report-fields"}>
@@ -472,7 +480,7 @@ function Field({
   const empty = goal ? "No goal set" : "Not entered";
   const shown = (v: number | string | null) => (v === null || v === "" ? empty : displayValue(unit, v));
   return (
-    <div className="field report-field">
+    <div data-ui="field" className={fieldClass + " report-field"}>
       <label htmlFor={`${id}-value`}>
         {label}
         {unit === "dollars" ? " ($)" : ""}
@@ -496,7 +504,7 @@ function Field({
           onBlur={onLeave}
         />
       )}
-      <p id={statusId} className={bad ? "save-state field-problem" : "save-state"}>
+      <p id={statusId} data-ui="save-state" className={bad ? saveStateProblemClass : saveStateClass}>
         {f.status === "saving" && "Saving…"}
         {f.status === "typing" && "Not saved yet"}
         {f.status === "saved" && f.savedAt && `Saved at ${time(f.savedAt)}`}
@@ -509,16 +517,16 @@ function Field({
             : "Not saved. Someone else changed this number first.")}
       </p>
       {f.status === "problem" && (
-        <button type="button" className="btn btn-secondary btn-small" onClick={onRetry}>
+        <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={onRetry}>
           Retry
         </button>
       )}
       {f.status === "conflict" && (
         <div className="report-choice" aria-label={`Choose for ${fullLabel}`} role="group">
-          <button type="button" className="btn btn-secondary btn-small" onClick={onKeepTheirs}>
+          <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={onKeepTheirs}>
             Keep theirs
           </button>
-          <button type="button" className="btn btn-secondary btn-small" onClick={onUseMine}>
+          <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={onUseMine}>
             Use mine
           </button>
         </div>
@@ -526,7 +534,7 @@ function Field({
       {!locked && (
         <details className="report-extra">
           <summary>{goal ? "At least or at most, and note" : "Estimate and note"}</summary>
-          <label className="check">
+          <label data-ui="check" className={checkClass}>
             <input
               type="checkbox"
               checked={f.is_estimate}
@@ -545,7 +553,7 @@ function Field({
           />
         </details>
       )}
-      {locked && f.base.note && <p className="hint">Note: {f.base.note}</p>}
+      {locked && f.base.note && <p data-ui="hint" className={hintClass}>Note: {f.base.note}</p>}
       {f.history.length > 0 && (
         <details className="report-extra">
           <summary>History ({f.history.length})</summary>

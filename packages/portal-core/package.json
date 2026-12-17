@@ -1,0 +1,47 @@
+{
+  "name": "@mc/portal-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./components/*": "./src/components/*.tsx",
+    "./styles/*": "./styles/*",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@mc/auth": "workspace:*",
+    "@mc/db": "workspace:*",
+    "@mc/portal-data": "workspace:*",
+    "@mc/ui": "workspace:*",
+    "@tiptap/extension-list": "3.32.2",
+    "@tiptap/pm": "3.32.2",
+    "@tiptap/react": "3.32.2",
+    "@tiptap/starter-kit": "3.32.2",
+    "lucide-react": "catalog:",
+    "nodemailer": "^10.6.0",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "next": "16.5.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@mc/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9",
+    "next": "16.5.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

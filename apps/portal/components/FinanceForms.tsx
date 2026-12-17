@@ -1,7 +1,8 @@
 "use client";
 
+import { chipClass, chipRowClass } from "@mc/portal-core/ui-classes";
 import { useState } from "react";
-import { embedUrl } from "@/lib/annual/org-profile";
+import { embedUrl } from "@mc/portal-core/annual/org-profile";
 import { financeIcon } from "@/lib/finance/form-icons";
 
 // Step 15, Part C (from Step 13): the finance Google Forms, one at a time. A BTN-11 chip with its icon in a teal
@@ -13,11 +14,11 @@ export function FinanceForms({ forms }: { forms: { id: string; name: string; url
   const form = forms.find((f) => f.id === open);
   return (
     <div className="finance-forms">
-      <div className="chip-row" role="group" aria-label="Finance forms">
+      <div data-ui="chip-row" className={chipRowClass} role="group" aria-label="Finance forms">
         {forms.map((f) => {
           const Icon = financeIcon(f.icon);
           return (
-            <button key={f.id} type="button" className="chip chip-icon" aria-pressed={f.id === open} aria-controls={form ? "ff-frame" : undefined}
+            <button key={f.id} type="button" data-ui="chip" className={`${chipClass} chip-icon`} aria-pressed={f.id === open} aria-controls={form ? "ff-frame" : undefined}
               onClick={() => setOpen(f.id === open ? null : f.id)}>
               <span className="ci-dot" aria-hidden="true"><Icon /></span>
               {f.name}

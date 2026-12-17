@@ -1,7 +1,7 @@
 // Step 13: Organization profile rules shared by the browser and the server. Made-up samples only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { APPROVED_CHANNELS, AVOIDED_CHANNELS, docTypeOf, embedUrl, FORM_URL, needsFollowUp, signatureMatches } from "../../lib/annual/org-profile.ts";
+import { APPROVED_CHANNELS, AVOIDED_CHANNELS, docTypeOf, embedUrl, FORM_URL, needsFollowUp, signatureMatches } from "@mc/portal-core/annual/org-profile";
 
 const PDF = "application/pdf";
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";

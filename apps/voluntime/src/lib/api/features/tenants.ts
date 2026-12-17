@@ -1,10 +1,10 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { transaction, type Db } from "@/lib/api/db";
 import { forbidden, validation } from "@/lib/api/errors";
 import { parseGuid } from "@/lib/api/guid";
 import {
-    Body,
+    type Body,
     has,
     ids,
     limited,
@@ -12,9 +12,9 @@ import {
     normalizeRateType,
     optional,
     optionalString,
-    Optional,
+    type Optional,
     page,
-    RateType,
+    type RateType,
     requireBool,
     requireDecimal,
     requireName,

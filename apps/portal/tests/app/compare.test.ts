@@ -14,7 +14,7 @@ import {
   spansFor,
   type Side,
 } from "../../lib/reporting/compare-format.ts";
-import type { PeriodLite } from "../../lib/reporting/reporting-format.ts";
+import type { PeriodLite } from "@mc/portal-core/reporting/reporting-format";
 
 const p = (id: string, kind: string, starts_on: string, ends_on: string, organization_id: string | null = null): PeriodLite => ({
   id, kind, organization_id, name: id, starts_on, ends_on,

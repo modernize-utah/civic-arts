@@ -1,4 +1,4 @@
-import { Prisma } from "@/lib/prisma-types";
+import { type Prisma } from "@/lib/prisma-types";
 import {
   apiKeyMatches,
   parseScopes,
@@ -8,7 +8,7 @@ import {
   verifyDummyApiKey,
   type ApiKeyPrincipal,
 } from "@/lib/api/api-key";
-import { forbidden, notFound, passwordChangeRequired, unauthorized } from "@/lib/api/errors";
+import { forbidden, notFound, unauthorized } from "@/lib/api/errors";
 import { parseGuid } from "@/lib/api/guid";
 import { type RoleCode } from "@/lib/api/json";
 import { readAccessSubject } from "@/lib/api/security";
@@ -522,7 +522,7 @@ async function authenticateApiKey(raw: string, tenantSlug: string | null) {
   return new Access(null, principalFromScopes(match, parseScopes(match.scopes)), tenantSlug);
 }
 
-export async function authenticate(request: Request, options?: { allowPasswordChange?: boolean }) {
+export async function authenticate(request: Request) {
   const tenantSlug = resolveRequestTenantSlug(request.headers);
   const rawKey = presentedApiKey(request);
   if (rawKey) {
@@ -534,11 +534,5 @@ export async function authenticate(request: Request, options?: { allowPasswordCh
     unauthorized();
   }
 
-  const access =
-    (await accessForSubject(subject, tenantSlug)) ?? unauthorized("This token is not valid for this server.");
-  if (access.caller.mustChangePassword && !options?.allowPasswordChange) {
-    passwordChangeRequired();
-  }
-
-  return access;
+  return (await accessForSubject(subject, tenantSlug)) ?? unauthorized("This token is not valid for this server.");
 }

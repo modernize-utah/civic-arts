@@ -1,8 +1,8 @@
-import { Prisma } from "@/lib/prisma-types";
-import { Access } from "@/lib/api/access";
+import { type Prisma } from "@/lib/prisma-types";
+import { type Access } from "@/lib/api/access";
 import { guard } from "@/lib/api/db";
 import { notFound, validation } from "@/lib/api/errors";
-import { Body, has, list, optionalString, requireBool } from "@/lib/api/json";
+import { type Body, has, list, optionalString, requireBool } from "@/lib/api/json";
 import { emailTemplateDefault, emailTemplateDefaults } from "@/lib/api/mail";
 import {
   emailHtmlToText,

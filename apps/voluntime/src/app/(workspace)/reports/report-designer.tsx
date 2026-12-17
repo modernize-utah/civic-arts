@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Field } from "@/components/field";
 import { IconPickerDialog } from "@/components/icon-picker-dialog";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ConfirmDialog } from "@mc/ui";
 import { ReportGrid } from "@/components/report-grid";
 import { DesignerSkeleton } from "@/components/skeletons";
 import { Button } from "@mc/ui";

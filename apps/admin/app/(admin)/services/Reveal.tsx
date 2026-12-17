@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { SubmitButton } from "@/components/SubmitButton";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { clearServiceSecret } from "./actions";
 
 export async function SecretReveal({ id }: { id?: string }) {
@@ -16,7 +16,7 @@ export async function SecretReveal({ id }: { id?: string }) {
       </p>
       <form action={clearServiceSecret}>
         {id && <input type="hidden" name="id" value={id} />}
-        <SubmitButton label="I have copied it" pendingLabel="Clearing…" className="btn btn-secondary" />
+        <SubmitButton label="I have copied it" pendingLabel="Clearing…" variant="outline" />
       </form>
     </section>
   );

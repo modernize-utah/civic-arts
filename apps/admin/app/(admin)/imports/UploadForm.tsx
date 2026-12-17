@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
-import { SubmitButton } from "@/components/SubmitButton";
-import { formatDay } from "@/lib/admin/history";
+import { fieldClass, fieldProblemClass, formActionsClass, formClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
+import { useActionState, useRef, useState } from "react";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { formatDay } from "@mc/portal-core/admin/history";
 import {
   checkMapping,
   FIELDS,
@@ -13,9 +15,9 @@ import {
   readContactFile,
   type FieldKey,
   type Mapping,
-} from "@/lib/imports/csv";
+} from "@mc/portal-core/imports/csv";
 import { previewImport, type UploadState } from "./actions";
-import { ProblemMessage } from "@/components/Notice";
+import { ProblemMessage } from "@mc/portal-core/components/Notice";
 
 type Read = { headings: string[]; examples: string[][]; rows: number };
 
@@ -27,14 +29,16 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [mapping, setMapping] = useState<Mapping>([]);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [prevState, setPrevState] = useState(state);
 
   // After a refusal React clears the form, so clear the columns with it.
-  useEffect(() => {
+  if (state !== prevState) {
+    setPrevState(state);
     if (state.problem) {
       setRead(null);
       setMapping([]);
     }
-  }, [state]);
+  }
 
   async function onFile(file: File | undefined) {
     setRead(null);
@@ -55,7 +59,7 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
   const mapProblem = read ? checkMapping(mapping) : null;
 
   return (
-    <form action={action} className="form import-form">
+    <form action={action} data-ui="form" className={formClass + " import-form"}>
       {state.problem && (
         <ProblemMessage>
           <p>{state.problem}</p>
@@ -69,8 +73,8 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
         </ProblemMessage>
       )}
 
-      <div className="form-grid">
-        <div className="field">
+      <div className="my-4 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-4">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
           <select id="org" name="organization_id" required defaultValue="">
             <option value="" disabled>
@@ -83,7 +87,7 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
             ))}
           </select>
         </div>
-        <div className="field">
+        <div data-ui="field" className={fieldClass}>
           <label htmlFor="file">CSV file</label>
           <input
             ref={fileRef}
@@ -95,7 +99,7 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
             aria-describedby="file-hint"
             onChange={(e) => onFile(e.currentTarget.files?.[0])}
           />
-          <p id="file-hint" className="hint">
+          <p id="file-hint" data-ui="hint" className={hintClass}>
             Sample contacts only, adults only. Up to 1 MB and 2,000 rows. The first row must be column headings.
           </p>
         </div>
@@ -110,11 +114,11 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
       {read && (
         <fieldset className="mapping">
           <legend>Match the columns ({read.rows} {read.rows === 1 ? "row" : "rows"} of contacts)</legend>
-          <p className="hint">
+          <p data-ui="hint" className={hintClass}>
             Check the guess for each column. Columns set to Not used are never stored. If first and last names are in
             separate columns, set both to Name.
           </p>
-          <div className="table-wrap">
+          <div data-ui="table-wrap" className={tableWrapClass}>
             <table className="table">
               <thead>
                 <tr>
@@ -160,23 +164,23 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
             </table>
           </div>
           {mapProblem && (
-            <p className="field-problem" role="alert">
+            <p data-ui="field-problem" className={fieldProblemClass} role="alert">
               {MAPPING_PROBLEM_TEXT[mapProblem].replace("Not imported. ", "")}
             </p>
           )}
         </fieldset>
       )}
 
-      <div className="form-actions">
+      <div data-ui="form-actions" className={formActionsClass}>
         {read && !mapProblem ? (
           <SubmitButton label="Check rows" pendingLabel="Checking…" />
         ) : (
-          <button type="submit" className="btn btn-primary" disabled aria-disabled="true">
+          <button type="submit" className={buttonVariants({ variant: "default" })} disabled aria-disabled="true">
             Check rows
           </button>
         )}
       </div>
-      <p className="hint">Checking saves no contacts. You will see every row&apos;s result before anything is saved.</p>
+      <p data-ui="hint" className={hintClass}>Checking saves no contacts. You will see every row&apos;s result before anything is saved.</p>
     </form>
   );
 }

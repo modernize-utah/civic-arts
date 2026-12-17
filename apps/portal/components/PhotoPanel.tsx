@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { buttonVariants } from "@mc/ui";
 import { Maximize2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/data/browser-client";
+import { uploadToSignedUrl } from "@/lib/data/browser-client";
 import { recordPhoto, removePhoto, savePhotoDetails, startPhotoUpload, type PhotoTarget } from "@/app/(portal)/checkins/actions";
-import { PHOTO_MAX_BYTES, PHOTO_PROBLEMS, PHOTO_TYPES, photoCredit } from "@/lib/annual/format";
-import { ProblemMessage, Badge } from "@/components/Notice";
+import { PHOTO_MAX_BYTES, PHOTO_PROBLEMS, PHOTO_TYPES, photoCredit } from "@mc/portal-core/annual/format";
+import { ProblemMessage, Badge } from "@mc/portal-core/components/Notice";
 
 // Phase 4 plan decisions 16 and 17: photos in the check-in and the annual report. Each photo saves as soon
 // as it uploads; more can be added any time while the report is open. Each needs the photographer's name
@@ -38,6 +40,7 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
   const [problems, setProblems] = useState<string[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const [over, setOver] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -50,7 +53,6 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
   async function add(files: FileList | File[]) {
     const list = Array.from(files);
     if (!list.length) return;
-    const storage = createClient().storage.from("report-photos");
     const found: string[] = [];
     for (const [i, f] of list.entries()) {
       setBusy(`Adding photo ${i + 1} of ${list.length}…`);
@@ -60,8 +62,14 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
       try {
         const start = await startPhotoUpload({ ...target, type, size: f.size });
         if (!start.ok) { found.push(`${f.name}: ${PHOTO_PROBLEMS[start.problem] ?? PHOTO_PROBLEMS.failed}`); continue; }
-        const up = await storage.uploadToSignedUrl(start.path, start.token, f, { contentType: type });
-        if (up.error) { found.push(`${f.name}: ${PHOTO_PROBLEMS.failed}`); continue; }
+        const up = await uploadToSignedUrl({
+          bucket: "report-photos",
+          path: start.path,
+          token: start.token,
+          file: f,
+          contentType: type,
+        });
+        if (!up.ok) { found.push(`${f.name}: ${PHOTO_PROBLEMS.failed}`); continue; }
         const rec = await recordPhoto({ ...target, path: start.path, photographer: "", caption: "" });
         if (!rec.ok) found.push(`${f.name}: ${PHOTO_PROBLEMS[rec.problem] ?? PHOTO_PROBLEMS.failed}`);
       } catch {
@@ -85,21 +93,21 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
           onDrop={(e) => { e.preventDefault(); setOver(false); void add(e.dataTransfer.files); }}
         >
           <p>Drag photos here, or</p>
-          <label className="btn btn-secondary">
+          <label className={buttonVariants({ variant: "outline" })}>
             Choose photos
             <input
               type="file"
-              className="visually-hidden"
+              className="sr-only"
               accept="image/jpeg,image/png,image/heic,.heic,.heif,.jpg,.jpeg,.png"
               multiple
               disabled={busy !== null}
               onChange={(e) => { void add(e.target.files ?? []); e.target.value = ""; }}
             />
           </label>
-          <p className="hint">JPG, PNG, or HEIC, up to 10 MB each. Each photo saves as soon as it uploads. Do not include names of youth in captions.</p>
+          <p data-ui="hint" className={hintClass}>JPG, PNG, or HEIC, up to 10 MB each. Each photo saves as soon as it uploads. Do not include names of youth in captions.</p>
         </div>
       )}
-      <p role="status" aria-live="polite" className="hint">{busy ?? ""}</p>
+      <p role="status" aria-live="polite" data-ui="hint" className={hintClass}>{busy ?? ""}</p>
       {problems.length > 0 && (
         <ProblemMessage>
           {problems.map((p) => <p key={p}>{p}</p>)}
@@ -111,7 +119,7 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
         </p>
       )}
       {photos.length === 0 ? (
-        <p className="hint">No photos yet.</p>
+        <p data-ui="hint" className={hintClass}>No photos yet.</p>
       ) : (
         <ul className="photos">
           {photos.map((p, i) => (
@@ -119,31 +127,43 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
           ))}
         </ul>
       )}
-      <dialog ref={dialog} className="photo-dialog" onClose={() => setOpen(null)} aria-label="Photo preview">
+      <dialog ref={dialog} className="photo-dialog" onClose={() => { setConfirmRemove(false); setOpen(null); }} aria-label="Photo preview">
         {open !== null && photos[open] && (
           <div className="photo-dialog-body">
             {photos[open].url ? <PhotoImg url={photos[open].url!} alt={photos[open].caption ?? `Photo ${open + 1}`} large /> : null}
             <p>{photos[open].caption ?? <span className="muted">No caption</span>}</p>
-            <p className="hint">{photoCredit(photos[open].photographer)}. Added by {photos[open].added_by}.</p>
-            <div className="form-actions">
-              <button type="button" className="btn btn-secondary" disabled={open === 0} onClick={() => setOpen(open - 1)}>Previous</button>
-              <button type="button" className="btn btn-secondary" disabled={open === photos.length - 1} onClick={() => setOpen(open + 1)}>Next</button>
-              {canEdit && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={async () => {
-                    if (!window.confirm("Remove this photo from the report?")) return;
-                    const r = await removePhoto(photos[open].id);
-                    if (!r.ok) setProblems([PHOTO_PROBLEMS[r.problem] ?? PHOTO_PROBLEMS.failed]);
-                    setOpen(null);
-                    router.refresh();
-                  }}
-                >
+            <p data-ui="hint" className={hintClass}>{photoCredit(photos[open].photographer)}. Added by {photos[open].added_by}.</p>
+            <div data-ui="form-actions" className={formActionsClass}>
+              <button type="button" className={buttonVariants({ variant: "outline" })} disabled={open === 0} onClick={() => { setConfirmRemove(false); setOpen(open - 1); }}>Previous</button>
+              <button type="button" className={buttonVariants({ variant: "outline" })} disabled={open === photos.length - 1} onClick={() => { setConfirmRemove(false); setOpen(open + 1); }}>Next</button>
+              {/* The viewer is a native modal dialog (top layer), so the confirmation stays inside it. */}
+              {canEdit && !confirmRemove && (
+                <button type="button" className={buttonVariants({ variant: "outline" })} onClick={() => setConfirmRemove(true)}>
                   Remove
                 </button>
               )}
-              <button type="button" className="btn btn-primary" onClick={() => setOpen(null)}>Close</button>
+              {canEdit && confirmRemove && (
+                <span role="group" aria-label="Remove this photo from the report?" className="beside">
+                  <span>Remove this photo from the report?</span>
+                  <button
+                    type="button"
+                    className={buttonVariants({ variant: "outline" })}
+                    onClick={async () => {
+                      setConfirmRemove(false);
+                      const r = await removePhoto(photos[open].id);
+                      if (!r.ok) setProblems([PHOTO_PROBLEMS[r.problem] ?? PHOTO_PROBLEMS.failed]);
+                      setOpen(null);
+                      router.refresh();
+                    }}
+                  >
+                    Yes, remove
+                  </button>
+                  <button type="button" className={buttonVariants({ variant: "outline" })} onClick={() => setConfirmRemove(false)}>
+                    Cancel
+                  </button>
+                </span>
+              )}
+              <button type="button" className={buttonVariants({ variant: "default" })} onClick={() => setOpen(null)}>Close</button>
             </div>
           </div>
         )}
@@ -159,7 +179,7 @@ function PhotoCard({ photo, index, canEdit, onOpen, onDone }: { photo: PanelPhot
   return (
     <li className="photo">
       <button type="button" className="ph" onClick={onOpen} aria-label={`Open photo ${index + 1}${photo.caption ? `: ${photo.caption}` : ""}`}>
-        {photo.url ? <PhotoImg url={photo.url} alt={photo.caption ?? `Photo ${index + 1}`} onSize={setSize} /> : <span className="hint">Preview not available</span>}
+        {photo.url ? <PhotoImg url={photo.url} alt={photo.caption ?? `Photo ${index + 1}`} onSize={setSize} /> : <span data-ui="hint" className={hintClass}>Preview not available</span>}
         <span className="ph-expand" aria-hidden="true">
           <Maximize2 />
         </span>
@@ -183,9 +203,9 @@ function PhotoImg({ url, alt, large = false, onSize }: { url: string; alt: strin
     const el = img.current;
     if (el?.complete && el.naturalWidth) onSize?.({ w: el.naturalWidth, h: el.naturalHeight });
   }, [url, onSize]);
-  if (failed) return <span className="hint">This browser cannot show this photo (HEIC photos show in Safari). It is saved.</span>;
+  if (failed) return <span data-ui="hint" className={hintClass}>This browser cannot show this photo (HEIC photos show in Safari). It is saved.</span>;
   return (
-    // eslint-disable-next-line @next/next/no-img-element
+     
     <img
       ref={img}
       src={url}
@@ -208,7 +228,7 @@ function PhotoDetails({ photo, canEdit, onDone }: { photo: PanelPhoto; canEdit: 
     return (
       <div className="photo-meta">
         <p>{photo.caption ?? <span className="muted">No caption</span>}</p>
-        <p className="hint">{photoCredit(photo.photographer)}</p>
+        <p data-ui="hint" className={hintClass}>{photoCredit(photo.photographer)}</p>
       </div>
     );
   }
@@ -231,8 +251,8 @@ function PhotoDetails({ photo, canEdit, onDone }: { photo: PanelPhoto; canEdit: 
       <label htmlFor={`pc-${photo.id}`}>Caption <span className="req">Optional. Do not include names.</span></label>
       <input id={`pc-${photo.id}`} value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} />
       <div className="photo-meta-actions">
-        <button type="submit" className="btn btn-secondary btn-small" disabled={!changed}>Save details</button>
-        <span className="hint" role="status">{state}</span>
+        <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })} disabled={!changed}>Save details</button>
+        <span data-ui="hint" className={hintClass} role="status">{state}</span>
       </div>
     </form>
   );

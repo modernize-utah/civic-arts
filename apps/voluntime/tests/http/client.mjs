@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
+import http from "node:http";
+import https from "node:https";
 import { jwtVerify } from "jose";
 import pg from "pg";
 import { apiBaseUrl, databaseUrl, linearSinkUrl, mailSinkUrl } from "./fixture.mjs";
@@ -32,6 +34,8 @@ export function missingId() {
 }
 
 export async function callApi(path, { method = "GET", token, apiKey, tenant, body, query, headers: extraHeaders } = {}) {
+  // Pin a tenant the same way production does: Host {slug}.localhost. Connect to the apex IP so Node does not
+  // need RFC 6761 *.localhost DNS (macOS getaddrinfo often lacks it; CI Ubuntu usually has it).
   const url = new URL(path, apiBaseUrl);
   if (query) {
     for (const [key, value] of Object.entries(query)) {
@@ -42,6 +46,10 @@ export async function callApi(path, { method = "GET", token, apiKey, tenant, bod
   }
 
   const headers = {};
+  if (tenant) {
+    const slug = String(tenant).trim().toLowerCase();
+    headers.host = `${slug}.localhost${url.port ? `:${url.port}` : ""}`;
+  }
   if (body !== undefined) {
     headers["content-type"] = "application/json";
   }
@@ -51,17 +59,17 @@ export async function callApi(path, { method = "GET", token, apiKey, tenant, bod
   if (apiKey) {
     headers["x-api-key"] = apiKey;
   }
-  if (tenant) {
-    headers["x-voluntime-tenant"] = tenant;
-  }
   Object.assign(headers, extraHeaders);
 
-  const response = await fetch(url, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const text = await response.text();
+  // When pinning a tenant, use node:http so the Host header is not overwritten by the URL host (fetch does that).
+  const response = tenant
+    ? await httpCall(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+    : await fetch(url, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+  const text = typeof response.text === "function" ? await response.text() : response.text;
   let json = null;
   if (text) {
     try {
@@ -72,6 +80,33 @@ export async function callApi(path, { method = "GET", token, apiKey, tenant, bod
   }
 
   return { status: response.status, json, text, headers: response.headers };
+}
+
+function httpCall(url, { method, headers, body }) {
+  const transport = url.protocol === "https:" ? https : http;
+  return new Promise((resolve, reject) => {
+    const req = transport.request(
+      {
+        protocol: url.protocol,
+        hostname: url.hostname,
+        port: url.port || (url.protocol === "https:" ? 443 : 80),
+        path: `${url.pathname}${url.search}`,
+        method,
+        headers,
+      },
+      (res) => {
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(chunk));
+        res.on("end", () => {
+          const text = Buffer.concat(chunks).toString("utf8");
+          resolve({ status: res.statusCode, text, headers: res.headers });
+        });
+      },
+    );
+    req.on("error", reject);
+    if (body !== undefined) req.write(body);
+    req.end();
+  });
 }
 
 export async function callForm(path, { method = "POST", token, form } = {}) {
@@ -144,16 +179,7 @@ export function assertNoSecrets(value) {
 }
 
 export function assertUser(user, expected = {}) {
-  assertKeys(user, [
-    "id",
-    "username",
-    "email",
-    "isSuperAdmin",
-    "mustChangePassword",
-    "createdAt",
-    "updatedAt",
-    "profile",
-  ]);
+  assertKeys(user, ["id", "username", "email", "isSuperAdmin", "mustChangePassword", "createdAt", "updatedAt", "profile"]);
   assertUuid(user.id);
   assertInstant(user.createdAt);
   assertInstant(user.updatedAt);
@@ -495,18 +521,17 @@ export function inKind(minutes, hourlyRate = 35.47) {
 
 export async function signUp(prefix = "user", extra = {}) {
   const person = identity(prefix);
-  const response = await callApi("/auth/user", {
+  const response = await callApi("/auth/dev-session", {
     method: "POST",
     body: {
       username: person.username,
       email: person.email,
-      password: person.password,
       firstName: person.firstName,
       lastName: person.lastName,
       ...extra,
     },
   });
-  assertStatus(response, 201);
+  assertStatus(response, 200);
   assertSession(response.json, {
     ...person,
     displayName: extra.displayName ?? null,
@@ -520,10 +545,10 @@ export async function signUp(prefix = "user", extra = {}) {
   return { ...person, ...response.json };
 }
 
-export async function logIn(username, password, expected = {}) {
-  const response = await callApi("/auth/login", {
+export async function logIn(username, _password, expected = {}) {
+  const response = await callApi("/auth/dev-session", {
     method: "POST",
-    body: { username, password },
+    body: { username },
   });
   assertStatus(response, 200);
   assertSession(response.json, { username, ...expected });
@@ -547,14 +572,14 @@ export async function queryDatabase(sql, params = []) {
 
 export async function grantSuperAdmin(userId) {
   await withDatabase(async (client) => {
-    const result = await client.query('UPDATE "User" SET "isSuperAdmin" = true WHERE id = $1::uuid', [userId]);
+    const result = await client.query('UPDATE auth."user" SET "isSuperAdmin" = true WHERE id = $1::uuid', [userId]);
     assert.equal(result.rowCount, 1, "SuperAdmin flag was not updated");
   });
 }
 
 export async function countSuperAdmins() {
   return withDatabase(async (client) => {
-    const result = await client.query('SELECT COUNT(*)::int AS count FROM "User" WHERE "isSuperAdmin" = true');
+    const result = await client.query('SELECT COUNT(*)::int AS count FROM auth."user" WHERE "isSuperAdmin" = true');
     return result.rows[0].count;
   });
 }
@@ -570,23 +595,53 @@ async function userIdFromToken(token) {
   return payload.sub;
 }
 
+const systemRoles = [
+  { id: "22222222-2222-4222-8222-222222222222", code: "ADMIN", name: "Admin", scope: "tenant" },
+  { id: "22222222-2222-4222-8222-222222222223", code: "MEMBER", name: "Member", scope: "tenant" },
+  { id: "22222222-2222-4222-8222-222222222224", code: "VOLUNTEER", name: "Volunteer", scope: "tenant" },
+];
+
+/** Ensures the default theme and system roles exist (shared schema seeds are empty on a fresh migrate). */
+async function ensurePlantingFixtures() {
+  await queryDatabase(
+    `INSERT INTO platform.theme (
+       id, name, "primary", "primaryForeground", highlight, accent, success, surface, "surfaceForeground",
+       foreground, "chartColor", "headingFont", "bodyFont", "categoricalPalette", "sequentialPalette", "divergingPalette"
+     ) VALUES (
+       $1::uuid, 'Arts IS', '#202848', '#FFFFFF', '#E8A030', '#E85838', '#2F6E63', '#FFFFFF', '#202848',
+       '#202848', '#202848', 'HelveticaNeue', 'AvenirNext', 'default', 'default', 'default'
+     ) ON CONFLICT (id) DO NOTHING`,
+    [clockedInThemeId],
+  );
+  for (const role of systemRoles) {
+    await queryDatabase(
+      `INSERT INTO platform.role (id, code, name, scope, "isSystem", "updatedAt")
+       VALUES ($1::uuid, $2, $3, $4, true, now())
+       ON CONFLICT (id) DO NOTHING`,
+      [role.id, role.code, role.name, role.scope],
+    );
+  }
+}
+
 /** Plants a tenant the API no longer creates. Admin owns tenant creation. */
 export async function plantTenant(token, name) {
   const userId = await userIdFromToken(token);
   const id = randomUUID();
-  const role = await queryDatabase(`SELECT id FROM "Role" WHERE code = 'ADMIN' AND "tenantId" IS NULL LIMIT 1`);
+  await ensurePlantingFixtures();
+  const role = await queryDatabase(`SELECT id FROM platform.role WHERE code = 'ADMIN' AND "tenantId" IS NULL LIMIT 1`);
   assert.equal(role.rowCount, 1, "The system ADMIN role is missing.");
+  await queryDatabase(`INSERT INTO platform.tenant (id, name, "themeId", "updatedAt") VALUES ($1::uuid, $2, $3::uuid, now())`, [
+    id,
+    name,
+    clockedInThemeId,
+  ]);
   await queryDatabase(
-    `INSERT INTO "Tenant" (id, name, "themeId") VALUES ($1::uuid, $2, $3::uuid)`,
-    [id, name, clockedInThemeId],
-  );
-  await queryDatabase(
-    `INSERT INTO "HourlyRate" (id, "tenantId", type, name, "perHourRate", "isDefault")
+    `INSERT INTO voluntime.hourly_rate (id, "tenantId", type, name, "perHourRate", "isDefault")
      VALUES ($1::uuid, $2::uuid, 'Volunteer', 'Volunteer', 35.47, true)`,
     [randomUUID(), id],
   );
   await queryDatabase(
-    `INSERT INTO "TenantMembership" (id, "userId", "tenantId", "roleId", "rateType", "isActive")
+    `INSERT INTO platform.tenant_membership (id, "userId", "tenantId", "roleId", "rateType", "isActive")
      VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'Volunteer', true)`,
     [randomUUID(), userId, id, role.rows[0].id],
   );
@@ -597,7 +652,7 @@ export async function plantTenant(token, name) {
 }
 
 export async function plantTenantSlug(tenantId, slug) {
-  await queryDatabase(`UPDATE "Tenant" SET slug = $2 WHERE id = $1::uuid`, [tenantId, slug]);
+  await queryDatabase(`UPDATE platform.tenant SET slug = $2 WHERE id = $1::uuid`, [tenantId, slug]);
 }
 
 export async function createJson(token, path, body, status = 201) {

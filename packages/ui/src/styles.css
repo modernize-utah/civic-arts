@@ -1,4 +1,6 @@
-@custom-variant dark (&:is(.dark *));
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -51,6 +53,10 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --text-h1: var(--heading-1);
+  --text-h1-sm: var(--heading-1-sm);
+  --text-h2: var(--heading-2);
+  --text-h3: var(--heading-3);
   --font-sans: "Nunito Sans", "Avenir Next", Avenir, sans-serif;
   --font-heading: Arimo, "Helvetica Neue", Arial, sans-serif;
   --radius-sm: calc(var(--radius) * 0.6);
@@ -77,7 +83,8 @@
   --accent-foreground: #202848;
   --destructive: #9b2c3a;
   --border: #d6dde7;
-  --input: #d6dde7;
+  /* Field borders need 3:1 against the field (WCAG 1.4.11); --border stays soft for dividers. */
+  --input: #7b8799;
   --ring: #202848;
   --edge: #e8a030;
   --navy: #202848;
@@ -116,34 +123,104 @@
   --radius: 0.75rem;
   --radius-button: 6px;
   --radius-pill: 999px;
+  /* Font stacks reference these; an undefined var() would void the whole font-family. */
+  --font-arimo: "Arimo";
+  --font-body: "Nunito Sans";
+  /* One heading scale for every app: page title, section title, subsection title. */
+  --heading-1: 2.5rem;
+  --heading-1-sm: 1.625rem;
+  --heading-2: 1.25rem;
+  --heading-3: 1rem;
+  /* Shared spacing scale (matches portal-core tokens). */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+
+  /* CASWJ aliases — same colors as semantic tokens above. Remaining portal-core CSS still reads these names. */
+  --caswj-navy: #202848;
+  --caswj-paper: #ffffff;
+  --caswj-muted: #4a5a70;
+  --caswj-ink-soft: #3d4a66;
+  --caswj-mist: #edf1f6;
+  --caswj-panel: #f4f6f9;
+  --caswj-rule: #d6dde7;
+  --caswj-teal-deep: #202848;
+  --caswj-gold: #e8a030;
+  --caswj-gold-hover: #f0b448;
+  --caswj-pink: #a33b24;
+  --caswj-teal: #e85838;
+  --caswj-orange: #c46a28;
+  --caswj-lime: #f0c56a;
+  --caswj-fill-brand: #202848;
+  --caswj-on-brand: #ffffff;
+  --caswj-on-brand-soft: #d9e0ea;
+  --caswj-edge-brand: transparent;
+  --caswj-fill-strong: #202848;
+  --caswj-on-strong: #ffffff;
+  --caswj-on-accent: #202848;
+  --caswj-fill-action: #202848;
+  --caswj-fill-action-hover: #3a4468;
+  --caswj-on-action: #ffffff;
+  --caswj-edge-action: #e8a030;
+  --caswj-focus: #202848;
+  --caswj-focus-on-brand: #ffffff;
+  --caswj-problem-tint: #fff0f6;
+  --caswj-status-good-bg: #e2f4f1;
+  --caswj-status-good-line: #9fd9cf;
+  --caswj-status-warn-bg: #faf0d9;
+  --caswj-status-warn-line: #e6cd94;
+  --caswj-status-bad-bg: #fbecef;
+  --caswj-status-bad-line: #eab0bf;
+  --caswj-chart-track: #e3f4f3;
+  --caswj-chart-grid: #e6ebf1;
+  --caswj-chart-axis: #9aa6b5;
+  --caswj-chart-mid: #c3ccd8;
+  --caswj-chart-missing: #a3aebd;
+  --caswj-font-heading: Arimo, "Helvetica Neue", Arial, sans-serif;
+  --caswj-font-body: "Nunito Sans", "Avenir Next", Avenir, sans-serif;
+  --caswj-control-height: 44px;
+  --caswj-radius-button: 6px;
+  --caswj-radius-nav: 10px;
+  --caswj-radius-cta: 12px;
+  --caswj-radius-menu: 8px;
+  --caswj-sidebar-width: 288px;
+  --caswj-sidebar-current: rgba(255, 255, 255, 0.12);
+  --caswj-gradient-band: linear-gradient(90deg, #202848, #e85838, #e8a030);
 }
 
-.dark {
+/* THM-01 dark (CASWJ approved). Same values for .dark (voluntime/auth) and data-theme=dark (portal/admin). */
+.dark,
+:root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #12162a;
+  --background: #000d1e;
   --foreground: #eef2f7;
-  --card: #1a2038;
+  --card: #08192e;
   --card-foreground: #eef2f7;
-  --popover: #1a2038;
+  --popover: #08192e;
   --popover-foreground: #eef2f7;
   --primary: #e8a030;
   --primary-foreground: #202848;
-  --secondary: #1c2740;
+  --secondary: #0f2642;
   --secondary-foreground: #eef2f7;
-  --muted: #1c2740;
+  --muted: #0f2642;
   --muted-foreground: #a3b3c6;
-  --accent: #1c2740;
+  --accent: #0f2642;
   --accent-foreground: #eef2f7;
   --destructive: #e85838;
-  --border: #2c3854;
-  --input: #2c3854;
+  --border: #2b3f58;
+  --input: #a3b3c6;
   --ring: #eef2f7;
   --edge: #202848;
   --navy: #eef2f7;
-  --paper: #1a2038;
-  --panel: #12162a;
-  --mist: #1c2740;
-  --rule: #2c3854;
+  --paper: #08192e;
+  --panel: #000d1e;
+  --mist: #0f2642;
+  --rule: #2b3f58;
   --ink-soft: #c8d3e0;
   --teal-deep: #e8a030;
   --chart-track: #102a4c;
@@ -153,9 +230,102 @@
   --status-warn-line: #7d6630;
   --status-bad: #3f1626;
   --status-bad-line: #80344f;
-  --sidebar: #0e1222;
-  --sidebar-foreground: #eef2f7;
+  --sidebar: #000d1e;
+  --sidebar-foreground: #ffffff;
   --sidebar-accent: rgb(255 255 255 / 0.12);
-  --sidebar-border: #2c3854;
-  --sidebar-ring: #eef2f7;
+  --sidebar-border: #2b3f58;
+  --sidebar-ring: #ffffff;
+  --caswj-navy: #eef2f7;
+  --caswj-paper: #08192e;
+  --caswj-panel: #000d1e;
+  --caswj-mist: #0f2642;
+  --caswj-rule: #2b3f58;
+  --caswj-muted: #a3b3c6;
+  --caswj-ink-soft: #c8d3e0;
+  --caswj-teal-deep: #e8a030;
+  --caswj-fill-brand: #000d1e;
+  --caswj-edge-brand: #2b3f58;
+  --caswj-fill-strong: #eef2f7;
+  --caswj-on-strong: #202848;
+  --caswj-fill-action: #e8a030;
+  --caswj-fill-action-hover: #f0b448;
+  --caswj-on-action: #202848;
+  --caswj-edge-action: #202848;
+  --caswj-focus: #eef2f7;
+  --caswj-problem-tint: #3a1730;
+  --caswj-status-good-bg: #10362f;
+  --caswj-status-good-line: #2f6e63;
+  --caswj-status-warn-bg: #3b2f12;
+  --caswj-status-warn-line: #7d6630;
+  --caswj-status-bad-bg: #3f1626;
+  --caswj-status-bad-line: #80344f;
+  --caswj-chart-track: #102a4c;
+  --caswj-chart-grid: #122844;
+  --caswj-chart-axis: #617082;
+  --caswj-chart-mid: #42546a;
+  --caswj-chart-missing: #6b798a;
+}
+
+/* Shared base typography / focus for every app (portal, admin, voluntime, auth). */
+@layer base {
+  :root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-quick: 200ms;
+    --dur-expand: 350ms;
+    --dur-success: 470ms;
+    --stagger: 100ms;
+  }
+
+  html,
+  body {
+    @apply m-0 bg-background font-sans text-foreground leading-normal;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-bold tracking-tight text-foreground;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  h1 {
+    font-size: var(--heading-1);
+    letter-spacing: -0.01em;
+    margin: 0 0 1rem;
+  }
+
+  h2 {
+    font-size: var(--heading-2);
+  }
+
+  h3 {
+    font-size: var(--heading-3);
+  }
+
+  a {
+    @apply text-teal-deep underline underline-offset-2;
+  }
+
+  a:hover {
+    @apply text-foreground;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* People who turn off animation in their device settings get none. Required, not optional. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
