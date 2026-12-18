@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cardClass, hintClass } from "@mc/portal-core/ui-classes";
+import { cardClass, hintClass, messageClass, reqClass } from "@mc/portal-core/ui-classes";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { AnswerField, type AnswerHistory } from "@/components/AnswerField";
@@ -12,6 +12,7 @@ import { PROFILE_QUESTIONS } from "@mc/portal-core/annual/org-profile";
 import { documentLinks, loadProfileRows } from "@mc/portal-core/annual/profile-data";
 import type { RichDoc } from "@mc/portal-core/annual/rich-text";
 import { DRAFT_PREFIX } from "@mc/portal-core/reporting/reporting-format";
+import { questionClass } from "@mc/portal-core/ui-annual";
 
 export const metadata = { title: "Organization profile" };
 
@@ -83,7 +84,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
         annual report, frozen when the report is submitted. {r.can_edit ? "Answers save on their own as you type." : "Only the Chair or Vice Chair and CASWJ administrators can change it."}
       </p>
       {r.can_edit && r.locked && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>The Organization section of an open <Link href={`/annual?org=${org.id}`}>annual report</Link> is approved and locked, so the profile is read-only until the report is submitted or the section is unlocked.</p>
         </div>
       )}
@@ -94,8 +95,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
           .map((x) => ({ row_version: x.version, value: { text: x.text_value }, by: names[x.changed_by] ?? "someone", at: x.changed_at }));
         const last = lastBy(q.key);
         return (
-          <section key={q.key} data-ui="card" className={`${cardClass} q`} aria-labelledby={`pf-${q.key}-h`}>
-            <h2 id={`pf-${q.key}-h`}>{q.title} <span className="req">Required</span></h2>
+          <section key={q.key} data-ui="card" className={`${cardClass} ${questionClass}`} aria-labelledby={`pf-${q.key}-h`}>
+            <h2 id={`pf-${q.key}-h`}>{q.title} <span className={reqClass}>Required</span></h2>
             {q.key !== "mission" && <p>{q.prompt}</p>}
             <AnswerField
               kind="profile"
@@ -115,7 +116,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
         );
       })}
 
-      <section data-ui="card" className={`${cardClass} q`} aria-labelledby="pf-ch-h">
+      <section data-ui="card" className={`${cardClass} ${questionClass}`} aria-labelledby="pf-ch-h">
         <h2 id="pf-ch-h">Communication channels</h2>
         <p>Tick every channel your organization uses to talk with members.</p>
         <ChannelsField
@@ -126,7 +127,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
       </section>
 
       <section data-ui="card" className={cardClass} aria-labelledby="pf-doc-h">
-        <h2 id="pf-doc-h">Organizational documents <span className="req">Optional</span></h2>
+        <h2 id="pf-doc-h">Organizational documents <span className={reqClass}>Optional</span></h2>
         <p>Bylaws and other documents your committee keeps. Kept permanently; replacing a document keeps the old version in history.</p>
         <DocumentsPanel org={org.id} documents={panelDocs} canEdit={!locked} />
       </section>

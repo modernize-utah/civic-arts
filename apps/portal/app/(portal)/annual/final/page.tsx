@@ -10,6 +10,7 @@ import { and } from "@prisma/orm-postgres/orm-client";
 import { fillPrompt, utahDate } from "@mc/portal-core/annual/format";
 import { changedKeys, finalFileName } from "@/lib/annual/review";
 import { photoLinks, type ReportData } from "@/lib/annual/report-data";
+import { finalHeadClass } from "@mc/portal-core/ui-board";
 
 export const metadata = { title: "Final annual report" };
 
@@ -67,7 +68,7 @@ export default async function FinalPage({ searchParams }: { searchParams: Promis
     <>
       <Breadcrumb items={[{ label: "Annual report", href: `/annual?org=${snap.organization.id}&year=${snap.year}` }, { label: "Final report" }]} />
       <h1>{snap.organization.short_name} {snap.year} final report</h1>
-      <div className="final-head">
+      <div className={finalHeadClass}>
         <Badge tone="good">{f.status === "final" ? "Final" : "Final: not submitted"}</Badge>
         <span>Version {f.version}, finalized {utahDate(f.finalized_at)}</span>
         {pdf ? <a className={buttonVariants({ variant: "default" })} href={pdf}>Download the PDF ({name})</a> : <span data-ui="hint" className={hintClass}>The PDF is not ready yet.</span>}
@@ -80,7 +81,7 @@ export default async function FinalPage({ searchParams }: { searchParams: Promis
         </p>
       )}
       {finals.length > 1 && (
-        <nav aria-label="Versions" className="versions">
+        <nav aria-label="Versions">
           <p>Versions:{" "}
             {finals.map((x, i) => (
               <span key={x.id}>

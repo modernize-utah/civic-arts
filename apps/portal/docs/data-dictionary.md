@@ -268,7 +268,7 @@ Public, no-login board at /fishbone-tool. All tables carry the history and View 
 | reminder_log | status, reason, finished_at | pending, sent, failed (with the reason) or skipped (paused, type_off, dev) |
 | reminder_log | retry_of | The failed line this one retries (each line retried at most once) |
 
-The scheduled run's key is kept only as a SHA-256 hash in app.settings (reminder_run_key_sha256). The key itself is CRON_SECRET in Vercel. Sending uses REMINDER_SMTP_USER and REMINDER_SMTP_PASSWORD in Vercel.
+The scheduled run's key is kept only as a SHA-256 hash in app.settings (reminder_run_key_sha256). The key itself is CRON_SECRET in Vercel. Sending uses RESEND_API_KEY and FROM_EMAIL in Vercel.
 
 ## Email reminders Part 2: personal reminders (migration 20261116000005; criteria approved 2026-11-16)
 

@@ -1,375 +1,54 @@
 @layer components {
-  /* Help (docs/tasks/task-help-criteria.md): the guide list and one guide. */
-  .guide-list {
-    @apply grid list-none gap-4 p-0;
-    @apply grid-cols-[repeat(auto-fill,_minmax(260px,_1fr))];
-  }
-  .guide-list h2 {
-    @apply mb-2 mt-0 text-2xl;
-  }
-  .guide-list p {
-    @apply my-1;
-  }
-  .guide-list > li {
-    @apply flex;
-  }
-
-  /* Linked card (CRD-03, Style batch 2): the whole card is one link. The title carries the deep teal underline and a
-   "go" arrow sits under the text. Hover is the one card hover below (the border stays, Dillon 2026-11-12). */
-  .card-link {
-    @apply block flex-1 text-inherit no-underline;
-  }
-  .card-link:hover {
-    @apply text-inherit;
-  }
-  .card-link :is(h2, h3) {
-    @apply text-navy underline decoration-teal-deep underline-offset-[3px];
-  }
-  .card-link .go {
-    @apply mt-3 inline-flex text-teal-deep;
-  }
-  .card-link .go svg {
-    @apply h-[18px] w-[18px];
-  }
-  .guide {
-    @apply max-w-[72ch];
-  }
-  .guide h2 {
-    @apply mt-10 scroll-mt-4 border-b-2 border-navy pb-2;
-  }
-  .guide h2:focus {
-    @apply outline-none;
-  }
-  .guide ol,
-  .guide ul {
-    @apply grid gap-2 pl-6;
-  }
-  .guide li ul {
-    @apply mt-2;
-  }
-  .guide code {
-    @apply rounded bg-mist px-[5px] py-px text-[0.9em];
-  }
-  .guide-meta {
-    @apply mb-4 mt-0 grid gap-x-4 gap-y-0.5 rounded-lg bg-mist px-4 py-3 text-base;
-    @apply grid-cols-[max-content_1fr];
-  }
-  .guide-meta div {
-    @apply contents;
-  }
-  .guide-meta dt {
-    @apply font-bold;
-  }
-  .guide-meta dd {
-    @apply m-0;
-  }
-  .guide-toc {
-    @apply mb-6 mt-0 rounded-lg border border-border bg-paper px-4 py-3;
-  }
-  .guide-toc ol {
-    @apply mb-0 mt-2;
-  }
-  .guide-shot {
-    @apply my-4;
-  }
-  .guide-shot img {
-    @apply h-auto max-w-full rounded-lg border border-border;
-    @apply shadow-[0_2px_8px_rgb(var(--caswj-shade)/0.08)];
-  }
-  .guide-shot figcaption {
-    @apply mt-1 text-xs text-muted-foreground;
-  }
-
-  /* Answer boxes use the approved form style (app/globals.css [data-ui~="field"] textarea), not the browser's default font. */
-  .answer-field textarea,
-  .answer-field input.answer-number {
-    @apply rounded-lg border border-input bg-paper p-3 font-[inherit] leading-normal text-navy;
-  }
-  .answer-field textarea {
-    @apply resize-y;
-  }
-  .answer-field input.answer-number {
-    @apply min-h-11;
-  }
-  .score-table th[scope="row"],
-  .score-table th[scope="col"]:first-child {
-    @apply text-left;
-  }
-  .score-table td,
-  .score-table th[scope="col"] {
-    @apply text-center;
-  }
-  .score-table caption {
-    @apply text-left;
-  }
-
-  /* Profiles (Part D, 2026-11-11). */
-  .profile-row-body {
-    @apply min-w-0 flex-1;
-  }
-  .profile-name {
-    @apply font-heading font-bold;
-  }
-  .profile-head {
-    @apply mb-4 mt-2 flex flex-wrap items-center gap-6;
-  }
-  .profile-head > div {
-    @apply min-w-0 flex-[1_1_16rem];
-  }
-  .profile-head h1 {
-    @apply mb-2 mt-0;
-  }
-  .profile-answers {
-    @apply m-0;
-  }
-  .profile-answers > div {
-    @apply border-b border-border py-3;
-  }
-  .profile-answers > div:first-child {
-    @apply pt-0;
-  }
-  .profile-answers > div:last-child {
-    @apply border-b-0 pb-0;
-  }
-  .profile-answers dt {
-    @apply mb-1 font-heading font-bold;
-  }
-  .profile-answers dd {
-    @apply m-0 whitespace-pre-line;
-  }
-  .profile-pending {
-    @apply mb-4 flex items-center gap-4;
-  }
-  .profile-pending p {
-    @apply m-0;
-  }
-  /* Home (design review 2026-11, Part 6): headed sections with a divider, no boxes. */
-  .home-block {
-    @apply mt-8 border-t-2 border-navy pt-4;
-  }
-  .home-block h2 {
-    @apply mb-3 mt-0 text-xl;
-  }
-  .home-block p {
-    @apply mb-3 mt-0;
-  }
-  /* Home, "Your roles": a row list (CRD-09) whose rows wrap on a narrow window and whose last row has no divider. */
-  .home-roles > li {
-    @apply flex-wrap justify-start gap-x-3 gap-y-1;
-  }
-  .home-roles > li:last-child {
-    @apply border-b-0;
-  }
-  .home-roles span {
-    @apply text-ink-soft;
-  }
-  .home-columns {
-    @apply grid gap-x-10 gap-y-0;
-    @apply grid-cols-[repeat(auto-fit,_minmax(280px,_1fr))];
-  }
-  .home-actions {
-    @apply flex flex-wrap gap-3;
-  }
-
-  /* Venues: a gap between the venue name and its place and capacity. */
-  details > summary .cell-sub {
-    @apply ml-2;
-  }
-  .report-view [data-ui~="section"] > [data-ui~="hint"]:first-child {
-    @apply mb-2 mt-0;
-  }
-
-  /* Row edit button (TBL-06, Style batch 2): the last cell of People, Metrics and Roles, for administrators.
-   768px and wider it is a narrow last column (Dillon 2026-11-12); on phones it sits at the top right of the row. */
-  .table th.row-edit,
-  .table td.row-edit {
-    @apply w-[1%] whitespace-nowrap;
-  }
-  .table td.row-edit {
-    @apply py-0.5 align-middle;
-  }
-
-  /* Links to outside documents (approved annual report design, docs/annual-report-design-proposal.html, .doc-link):
-   the document's icon, its name, where it opens, an outside-link arrow, and a teal bottom edge. */
-  .doc-links {
-    @apply my-4 flex flex-wrap gap-3;
-  }
-  .doc-link {
-    @apply relative inline-flex min-h-14 items-center gap-3 overflow-hidden rounded-[10px] border border-border bg-paper px-4 py-2 text-navy no-underline;
-  }
-  .doc-link::after {
-    content: "";
-    @apply absolute inset-x-0 bottom-0 h-[3px] bg-teal;
-  }
-  .doc-link:focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-[var(--caswj-focus)];
-  }
-  .doc-link > span {
-    @apply grid gap-0.5;
-  }
-  .doc-link b {
-    @apply font-heading;
-  }
-  .doc-link small {
-    @apply text-[13px] text-muted-foreground;
-  }
-  .doc-link .doc-icon {
-    @apply h-[26px] w-[26px] shrink-0 text-teal-deep;
-  }
-  .doc-link .doc-action {
-    @apply ml-2 inline-flex min-h-9 items-center gap-2 whitespace-nowrap border-l border-border pl-3 font-heading text-[15px] font-bold leading-none tracking-[0.5px] text-teal-deep underline underline-offset-[3px];
-  }
-  .doc-link .doc-action svg {
-    @apply h-[18px] w-[18px] shrink-0;
-  }
-  @media (max-width: 560px) {
-    .doc-link {
-      @apply flex-wrap;
-    }
-    .doc-link .doc-action {
-      @apply ml-[38px] border-l-0 pl-0;
-    }
-  }
-  /* One hover for every clickable card (design fixes 1, 0.19.1): lift 2px with a soft shadow; fill, border and
-   the teal edge stay. Mouse hover only, and no movement with reduced motion. */
+  /* One hover for clickable photo cards (design fixes 1, 0.19.1). :has() stays in CSS. */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .photo:has(> button.ph),
-    .doc-link,
-    .doc-link .doc-action svg,
-    .card-link,
-    .card-link .go {
+    .photo:has(> button.ph) {
       transition:
         transform var(--dur-quick) var(--ease-out),
         box-shadow var(--dur-quick) var(--ease-out);
     }
-    .photo:has(> button.ph):hover,
-    .doc-link:hover,
-    .card-link:hover {
+    .photo:has(> button.ph):hover {
       @apply -translate-y-0.5;
       box-shadow: var(--caswj-shadow-hover);
     }
-    .photo:has(> button.ph):active,
-    .doc-link:active,
-    .card-link:active {
+    .photo:has(> button.ph):active {
       @apply translate-y-0 shadow-none;
-    }
-    .doc-link:hover .doc-action svg {
-      @apply translate-x-[3px];
-    }
-    .card-link:hover .go {
-      @apply translate-x-1;
-    }
-    .doc-link[target="_blank"]:hover .doc-action svg {
-      transform: translate(2px, -2px);
     }
   }
   @media (hover: hover) and (prefers-reduced-motion: reduce) {
-    .photo:has(> button.ph):hover,
-    .doc-link:hover,
-    .card-link:hover {
+    .photo:has(> button.ph):hover {
       box-shadow: var(--caswj-shadow-hover);
     }
   }
 
-  /* Task 7b feedback handoff: Copy for developer and the issue number. Proposed 2026-11-11, for Dillon's review. */
-  .handoff-forms {
-    @apply mt-4 border-t border-dashed border-border pt-4;
-  }
-  .handoff {
-    @apply grid justify-items-start gap-2;
-  }
-  .handoff [data-ui~="hint"] {
-    @apply m-0 min-h-[1.5em];
-  }
-  .handoff-text {
-    @apply w-full max-w-xl font-mono text-sm;
-  }
-  .issue-input {
-    @apply max-w-40;
-  }
-
-  /* Task 2.4c venue setups. Proposed 2026-11-11, for Dillon's review. */
-  .setup-summary {
-    @apply mt-0.5 block;
-  }
-  .setups {
-    @apply mt-4 border-t border-dashed border-border pt-3;
-  }
-  .setups h3 {
-    @apply mt-0;
-  }
-  .setup-add {
-    @apply mt-3;
-  }
-
-  /* Design fixes 2 (Dillon 2026-11-12). */
-
-  /* Part B: under 768px the top bar is one row (wordmark and Menu); the open menu is a navy panel from the left,
-   up to 320px wide, below the top bar, with the page dimmed behind it. One scroll: the panel's own. */
-  .nav-portal-name {
-    @apply hidden;
-  }
-  @media (max-width: 767px) {
-    .sidebar[data-open="true"] nav {
-      @apply fixed bottom-0 left-0 z-[52] w-[min(320px,_100%)] overflow-y-auto bg-brand p-4;
-      top: var(--menu-top, 70px);
-      overscroll-behavior: contain;
-      box-shadow:
-        inset -1px 0 0 var(--caswj-edge-brand),
-        8px 0 24px rgb(var(--caswj-shade) / 0.3);
-    }
-  }
-  @media (max-width: 560px) {
-    .sidebar[data-open="true"] nav {
-      @apply w-full;
-    }
-  }
-  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-    .sidebar[data-open="true"] nav {
-      animation: menu-panel-in var(--dur-quick) var(--ease-out);
-    }
-  }
-  @keyframes menu-panel-in {
-    from {
-      transform: translateX(-100%);
-    }
-  }
-  @keyframes menu-scrim-in {
-    from {
-      opacity: 0;
-    }
+  .report-view [data-ui~="section"] > [data-ui~="hint"]:first-child {
+    @apply mb-2 mt-0;
   }
 
   /* Part C.1: phone cards do not take the desktop row hover (mist band and teal bar on the title). */
   @media (max-width: 767px) {
-    [data-ui~="table-wrap"] .table tbody tr:hover > :first-child,
-    [data-ui~="table-wrap"] .table.freeze-2 tbody tr:hover > :nth-child(2) {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr:hover > :first-child,
+    [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] tbody tr:hover > :nth-child(2) {
       @apply bg-transparent shadow-none;
     }
   }
 
-  /* Part C.2: a missing number reads as words in body text, muted, not as a figure. */
-  .fact .fact-missing {
-    @apply font-sans text-base font-normal text-muted-foreground;
-  }
-
   /* Part C.3: even 16px spacing in the submit confirmation; the question is bold; no card inside a card. */
-  [data-ui~="card"] .confirm {
+  [data-ui~="card"] [data-ui~="confirm"] {
     @apply max-w-none rounded-none border-0 p-0;
   }
-  [data-ui~="card"] .confirm > * + * {
+  [data-ui~="card"] [data-ui~="confirm"] > * + * {
     @apply mt-4;
   }
-  [data-ui~="card"] .confirm > p {
+  [data-ui~="card"] [data-ui~="confirm"] > p {
     @apply mb-0 font-bold;
   }
-  .confirm .message ul {
+  [data-ui~="confirm"] [data-ui~="message"] ul {
     @apply mb-0 mt-2;
   }
-  [data-ui~="card"] .confirm [data-ui~="form-actions"] {
+  [data-ui~="card"] [data-ui~="confirm"] [data-ui~="form-actions"] {
     @apply mt-4;
   }
-  .thanks .check-draw {
+  [data-ui~="thanks"] .check-draw {
     @apply mx-auto mb-2 block;
   }
 
@@ -407,27 +86,6 @@
       stroke-dashoffset: 0;
     }
   }
-  .message-done {
-    @apply flex items-center gap-3;
-  }
-  .message-done p {
-    @apply m-0;
-  }
-
-  /* Unresolved feedback count beside Feedback (proposed BDG-11, Dillon 2026-11-12): administrators only. Navy on
-   gold (about 8.5:1). Collapsed menu: a numbered dot on the icon. */
-  .nav-count {
-    @apply ml-auto inline-flex h-5 min-w-5 items-center gap-1 rounded-full bg-gold py-0 pl-1 pr-[7px] font-heading text-xs font-bold leading-none text-[var(--caswj-on-accent)];
-  }
-
-  /* Email reminders Part 1: the plain-text preview of a reminder email on Send a reminder (Proposed, 2026-11-16). */
-  .email-preview {
-    @apply m-0 max-w-[640px] whitespace-pre-wrap rounded-[var(--caswj-radius-menu)] border border-border bg-panel p-4 font-sans text-[15px] leading-normal text-navy;
-    @apply [overflow-wrap:anywhere];
-  }
-
-  /* ---------- Style batch 4 (Step 10, issue #38; criteria docs/tasks/task-style-batch-4-criteria.md) ----------
-   CSS copied from the Portal Style Guide page for each ID, with its tokens mapped to the portal's names. */
 
   /* FLD-13 Dropdown list (Part A): every select styled by [data-ui~="field"], [data-ui~="inline-form"] or .mapping gets the brand list where
    the browser supports customizable selects. Others keep their own list. The closed field keeps FLD-02. */
@@ -505,131 +163,8 @@
     }
   }
 
-  /* FLD-14 Sign-in code, one box per digit (Part B). One real input sits over six drawn boxes, so autofill, paste and
-   screen readers treat it as a single field. Replaces FLD-05 on sign-in only. */
-  .otp {
-    @apply relative inline-block max-w-full justify-self-start;
-  }
-  @keyframes otp-pop {
-    from {
-      transform: scale(0.6);
-      opacity: 0;
-    }
-  }
-  @keyframes otp-caret {
-    50% {
-      opacity: 0;
-    }
-  }
-  /* Before JavaScript draws the boxes, the plain field and the Clear code row take the same room, so nothing moves. */
-  [data-ui~="form"] .otp input#code:not(.otp-input) {
-    @apply min-h-[52px];
-  }
-  @keyframes otp-shake {
-    20%,
-    60% {
-      transform: translateX(-6px);
-    }
-    40%,
-    80% {
-      transform: translateX(6px);
-    }
-  }
-  /* B.11: no pop-in, no shake, and a steady caret. */
-  @media (prefers-reduced-motion: reduce) {
-    .otp-boxes span b,
-    .otp.invalid .otp-boxes,
-    .otp-input:focus + .otp-boxes span.active:empty::after {
-      animation: none !important;
-    }
-  }
-
-  /* ---------- Style batch 5 (Step 11, issue #39; docs/tasks/task-style-batch-5-criteria.md) ----------
-   Dark theme (THM-01): every color above is a token from app/tokens.css, so the theme is chosen there. */
-
-  /* Annual report icons drawn in the text color of their place (no literal colors in pages). */
-  .dot {
-    @apply text-[var(--caswj-on-accent)];
-  }
-  .rail-head {
-    @apply text-on-brand;
-  }
-  .flag .flag-fill {
-    @apply fill-pink;
-  }
-
-  /* Organization profile: the channel checklist (FLD-09 groups of FLD-04 boxes) and the read-only list. */
-  .channel-group {
-    @apply mb-3;
-  }
-  .channel-list {
-    @apply mb-0 mt-1 pl-6;
-  }
-  .channel-list li {
-    @apply mb-1;
-  }
-  .channel-flag {
-    @apply ml-2;
-  }
-
-  /* Organizational documents: CRD-10 cards in a list, with Replace and Remove under each. */
-  .doc-list {
-    @apply mb-3 mt-0 grid list-none gap-3 p-0;
-  }
-  .doc-list > li {
-    @apply grid gap-2;
-  }
-  .doc-list .doc-link {
-    @apply w-full;
-  }
-  .doc-actions {
-    @apply flex flex-wrap gap-2;
-  }
   .doc-actions :is([data-slot=button], .group\/button):has(+ input:focus-visible) {
     @apply outline outline-2 outline-offset-2 outline-[var(--caswj-focus)];
-  }
-  .doc-name {
-    @apply inline-block py-1;
-  }
-
-  /* Finance forms page (Step 15): BTN-11 chips with icons, then the picked Google Form, full width and 900px tall. */
-  .finance-forms [data-ui~="chip-row"] {
-    @apply mb-3 mt-2;
-  }
-  /* BTN-11 with icon, option 2 (Step 15; Approved by Dillon 2026-11-18): the icon in a light-teal circle before the name; when pressed,
-   the circle turns to the chip's text color so the icon stays clear on the filled chip. */
-  /* 0.35.1 (Dillon 2026-11-18): a long name that wraps gets 6px above and below, lines at 1.25, left-aligned. */
-  .chip-icon {
-    @apply gap-2 py-2 pl-2 pr-4 text-left leading-tight;
-  }
-  .ci-dot {
-    @apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-status-good text-teal-deep;
-    transition:
-      background-color var(--dur-quick) var(--ease-out),
-      color var(--dur-quick) var(--ease-out);
-  }
-  .ci-dot svg {
-    @apply h-[18px] w-[18px];
-  }
-  [data-ui~="chip"][aria-pressed="true"] .ci-dot {
-    @apply bg-primary-foreground text-primary;
-  }
-  /* The administrators' Icon dropdown: the picked icon shown beside it. */
-  .icon-pick {
-    @apply flex items-center gap-3;
-  }
-  .icon-pick select {
-    @apply flex-1;
-  }
-  /* Long Google Form addresses wrap instead of widening the page on phones. */
-  #finance-forms-list a {
-    @apply [overflow-wrap:anywhere];
-  }
-  .finance-form p {
-    @apply mb-2 mt-0;
-  }
-  .finance-frame {
-    @apply block h-[900px] w-full rounded-lg border border-border;
   }
 
   /* SPC-01 Space between stacked boxes (Step 17, issue #54; Proposed, built in 0.37.0). When one of these boxes comes
@@ -639,8 +174,8 @@
    Grids and rows that set their own gap are left out ([data-ui~="cards"], .score-group); their margins would add to the gap
    instead of collapsing. */
   :where(:not([data-ui~="cards"], .score-group))
-    > :where([data-ui~="card"], [data-ui~="section"], [data-ui~="notice"], .message, .confirm, .draft-flag, .cover, .thanks, [data-ui~="table-wrap"])
-    + :is([data-ui~="card"], [data-ui~="section"], [data-ui~="notice"], .message, .confirm, .draft-flag, .cover, .thanks, [data-ui~="table-wrap"]):where(
+    > :where([data-ui~="card"], [data-ui~="section"], [data-ui~="notice"], [data-ui~="message"], [data-ui~="confirm"], [data-ui~="draft-flag"], [data-ui~="cover"], [data-ui~="thanks"], [data-ui~="table-wrap"])
+    + :is([data-ui~="card"], [data-ui~="section"], [data-ui~="notice"], [data-ui~="message"], [data-ui~="confirm"], [data-ui~="draft-flag"], [data-ui~="cover"], [data-ui~="thanks"], [data-ui~="table-wrap"]):where(
       :not(:is([data-ui~="card"], [data-ui~="section"], main > form[data-ui~="form"]) *)
     ) {
     margin-top: var(--space-24);

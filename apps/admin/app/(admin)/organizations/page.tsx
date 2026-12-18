@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { hintClass, tableWrapClass, tableClass } from "@mc/portal-core/ui-classes";
 import { listOrgs } from "@mc/portal-core/admin/data";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge } from "@mc/portal-core/components/Notice";
@@ -14,7 +14,7 @@ export default async function OrganizationsPage() {
       <h1>Organizations</h1>
       <p data-ui="hint" className={hintClass}>The Cultural Arts Society of West Jordan and its artistic organizations.</p>
       <div data-ui="table-wrap" className={tableWrapClass}>
-        <table className="table">
+        <table className={tableClass} data-ui="table">
           <thead>
             <tr>
               <th scope="col">Name</th>

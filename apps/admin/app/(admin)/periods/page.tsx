@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { fieldClass, filtersClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass, selectClass, inputClass, setupListClass, periodListClass, periodSummaryClass, setupNameClass } from "@mc/portal-core/ui-classes";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -49,14 +49,14 @@ export default async function PeriodsPage({ searchParams }: { searchParams: Prom
         <form action={addYear} data-ui="form form-grid" className={formGridClass}>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="year-kind">Type</label>
-            <select id="year-kind" name="kind" required defaultValue="calendar_year">
+            <select id="year-kind" name="kind" required defaultValue="calendar_year" className={selectClass}>
               <option value="calendar_year">Calendar year (January 1 to December 31)</option>
               <option value="fiscal_year">Fiscal year (July 1 to June 30)</option>
             </select>
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="year">Year it starts</label>
-            <input id="year" name="year" type="number" inputMode="numeric" min={2000} max={2100} required defaultValue={thisYear} />
+            <input id="year" name="year" type="number" inputMode="numeric" min={2000} max={2100} required defaultValue={thisYear} className={inputClass} />
           </div>
           <p data-ui="hint" className={hintClass}>The name and dates fill in: 2026, or FY 2026-2027 for a fiscal year starting July 1, 2026.</p>
           <div data-ui="form-actions" className={formActionsClass}>
@@ -70,7 +70,7 @@ export default async function PeriodsPage({ searchParams }: { searchParams: Prom
         <form action={addPeriod} data-ui="form form-grid" className={formGridClass}>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="period-kind">Type</label>
-            <select id="period-kind" name="kind" required defaultValue="season">
+            <select id="period-kind" name="kind" required defaultValue="season" className={selectClass}>
               <option value="season">Season</option>
               <option value="grant">Grant period</option>
               <option value="custom">Custom period</option>
@@ -78,7 +78,7 @@ export default async function PeriodsPage({ searchParams }: { searchParams: Prom
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="period-org">Organization</label>
-            <select id="period-org" name="organization_id" required defaultValue="">
+            <select id="period-org" name="organization_id" required defaultValue="" className={selectClass}>
               <option value="" disabled>
                 Choose
               </option>
@@ -91,15 +91,15 @@ export default async function PeriodsPage({ searchParams }: { searchParams: Prom
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="period-name">Name</label>
-            <input id="period-name" name="name" required maxLength={120} placeholder="For example, 2026-2027 Season" />
+            <input id="period-name" name="name" required maxLength={120} placeholder="For example, 2026-2027 Season" className={inputClass} />
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="period-start">Start date</label>
-            <input id="period-start" name="starts_on" type="date" required />
+            <input id="period-start" name="starts_on" type="date" required className={inputClass} />
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="period-end">End date</label>
-            <input id="period-end" name="ends_on" type="date" required />
+            <input id="period-end" name="ends_on" type="date" required className={inputClass} />
           </div>
           <p data-ui="hint" className={hintClass}>Seasons of one organization cannot overlap. For a grant period, use the grant&apos;s name.</p>
           <div data-ui="form-actions" className={formActionsClass}>
@@ -113,7 +113,7 @@ export default async function PeriodsPage({ searchParams }: { searchParams: Prom
         <Form prefetch={false} action="/periods" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="filter-org">Organization</label>
-            <select id="filter-org" name="org" defaultValue={filter}>
+            <select id="filter-org" name="org" defaultValue={filter} className={selectClass}>
               <option value="">All</option>
               <option value="shared">Shared (calendar and fiscal years)</option>
               {orgs.map((o) => (
@@ -133,7 +133,7 @@ export default async function PeriodsPage({ searchParams }: { searchParams: Prom
           return (
             <div key={kind}>
               <h3>{KIND_LABEL[kind]}</h3>
-              <ul className="setup-list period-list">
+              <ul className={`${setupListClass} ${periodListClass}`}>
                 {list.map((p) => (
                   <PeriodRow key={p.id} p={p} org={p.organization_id ? orgName[p.organization_id] ?? "" : "All organizations"} />
                 ))}
@@ -150,7 +150,7 @@ function PeriodRow({ p, org }: { p: Period; org: string }) {
   const fixed = p.kind === "calendar_year" || p.kind === "fiscal_year";
   return (
     <li id={`p-${p.id}`}>
-      <p className="period-summary">
+      <p className={periodSummaryClass}>
         <strong>{p.name}</strong> · {org} · {formatDay(p.starts_on)} to {formatDay(p.ends_on)}{" "}
         {p.archived_at ? <Badge tone="muted">Archived</Badge> : <Badge tone="good">In use</Badge>}
       </p>
@@ -158,13 +158,13 @@ function PeriodRow({ p, org }: { p: Period; org: string }) {
         <input type="hidden" name="id" value={p.id} />
         <input type="hidden" name="expected" value={p.updated_at} />
         <label htmlFor={`name-${p.id}`}>Name</label>
-        <input id={`name-${p.id}`} name="name" defaultValue={p.name} required maxLength={120} className="setup-name" />
+        <input id={`name-${p.id}`} name="name" defaultValue={p.name} required maxLength={120} className={inputClass + " " + setupNameClass} />
         {!fixed && (
           <>
             <label htmlFor={`start-${p.id}`}>Start</label>
-            <input id={`start-${p.id}`} name="starts_on" type="date" defaultValue={p.starts_on} required />
+            <input id={`start-${p.id}`} name="starts_on" type="date" defaultValue={p.starts_on} required className={inputClass} />
             <label htmlFor={`end-${p.id}`}>End</label>
-            <input id={`end-${p.id}`} name="ends_on" type="date" defaultValue={p.ends_on} required />
+            <input id={`end-${p.id}`} name="ends_on" type="date" defaultValue={p.ends_on} required className={inputClass} />
           </>
         )}
         <SubmitButton label={`Save ${p.name}`} pendingLabel="Saving…" variant="outline" />

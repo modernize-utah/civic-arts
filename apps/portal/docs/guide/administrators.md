@@ -89,7 +89,7 @@ Every step before announcing the portal to the artistic organizations. Only syst
 ## Reminder emails
 <!-- page: /reminders -->
 
-The portal emails reminders from portal@wjarts.org. Nothing is sent until reminder emails are switched **On** and a role is ticked.
+The portal emails reminders through Resend from `Portal <noreply@artsis.org>`. Nothing is sent until reminder emails are switched **On** and a role is ticked.
 
 1. Open **Reminders**, then **Reminder settings**. Choose **On** or **Paused** for everyone, turn each reminder type on or off, and set the check-in timing (days before, a due-today email, days after) and the weekly summary day. Select **Save settings**. **Settings history** lists every change with who made it.
 2. Choose who gets each type on each role's page under **Roles** (**Reminder emails**), and the onboarding positions under **Who gets onboarding reminders**.

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { checkClass, fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, fieldsetFieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, checkInputClass, inputClass, selectClass, textareaClass, cellSubClass } from "@mc/portal-core/ui-classes";
 import { redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Notice } from "@mc/portal-core/components/Notice";
@@ -117,20 +117,20 @@ export default async function ReminderSettingsPage({ searchParams }: { searchPar
 
       <form action={saveReminderSettings} data-ui="form form-grid" className={formGridClass}>
         <input type="hidden" name="expected" value={s.row_version} />
-        <fieldset data-ui="field" className={fieldClass}>
+        <fieldset data-ui="field" className={fieldsetFieldClass}>
           <legend>Reminder emails for everyone</legend>
           <div data-ui="check" className={checkClass}>
-            <input id="emails_on_on" type="radio" name="emails_on" value="on" defaultChecked={s.emails_on} />
+            <input id="emails_on_on" type="radio" name="emails_on" value="on" defaultChecked={s.emails_on} className={checkInputClass} />
             <label htmlFor="emails_on_on">On</label>
           </div>
           <div data-ui="check" className={checkClass}>
-            <input id="emails_on_off" type="radio" name="emails_on" value="off" defaultChecked={!s.emails_on} />
+            <input id="emails_on_off" type="radio" name="emails_on" value="off" defaultChecked={!s.emails_on} className={checkInputClass} />
             <label htmlFor="emails_on_off">Paused (nothing is sent)</label>
           </div>
           {isProduction ? null : <p data-ui="hint" className={hintClass}>Dev only emails the addresses on the test list below, whatever this says.</p>}
         </fieldset>
 
-        <fieldset data-ui="field" className={fieldClass}>
+        <fieldset data-ui="field" className={fieldsetFieldClass}>
           <legend>Reminder types</legend>
           {([
             ["checkin_on", "Monthly check-in (automatic, and sent by an administrator)", s.checkin_on, tickedRoles("checkin")],
@@ -140,35 +140,35 @@ export default async function ReminderSettingsPage({ searchParams }: { searchPar
             ["personal_on", "Personal reminders (each person sets their own on My reminders)", s.personal_on, ["the person who set each one"]],
           ] as const).map(([key, label, on, who]) => (
             <div data-ui="check" className={checkClass} key={key}>
-              <input id={key} type="checkbox" name={key} defaultChecked={on} />
+              <input id={key} type="checkbox" name={key} defaultChecked={on} className={checkInputClass} />
               <label htmlFor={key}>
                 {label}
-                <span className="cell-sub"> Goes to: {who.length ? who.join(", ") : "nobody yet (nothing ticked)"}</span>
+                <span className={cellSubClass}> Goes to: {who.length ? who.join(", ") : "nobody yet (nothing ticked)"}</span>
               </label>
             </div>
           ))}
         </fieldset>
 
-        <fieldset data-ui="field" className={fieldClass}>
+        <fieldset data-ui="field" className={fieldsetFieldClass}>
           <legend>Monthly check-in timing</legend>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="checkin_days_before">First email, days before the due date (0 for none)</label>
-            <input id="checkin_days_before" name="checkin_days_before" type="number" min={0} max={30} required defaultValue={s.checkin_days_before} inputMode="numeric" />
+            <input id="checkin_days_before" name="checkin_days_before" type="number" min={0} max={30} required defaultValue={s.checkin_days_before} inputMode="numeric" className={inputClass} />
           </div>
           <div data-ui="check" className={checkClass}>
-            <input id="checkin_due_today" type="checkbox" name="checkin_due_today" defaultChecked={s.checkin_due_today} />
+            <input id="checkin_due_today" type="checkbox" name="checkin_due_today" defaultChecked={s.checkin_due_today} className={checkInputClass} />
             <label htmlFor="checkin_due_today">Send a &quot;due today&quot; email on the due date</label>
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="checkin_days_after">One overdue email, days after the due date (0 for none)</label>
-            <input id="checkin_days_after" name="checkin_days_after" type="number" min={0} max={30} required defaultValue={s.checkin_days_after} inputMode="numeric" />
+            <input id="checkin_days_after" name="checkin_days_after" type="number" min={0} max={30} required defaultValue={s.checkin_days_after} inputMode="numeric" className={inputClass} />
           </div>
           <p data-ui="hint" className={hintClass}>A change applies from the next daily run. An email already sent for a month and step is never sent again.</p>
         </fieldset>
 
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="weekly_day">Weekly summary day</label>
-          <select id="weekly_day" name="weekly_day" defaultValue={s.weekly_day}>
+          <select id="weekly_day" name="weekly_day" defaultValue={s.weekly_day} className={selectClass}>
             {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
           </select>
         </div>
@@ -176,7 +176,7 @@ export default async function ReminderSettingsPage({ searchParams }: { searchPar
         {!isProduction && (
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="dev_test_list">Dev test list (the only addresses dev may email; one per line)</label>
-            <textarea id="dev_test_list" name="dev_test_list" rows={3} defaultValue={s.dev_test_list.join("\n")} />
+            <textarea id="dev_test_list" name="dev_test_list" rows={3} defaultValue={s.dev_test_list.join("\n")} className={textareaClass} />
           </div>
         )}
 
@@ -190,12 +190,12 @@ export default async function ReminderSettingsPage({ searchParams }: { searchPar
         <h2 id="onboarding-h">Who gets onboarding reminders</h2>
         <p data-ui="hint" className={hintClass}>Onboarding reminders go to the AO&apos;s current holders of the positions ticked here.</p>
         <form action={saveReminderTicks} data-ui="form" className={formClass}>
-          <fieldset data-ui="field" className={fieldClass}>
+          <fieldset data-ui="field" className={fieldsetFieldClass}>
             <legend>Positions</legend>
             {positions.map((p) => (
               <div data-ui="check" className={checkClass} key={p.id}>
                 <input type="hidden" name="all_positions" value={p.id} />
-                <input id={`pos-${p.id}`} type="checkbox" name="positions" value={p.id} defaultChecked={tickedPositions.has(p.id)} />
+                <input id={`pos-${p.id}`} type="checkbox" name="positions" value={p.id} defaultChecked={tickedPositions.has(p.id)} className={checkInputClass} />
                 <label htmlFor={`pos-${p.id}`}>{p.name}</label>
               </div>
             ))}
@@ -232,7 +232,7 @@ export default async function ReminderSettingsPage({ searchParams }: { searchPar
         <h2 id="history-h">Settings history</h2>
         {history.length === 0 ? <p>No changes yet.</p> : (
           <ul className="m-0 w-full list-none p-0 [&_>li]:flex [&_>li]:items-center [&_>li]:justify-between [&_>li]:gap-3 [&_>li]:border-b [&_>li]:border-border [&_>li]:px-2 [&_>li]:py-3 hover:[&_>li]:bg-panel">
-            {history.map((h, i) => <li key={i}><span className="cell-sub">{utahDateTime(h.at)}</span> {h.text}</li>)}
+            {history.map((h, i) => <li key={i}><span className={cellSubClass}>{utahDateTime(h.at)}</span> {h.text}</li>)}
           </ul>
         )}
       </section>

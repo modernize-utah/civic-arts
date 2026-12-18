@@ -224,7 +224,7 @@ function FeedbackEditor({ feedback, canUpdateStatus }: { feedback: Feedback; can
   }
 
   return (
-    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+    <div className="overflow-hidden rounded-[12px] border border-border bg-card shadow-none ring-1 ring-foreground/10">
       <div className="grid lg:grid-cols-[1fr_290px]">
         {/* Left Main Editor Column */}
         <div className="flex min-w-0 flex-col gap-6 p-5 sm:p-8">

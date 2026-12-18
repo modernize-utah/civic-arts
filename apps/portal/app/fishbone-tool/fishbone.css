@@ -1,68 +1,22 @@
-/* Scoped copy of docs/fishbone-reference.html styles. Every rule is under .fb. */
+/* Scoped copy of docs/fishbone-reference.html styles. Every rule is under .fb.
+   Board drawing and engine-generated nodes stay here. React chrome uses Tailwind. */
 .fb{
-  color-scheme: light;
-  /* The board is always a light page; brand colors come from the portal tokens (fill-brand stays dark in both themes). */
   --paper:#FFFFFF; --grid:#EDF1F6; --surface:#FFFFFF; --ink:var(--caswj-fill-brand); --ink-soft:#4A5A70;
   --bone:var(--caswj-fill-brand); --line:#D6DDE7; --focus:var(--caswj-fill-brand); --danger:#B3261E; --ghost:#F4F6F9;
   --pink:var(--caswj-pink); --gold:var(--caswj-gold); --teal:var(--caswj-teal); --teal-deep:var(--caswj-fill-brand);
   --band:var(--caswj-gradient-band);
   --display:var(--caswj-font-heading);
   --body:var(--caswj-font-body);
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-.fb *,.fb *::before,.fb *::after{box-sizing:inherit}
 
-.fb{
-  margin:0; min-height:100vh; font-family:var(--body); color:var(--ink); background:var(--paper);
-}
-.fb .band{height:12px;background:var(--band)}
-.fb button,.fb input,.fb textarea{font:inherit;color:inherit}
-.fb :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-
-/* Top bar */
-.fb .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 24px;}
-.fb .bar .actions{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-left:auto;flex:none}
-.fb .bar .actions .fbtn{white-space:nowrap}
-.fb .date-in{flex:none}
-.fb .titlewrap{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;flex:1 1 300px;min-width:0}
-.fb .title-in{font-family:var(--display);font-weight:800;font-size:1.35rem;flex:1 1 auto;min-width:0;max-width:26ch;width:auto;border:1.5px dashed transparent;background:transparent;border-radius:6px;padding:4px 6px;margin-left:-6px}
-.fb .title-in:hover,.fb .title-in:focus{border-color:var(--line)}
-.fb .title-in::placeholder{color:var(--ink-soft)}
-.fb .date-in{border:1.5px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 8px;font-size:.9rem;color:var(--ink)}
-.fb .sr{position:absolute;left:-9999px}
 .fb .peer-tag{position:absolute;top:-11px;right:4px;z-index:5;font-size:.7rem;font-weight:700;color:#fff;padding:1px 7px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .fb .note{position:relative}
 .fb .adder{position:relative}
-.fb .bar .spacer{flex:1}
-.fb .people{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.fb .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.85rem}
-.fb .chip .dot{width:14px;height:14px;border-radius:50%;flex:none}
-.fb button.chip{cursor:pointer}
-.fb .fbtn{border:1.5px solid var(--ink);background:transparent;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:.9rem}
-.fb .fbtn.solid{background:var(--ink);color:var(--paper)}
-.fb .fbtn:disabled{opacity:.45;cursor:not-allowed}
-.fb .status{font-size:.85rem;color:var(--ink-soft);padding:0 24px 8px}
-.fb .status:empty{display:none}
 
-/* Board */
-.fb .scroller{position:relative;overflow:hidden;height:max(480px, calc(100vh - 190px));padding:0;margin:0 24px;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;background:var(--paper)}
-.fb .scroller.panning{cursor:grabbing;user-select:none}
-.fb .scroller .note,.fb .scroller input,.fb .scroller textarea{cursor:auto}
-.fb .board{position:absolute;left:0;top:0;transform-origin:0 0;padding:48px}
-.fb .zoomctl{position:absolute;right:14px;bottom:14px;z-index:10;display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 4px 14px rgba(32,40,72,.12);cursor:default}
-.fb .zoomctl button{min-width:34px;height:32px;padding:0 8px;border:none;background:transparent;border-radius:6px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink)}
-.fb .zoomctl button:hover{background:var(--ghost)}
-.fb .zoomctl .fhint{font-size:.75rem;color:var(--ink-soft);padding:0 8px 0 6px;white-space:nowrap}
-@media (hover:none){.fb .zoomctl .fhint{display:none}}
 .fb .board{
   display:grid; min-width:max-content; align-items:stretch;
   grid-template-rows:minmax(150px,auto) 54px minmax(150px,auto); column-gap:0;
 }
-.fb .foot{margin:0 24px 24px;border-top:1px solid #D6DDE7;padding-top:12px;font-size:.82rem;line-height:1.45;color:var(--ink-soft)}
-.fb .foot-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px}
-.fb .motto{margin-top:14px;background:var(--ink);border-radius:8px;padding:10px 16px;font-family:var(--display);font-weight:800;font-size:1rem;display:flex;flex-wrap:wrap;gap:4px 14px}
-.fb .m1{color:var(--teal)}.fb .m2{color:var(--gold)}.fb .m3{color:var(--lime, var(--caswj-lime))}
 .fb .tail{grid-row:2;grid-column:1;align-self:center;width:184px;height:271px;margin:-108.5px 0;position:relative;z-index:2;pointer-events:none}
 .fb .tail svg{width:100%;height:100%;overflow:visible}
 .fb .tail path{stroke:none}
@@ -72,11 +26,6 @@
   width:340px; height:240px; margin:-93px 0 -93px -4px;
 }
 .fb .head svg{position:absolute;inset:0;width:100%;height:100%}
-.fb .head .body{fill:var(--bone)}
-.fb .head .gill{fill:none;stroke:#FFFFFF;stroke-opacity:.55;stroke-width:2.5;stroke-linecap:round}
-.fb .head .mouth{fill:none;stroke:var(--paper);stroke-opacity:.75;stroke-width:3;stroke-linecap:round}
-.fb .head .eye{fill:var(--paper)}
-.fb .head .pupil{fill:var(--bone)}
 .fb .head label{position:absolute;left:-9999px}
 .fb .head textarea{
   position:absolute;left:28px;top:50%;transform:translateY(-50%);width:200px;height:auto;max-height:190px;overflow-y:auto;z-index:1;resize:none;
@@ -164,14 +113,6 @@
 .fb .bone > button.bone-x:hover,.fb .bone > button.bone-x:focus-visible{color:#fff;background:var(--danger);border-color:var(--danger)}
 .fb .ghostbtn:hover{color:var(--ink);border-color:var(--ink)}
 
-/* Dialog */
-.fb .overlay{position:fixed;inset:0;background:rgba(10,16,30,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
-.fb .overlay[hidden]{display:none}
-.fb .fcard{background:var(--surface);color:var(--ink);border-radius:14px;padding:26px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.fb .fcard h2{font-family:var(--display);font-weight:800;font-size:1.5rem;margin:0 0 6px}
-.fb .fcard p{margin:0 0 18px;color:var(--ink-soft);line-height:1.45}
-.fb .fcard label.lbl{display:block;font-weight:700;margin:14px 0 6px;font-size:.92rem}
-.fb .fcard input[type=text]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--ghost)}
 .fb .swatches{display:flex;flex-wrap:wrap;gap:10px}
 .fb .swatches label{position:relative;cursor:pointer}
 .fb .swatches input{position:absolute;opacity:0;width:1px;height:1px}
@@ -179,94 +120,11 @@
 .fb .swatches input:checked + span{box-shadow:0 0 0 3px var(--ink)}
 .fb .swatches label.taken{cursor:not-allowed}
 .fb .swatches label.taken span{opacity:.22;filter:grayscale(1);background-image:linear-gradient(135deg,transparent 46%,var(--ink) 46%,var(--ink) 54%,transparent 54%)}
-.fb .swatch-note{font-size:.8rem;color:var(--ink-soft);margin-top:8px}
 .fb .swatches input:focus-visible + span{outline:3px solid var(--focus);outline-offset:3px}
-.fb .fcard .row{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
-.fb .err{color:var(--danger);font-size:.85rem;min-height:1.2em;margin-top:8px}
-
-.fb .menu{position:relative}
-.fb .menu .pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;min-width:180px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.15)}
-.fb .menu .pop[hidden]{display:none}
-.fb .menu .pop button{border:none;background:none;text-align:left;padding:9px 10px;border-radius:6px;cursor:pointer}
-.fb .menu .pop button:hover{background:var(--ghost)}
-.fb .menu .pop hr{border:none;border-top:1px solid var(--line);margin:4px 2px}
-.fb .menu .pop button.warn{color:var(--danger)}
-.fb .fcard.lib{width:min(640px,100%);max-height:85vh;display:flex;flex-direction:column}
-.fb .lib input[type=search]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--ghost)}
-.fb .lib ul{list-style:none;margin:14px 0 0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:80px}
-.fb .lib li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
-.fb .lib li .info{flex:1;min-width:0}
-.fb .lib li h3{margin:0;font-family:var(--display);font-size:1.02rem;font-weight:700}
-.fb .lib li .m{font-size:.8rem;color:var(--ink-soft);margin-top:3px}
-.fb .lib li .p{font-size:.86rem;margin-top:6px;overflow-wrap:anywhere}
-.fb .lib li .acts{display:flex;gap:6px;flex:none}
-.fb .lib li .acts .fbtn{padding:6px 10px;font-size:.82rem}
-.fb .lib li.current{border-color:var(--ink)}
-.fb .lib .empty{color:var(--ink-soft);padding:18px 2px;margin:0}
-.fb .choice-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:22px}
-
-@media (prefers-reduced-motion: reduce){.fb *{transition:none!important}}
-/* Portal-wide rules this page must not inherit. */
-.fb main.scroller{flex:none;max-width:none;width:auto}
-.fb{line-height:normal}
-.fb h2,.fb h3{letter-spacing:normal;line-height:1.2}
-.fb .pop button,.fb .zoomctl button{color:var(--ink)}
-.fb .pop button.warn{color:var(--danger)}
-.fb .dl-link{position:absolute;left:-9999px}
-.fb .chip .dot{border:none;display:block}
-.fb [hidden]{display:none !important}
-@media (max-width:640px){.fb .bar{padding:12px 16px}.fb .bar .actions{flex:1 1 100%;flex-wrap:wrap;margin-left:0}.fb .scroller{margin:0 16px}.fb .foot{margin:0 16px 16px}}
-/* Held colors: someone else has this selected in their join dialog (approved 2026-11-13, option A). */
 .fb .swatches label.pending{cursor:not-allowed}
 .fb .swatches label.pending span{opacity:.55;outline:2px dashed var(--ink);outline-offset:2px}
-/* Joined so far, in the join dialog. */
-.fb .joined{margin:0 0 6px}
-.fb .joined .lbl{display:block;font-weight:700;font-size:.92rem;margin:0 0 8px}
-.fb .joined-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;max-height:120px;overflow:auto}
-.fb .lib li .acts a.fbtn{display:inline-flex;align-items:center;text-decoration:none;color:var(--paper)}
-/* Guide: "How to use a fishbone diagram" (approved 2026-11-14). */
-.fb .fhelp{flex:none;width:38px;height:38px;padding:0;border:none;background:transparent;color:var(--ink);border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.fb .fhelp svg{width:38px;height:38px;display:block}
-.fb .fhelp:hover{background:var(--ghost)}
-.fb .fguide-link{display:inline;border:none;background:none;padding:0;margin:-8px 0 6px;color:var(--teal-deep);text-decoration:underline;font-weight:600;cursor:pointer}
-.fb .fguide-link:hover{color:var(--ink)}
-.fb .fguide-overlay{z-index:60}
-.fb .fguide{position:relative;background:var(--surface);color:var(--ink);border-radius:14px;width:min(720px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);line-height:1.5}
-.fb .fguide > .band{flex:none}
-.fb .fguide-x{position:absolute;top:22px;right:26px;z-index:1;width:44px;height:44px;padding:0;border:1.5px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.fb .fguide-x:hover{border-color:var(--ink);background:var(--ghost)}
-.fb .fguide-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 32px 8px}
-.fb .fguide h2{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.15;letter-spacing:normal;color:var(--ink);margin:2px 60px 6px 0}
-.fb .fguide h2:focus{outline:none}
-.fb .fguide h3{font-family:var(--display);font-weight:700;font-size:1.15rem;line-height:1.25;letter-spacing:normal;color:var(--ink);margin:22px 0 8px}
-.fb .fguide p{margin:0 0 12px;color:var(--ink)}
-.fb .fguide .fguide-src{font-size:.85rem;color:var(--ink-soft);font-style:italic}
-.fb .fguide-steps{list-style:none;counter-reset:step;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.fb .fguide-steps li{counter-increment:step;position:relative;padding-left:44px;min-height:30px}
-.fb .fguide-steps li::before{content:counter(step);position:absolute;left:0;top:-1px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--display);font-weight:800;font-size:.95rem;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 var(--gold)}
-.fb .fguide-steps strong{font-family:var(--display);font-weight:700}
-.fb .fguide-table{width:100%;border-collapse:collapse;margin:4px 0 16px;font-size:.95rem}
-.fb .fguide-table th,.fb .fguide-table td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
-.fb .fguide-table thead th{background:var(--ink);color:#fff;font-family:var(--display);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;border-bottom:none}
-.fb .fguide-table thead th:first-child{border-top-left-radius:8px}
-.fb .fguide-table thead th:last-child{border-top-right-radius:8px}
-.fb .fguide-table tbody th{font-family:var(--display);font-weight:700;width:34%}
-.fb .fguide-table tbody tr:nth-child(even){background:var(--ghost)}
-.fb .fguide-close{display:flex;justify-content:flex-end;margin:20px 0 16px}
-.fb .fguide-close .fbtn{min-height:44px;padding:10px 22px}
-.fb .fguide-foot{flex:none;padding:0 32px 22px}
-.fb .fguide-foot .motto{margin-top:12px}
-@media (max-width:560px){
-  .fb .fguide-overlay{padding:12px}
-  .fb .fguide{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
-  .fb .fguide-body{padding:20px 18px 4px}
-  .fb .fguide-foot{padding:0 18px 16px}
-  .fb .fguide-x{top:18px;right:20px}
-  .fb .fguide h2{font-size:1.55rem}
-  .fb .fguide-foot .motto{font-size:.88rem;padding:8px 12px;gap:2px 10px}
-  .fb .fguide-table thead{position:absolute;left:-9999px}
-  .fb .fguide-table,.fb .fguide-table tbody,.fb .fguide-table tr,.fb .fguide-table th,.fb .fguide-table td{display:block;width:auto}
-  .fb .fguide-table tr{border-bottom:1px solid var(--line);padding:10px 12px}
-  .fb .fguide-table tbody th,.fb .fguide-table td{border:none;padding:0}
-  .fb .fguide-table tbody th{margin-bottom:2px;width:auto}
-}
+
+.fb .dl-link{position:absolute;left:-9999px}
+
+@media (prefers-reduced-motion: reduce){.fb *{transition:none!important}}
+.fb main.scroller{flex:none;max-width:none;width:auto}

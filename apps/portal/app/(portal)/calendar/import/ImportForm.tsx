@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { fieldClass, formActionsClass, formGridClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formActionsClass, formGridClass, hintClass, sectionClass, tableWrapClass, inputClass, fileInputClass, selectClass, tableClass } from "@mc/portal-core/ui-classes";
 import { Badge, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { dateRange, STATUS_LABEL, STATUS_TONE } from "@/lib/calendar/format";
@@ -26,11 +26,11 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
         )}
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="imp-year">Year to import</label>
-          <input id="imp-year" name="year" type="number" min={2000} max={2100} defaultValue={state.year ?? 2027} required />
+          <input id="imp-year" name="year" type="number" min={2000} max={2100} defaultValue={state.year ?? 2027} required className={inputClass} />
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="imp-file">CSV file</label>
-          <input id="imp-file" name="file" type="file" accept=".csv,text/csv" required />
+          <input id="imp-file" name="file" type="file" accept=".csv,text/csv" required className={fileInputClass} />
         </div>
         <div data-ui="form-actions" className={formActionsClass}>
           <SubmitButton label="Preview" pendingLabel="Reading…" variant="outline" />
@@ -51,7 +51,7 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
           <h3>Venues</h3>
           <p data-ui="hint" className={hintClass}>Match each venue name in the sheet to the Venues list. The note keeps the space (for example Full or Lobby). A venue that is not on the list is added on the Venues page first.</p>
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <thead>
                 <tr>
                   <th scope="col">In the sheet</th>
@@ -69,7 +69,7 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
                         <label className="sr-only" htmlFor={`venue_${i}`}>
                           Venue for {name}
                         </label>
-                        <select id={`venue_${i}`} name={`venue_${i}`} defaultValue={m?.venue_id ?? ""} required>
+                        <select id={`venue_${i}`} name={`venue_${i}`} defaultValue={m?.venue_id ?? ""} required className={selectClass}>
                           <option value="">Choose a venue</option>
                           {venues.map((v) => (
                             <option key={v.id} value={v.id}>
@@ -82,7 +82,7 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
                         <label className="sr-only" htmlFor={`note_${i}`}>
                           Venue note for {name}
                         </label>
-                        <input id={`note_${i}`} name={`note_${i}`} defaultValue={m?.note ?? ""} maxLength={120} />
+                        <input id={`note_${i}`} name={`note_${i}`} defaultValue={m?.note ?? ""} maxLength={120} className={inputClass} />
                       </td>
                     </tr>
                   );
@@ -93,7 +93,7 @@ export function ImportForm({ venues }: { venues: { id: string; name: string }[] 
 
           <h3>Rows</h3>
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <caption className="sr-only">Every row of the file</caption>
               <thead>
                 <tr>

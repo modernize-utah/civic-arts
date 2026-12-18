@@ -101,7 +101,7 @@ export function EntriesView() {
           </Link>
         }
       />
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex flex-col gap-3 rounded-[12px] border border-border bg-card p-3 shadow-none sm:flex-row sm:flex-wrap sm:items-center">
         <DateRangeFilter range={range} params={urlParams} />
         <div className="sm:ml-auto">
           <PersonSelect

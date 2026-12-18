@@ -1,5 +1,8 @@
 import Form from "next/form";
-import { cardClass, checkClass, fieldClass, filtersClass, hintClass, inlineFormClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { cardClass, checkClass, fieldClass, filtersClass, hintClass, inlineFormClass, tableWrapClass, selectClass, textareaClass, inputClass, checkInputClass, messageClass, tableClass } from "@mc/portal-core/ui-classes";
+import { answerNumberClass, scoreTableClass as scoreTableAlignClass } from "@mc/portal-core/ui-misc";
+import { recsClass, scoreTableClass } from "@mc/portal-core/ui-board";
+import { historyTextClass, stackFormClass } from "@mc/portal-core/ui-annual";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
@@ -68,13 +71,13 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
           <Form prefetch={false} action="/board/results" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a report">
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="br-org">Organization</label>
-              <select id="br-org" name="org" defaultValue={org.id}>
+              <select id="br-org" name="org" defaultValue={org.id} className={selectClass}>
                 {aos.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
               </select>
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="br-year">Report year</label>
-              <select id="br-year" name="year" defaultValue={year.year}>
+              <select id="br-year" name="year" defaultValue={year.year} className={selectClass}>
                 {years.map((y) => <option key={y.year} value={y.year}>{y.year}</option>)}
               </select>
             </div>
@@ -162,7 +165,7 @@ async function Results({ org, year }: { org: { id: string; name: string; short_n
   };
   const scoreTable = (list: Card[], caption: string) => (
     <div data-ui="table-wrap" className={tableWrapClass}>
-      <table className="score-table">
+      <table className={`${tableClass} ${scoreTableAlignClass} ${scoreTableClass}`} data-ui="table">
         <caption>{caption}</caption>
         <thead>
           <tr>
@@ -204,8 +207,8 @@ async function Results({ org, year }: { org: { id: string; name: string; short_n
   return (
     <>
       <h2>{org.name}, {y}</h2>
-      {!report?.locked && <div className="message message-info" role="status"><p>{org.short_name} has not submitted its {y} report.</p></div>}
-      {report?.locked && !report.ready_for_board && <div className="message message-info" role="status"><p>Not yet marked ready for the Board on Staff review.</p></div>}
+      {!report?.locked && <div className={messageClass} role="status" data-ui="message"><p>{org.short_name} has not submitted its {y} report.</p></div>}
+      {report?.locked && !report.ready_for_board && <div className={messageClass} role="status" data-ui="message"><p>Not yet marked ready for the Board on Staff review.</p></div>}
       {results && results.members_counted > 0
         ? <ScoreCards wellness={results.wellness} impact={results.impact} overall={results.overall} note={`Average of ${results.members_counted} complete scorecards.`} />
         : <p>No complete, counted scorecards yet.</p>}
@@ -219,13 +222,13 @@ async function Results({ org, year }: { org: { id: string; name: string; short_n
       <section data-ui="card" className={cardClass} aria-labelledby="recs-h">
         <h3 id="recs-h">Recommendations</h3>
         {sorted.length === 0 ? <p>None yet.</p> : (
-          <ul className="recs">
+          <ul className={recsClass}>
             {sorted.map((c) => (
               <li key={c.id}>
                 <p><strong>{names[c.member_id] ?? "A member"}</strong>{!c.counted && " (not counted)"}{c.conflict && " (conflict)"}: full funding {c.full_funding === null ? "not answered" : c.full_funding ? "Yes" : "No"}</p>
-                {c.rationale && <p className="history-text"><b>Rationale:</b> {c.rationale}</p>}
-                {c.conditions && <p className="history-text"><b>Conditions:</b> {c.conditions}</p>}
-                {c.priorities && <p className="history-text"><b>Priorities:</b> {c.priorities}</p>}
+                {c.rationale && <p className={historyTextClass}><b>Rationale:</b> {c.rationale}</p>}
+                {c.conditions && <p className={historyTextClass}><b>Conditions:</b> {c.conditions}</p>}
+                {c.priorities && <p className={historyTextClass}><b>Priorities:</b> {c.priorities}</p>}
               </li>
             ))}
           </ul>
@@ -236,16 +239,16 @@ async function Results({ org, year }: { org: { id: string; name: string; short_n
         <h3 id="fb-h">The Board&apos;s feedback and funding</h3>
         <p data-ui="hint" className={hintClass}>Recorded after the board meeting. The portal does not calculate the percentage. The AO sees these on its final report.</p>
         {report ? (
-          <form action={saveBoardResults} className="stack-form">
+          <form action={saveBoardResults} className={stackFormClass}>
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="year" value={y} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="fb-text">Summarized feedback</label>
-              <textarea id="fb-text" name="feedback" rows={6} maxLength={6000} defaultValue={report.board_feedback ?? ""} />
+              <textarea id="fb-text" name="feedback" rows={6} maxLength={6000} defaultValue={report.board_feedback ?? ""} className={textareaClass} />
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="fb-pct">Recommended funding percentage</label>
-              <input id="fb-pct" name="percent" inputMode="decimal" defaultValue={report.funding_percent ?? ""} className="answer-number" />
+              <input id="fb-pct" name="percent" inputMode="decimal" defaultValue={report.funding_percent ?? ""} className={`${inputClass} ${answerNumberClass}`} />
             </div>
             {report.results_updated_at && <p data-ui="hint" className={hintClass}>Last saved {utahDateTime(report.results_updated_at)}.</p>}
             <SubmitButton label="Save feedback and funding" pendingLabel="Saving…" />
@@ -256,7 +259,7 @@ async function Results({ org, year }: { org: { id: string; name: string; short_n
       <section data-ui="card" className={cardClass} id="final" aria-labelledby="fin-h">
         <h3 id="fin-h">Final report</h3>
         {finals.length > 0 && (
-          <ul className="recs">
+          <ul className={recsClass}>
             {finals.map((f) => (
               <li key={f.id}>
                 <Link href={`/annual/final?org=${org.id}&year=${y}&v=${f.version}`}>Version {f.version}</Link>
@@ -276,13 +279,13 @@ async function Results({ org, year }: { org: { id: string; name: string; short_n
         {!canFinalize ? (
           <p>{year.finalized_on ? `Reports can be finalized on or after ${dayText(year.finalized_on)}.` : "Set the finalized date on Report years first."}</p>
         ) : (
-          <form action={finalizeReport} className="stack-form">
+          <form action={finalizeReport} className={stackFormClass}>
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="year" value={y} />
             {finals.length > 0 ? (
               <div data-ui="field" className={fieldClass}>
                 <label htmlFor="fin-reason">Reason for the amendment (version {finals[0].version + 1})</label>
-                <input id="fin-reason" name="reason" required maxLength={1000} />
+                <input id="fin-reason" name="reason" required maxLength={1000} className={inputClass} />
               </div>
             ) : (
               <p>
@@ -303,7 +306,7 @@ function FinalizeButton({ label }: { label: string }) {
   return (
     <>
       <label data-ui="check" className={checkClass}>
-        <input type="checkbox" name="confirm" required /> I have checked the results and want to freeze this version.
+        <input type="checkbox" name="confirm" required className={checkInputClass} /> I have checked the results and want to freeze this version.
       </label>
       <SubmitButton label={label} pendingLabel="Finalizing and making the PDF…" />
     </>

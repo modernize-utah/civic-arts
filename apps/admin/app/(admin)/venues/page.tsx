@@ -1,5 +1,6 @@
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
-import { checkClass, fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, inputClass, textareaClass, checkInputClass, cellSubClass, setupListClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
+import { setupAddClass, setupSummaryClass, setupsClass, summaryCellSubClass } from "@mc/portal-core/ui-misc";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";
@@ -50,7 +51,7 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
       <section aria-labelledby="venues-h" data-ui="section" className={sectionClass} id="venues">
         <h2 id="venues-h">Venues</h2>
         {active.length === 0 && <p>No venues yet. Until there are, people choose Not listed and type the venue name.</p>}
-        <ul className="setup-list">
+        <ul className={setupListClass}>
           {active.map((v) => (
             <VenueRow key={v.id} v={v} />
           ))}
@@ -58,7 +59,7 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
         {retired.length > 0 && (
           <>
             <h3>Retired</h3>
-            <ul className="setup-list">
+            <ul className={setupListClass}>
               {retired.map((v) => (
                 <VenueRow key={v.id} v={v} />
               ))}
@@ -75,27 +76,27 @@ function VenueFields({ v, prefix = "new" }: { v?: Venue; prefix?: string }) {
     <>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-name`}>Name</label>
-        <input id={`${prefix}-name`} name="name" required maxLength={160} defaultValue={v?.name} />
+        <input id={`${prefix}-name`} name="name" required maxLength={160} defaultValue={v?.name} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-street`}>Street (optional)</label>
-        <input id={`${prefix}-street`} name="street" maxLength={200} defaultValue={v?.street ?? ""} />
+        <input id={`${prefix}-street`} name="street" maxLength={200} defaultValue={v?.street ?? ""} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-city`}>City (optional)</label>
-        <input id={`${prefix}-city`} name="city" maxLength={100} defaultValue={v?.city ?? ""} />
+        <input id={`${prefix}-city`} name="city" maxLength={100} defaultValue={v?.city ?? ""} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-zip`}>ZIP (optional)</label>
-        <input id={`${prefix}-zip`} name="zip" inputMode="numeric" pattern="\d{5}(-\d{4})?" maxLength={10} defaultValue={v?.zip ?? ""} />
+        <input id={`${prefix}-zip`} name="zip" inputMode="numeric" pattern="\d{5}(-\d{4})?" maxLength={10} defaultValue={v?.zip ?? ""} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-county`}>County (optional)</label>
-        <input id={`${prefix}-county`} name="county" maxLength={100} defaultValue={v?.county ?? ""} />
+        <input id={`${prefix}-county`} name="county" maxLength={100} defaultValue={v?.county ?? ""} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-capacity`}>Usual capacity (optional)</label>
-        <input id={`${prefix}-capacity`} name="capacity" type="number" min={0} step={1} inputMode="numeric" defaultValue={v?.capacity ?? ""} />
+        <input id={`${prefix}-capacity`} name="capacity" type="number" min={0} step={1} inputMode="numeric" defaultValue={v?.capacity ?? ""} className={inputClass} />
       </div>
       <p data-ui="hint" className={hintClass}>State: Utah.</p>
     </>
@@ -108,15 +109,15 @@ function VenueRow({ v }: { v: Venue }) {
   return (
     <li id={`venue-${v.id}`}>
       <details>
-        <summary>
+        <summary className={detailsSummaryClass}>
           {v.name} {v.retired_at && <Badge tone="muted">Retired</Badge>}
-          <span className="cell-sub">
+          <span className={`${cellSubClass} ${summaryCellSubClass}`}>
             {" "}
             {where}
             {v.capacity !== null ? ` (capacity ${v.capacity})` : ""}
           </span>
           {active.length > 0 && (
-            <span className="cell-sub setup-summary">
+            <span className={`${cellSubClass} ${summaryCellSubClass} ${setupSummaryClass}`}>
               Setups: {active.map((s) => `${s.name} ${s.capacity}${s.is_usual ? " (usual)" : ""}`).join("; ")}
             </span>
           )}
@@ -149,7 +150,7 @@ function Setups({ v }: { v: Venue }) {
   const retired = all.filter((s) => s.retired_at).sort((a, b) => a.name.localeCompare(b.name));
   const h = `setups-${v.id}-h`;
   return (
-    <section className="setups" aria-labelledby={h}>
+    <section className={setupsClass} aria-labelledby={h}>
       <h3 id={h}>Setups</h3>
       <p data-ui="hint" className={hintClass}>
         Seating layouts at this venue, each with its own capacity. Optional. Changing a setup&apos;s capacity does not change events that
@@ -158,15 +159,15 @@ function Setups({ v }: { v: Venue }) {
       {all.length === 0 ? (
         <p>No setups. Events here use the usual capacity.</p>
       ) : (
-        <ul className="setup-list">
+        <ul className={setupListClass}>
           {[...active, ...retired].map((s) => (
             <SetupRow key={s.id} s={s} />
           ))}
         </ul>
       )}
       {!v.retired_at && (
-        <details className="setup-add">
-          <summary>Add a setup</summary>
+        <details className={setupAddClass}>
+          <summary className={detailsSummaryClass}>Add a setup</summary>
           <form action={addSetup} data-ui="form form-grid" className={formGridClass}>
             <input type="hidden" name="venue_id" value={v.id} />
             <SetupFields prefix={`ns-${v.id}`} />
@@ -185,19 +186,19 @@ function SetupFields({ s, prefix }: { s?: VenueSetup; prefix: string }) {
     <>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-name`}>Setup name</label>
-        <input id={`${prefix}-name`} name="name" required maxLength={MAX_SETUP_NAME} defaultValue={s?.name} />
+        <input id={`${prefix}-name`} name="name" required maxLength={MAX_SETUP_NAME} defaultValue={s?.name} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-capacity`}>Capacity</label>
-        <input id={`${prefix}-capacity`} name="capacity" type="number" required min={0} step={1} inputMode="numeric" defaultValue={s?.capacity ?? ""} />
+        <input id={`${prefix}-capacity`} name="capacity" type="number" required min={0} step={1} inputMode="numeric" defaultValue={s?.capacity ?? ""} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass + " field-wide"}>
         <label htmlFor={`${prefix}-notes`}>Notes (optional)</label>
-        <textarea id={`${prefix}-notes`} name="notes" rows={2} maxLength={MAX_SETUP_NOTES} defaultValue={s?.notes ?? ""} />
+        <textarea id={`${prefix}-notes`} name="notes" rows={2} maxLength={MAX_SETUP_NOTES} defaultValue={s?.notes ?? ""} className={textareaClass} />
       </div>
       {!s?.retired_at && (
         <label data-ui="check" className={checkClass}>
-          <input name="is_usual" type="checkbox" defaultChecked={s?.is_usual ?? false} /> Usual setup for this venue
+          <input name="is_usual" type="checkbox" defaultChecked={s?.is_usual ?? false} className={checkInputClass} /> Usual setup for this venue
         </label>
       )}
     </>
@@ -208,10 +209,10 @@ function SetupRow({ s }: { s: VenueSetup }) {
   return (
     <li>
       <details>
-        <summary>
-          {s.name} <span className="cell-sub">capacity {s.capacity}</span> {s.is_usual && <Badge tone="good">Usual</Badge>}
+        <summary className={detailsSummaryClass}>
+          {s.name} <span className={`${cellSubClass} ${summaryCellSubClass}`}>capacity {s.capacity}</span> {s.is_usual && <Badge tone="good">Usual</Badge>}
           {s.retired_at && <Badge tone="muted">Retired</Badge>}
-          {s.notes && <span className="cell-sub setup-summary">{s.notes}</span>}
+          {s.notes && <span className={`${cellSubClass} ${summaryCellSubClass} ${setupSummaryClass}`}>{s.notes}</span>}
         </summary>
         <form action={saveSetup} data-ui="form form-grid" className={formGridClass}>
           <input type="hidden" name="id" value={s.id} />

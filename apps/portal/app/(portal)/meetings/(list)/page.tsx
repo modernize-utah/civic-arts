@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formActionsClass, formGridClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { formActionsClass, formGridClass, hintClass, sectionClass, tableWrapClass, tableClass, cellSubClass, cellMissingClass } from "@mc/portal-core/ui-classes";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -39,7 +39,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
           {open.length === 0 && <p>You have no open action items.</p>}
           {mine.length > 0 && (
             <div data-ui="table-wrap" className={tableWrapClass}>
-              <table className="table">
+              <table className={tableClass} data-ui="table">
                 <thead>
                   <tr><th scope="col">Action</th><th scope="col">Due</th><th scope="col">Meeting</th><th scope="col">Status</th></tr>
                 </thead>
@@ -50,7 +50,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
                       <td>{dayText(a.due_on)}</td>
                       <td>
                         {access.reads ? <Link href={`/meetings/${a.meeting_id}`}>{a.meeting_title}</Link> : a.meeting_title}
-                        <span className="cell-sub">{dayText(a.meeting_on)}</span>
+                        <span className={cellSubClass}>{dayText(a.meeting_on)}</span>
                       </td>
                       <td>
                         {a.done_at ? <Badge tone="good">Done</Badge> : isOverdue(a.due_on, a.done_at, today) ? <Badge tone="bad">Overdue</Badge> : <Badge tone="warn">Open</Badge>}
@@ -101,7 +101,7 @@ function MeetingTable({ id, title, list, manages, empty }: { id: string; title: 
         <p>{empty}</p>
       ) : (
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className="table">
+          <table className={tableClass} data-ui="table">
             <thead>
               <tr><th scope="col">Meeting</th><th scope="col">Date</th><th scope="col">Agenda</th><th scope="col">Minutes</th></tr>
             </thead>
@@ -114,7 +114,7 @@ function MeetingTable({ id, title, list, manages, empty }: { id: string; title: 
                     <td><Link href={`/meetings/${m.id}`}>{m.title}</Link></td>
                     <td>{dayText(m.meeting_on)}</td>
                     <td><Badge tone={a.tone}>{a.text}</Badge></td>
-                    <td>{m.cancelled_at ? <span className="cell-missing">–</span> : <Badge tone={mi.tone}>{mi.text}</Badge>}</td>
+                    <td>{m.cancelled_at ? <span className={cellMissingClass}>–</span> : <Badge tone={mi.tone}>{mi.text}</Badge>}</td>
                   </tr>
                 );
               })}

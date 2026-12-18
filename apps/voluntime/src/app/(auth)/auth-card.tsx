@@ -14,7 +14,7 @@ export function AuthCard({
 }) {
   return (
     <Card className="relative gap-6 overflow-hidden pt-8 pb-0 [--card-spacing:--spacing(6)]">
-      <div className="brand-rule absolute inset-x-0 top-0" />
+      <div className="absolute inset-x-0 top-0 h-0.5 bg-highlight" />
       <CardHeader className="gap-2">
         <CardTitle className="font-heading text-[2rem] leading-tight font-bold tracking-[-0.01em]">{title}</CardTitle>
         {description ? <CardDescription className="leading-relaxed">{description}</CardDescription> : null}

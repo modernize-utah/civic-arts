@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cardClass, hintClass } from "@mc/portal-core/ui-classes";
+import { cardLinkClass, cardLinkGoClass, guideListClass } from "@mc/portal-core/ui-misc";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { getAccess } from "@/lib/data/client";
@@ -26,7 +27,7 @@ export default async function HelpPage() {
         Step-by-step guides for what you can do in the portal. Each page also has a <strong>Help for this page</strong> link at the bottom of
         the menu. Each guide shows the portal version it was last revised for.
       </p>
-      <ul className="guide-list">
+      <ul className={guideListClass}>
         {ordered.map((id) => {
           const g = GUIDES.find((x) => x.id === id)!;
           const m = meta(id);
@@ -34,11 +35,11 @@ export default async function HelpPage() {
             <li key={id}>
               {/* Linked card (CRD-03): the whole card is one link, so one Tab stop opens the guide. */}
               {/* The link's name is the guide title; "For …" is its description (review fix, Dillon 2026-11-15). */}
-              <Link href={`/help/${id}`} data-ui="card" className={`${cardClass} card-link`} aria-labelledby={`guide-${id}`} aria-describedby={`guide-${id}-for`}>
+              <Link href={`/help/${id}`} data-ui="card" className={`${cardClass} ${cardLinkClass}`} aria-labelledby={`guide-${id}`} aria-describedby={`guide-${id}-for`}>
                 <h2 id={`guide-${id}`}>{g.title}</h2>
                 <p id={`guide-${id}-for`}>For {g.for}.</p>
                 {m["Last Revised"] && <p data-ui="hint" className={hintClass}>Last revised {m["Last Revised"]}, reviewed for portal version {m["Reviewed for portal version"]}.</p>}
-                <span className="go" aria-hidden="true">
+                <span className={cardLinkGoClass} aria-hidden="true">
                   <ArrowRight focusable="false" />
                 </span>
               </Link>

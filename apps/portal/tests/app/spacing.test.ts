@@ -27,13 +27,13 @@ test("B.1/B.2: SPC-01 gives 24px from the token, leaves cards and .score-group o
   assert.ok(rule.includes(':where(:not([data-ui~="cards"], .score-group))'), "grids left out");
   assert.ok(
     rule.includes(
-      '> :where([data-ui~="card"], [data-ui~="section"], [data-ui~="notice"], .message, .confirm, .draft-flag, .cover, .thanks, [data-ui~="table-wrap"])',
+      '> :where([data-ui~="card"], [data-ui~="section"], [data-ui~="notice"], [data-ui~="message"], [data-ui~="confirm"], [data-ui~="draft-flag"], [data-ui~="cover"], [data-ui~="thanks"], [data-ui~="table-wrap"])',
     ),
     "the box before",
   );
   assert.ok(
     rule.includes(
-      '+ :is([data-ui~="card"], [data-ui~="section"], [data-ui~="notice"], .message, .confirm, .draft-flag, .cover, .thanks, [data-ui~="table-wrap"])',
+      '+ :is([data-ui~="card"], [data-ui~="section"], [data-ui~="notice"], [data-ui~="message"], [data-ui~="confirm"], [data-ui~="draft-flag"], [data-ui~="cover"], [data-ui~="thanks"], [data-ui~="table-wrap"])',
     ),
     "the box after",
   );

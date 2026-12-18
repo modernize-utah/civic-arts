@@ -6,7 +6,7 @@
 // While picking, nothing on the page reacts to clicks. Esc leaves pick mode.
 
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
-import { checkClass, fieldClass, formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, formActionsClass, hintClass, checkInputClass, textareaClass, commentOutlineClass, commentOutlineTagClass, commentBannerClass, commentPanelClass, commentPanelTitleClass, commentPanelFormClass, commentTargetClass, commentTypesClass, commentTypesLegendClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { usePathname } from "next/navigation";
 import { sendPageComment, type CommentState } from "@/app/(portal)/feedback/actions";
@@ -18,7 +18,7 @@ export const START_COMMENT_EVENT = "caswj:comment";
 
 const CANDIDATES = [
   "button", "a[href]", "input", "select", "textarea", "label", "table", "tr", "th", "td",
-  "h1", "h2", "h3", "h4", "p", "li", "img", "nav", "form", "section", "fieldset", ".badge", "[data-comment-label]",
+  "h1", "h2", "h3", "h4", "p", "li", "img", "nav", "form", "section", "fieldset", "[data-slot=badge]", "[data-comment-label]",
 ].join(",");
 
 const KIND: Record<string, string> = {
@@ -114,11 +114,11 @@ function Outline({ el, tag }: { el: Element; tag: string }) {
   }, [el]);
   return (
     <div
-      className="comment-outline"
+      className={commentOutlineClass}
       aria-hidden="true"
       style={{ top: rect.top - 3, left: rect.left - 3, width: rect.width + 6, height: rect.height + 6 }}
     >
-      <span className="comment-outline-tag">{tag}</span>
+      <span className={commentOutlineTagClass}>{tag}</span>
     </div>
   );
 }
@@ -262,9 +262,9 @@ export function CommentTool() {
   }, [mode, stop]);
 
   return (
-    <div data-comment-tool>
+    <div data-comment-tool className="print:hidden">
       {mode === "picking" && (
-        <div className="comment-banner" role="status">
+        <div className={commentBannerClass} role="status">
           <span>Pick the part of the page you want to comment on. Tab moves between parts, Enter picks, Esc stops.</span>
           <button type="button" className={buttonVariants({ variant: "gold" })} onClick={stop}>
             Stop
@@ -276,7 +276,7 @@ export function CommentTool() {
       {shown && mode === "off" && (
         <>
           <Outline el={shown} tag="The part this comment is about" />
-          <div className="comment-banner" role="status">
+          <div className={commentBannerClass} role="status">
             <span>Outlined: the part of the page this comment is about.</span>
             <button
               type="button"
@@ -324,10 +324,10 @@ function CommentPanel({
   useEffect(() => bodyRef.current?.focus(), []);
 
   return (
-    <div className="comment-panel" role="dialog" aria-modal="false" aria-labelledby="comment-panel-h">
+    <div className={commentPanelClass} role="dialog" aria-modal="false" aria-labelledby="comment-panel-h">
       {state.sent ? (
         <>
-          <h2 id="comment-panel-h">Comment sent</h2>
+          <h2 id="comment-panel-h" className={commentPanelTitleClass}>Comment sent</h2>
           <p>Thank you. Administrators will see it in the feedback list.</p>
           <div data-ui="form-actions" className={formActionsClass}>
             <button type="button" className={buttonVariants({ variant: "default" })} onClick={onClose}>
@@ -339,20 +339,20 @@ function CommentPanel({
           </div>
         </>
       ) : (
-        <form action={action}>
-          <h2 id="comment-panel-h">Comment on this part</h2>
-          <p className="comment-target">{info.label}</p>
+        <form action={action} className={commentPanelFormClass}>
+          <h2 id="comment-panel-h" className={commentPanelTitleClass}>Comment on this part</h2>
+          <p className={commentTargetClass}>{info.label}</p>
           {state.msg && <Notice msg={state.msg} />}
           <input type="hidden" name="page_path" value={pathname} />
           <input type="hidden" name="target_label" value={info.label} />
           <input type="hidden" name="target_text" value={info.text ?? ""} />
           <input type="hidden" name="target_locator" value={info.locator} />
           <input type="hidden" name="viewport_width" value={info.width} />
-          <fieldset className="comment-types">
-            <legend>Type</legend>
+          <fieldset className={commentTypesClass}>
+            <legend className={commentTypesLegendClass}>Type</legend>
             {(Object.keys(COMMENT_TYPE) as CommentType[]).map((k) => (
               <label data-ui="check" className={checkClass} key={k}>
-                <input type="radio" name="comment_type" value={k} checked={type === k} onChange={() => setType(k)} />
+                <input type="radio" name="comment_type" value={k} checked={type === k} onChange={() => setType(k)} className={checkInputClass} />
                 {COMMENT_TYPE[k]}
               </label>
             ))}
@@ -368,8 +368,7 @@ function CommentPanel({
               maxLength={MAX_FEEDBACK_LENGTH}
               aria-describedby="comment-hint"
               value={body}
-              onChange={(e) => setBody(e.target.value)}
-            />
+              onChange={(e) => setBody(e.target.value)} className={`${textareaClass} box-border`} />
             <p id="comment-hint" data-ui="hint" className={hintClass}>
               Page {pathname}. No personal details about participants. {body.length.toLocaleString("en-US")} of{" "}
               {MAX_FEEDBACK_LENGTH.toLocaleString("en-US")} characters.

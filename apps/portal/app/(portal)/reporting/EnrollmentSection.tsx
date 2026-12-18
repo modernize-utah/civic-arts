@@ -1,5 +1,5 @@
 import { ReportEntry, type EntryField, type EntryMetric } from "@/components/ReportEntry";
-import { fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, tableWrapClass, inputClass, historyClass, tableClass, reportExtraClass, itemAddClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { EnrollmentCsv } from "@/components/EnrollmentCsv";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { callProcedure, currentActorId } from "@/lib/data/client";
@@ -213,9 +213,9 @@ export async function EnrollmentSection({
         <EnrollmentCsv org={{ id: org.id, name: org.name, kind: org.kind }} period={period.id} year={Number(period.starts_on.slice(0, 4))} />
       )}
       {e.imports.length > 0 && (
-        <details className="report-extra">
-          <summary>Counted from a file ({e.imports.length})</summary>
-          <ol className="history">
+        <details className={reportExtraClass}>
+          <summary className={detailsSummaryClass}>Counted from a file ({e.imports.length})</summary>
+          <ol className={historyClass}>
             {e.imports.map((i) => (
               <li key={i.id}>
                 {i.rows_counted.toLocaleString("en-US")} counted, {i.rows_skipped.toLocaleString("en-US")} not counted, by {name(i.created_by)},{" "}
@@ -239,13 +239,13 @@ export async function EnrollmentSection({
       />
 
       {lastYear && (
-        <details className="report-extra" id="enrollment-compare">
-          <summary>Compared with {lastYear.name}</summary>
+        <details className={reportExtraClass} id="enrollment-compare">
+          <summary className={detailsSummaryClass}>Compared with {lastYear.name}</summary>
           {yearRows.length === 0 ? (
             <p>No enrollment counts in either year yet.</p>
           ) : (
             <div data-ui="table-wrap" className={tableWrapClass}>
-              <table className="table">
+              <table className={tableClass} data-ui="table">
                 <thead>
                   <tr>
                     <th scope="col">Count</th>
@@ -273,18 +273,18 @@ export async function EnrollmentSection({
       )}
 
       {!locked && zipMetric && (
-        <form action={addEnrollmentZip} data-ui="form form-grid" className={formGridClass + " item-add"} aria-labelledby="add-zip-h">
+        <form action={addEnrollmentZip} data-ui="form form-grid" className={formGridClass + " " + itemAddClass} aria-labelledby="add-zip-h">
           <h3 id="add-zip-h">Add a ZIP code</h3>
           <input type="hidden" name="org" value={org.id} />
           <input type="hidden" name="period" value={period.id} />
           <input type="hidden" name="metric" value={zipMetric.id} />
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="enroll-zip">ZIP code</label>
-            <input id="enroll-zip" name="zip" inputMode="numeric" pattern="\d{5}" maxLength={5} required />
+            <input id="enroll-zip" name="zip" inputMode="numeric" pattern="\d{5}" maxLength={5} required className={inputClass} />
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="enroll-zip-count">Participants enrolled from it</label>
-            <input id="enroll-zip-count" name="count" inputMode="numeric" pattern="\d+" required />
+            <input id="enroll-zip-count" name="count" inputMode="numeric" pattern="\d+" required className={inputClass} />
           </div>
           <div data-ui="form-actions" className={formActionsClass}>
             <SubmitButton label="Add ZIP code" pendingLabel="Adding…" variant="outline" />

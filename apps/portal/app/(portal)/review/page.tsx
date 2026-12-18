@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, hintClass, tableWrapClass, selectClass, tableClass } from "@mc/portal-core/ui-classes";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
@@ -68,7 +68,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
           <Form prefetch={false} action="/review" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a report year">
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="rv-year">Report year</label>
-              <select id="rv-year" name="year" defaultValue={year.year}>
+              <select id="rv-year" name="year" defaultValue={year.year} className={selectClass}>
                 {years.map((y) => <option key={y.year} value={y.year}>{y.year}</option>)}
               </select>
             </div>
@@ -83,7 +83,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
             <ProblemMessage><p>The list could not be loaded. Reload the page to try again.</p></ProblemMessage>
           ) : (
             <div data-ui="table-wrap" className={tableWrapClass}>
-              <table className="table">
+              <table className={tableClass} data-ui="table">
                 <caption className="sr-only">Annual reports for {year.year}</caption>
                 <thead>
                   <tr>

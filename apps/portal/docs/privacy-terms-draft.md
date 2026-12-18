@@ -45,7 +45,7 @@ People see only what their role allows, enforced by the portal's database: for e
 
 ### Service providers
 
-The portal is hosted by Vercel (website) and PostgreSQL (database). Sign-in is handled by the shared auth service, and sign-in codes are sent by Google (Gmail) from portal@wjarts.org. These providers store or process data on CASWJ's behalf under their own terms. [Open for Dillon: whether data location or provider terms need to be named in more detail.]
+The portal is hosted by Vercel (website) and PostgreSQL (database). Sign-in is handled by the shared auth service, and sign-in codes are sent by Resend from Auth <noreply@artsis.org>. These providers store or process data on CASWJ's behalf under their own terms. [Open for Dillon: whether data location or provider terms need to be named in more detail.]
 
 ### How long we keep it
 

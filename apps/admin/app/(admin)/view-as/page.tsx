@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { cardClass, fieldClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { cardClass, fieldClass, hintClass, tableWrapClass, selectClass, tableClass } from "@mc/portal-core/ui-classes";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -9,6 +9,7 @@ import { getDb } from "@mc/db";
 import { listRoles } from "@mc/portal-core/admin/data";
 import { utahDateTime } from "@mc/portal-core/annual/format";
 import { startViewAsPerson } from "./actions";
+import { stackFormClass } from "@mc/portal-core/ui-annual";
 
 export const metadata = { title: "View as" };
 
@@ -83,10 +84,10 @@ export default async function ViewAsPage({ searchParams }: { searchParams: Promi
 
       <section data-ui="card" className={cardClass} aria-labelledby="va-person-h">
         <h2 id="va-person-h">A person</h2>
-        <form action={startViewAsPerson} className="stack-form">
+        <form action={startViewAsPerson} className={stackFormClass}>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="va-person">Person</label>
-            <select id="va-person" name="person" required defaultValue="">
+            <select id="va-person" name="person" required defaultValue="" className={selectClass}>
               <option value="" disabled>Choose a person</option>
               {people.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}
             </select>
@@ -100,7 +101,7 @@ export default async function ViewAsPage({ searchParams }: { searchParams: Promi
         <h2 id="va-hist-h">Recent views</h2>
         {sessionRows.length === 0 ? <p>None yet.</p> : (
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <thead><tr><th scope="col">Administrator</th><th scope="col">Viewed as</th><th scope="col">Changes</th><th scope="col">Started</th><th scope="col">Ended</th></tr></thead>
               <tbody>
                 {sessionRows.map((x) => (

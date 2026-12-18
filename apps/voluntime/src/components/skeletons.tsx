@@ -34,7 +34,7 @@ export function ClockSpinner({ className }: { className?: string }) {
         })}
 
         {/* Hour hand */}
-        <g className="animate-clock-hour">
+        <g className="origin-[0px_0px] animate-[clock-hand-hour_72s_linear_infinite]">
           <line
             x1="0"
             y1="5"
@@ -47,7 +47,7 @@ export function ClockSpinner({ className }: { className?: string }) {
         </g>
 
         {/* Minute hand */}
-        <g className="animate-clock-minute">
+        <g className="origin-[0px_0px] animate-[clock-hand-minute_12s_steps(60,end)_infinite]">
           <line
             x1="0"
             y1="6"
@@ -60,7 +60,7 @@ export function ClockSpinner({ className }: { className?: string }) {
         </g>
 
         {/* Ticking second hand */}
-        <g className="animate-clock-second">
+        <g className="origin-[0px_0px] animate-[clock-hand-second_1.8s_steps(12,end)_infinite]">
           <line
             x1="0"
             y1="10"

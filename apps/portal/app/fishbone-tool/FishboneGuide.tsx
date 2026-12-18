@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import {
+  fbBandClass, fbBtnSolidClass, fbGuideBodyClass, fbGuideClass, fbGuideCloseClass, fbGuideFootClass, fbGuideOverlayClass,
+  fbGuideSrcClass, fbGuideStepsClass, fbGuideTableClass, fbGuideXClass, fbM1Class, fbM2Class, fbM3Class, fbMottoClass,
+} from "./chrome";
 
 // "How to use a fishbone diagram" guide, text from Dillon (2026-11-14). Plain React: it touches no board data.
 const CATEGORIES: [string, string][] = [
@@ -44,15 +48,15 @@ export function FishboneGuide({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="overlay fguide-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="fguide" role="dialog" aria-modal="true" aria-labelledby="guideTitle" ref={card} onKeyDown={onKeyDown}>
-        <div className="band" aria-hidden="true"></div>
-        <button className="fguide-x" type="button" aria-label="Close the guide" title="Close the guide" onClick={onClose}>
+    <div className={fbGuideOverlayClass} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={fbGuideClass} role="dialog" aria-modal="true" aria-labelledby="guideTitle" ref={card} onKeyDown={onKeyDown}>
+        <div className={`${fbBandClass} flex-none`} aria-hidden="true"></div>
+        <button className={fbGuideXClass} type="button" aria-label="Close the guide" title="Close the guide" onClick={onClose}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
             <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
           </svg>
         </button>
-        <div className="fguide-body">
+        <div className={fbGuideBodyClass}>
           <h2 id="guideTitle" ref={title} tabIndex={-1}>Fishbone Diagram</h2>
 
           <h3>What it is</h3>
@@ -62,14 +66,14 @@ export function FishboneGuide({ onClose }: { onClose: () => void }) {
           <p>A fishbone diagram helps a group see the whole picture before deciding what to do. It gives participants a shared place to organize ideas, see how factors relate, and notice areas they may have overlooked. For a problem, the diagram surfaces possible causes to investigate. For a goal, it shows the conditions and resources the group may need to put in place.</p>
 
           <h3>How it works</h3>
-          <ol className="fguide-steps">
+          <ol className={fbGuideStepsClass}>
             {STEPS.map(([lead, rest]) => (
               <li key={lead}><strong>{lead}</strong> {rest}</li>
             ))}
           </ol>
 
           <h3 id="guideCats">Example categories for the main bones</h3>
-          <table className="fguide-table" aria-labelledby="guideCats">
+          <table className={fbGuideTableClass} aria-labelledby="guideCats">
             <thead>
               <tr><th scope="col">Category</th><th scope="col">What it can include</th></tr>
             </thead>
@@ -80,17 +84,17 @@ export function FishboneGuide({ onClose }: { onClose: () => void }) {
             </tbody>
           </table>
           <p>The traditional categories are Methods, Machines, People, Materials, Measurement, and Environment. A group can rename or replace them to fit the discussion. For example, a group designing a volunteer program might use Recruitment, Onboarding, Scheduling, Communication, Support, and Recognition.</p>
-          <p className="fguide-src">Adapted from the Utah Division of Arts &amp; Museums Change Leader Institute, &ldquo;Facilitation Tools,&rdquo; pp. 88&ndash;90.</p>
+          <p className={fbGuideSrcClass}>Adapted from the Utah Division of Arts &amp; Museums Change Leader Institute, &ldquo;Facilitation Tools,&rdquo; pp. 88&ndash;90.</p>
 
-          <div className="fguide-close">
-            <button className="fbtn solid" type="button" onClick={onClose}>Close</button>
+          <div className={fbGuideCloseClass}>
+            <button className={fbBtnSolidClass} type="button" onClick={onClose}>Close</button>
           </div>
         </div>
-        <div className="fguide-foot">
-          <div className="motto">
-            <span className="m1">Dream Boldly.</span>
-            <span className="m2">Awaken Creativity.</span>
-            <span className="m3">Inspire Together.</span>
+        <div className={fbGuideFootClass}>
+          <div className={fbMottoClass}>
+            <span className={fbM1Class}>Dream Boldly.</span>
+            <span className={fbM2Class}>Awaken Creativity.</span>
+            <span className={fbM3Class}>Inspire Together.</span>
           </div>
         </div>
       </div>

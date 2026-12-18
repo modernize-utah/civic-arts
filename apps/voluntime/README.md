@@ -30,7 +30,7 @@ The database schema lives in `packages/db`. Apply it with `pnpm --filter @mc/db 
 | Staging    | `.env.staging`    | PostgreSQL | Next.js |
 | Production | `.env.production` | PostgreSQL | Next.js |
 
-`APP_ENV` is `local`, `staging`, or `production`. `DATABASE_PROVIDER` is `postgresql`. Next.js is the only backend.
+`APP_ENV` is `local`, `staging`, or `production`. `DATABASE_PROVIDER` is `postgresql`. Next.js is the only backend. Mail uses `RESEND_API_KEY` and `FROM_EMAIL` through `@mc/mail`.
 
 ```bash
 npm run dev

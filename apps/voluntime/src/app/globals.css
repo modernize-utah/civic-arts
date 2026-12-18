@@ -42,54 +42,29 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-heading), sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    color: var(--foreground);
+    @apply font-heading font-bold tracking-[-0.02em] leading-[1.1] text-foreground;
   }
   h1 {
-    margin: 0 0 1rem;
-    font-size: var(--heading-1);
-    letter-spacing: -0.01em;
+    @apply mb-4 mt-0 text-h1 tracking-[-0.01em];
   }
   h2 {
-    font-size: var(--heading-2);
+    @apply text-h2;
   }
   h3 {
-    font-size: var(--heading-3);
+    @apply text-h3;
   }
   a {
-    color: var(--brand-accent);
-    text-decoration-line: underline;
-    text-underline-offset: 2px;
+    @apply text-brand-accent underline underline-offset-2;
   }
   a:hover {
-    color: var(--foreground);
+    @apply text-foreground;
   }
   [data-slot="button"] {
-    letter-spacing: 0.5px;
+    @apply tracking-[0.5px];
   }
   [data-slot="card"] {
-    border-radius: 12px;
+    @apply rounded-xl;
   }
-}
-
-.brand-rule {
-  height: 2px;
-  background-color: var(--highlight, #d4ac59);
-}
-
-.brand-hero,
-.brand-hero-white {
-  position: relative;
-  background-color: var(--surface, var(--background));
-}
-
-.brand-hero-navy {
-  position: relative;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
 }
 
 /* Highlight is an accent, not body text, so only the warning icon takes it. */
@@ -252,26 +227,4 @@
   to {
     transform: rotate(300deg);
   }
-}
-
-.animate-clock-second {
-  animation: clock-hand-second 1.8s steps(12, end) infinite;
-  transform-origin: 0px 0px;
-}
-
-.animate-clock-minute {
-  animation: clock-hand-minute 12s steps(60, end) infinite;
-  transform-origin: 0px 0px;
-}
-
-.animate-clock-hour {
-  animation: clock-hand-hour 72s linear infinite;
-  transform-origin: 0px 0px;
-}
-
-/* Handmade cards use the same white panel, 12px corners, and rule border as the portal. */
-.rounded-xl.bg-card {
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  box-shadow: none;
 }

@@ -2,8 +2,8 @@ import { ChevronRight } from "lucide-react";
 import { Fragment, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../cn";
 
-function Breadcrumb(props: ComponentProps<"nav">) {
-  return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />;
+function Breadcrumb({ className, ...props }: ComponentProps<"nav">) {
+  return <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn("print:hidden", className)} {...props} />;
 }
 
 function BreadcrumbList({ className, ...props }: ComponentProps<"ol">) {

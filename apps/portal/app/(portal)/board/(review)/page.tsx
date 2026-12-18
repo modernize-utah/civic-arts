@@ -1,5 +1,6 @@
 import Form from "next/form";
-import { cardClass, fieldClass, filtersClass, formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { cardClass, fieldClass, filtersClass, formActionsClass, hintClass, selectClass, messageClass } from "@mc/portal-core/ui-classes";
+import { boardGoClass, boardStepsClass, stepNumClass } from "@mc/portal-core/ui-board";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
@@ -67,7 +68,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     return (
       <>
         {header}
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>{dates ? `The ${year.year} board review opens ${dayText(year.board_review_starts_on!)} and closes ${dayText(year.board_review_ends_on!)}.` : `The ${year.year} board review dates are not set yet.`}</p>
         </div>
       </>
@@ -91,7 +92,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     return (
       <>
         {header}
-        <div className="message message-info" role="status"><p>The {year.year} board review closed {dayText(year.board_review_ends_on!)}. Scores are read only. These are the Board&apos;s averages.</p></div>
+        <div className={messageClass} role="status" data-ui="message"><p>The {year.year} board review closed {dayText(year.board_review_ends_on!)}. Scores are read only. These are the Board&apos;s averages.</p></div>
         {results.map(({ o, r }) => (
           <section key={o.organization_id} data-ui="card" className={cardClass} aria-labelledby={`res-${o.organization_id}`}>
             <h2 id={`res-${o.organization_id}`}>{o.name}</h2>
@@ -120,7 +121,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
       <Form prefetch={false} action="/board" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a report year">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="bd-year">Report year</label>
-          <select id="bd-year" name="year" defaultValue={year.year}>
+          <select id="bd-year" name="year" defaultValue={year.year} className={selectClass}>
             {years.map((y) => <option key={y.year} value={y.year}>{y.year}</option>)}
           </select>
         </div>
@@ -133,12 +134,12 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         <p>No reports are ready for the Board yet. CASWJ staff mark each report ready on Staff review.</p>
       ) : (
         <>
-          <nav className="board-steps" aria-label="Organizations to review">
+          <nav className={boardStepsClass} aria-label="Organizations to review">
             <ol>
               {list.map((o, i) => (
                 <li key={o.organization_id}>
                   <Link href={`/board?year=${year.year}&org=${o.organization_id}`} aria-current={o === current ? "step" : undefined}>
-                    <span className="step-num">{i + 1}</span>
+                    <span className={stepNumClass}>{i + 1}</span>
                     <span>{o.short_name}</span>
                     <span data-ui="hint" className={hintClass}>{o.my_conflict ? "Conflict" : `${o.my_scored} of 18`}</span>
                   </Link>
@@ -148,7 +149,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
           </nav>
           {current && <Review org={current} year={year.year} readOnly={win !== "open"} readOnlyReason={win === "open" ? undefined : windowNote} me={access.person_id} counted={!isAdmin} />}
           {current && (
-            <form action={boardGo} className="board-go">
+            <form action={boardGo} className={boardGoClass}>
               <input type="hidden" name="year" value={year.year} />
               <input type="hidden" name="org" value={current.organization_id} />
               <input type="hidden" name="next" value={next?.organization_id ?? ""} />
@@ -202,8 +203,8 @@ async function Review({ org, year, readOnly, readOnlyReason, me, counted }: { or
     return <CommentThreads org={org.organization_id} year={year} section={section} question={question} title={section} comments={list} me={me} canComment={false} canReply={false} readOnly />;
   };
   return (
-    <div className="board-review">
-      <div className="board-report">
+    <div>
+      <div>
         <ReportView data={data} photoUrls={urls} extra={extra} docUrls={docUrls} />
       </div>
       <ScoringPanel

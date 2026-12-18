@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { fieldClass, filtersClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, sectionClass, tableWrapClass, selectClass, tableClass, cellMissingClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
@@ -57,7 +57,7 @@ export default async function ImportsPage({ searchParams }: { searchParams: Prom
         <Form prefetch={false} action="/imports" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="hist-org">Organization</label>
-            <select id="hist-org" name="org" defaultValue={s.org ?? ""}>
+            <select id="hist-org" name="org" defaultValue={s.org ?? ""} className={selectClass}>
               <option value="">All</option>
               {orgs.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -69,7 +69,7 @@ export default async function ImportsPage({ searchParams }: { searchParams: Prom
           <SubmitButton label="Filter" pendingLabel="Filtering…" variant="outline" />
         </Form>
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className="table">
+          <table className={tableClass} data-ui="table">
             <caption className="sr-only">Import attempts, {shown.length} shown, newest first</caption>
             <thead>
               <tr>
@@ -125,7 +125,7 @@ export default async function ImportsPage({ searchParams }: { searchParams: Prom
 function Dash() {
   return (
     <>
-      <span className="cell-missing" aria-hidden="true">
+      <span className={cellMissingClass} aria-hidden="true">
         –
       </span>
       <span className="sr-only">None</span>

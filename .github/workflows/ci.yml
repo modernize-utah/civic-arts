@@ -96,7 +96,7 @@ jobs:
       JWT_AUDIENCE: clocked-in
       API_KEY_PEPPER: ci-only-api-key-pepper-0123456789
       RESEND_API_KEY: ci
-      EMAIL_FROM: VolunTime CI <noreply@voluntime.app>
+      FROM_EMAIL: VolunTime CI <noreply@voluntime.app>
       RESEND_API_URL: http://127.0.0.1:5399/emails
       LINEAR_API_URL: http://127.0.0.1:5400
       LINEAR_API_KEY: ci

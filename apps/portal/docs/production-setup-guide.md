@@ -2,6 +2,8 @@
 
 Status: Done 2026-11-11, with the changes recorded in "What was actually done" below. The rest of the guide is kept as written for reference.
 
+Current mail (2026-12-18): sign-in codes and reminder emails now send through Resend from `noreply@artsis.org`. The SMTP steps below are the 2026-11 setup history. See [docs/email.md](../../../docs/email.md).
+
 ## What was actually done (2026-11-10 and 11)
 
 - Database: no new project (the free plan allows two). Production is the former CASWJ Web Software Tools project, renamed caswj-portal-prod (ref jhbctgaevtfgdlqogadr, us-east-1). A JSON backup of its tables was taken first and saved by Dillon to the restricted shared drive. Run in this order, each with Dillon's OK: supabase/production/legacy-move.sql (old organizations and people tables to a "legacy" section), the 26 migrations, supabase/production/tools-access.sql (the agenda tables keep the public-key access they had; a migration removes it otherwise), supabase/production/start.sql. tests/db/production-start.test.mjs runs the same sequence on a copy. Agenda access gap: issue #25.

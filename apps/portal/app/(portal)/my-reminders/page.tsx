@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { checkClass, fieldClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, fieldsetFieldClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass, inputClass, checkInputClass, textareaClass, selectClass, messageClass, tableClass, cellSubClass, cellMissingClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { redirect } from "next/navigation";
 import { Notice, Badge } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -28,13 +28,13 @@ function Fields({ id, today, start, frequency, note }: { id: string; today: stri
     <>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${id}-start`}>Date</label>
-        <input id={`${id}-start`} name="start_on" type="date" required min={start && start < today ? start : today} defaultValue={start ?? today} />
+        <input id={`${id}-start`} name="start_on" type="date" required min={start && start < today ? start : today} defaultValue={start ?? today} className={inputClass} />
       </div>
-      <fieldset data-ui="field" className={fieldClass}>
+      <fieldset data-ui="field" className={fieldsetFieldClass}>
         <legend>How often</legend>
         {(Object.keys(FREQUENCY_LABELS) as Frequency[]).map((f) => (
           <div data-ui="check" className={checkClass} key={f}>
-            <input id={`${id}-${f}`} type="radio" name="frequency" value={f} defaultChecked={(frequency ?? "once") === f} />
+            <input id={`${id}-${f}`} type="radio" name="frequency" value={f} defaultChecked={(frequency ?? "once") === f} className={checkInputClass} />
             <label htmlFor={`${id}-${f}`}>{FREQUENCY_LABELS[f]}</label>
           </div>
         ))}
@@ -42,7 +42,7 @@ function Fields({ id, today, start, frequency, note }: { id: string; today: stri
       </fieldset>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${id}-note`}>Note (optional, up to {NOTE_MAX} characters)</label>
-        <textarea id={`${id}-note`} name="note" rows={2} maxLength={NOTE_MAX} defaultValue={note ?? ""} aria-describedby={`${id}-note-hint`} />
+        <textarea id={`${id}-note`} name="note" rows={2} maxLength={NOTE_MAX} defaultValue={note ?? ""} aria-describedby={`${id}-note-hint`} className={textareaClass} />
         <p data-ui="hint" className={hintClass} id={`${id}-note-hint`}>{NOTE_HINT} Only you see your notes; they are in your email only.</p>
       </div>
     </>
@@ -90,7 +90,7 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
       <Notice msg={s.msg} />
       {(mineError || itemsError) && <Notice msg="failed" />}
       {!sending && (
-        <p className="message message-info" role="status">
+        <p className={messageClass} role="status" data-ui="message">
           Personal reminder emails are not going out right now. Your reminders are kept and start again when an administrator switches them on.
         </p>
       )}
@@ -102,7 +102,7 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
           <p>You have no reminders yet. Add one below.</p>
         ) : (
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <thead>
                 <tr>
                   <th scope="col">About</th>
@@ -119,17 +119,17 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
                     <tr key={r.id}>
                       <td>
                         {r.path && r.status !== "paused" ? <Link href={r.path}>{r.title}</Link> : r.title}
-                        <div className="cell-sub">{r.ao}{r.due_on ? `, due ${longDate(r.due_on)}` : ""}</div>
+                        <div className={cellSubClass}>{r.ao}{r.due_on ? `, due ${longDate(r.due_on)}` : ""}</div>
                       </td>
                       <td>{whenText(r.frequency, r.start_on)}</td>
-                      <td>{r.note ?? <span className="cell-missing">None</span>}</td>
+                      <td>{r.note ?? <span className={cellMissingClass}>None</span>}</td>
                       <td>
                         <Badge tone={st.tone}>{st.label}</Badge>
-                        <div className="cell-sub">{st.detail}</div>
+                        <div className={cellSubClass}>{st.detail}</div>
                       </td>
                       <td>
                         <details>
-                          <summary>Change</summary>
+                          <summary className={detailsSummaryClass}>Change</summary>
                           <form action={changePersonalReminder} data-ui="form" className={formClass}>
                             <input type="hidden" name="id" value={r.id} />
                             <input type="hidden" name="expected" value={r.row_version} />
@@ -138,11 +138,11 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
                           </form>
                         </details>
                         <details>
-                          <summary>Remove</summary>
+                          <summary className={detailsSummaryClass}>Remove</summary>
                           <form action={removePersonalReminder}>
                             <input type="hidden" name="id" value={r.id} />
                             <input type="hidden" name="expected" value={r.row_version} />
-                            <p className="cell-sub">Remove this reminder? Nothing more is sent.</p>
+                            <p className={cellSubClass}>Remove this reminder? Nothing more is sent.</p>
                             <SubmitButton label="Yes, remove" pendingLabel="Removing…" variant="outline" size="sm" />
                           </form>
                         </details>
@@ -166,7 +166,7 @@ export default async function MyRemindersPage({ searchParams }: { searchParams: 
           <form action={addPersonalReminder} data-ui="form" className={formClass}>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="item">What to be reminded about</label>
-              <select id="item" name="item" required defaultValue="">
+              <select id="item" name="item" required defaultValue="" className={selectClass}>
                 <option value="" disabled>Choose an item</option>
                 {KINDS.map((k) => {
                   const group = items.filter((i) => i.kind === k);

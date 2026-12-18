@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { hintClass, tableWrapClass, tableClass, cellSubClass } from "@mc/portal-core/ui-classes";
+import { rowEditTdClass, rowEditThClass } from "@mc/portal-core/ui-misc";
 import { buttonVariants, iconButtonClassName } from "@mc/ui";
 import { Pencil } from "lucide-react";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
@@ -34,7 +35,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
         </p>
       )}
       <div data-ui="table-wrap" className={tableWrapClass}>
-        <table className="table">
+        <table className={tableClass} data-ui="table">
           <thead>
             <tr>
               <th scope="col">Role</th>
@@ -42,7 +43,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
               <th scope="col">Can</th>
               <th scope="col">Status</th>
               {isAdmin && (
-                <th scope="col" className="row-edit">
+                <th scope="col" className={rowEditThClass}>
                   <span className="sr-only">Edit</span>
                 </th>
               )}
@@ -53,9 +54,9 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
               <tr key={r.id}>
                 <td>
                   {isAdmin ? <Link href={`/roles/${r.id}`}>{r.name}</Link> : r.name}
-                  {r.description && <div className="cell-sub">{r.description}</div>}
+                  {r.description && <div className={cellSubClass}>{r.description}</div>}
                   {isAdmin && r.active && !r.permissions.includes("system.admin") && (
-                    <div className="cell-sub"><Link href={`/view-as?role=${r.id}`}>View as {r.name}</Link></div>
+                    <div className={cellSubClass}><Link href={`/view-as?role=${r.id}`}>View as {r.name}</Link></div>
                   )}
                 </td>
                 <td>{r.scope === "society" ? "CASWJ" : "Artistic organizations"}</td>
@@ -64,7 +65,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
                   <Badge tone={r.active ? "good" : "muted"}>{r.active ? "Active" : "Inactive"}</Badge>
                 </td>
                 {isAdmin && (
-                  <td className="row-edit">
+                  <td className={rowEditTdClass}>
                     <Link href={`/roles/${r.id}`} className={iconButtonClassName} aria-label={`Edit ${r.name}`} title="Edit">
                       <Pencil aria-hidden="true" focusable="false" />
                     </Link>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { fieldClass, formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formActionsClass, hintClass, inputClass, fileInputClass, historyClass, reportExtraClass, reqClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
+import { docActionClass, docActionsClass, docIconClass, docLinkClass, docLinksClass, docListClass } from "@mc/portal-core/ui-misc";
 import { useRouter } from "next/navigation";
 import { uploadToSignedUrl } from "@/lib/data/browser-client";
 import { ExternalLink, FileText } from "lucide-react";
@@ -9,6 +10,7 @@ import { recordDocument, removeDocument, startDocumentUpload } from "@/app/(admi
 import { ConfirmDialog, buttonVariants } from "@mc/ui";
 import { ProblemMessage } from "@mc/portal-core/components/Notice";
 import { DOC_MAX_BYTES, DOC_NAME_LIMIT, DOC_PROBLEMS, DOC_TYPES, docTypeOf, docTypeText, sizeText } from "@mc/portal-core/annual/org-profile";
+import { stackFormClass } from "@mc/portal-core/ui-annual";
 
 // Step 13, criteria A.4: organizational documents (optional). PDF or Word (DOCX) up to 10 MB, each with a short
 // name. Listed as CRD-10 document links with who uploaded it and when. Replace adds a version; Remove hides it
@@ -67,30 +69,30 @@ export function DocumentsPanel({ org, documents, canEdit }: { org: string; docum
   }
 
   return (
-    <div className="doc-panel">
+    <div>
       {documents.length === 0 ? <p data-ui="hint" className={hintClass}>No documents yet.</p> : (
-        <ul className="doc-links doc-list">
+        <ul className={`${docLinksClass} ${docListClass}`}>
           {documents.map((d) => (
             <li key={d.id}>
               {d.url ? (
-                <a href={d.url} target="_blank" rel="noopener noreferrer" className="doc-link">
-                  <FileText className="doc-icon" aria-hidden="true" />
+                <a href={d.url} target="_blank" rel="noopener noreferrer" className={docLinkClass}>
+                  <FileText className={docIconClass} aria-hidden="true" />
                   <span>
                     <b>{d.name}</b>
                     <small>{docTypeText(d.type)}, {sizeText(d.size)}, version {d.version}. Uploaded by {d.by}, {dateText(d.at)}. Opens in a new tab</small>
                   </span>
-                  <span className="doc-action">Open<ExternalLink aria-hidden="true" /></span>
+                  <span className={docActionClass}>Open<ExternalLink aria-hidden="true" /></span>
                 </a>
               ) : (
-                <span className="doc-link">
-                  <FileText className="doc-icon" aria-hidden="true" />
+                <span className={docLinkClass}>
+                  <FileText className={docIconClass} aria-hidden="true" />
                   <span><b>{d.name}</b><small>Version {d.version}. Uploaded by {d.by}, {dateText(d.at)}</small></span>
                 </span>
               )}
               {d.older.length > 0 && (
-                <details className="report-extra">
-                  <summary>History ({d.older.length})</summary>
-                  <ol className="history">
+                <details className={reportExtraClass}>
+                  <summary className={detailsSummaryClass}>History ({d.older.length})</summary>
+                  <ol className={historyClass}>
                     {d.older.map((o) => <li key={o.version}>Version {o.version} by {o.by}, {dateText(o.at)}{o.removed ? " (removed)" : ""}</li>)}
                   </ol>
                 </details>
@@ -121,20 +123,20 @@ function AddDocument({ busy, onAdd }: { busy: boolean; onAdd: (f: File | undefin
   const [key, setKey] = useState(0);
   return (
     <form
-      className="stack-form doc-add"
+      className={stackFormClass}
       onSubmit={async (e) => {
         e.preventDefault();
         if (await onAdd(file, name, null)) { setName(""); setFile(undefined); setKey((k) => k + 1); }
       }}
     >
       <div data-ui="field" className={fieldClass}>
-        <label htmlFor="doc-name">Document name <span className="req">Required</span></label>
-        <input id="doc-name" value={name} maxLength={DOC_NAME_LIMIT} placeholder="For example, Bylaws" onChange={(e) => setName(e.target.value)} />
+        <label htmlFor="doc-name">Document name <span className={reqClass}>Required</span></label>
+        <input id="doc-name" value={name} maxLength={DOC_NAME_LIMIT} placeholder="For example, Bylaws" onChange={(e) => setName(e.target.value)} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor="doc-file">File</label>
         <input key={key} id="doc-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          aria-describedby="doc-help" onChange={(e) => setFile(e.target.files?.[0])} />
+          aria-describedby="doc-help" onChange={(e) => setFile(e.target.files?.[0])} className={fileInputClass} />
         <p data-ui="hint" className={hintClass} id="doc-help">PDF or Word (DOCX), up to 10 MB. Documents may name adult committee members; never youth.</p>
       </div>
       <div data-ui="form-actions" className={formActionsClass}>
@@ -147,9 +149,9 @@ function AddDocument({ busy, onAdd }: { busy: boolean; onAdd: (f: File | undefin
 function DocumentActions({ doc, busy, onReplace, onRemove }: { doc: PanelDocument; busy: boolean; onReplace: (f: File | undefined) => Promise<boolean>; onRemove: () => void }) {
   const id = `doc-replace-${doc.id}`;
   return (
-    <div className="doc-actions">
+    <div className={docActionsClass}>
       <label className={buttonVariants({ variant: "outline", size: "sm" })} htmlFor={id}>Replace</label>
-      <input id={id} type="file" className="sr-only" disabled={busy} aria-label={`Replace ${doc.name} with a new version`}
+      <input id={id} type="file" className={fileInputClass + " sr-only"} disabled={busy} aria-label={`Replace ${doc.name} with a new version`}
         accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         onChange={(e) => { void onReplace(e.target.files?.[0]); e.target.value = ""; }} />
       <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} disabled={busy} onClick={onRemove}>Remove</button>

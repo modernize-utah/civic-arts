@@ -1,5 +1,6 @@
 import { byWhom, when } from "@mc/portal-core/admin/history";
 import { type PersonPageData } from "./person-data";
+import { historyClass, cellSubClass } from "@mc/portal-core/ui-classes";
 
 // Changes to this person that the viewer may see.
 export function HistorySection({ data }: { data: PersonPageData }) {
@@ -11,11 +12,11 @@ export function HistorySection({ data }: { data: PersonPageData }) {
         {entries.length === 0 ? (
           <p>No changes you can see yet.</p>
         ) : (
-          <ol className="history">
+          <ol className={historyClass}>
             {entries.map(({ key, text, e }) => (
               <li key={key}>
                 <span>{text}</span>{" "}
-                <span className="cell-sub">
+                <span className={cellSubClass}>
                   {byWhom(e)}, {when(e.occurred_at)}
                 </span>
               </li>

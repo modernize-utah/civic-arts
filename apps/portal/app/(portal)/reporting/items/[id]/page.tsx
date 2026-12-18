@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fieldClass, formActionsClass, formClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formActionsClass, formClass, hintClass, sectionClass, textareaClass, messageClass, historyClass } from "@mc/portal-core/ui-classes";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
@@ -137,12 +137,12 @@ export default async function ItemPage({
         </ProblemMessage>
       )}
       {r.locked && !removed && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>The calendar-year report for this date has been submitted, so this {kindWord} is read-only. An administrator can reopen the report.</p>
         </div>
       )}
       {removed && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>This {kindWord} was removed and is not counted. Why: {item.removed_reason}</p>
         </div>
       )}
@@ -221,7 +221,7 @@ export default async function ItemPage({
             <input type="hidden" name="expected" value={item.row_version} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="remove-reason">Remove because it was entered in error. Why?</label>
-              <textarea id="remove-reason" name="reason" required maxLength={1000} rows={2} />
+              <textarea id="remove-reason" name="reason" required maxLength={1000} rows={2} className={textareaClass} />
             </div>
             <div data-ui="form-actions" className={formActionsClass}>
               <SubmitButton label={`Remove ${kindWord}`} pendingLabel="Removing…" variant="outline" />
@@ -232,7 +232,7 @@ export default async function ItemPage({
 
       <section data-ui="section" className={sectionClass} aria-labelledby="history-h">
         <h2 id="history-h">History</h2>
-        <ol className="history">
+        <ol className={historyClass}>
           {r.history.map((h) => {
             const d = h.details as Record<string, string | boolean | null>;
             const type =

@@ -1,5 +1,6 @@
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
-import { fieldClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass, inputClass, detailsClass, historyClass } from "@mc/portal-core/ui-classes";
+import { inlineFormFieldClass } from "@mc/portal-core/ui-annual";
 import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";
@@ -26,6 +27,7 @@ import {
 import { removeEvent, retrySync, saveEvent, setStatus } from "../actions";
 import { EventFields } from "../EventFields";
 import { UUID } from "@mc/portal-core/validation";
+import { historyTextClass } from "@mc/portal-core/ui-annual";
 
 export const metadata = { title: "Calendar event" };
 
@@ -74,7 +76,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
       <section aria-labelledby="details-h" data-ui="section" className={sectionClass}>
         <h2 id="details-h">Details</h2>
-        <dl className="details">
+        <dl className={detailsClass}>
           <dt>Organization</dt>
           <dd>{owner?.name ?? ""}</dd>
           <dt>Dates</dt>
@@ -91,7 +93,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
             {e.changed_after_confirm && <span data-ui="hint" className={hintClass}> Changed after confirming: an administrator confirms the change.</span>}
           </dd>
           <dt>Notes</dt>
-          <dd className="history-text">{e.notes ?? "None"}</dd>
+          <dd className={historyTextClass}>{e.notes ?? "None"}</dd>
         </dl>
         {marketing && (
           <p>
@@ -183,9 +185,9 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           <form action={removeEvent} data-ui="inline-form" className={inlineFormClass}>
             <input type="hidden" name="id" value={e.id} />
             <input type="hidden" name="row_version" value={e.row_version} />
-            <div data-ui="field" className={fieldClass}>
+            <div data-ui="field" className={`${fieldClass} ${inlineFormFieldClass}`}>
               <label htmlFor="rm-reason">Reason</label>
-              <input id="rm-reason" name="reason" required maxLength={1000} />
+              <input id="rm-reason" name="reason" required maxLength={1000} className={inputClass} />
             </div>
             <SubmitButton label="Remove event" pendingLabel="Removing…" variant="outline" />
           </form>
@@ -194,7 +196,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
       <section aria-labelledby="history-h" data-ui="section" className={sectionClass}>
         <h2 id="history-h">Change history</h2>
-        <ol className="history">
+        <ol className={historyClass}>
           {history.map((h) => (
             <li key={h.id}>
               {ACTION_TEXT[h.action] ?? h.action} by {h.who}, {when(h.changed_at)}

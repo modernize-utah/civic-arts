@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { hintClass } from "@mc/portal-core/ui-classes";
+import { areaHeadClass, figureClass, figureNoteClass, figuresClass, figureValueClass, trackedAreaClass } from "@mc/portal-core/ui-annual";
+import { missingValueClass } from "@mc/portal-core/ui-charts";
 import { listMetrics } from "@/lib/admin/metrics";
 import { AREAS, type Area } from "@mc/portal-core/admin/metrics-format";
 import { periodsFor, type OrgLite } from "@/lib/reporting/reporting";
@@ -31,16 +33,16 @@ export async function TrackedNumbers({ org, year }: { org: OrgLite; year: number
     );
   }
   return (
-    <div className="tracked">
+    <div>
       {areas.map((a) => (
-        <section key={a} className="tracked-area" aria-labelledby={`tracked-${a}`}>
-          <h4 id={`tracked-${a}`} className="area-head">{AREAS[a]}</h4>
-          <dl className="figures">
+        <section key={a} className={trackedAreaClass} aria-labelledby={`tracked-${a}`}>
+          <h4 id={`tracked-${a}`} className={areaHeadClass}>{AREAS[a]}</h4>
+          <dl className={figuresClass}>
             {byArea.get(a)!.map((r) => (
-              <div key={r.metric.id} className="figure">
+              <div key={r.metric.id} className={figureClass}>
                 <dt>{r.metric.name}</dt>
-                <dd className={r.cur.value === null ? "figure-value missing" : "figure-value"}>{numberText(r.unit, r.cur.value)}</dd>
-                <dd className="figure-note">{r.comparisonText}</dd>
+                <dd className={r.cur.value === null ? `${figureValueClass} ${missingValueClass}` : figureValueClass}>{numberText(r.unit, r.cur.value)}</dd>
+                <dd className={figureNoteClass}>{r.comparisonText}</dd>
               </div>
             ))}
           </dl>

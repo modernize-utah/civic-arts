@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, hintClass, tableWrapClass, selectClass, tableClass, cellSubClass, cellMissingClass, cellNowrapClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
@@ -44,7 +44,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       <Form prefetch={false} action="/contacts" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="org" defaultValue={org ?? ""}>
+          <select id="org" name="org" defaultValue={org ?? ""} className={selectClass}>
             <option value="">All I can see</option>
             {orgs.map((o) => (
               <option key={o.id} value={o.id}>
@@ -59,7 +59,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       <TableSearch tableId="contacts-table" label="Search name or email" />
 
       <div data-ui="table-wrap" className={tableWrapClass}>
-        <table className="table" id="contacts-table">
+        <table className={tableClass} id="contacts-table" data-ui="table">
           <caption className="sr-only">Contacts, {contacts.length} shown</caption>
           <thead>
             <tr>
@@ -76,13 +76,13 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
               <tr key={c.id} data-search={`${c.name} ${c.email ?? ""}`.toLowerCase()}>
                 <td>
                   {c.name}
-                  {c.email && <div className="cell-sub">{c.email}</div>}
+                  {c.email && <div className={cellSubClass}>{c.email}</div>}
                 </td>
-                <td className="cell-nowrap">{c.phone ?? <Dash />}</td>
+                <td className={cellNowrapClass}>{c.phone ?? <Dash />}</td>
                 <td>{c.city_of_residence ?? <Dash />}</td>
                 <td>{c.category ?? <Dash />}</td>
                 <td>{c.organization}</td>
-                <td className="cell-sub">{sourceText(c)}</td>
+                <td className={cellSubClass}>{sourceText(c)}</td>
               </tr>
             ))}
             {contacts.length === 0 && (
@@ -100,7 +100,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
 function Dash() {
   return (
     <>
-      <span className="cell-missing" aria-hidden="true">
+      <span className={cellMissingClass} aria-hidden="true">
         –
       </span>
       <span className="sr-only">None</span>

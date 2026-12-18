@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { checkClass, fieldClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, fieldsetFieldClass, saveStateClass, saveStateProblemClass, checkInputClass, inputClass, reqClass } from "@mc/portal-core/ui-classes";
+import { channelGroupClass } from "@mc/portal-core/ui-misc";
 import { saveChannels } from "@/app/(admin)/organizations/actions";
 import { ProblemMessage } from "@mc/portal-core/components/Notice";
 import { ANSWER_PROBLEMS } from "@mc/portal-core/annual/format";
 import { APPROVED_CHANNELS, AVOIDED_CHANNELS, FOLLOW_UP, OTHER_LIMIT, needsFollowUp } from "@mc/portal-core/annual/org-profile";
+import { answerFieldClass, answerLockedClass, mutedClass } from "@mc/portal-core/ui-annual";
 
 // Step 13, criteria A.4 and A.5: the communication channels checklist (FLD-09 group of FLD-04 checkboxes) and the
 // Other box (FLD-01). A tick saves at once; the Other box saves a moment after typing stops and when the person
@@ -78,25 +80,25 @@ export function ChannelsField({ org, saved, locked }: { org: string; saved: Save
   };
   const box = (c: { key: string; label: string }) => (
     <label key={c.key} data-ui="check" className={checkClass}>
-      <input type="checkbox" checked={channels.includes(c.key)} disabled={locked} onChange={(e) => toggle(c.key, e.target.checked)} />
+      <input type="checkbox" checked={channels.includes(c.key)} disabled={locked} onChange={(e) => toggle(c.key, e.target.checked)} className={checkInputClass} />
       {c.label}
     </label>
   );
 
   return (
-    <div className="answer-field">
-      <fieldset data-ui="field" className={fieldClass + " channel-group"}>
+    <div className={answerFieldClass}>
+      <fieldset data-ui="field" className={`${fieldsetFieldClass} ${channelGroupClass}`}>
         <legend>Approved channels</legend>
         {APPROVED_CHANNELS.map(box)}
       </fieldset>
-      <fieldset data-ui="field" className={fieldClass + " channel-group"}>
+      <fieldset data-ui="field" className={`${fieldsetFieldClass} ${channelGroupClass}`}>
         <legend>Other channels in use</legend>
         {AVOIDED_CHANNELS.map(box)}
       </fieldset>
       <div data-ui="field" className={fieldClass}>
-        <label htmlFor="ch-other">Other <span className="req">Optional</span></label>
+        <label htmlFor="ch-other">Other <span className={reqClass}>Optional</span></label>
         {locked ? (
-          <p className="answer-locked" id="ch-other">{other || <span className="muted">None</span>}</p>
+          <p className={answerLockedClass} id="ch-other">{other || <span className={mutedClass}>None</span>}</p>
         ) : (
           <input
             id="ch-other"
@@ -109,8 +111,7 @@ export function ChannelsField({ org, saved, locked }: { org: string; saved: Save
               clearTimeout(timer.current);
               timer.current = setTimeout(() => { if (v.trim() !== base.current.other.trim()) save(latest.current, v); }, 1200);
             }}
-            onBlur={() => { clearTimeout(timer.current); if (other.trim() !== base.current.other.trim()) save(channels, other); }}
-          />
+            onBlur={() => { clearTimeout(timer.current); if (other.trim() !== base.current.other.trim()) save(channels, other); }} className={inputClass} />
         )}
       </div>
       {needsFollowUp(channels, other) && <ProblemMessage as="p">{FOLLOW_UP}</ProblemMessage>}

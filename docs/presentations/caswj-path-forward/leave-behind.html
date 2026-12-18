@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CASWJ tools: one-page comparison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body.leave-behind {
+      background: var(--panel);
+      padding: 24px;
+    }
+
+    .page {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+    }
+
+    .inner {
+      padding: 22px 28px 24px;
+    }
+
+    header.page-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--ink-soft);
+      max-width: 70ch;
+    }
+
+    .story {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .story article {
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .story strong {
+      display: block;
+      font-family: var(--heading);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .story p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 6px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .label {
+      color: var(--muted);
+      font-family: var(--heading);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .chips {
+      display: grid;
+      gap: 6px;
+    }
+
+    .chips.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .chip {
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: center;
+      font-family: var(--heading);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chip.navy { background: var(--navy); color: var(--paper); }
+    .chip.line { border: 1px solid var(--rule); }
+    .chip.mist { background: var(--mist); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--rule);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--navy);
+    }
+
+    td:first-child,
+    th:first-child {
+      width: 18%;
+      font-family: var(--heading);
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .tradeoffs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tradeoffs article {
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .tradeoffs h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+    }
+
+    .tradeoffs p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+    }
+
+    footer.page-foot {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .print-actions {
+      width: min(1100px, 100%);
+      margin: 0 auto 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .story,
+      .split,
+      .tradeoffs,
+      .chips.three,
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body.leave-behind {
+        background: white;
+        padding: 0;
+      }
+
+      .print-actions {
+        display: none;
+      }
+
+      .page {
+        width: 100%;
+        border: 0;
+      }
+
+      .inner {
+        padding: 0;
+      }
+
+      header.page-head,
+      .story,
+      .split {
+        margin-bottom: 4px;
+      }
+
+      h1 {
+        font-size: 20px;
+        margin-bottom: 2px;
+      }
+
+      .sub,
+      .story p,
+      .tradeoffs p,
+      table {
+        font-size: 11px;
+        line-height: 1.25;
+      }
+
+      .wordmark {
+        width: 128px;
+      }
+
+      .story {
+        margin-top: 4px;
+        gap: 6px;
+      }
+
+      .story article,
+      .tradeoffs article {
+        padding: 4px 8px;
+      }
+
+      h2 {
+        margin-bottom: 2px;
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        padding: 2px 5px;
+      }
+
+      .chip {
+        padding: 3px 6px;
+      }
+
+      .tradeoffs {
+        margin-top: 4px;
+        gap: 6px;
+      }
+
+      footer.page-foot {
+        margin-top: 4px;
+      }
+
+      @page {
+        size: letter landscape;
+        margin: 0.3in;
+      }
+    }
+  </style>
+</head>
+<body class="leave-behind">
+  <div class="print-actions">
+    <a class="btn btn-secondary" href="index.html">Back to materials</a>
+    <button class="btn btn-primary" type="button" onclick="window.print()">Print this page</button>
+  </div>
+  <article class="page">
+    <div class="band"></div>
+    <div class="inner">
+      <header class="page-head">
+        <div>
+          <p class="kicker">Cultural Arts Society of West Jordan</p>
+          <h1>CASWJ tools: paths forward</h1>
+          <p class="sub">A one-page comparison of the shared design and the three ways to proceed. This is a discussion draft, not a decision.</p>
+        </div>
+        <img class="wordmark" src="brand/caswj_text_blue_transparent.svg" alt="CASWJ Cultural Arts Society of West Jordan">
+      </header>
+
+      <div class="story">
+        <article>
+          <strong>1. Started</strong>
+          <p>Dillon was building the Portal. I built Voluntime. Separate apps kept each tool focused.</p>
+        </article>
+        <article>
+          <strong>2. Problem</strong>
+          <p>Two logins, double entry, and two looks. A Portal-master sync could drift and was more work than it was worth.</p>
+        </article>
+        <article>
+          <strong>3. Design</strong>
+          <p>One sign-in, one directory, one look, one database. Portal and Voluntime stay separate apps.</p>
+        </article>
+        <article>
+          <strong>4. Decision</strong>
+          <p>First choose the software shape. Then choose who owns, hosts, and maintains it.</p>
+        </article>
+      </div>
+
+      <div class="split">
+        <section>
+          <h2>How the shared foundation works</h2>
+          <div class="stack">
+            <div class="row">
+              <div class="label">People</div>
+              <div class="chip navy">Staff, board, AO leaders, volunteers</div>
+            </div>
+            <div class="row">
+              <div class="label">Apps</div>
+              <div class="chips three">
+                <div class="chip line">Portal</div>
+                <div class="chip line">Voluntime</div>
+                <div class="chip line">Admin</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="label">Shared</div>
+              <div class="chips three">
+                <div class="chip mist">One sign-in</div>
+                <div class="chip mist">One design</div>
+                <div class="chip mist">One directory</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="label">Records</div>
+              <div class="chip navy">One database. Each app writes its own work.</div>
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2>Who writes what</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>App</th>
+                <th>Writes</th>
+                <th>Reads</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Portal</td>
+                <td>Operations, reporting, board, imported hour totals</td>
+                <td>Shared people and organizations</td>
+              </tr>
+              <tr>
+                <td>Voluntime</td>
+                <td>Projects, time entries, rates, invitations</td>
+                <td>Shared people and organizations</td>
+              </tr>
+              <tr>
+                <td>Admin</td>
+                <td>People, organizations, roles, access</td>
+                <td>The same shared directory</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <h2>Three options, same questions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Question</th>
+            <th>1. Fold into the Portal</th>
+            <th>2. CASWJ owns the platform</th>
+            <th>3. Modernize Utah stewards it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>What CASWJ uses</td>
+            <td>One combined Portal app</td>
+            <td>Portal and Voluntime, CASWJ only</td>
+            <td>Portal and Voluntime, CASWJ as first organization</td>
+          </tr>
+          <tr>
+            <td>Sign-in and people</td>
+            <td>One system, rebuilt inside the Portal</td>
+            <td>One shared system</td>
+            <td>One shared system</td>
+          </tr>
+          <tr>
+            <td>Who owns the work</td>
+            <td>Needs a separate ownership decision</td>
+            <td>CASWJ, after handoff</td>
+            <td>Modernize Utah</td>
+          </tr>
+          <tr>
+            <td>Who hosts and pays</td>
+            <td>Needs a separate hosting decision</td>
+            <td>CASWJ</td>
+            <td>Modernize Utah</td>
+          </tr>
+          <tr>
+            <td>Who maintains</td>
+            <td>Whoever is named as owner</td>
+            <td>CASWJ, with me as later consultant</td>
+            <td>Modernize Utah, with Dillon as contributor</td>
+          </tr>
+          <tr>
+            <td>Dillon’s role</td>
+            <td>Product owner of one CASWJ app</td>
+            <td>Owner and maintainer</td>
+            <td>Contributor for CASWJ needs</td>
+          </tr>
+          <tr>
+            <td>Other arts orgs</td>
+            <td>No</td>
+            <td>No</td>
+            <td>Yes, later</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tradeoffs">
+        <article>
+          <h3>Option 1 cost</h3>
+          <p>Simplest CASWJ story: one app. Voluntime’s volunteer workflow is absorbed into a Portal built for operations and reporting, and the shared-platform work is set aside.</p>
+        </article>
+        <article>
+          <h3>Option 2 cost</h3>
+          <p>CASWJ keeps full control, matching the original account-ownership model. CASWJ also takes on hosting, cost, and finding people to maintain the system.</p>
+        </article>
+        <article>
+          <h3>Option 3 cost</h3>
+          <p>CASWJ gets the tools without hosting cost or sole maintenance, and Dillon can still add features. CASWJ does not own the platform, and uptime depends on Modernize Utah.</p>
+        </article>
+      </div>
+
+      <footer class="page-foot">
+        Cultural Arts Society of West Jordan. Discussion materials for Dillon. Prepared by Modernize Utah.
+      </footer>
+    </div>
+  </article>
+</body>
+</html>

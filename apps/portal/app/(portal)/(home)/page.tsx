@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { hintClass, labelClass } from "@mc/portal-core/ui-classes";
+import { homeActionsClass, homeBlockClass, homeColumnsClass, homeRolesClass } from "@mc/portal-core/ui-misc";
 import { buttonVariants } from "@mc/ui";
 import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
 import { Badge } from "@mc/portal-core/components/Notice";
 import { isProduction } from "@/lib/release";
 import { CHECKIN_STATUS, dayText, monthTitle, monthValue, type CheckinStatus } from "@mc/portal-core/annual/format";
 import { adminPath } from "@/lib/origins";
+import { reminderListClass } from "@mc/portal-core/ui-annual";
 
 type Reminder = { organization_id: string; short_name: string; year: number; month: number; due_on: string; status: CheckinStatus };
 
@@ -41,9 +43,9 @@ export default async function Home() {
       )}
 
       {/* Design review 2026-11 (Part 6, fewer cards): sections are headings and dividers, not boxes. */}
-      <section className="home-block" aria-labelledby="home-roles">
+      <section className={homeBlockClass} aria-labelledby="home-roles">
         <h2 id="home-roles">Your roles</h2>
-        <ul className="home-roles m-0 w-full list-none p-0 [&_>li]:flex [&_>li]:flex-wrap [&_>li]:items-center [&_>li]:justify-start [&_>li]:gap-x-3 [&_>li]:gap-y-1 [&_>li]:border-b [&_>li]:border-border [&_>li]:px-2 [&_>li]:py-3 [&_>li:last-child]:border-b-0">
+        <ul className={homeRolesClass}>
           {access?.memberships.map((m: { short_name: string; role: string; organization: string }) => (
             <li key={`${m.short_name}-${m.role}`}>
               <strong>{m.role}</strong>
@@ -53,13 +55,13 @@ export default async function Home() {
         </ul>
       </section>
 
-      <div className="home-columns">
-        <section className="home-block" aria-labelledby="home-tasks">
+      <div className={homeColumnsClass}>
+        <section className={homeBlockClass} aria-labelledby="home-tasks">
           <h2 id="home-tasks">Your tasks</h2>
           {reminders.length === 0 ? (
             <p>No monthly check-ins are due in the next 7 days or overdue.</p>
           ) : (
-            <ul className="reminder-list">
+            <ul className={reminderListClass}>
               {reminders.map((r) => (
                 <li key={`${r.organization_id}-${r.year}-${r.month}`}>
                   <Link href={`/checkins?org=${r.organization_id}&month=${monthValue(r.year, r.month)}`}>
@@ -72,10 +74,10 @@ export default async function Home() {
             </ul>
           )}
         </section>
-        <section className="home-block" aria-labelledby="home-feedback">
+        <section className={homeBlockClass} aria-labelledby="home-feedback">
           <h2 id="home-feedback">Feedback</h2>
           <p>Send a request or report a problem to CASWJ administrators or the board.</p>
-          <p className="home-actions">
+          <p className={homeActionsClass}>
             <Link href="/feedback" className={buttonVariants({ variant: "default" })}>
               Send feedback
             </Link>

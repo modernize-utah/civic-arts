@@ -18,12 +18,11 @@ const authClientSchema = z.object({
   AUTH_REDIRECT_URI: z.url().optional(),
 });
 
-const smtpSchema = z.object({
-  AUTH_SMTP_HOST: z.string().default("smtp.gmail.com"),
-  AUTH_SMTP_PORT: z.coerce.number().int().positive().default(465),
-  AUTH_SMTP_USER: optional,
-  AUTH_SMTP_PASSWORD: optional,
-  AUTH_EMAIL_FROM: optional,
+const mailSchema = z.object({
+  RESEND_API_KEY: optional,
+  FROM_EMAIL: optional,
+  EMAIL_FROM: optional,
+  RESEND_API_URL: z.string().url().default("https://api.resend.com/emails"),
 });
 
 const storageSchema = z.object({
@@ -50,8 +49,15 @@ function reader<S extends z.ZodType>(name: string, schema: S, source: () => Node
 }
 
 export const appEnv = reader("app", appSchema);
-export const smtpEnv = reader("SMTP", smtpSchema);
+export const mailEnv = reader("mail", mailSchema);
 export const storageEnv = reader("storage", storageSchema);
+
+/** From address for Resend. FROM_EMAIL is the current name; EMAIL_FROM is accepted as a fallback. */
+export function mailFrom() {
+  const env = mailEnv();
+  return env.FROM_EMAIL ?? env.EMAIL_FROM;
+}
+
 const authClientEnv = reader("auth client", authClientSchema);
 
 /** True on a developer machine: APP_ENV is local/development, or it is unset outside a production build. */

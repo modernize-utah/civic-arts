@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formActionsClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { formActionsClass, hintClass, sectionClass, tableWrapClass, detailsClass, tableClass, cellSubClass, importCountsClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { notFound, redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
@@ -48,7 +48,7 @@ export default async function ImportPage({
       <h1>{batch.file_name}</h1>
       <Notice msg={s.msg} />
 
-      <dl className="details">
+      <dl className={detailsClass}>
         <dt>Organization</dt>
         <dd>{batch.organization}</dd>
         <dt>Checked</dt>
@@ -81,7 +81,7 @@ export default async function ImportPage({
         </ProblemMessage>
       )}
 
-      <ul className="import-counts" aria-label="Row counts">
+      <ul className={importCountsClass} aria-label="Row counts">
         {open ? (
           <li>
             <strong>{ready}</strong> ready to add
@@ -146,7 +146,7 @@ export default async function ImportPage({
             {fineHeading} ({fine.length})
           </h2>
           <details>
-            <summary>Show these rows</summary>
+            <summary className={detailsSummaryClass}>Show these rows</summary>
             <RowTable rows={fine} batchStatus={batch.status} caption="Rows without problems" />
           </details>
         </section>
@@ -168,7 +168,7 @@ function RowTable({
 }) {
   return (
     <div data-ui="table-wrap" className={tableWrapClass}>
-      <table className="table">
+      <table className={tableClass} data-ui="table">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
@@ -187,8 +187,8 @@ function RowTable({
             return (
               <tr key={r.row_number}>
                 <td className="num">{r.row_number}</td>
-                <td>{r.data.name ?? <span className="cell-sub">(blank)</span>}</td>
-                <td>{r.data.email ?? <span className="cell-sub">(blank)</span>}</td>
+                <td>{r.data.name ?? <span className={cellSubClass}>(blank)</span>}</td>
+                <td>{r.data.email ?? <span className={cellSubClass}>(blank)</span>}</td>
                 <td>
                   <Badge tone={rs.tone}>{rs.label}</Badge>
                 </td>

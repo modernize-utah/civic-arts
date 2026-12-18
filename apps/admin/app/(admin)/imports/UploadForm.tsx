@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { fieldClass, fieldProblemClass, formActionsClass, formClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, fieldProblemBannerClass, formActionsClass, formClass, hintClass, tableWrapClass, selectClass, fileInputClass, tableClass, cellSubClass, mappingClass, mappingExampleClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { useActionState, useRef, useState } from "react";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -76,7 +76,7 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
       <div className="my-4 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-4">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="organization_id" required defaultValue="">
+          <select id="org" name="organization_id" required defaultValue="" className={selectClass}>
             <option value="" disabled>
               Choose
             </option>
@@ -97,8 +97,7 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
             accept=".csv,text/csv"
             required
             aria-describedby="file-hint"
-            onChange={(e) => onFile(e.currentTarget.files?.[0])}
-          />
+            onChange={(e) => onFile(e.currentTarget.files?.[0])} className={fileInputClass} />
           <p id="file-hint" data-ui="hint" className={hintClass}>
             Sample contacts only, adults only. Up to 1 MB and 2,000 rows. The first row must be column headings.
           </p>
@@ -112,14 +111,14 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
       )}
 
       {read && (
-        <fieldset className="mapping">
+        <fieldset className={mappingClass}>
           <legend>Match the columns ({read.rows} {read.rows === 1 ? "row" : "rows"} of contacts)</legend>
           <p data-ui="hint" className={hintClass}>
             Check the guess for each column. Columns set to Not used are never stored. If first and last names are in
             separate columns, set both to Name.
           </p>
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <thead>
                 <tr>
                   <th scope="col">Column in the file</th>
@@ -131,7 +130,7 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
                   <tr key={i}>
                     <th scope="row">
                       {h || `Column ${i + 1} (no heading)`}
-                      <span className="cell-sub mapping-example">
+                      <span className={`${cellSubClass} ${mappingExampleClass}`}>
                         Example:{" "}
                         {read.examples
                           .map((r) => (r[i] ?? "").trim())
@@ -148,8 +147,7 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
                           const next = [...mapping];
                           next[i] = e.currentTarget.value as FieldKey | "";
                           setMapping(next);
-                        }}
-                      >
+                        }} className={selectClass}>
                         <option value="">Not used</option>
                         {FIELDS.map((f) => (
                           <option key={f.key} value={f.key}>
@@ -164,7 +162,7 @@ export function UploadForm({ orgs }: { orgs: { id: string; name: string }[] }) {
             </table>
           </div>
           {mapProblem && (
-            <p data-ui="field-problem" className={fieldProblemClass} role="alert">
+            <p data-ui="field-problem" className={fieldProblemBannerClass} role="alert">
               {MAPPING_PROBLEM_TEXT[mapProblem].replace("Not imported. ", "")}
             </p>
           )}

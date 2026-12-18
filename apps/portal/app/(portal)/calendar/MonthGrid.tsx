@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { addDays, eventsOnDay, monthGrid, MONTH_NAMES, STATUS_LABEL, WEEKDAYS, type Status } from "@/lib/calendar/format";
+import { calClass, calDateClass, calDayClass, calEventClass, calEventsClass, calStatusClass, calWeekClass, calWeekHeadClass, calWrapClass } from "@mc/portal-core/ui-classes";
 
 export type GridEvent = { id: string; name: string; owner: string; ownerName: string; start_date: string; end_date: string; status: Status };
 
@@ -44,11 +45,11 @@ export function MonthGrid({ year, month, events }: { year: number; month: number
   };
 
   return (
-    <div className="cal-wrap">
-      <table className="cal" role="grid" aria-label={`${MONTH_NAMES[month - 1]} ${year}`}>
+    <div className={calWrapClass}>
+      <table className={calClass} role="grid" aria-label={`${MONTH_NAMES[month - 1]} ${year}`}>
         <thead>
           <tr>
-            <th scope="col" className="cal-week-h">
+            <th scope="col" className={calWeekHeadClass}>
               <abbr title="Week number">Wk</abbr>
             </th>
             {WEEKDAYS.map((d) => (
@@ -61,7 +62,7 @@ export function MonthGrid({ year, month, events }: { year: number; month: number
         <tbody>
           {weeks.map((w) => (
             <tr key={w.days[0].date}>
-              <th scope="row" className="cal-week">
+              <th scope="row" className={calWeekClass}>
                 <span className="sr-only">Week </span>
                 {w.week}
               </th>
@@ -82,19 +83,19 @@ export function MonthGrid({ year, month, events }: { year: number; month: number
                     aria-label={label}
                     aria-current={d.date === today ? "date" : undefined}
                     data-out={!d.inMonth || undefined}
-                    className="cal-day"
+                    className={calDayClass}
                     onKeyDown={(e) => onKey(e, d.date)}
                     onFocus={() => setActive(d.date)}
                   >
-                    <span className="cal-date" aria-hidden="true">
+                    <span className={calDateClass} aria-hidden="true">
                       {dayNo}
                     </span>
-                    <ul className="cal-events">
+                    <ul className={calEventsClass}>
                       {list.map((ev) => (
-                        <li key={ev.id} className="cal-event" data-status={ev.status}>
+                        <li key={ev.id} className={calEventClass} data-status={ev.status}>
                           <Link href={`/calendar/${ev.id}`} tabIndex={isActive ? 0 : -1} title={`${ev.ownerName}: ${ev.name}`}>
                             <strong>{ev.owner}</strong> {ev.name}
-                            {ev.status !== "confirmed" && <span className="cal-status"> ({STATUS_LABEL[ev.status]})</span>}
+                            {ev.status !== "confirmed" && <span className={calStatusClass}> ({STATUS_LABEL[ev.status]})</span>}
                             {ev.start_date !== ev.end_date && (
                               <span className="sr-only">
                                 , runs {ev.start_date} to {ev.end_date}

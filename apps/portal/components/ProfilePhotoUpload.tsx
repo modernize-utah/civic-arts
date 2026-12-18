@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fieldClass, hintClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, hintClass, fileInputClass } from "@mc/portal-core/ui-classes";
 import { useRouter } from "next/navigation";
 import { uploadToSignedUrl } from "@/lib/data/browser-client";
 import { recordProfilePhoto, startProfilePhotoUpload } from "@/app/(portal)/profiles/actions";
@@ -55,8 +55,7 @@ export function ProfilePhotoUpload({ person, label }: { person: string; label: s
         onChange={(e) => {
           void upload(e.currentTarget.files?.[0]);
           e.currentTarget.value = "";
-        }}
-      />
+        }} className={fileInputClass} />
       <p id="profile-photo-hint" data-ui="hint" className={hintClass} aria-live="polite">
         {busy ? "Uploading…" : "A photo of you only, no one else. JPEG, PNG, or WebP, up to 5 MB."}
       </p>

@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { cardClass, fieldClass, filtersClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { cardClass, fieldClass, filtersClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass, selectClass, inputClass, textareaClass, messageClass, tableClass, historyClass, reportExtraClass, itemAddClass, feedbackBodyClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -13,6 +13,7 @@ import { budgetLines, loadBudget, myFinanceOrgs } from "@/lib/finance/budgets";
 import { CATEGORY_LABEL, categoryTotals, money, varianceText, type BudgetLine, type Category } from "@mc/portal-core/finance/budget-format";
 import { amendBudget, approveBudget, saveBudgetSheetUrl } from "./actions";
 import { ArrowRight, CreditCard, ExternalLink, FileSpreadsheet } from "lucide-react";
+import { docActionClass, docIconClass, docLinkClass, docLinksClass } from "@mc/portal-core/ui-misc";
 
 export const metadata = { title: "Budgets" };
 
@@ -42,7 +43,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
         <Form prefetch={false} action="/budgets" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a budget">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="budget-org">Organization</label>
-            <select id="budget-org" name="org" defaultValue={org?.id ?? ""} required>
+            <select id="budget-org" name="org" defaultValue={org?.id ?? ""} required className={selectClass}>
               {!org && <option value="">Choose</option>}
               {orgs.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -54,7 +55,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
           {org && (
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="budget-period">Fiscal year</label>
-              <select id="budget-period" name="period" defaultValue={period?.id ?? ""} required>
+              <select id="budget-period" name="period" defaultValue={period?.id ?? ""} required className={selectClass}>
                 {!period && <option value="">Choose</option>}
                 {periods.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -144,7 +145,7 @@ async function Budget({
         </ProblemMessage>
       )}
       {b.locked && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>The fiscal-year report is submitted, so imports, approvals, and amendments are closed until an administrator reopens it.</p>
         </div>
       )}
@@ -163,7 +164,7 @@ async function Budget({
             . {stamp} QuickBooks is the official record; these figures are not audited or reconciled.
           </p>
           <div data-ui="table-wrap" className={tableWrapClass} id="budget-lines">
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <caption className="sr-only">Budget lines</caption>
               <thead>
                 <tr>
@@ -208,7 +209,7 @@ async function Budget({
 
           <h3>Totals</h3>
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <caption className="sr-only">Totals by category</caption>
               <thead>
                 <tr>
@@ -261,7 +262,7 @@ async function Budget({
           )}
 
           <h3>Budget notes</h3>
-          {b.current.notes ? <p className="feedback-body">{b.current.notes}</p> : <p data-ui="hint" className={hintClass}>No budget notes in the sheet.</p>}
+          {b.current.notes ? <p className={feedbackBodyClass}>{b.current.notes}</p> : <p data-ui="hint" className={hintClass}>No budget notes in the sheet.</p>}
         </>
       )}
 
@@ -276,19 +277,19 @@ async function Budget({
       )}
 
       {isAdmin && !b.locked && b.current && !inForce && (
-        <details data-ui="card" className={`${cardClass} item-add`}>
-          <summary>Record the Board&apos;s approval (administrators)</summary>
+        <details data-ui="card" className={`${cardClass} ${itemAddClass}`}>
+          <summary className={detailsSummaryClass}>Record the Board&apos;s approval (administrators)</summary>
           <p data-ui="hint" className={hintClass}>The newest import&apos;s Proposed figures become the approved budget. Later imports never change it.</p>
           <form action={approveBudget} data-ui="form" className={formClass}>
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="period" value={period.id} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="approve-date">Date of the Board meeting</label>
-              <input id="approve-date" name="decided_on" type="date" required />
+              <input id="approve-date" name="decided_on" type="date" required className={inputClass} />
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="approve-note">Note (optional)</label>
-              <input id="approve-note" name="note" maxLength={1000} />
+              <input id="approve-note" name="note" maxLength={1000} className={inputClass} />
             </div>
             <div data-ui="form-actions" className={formActionsClass}>
               <SubmitButton label="Record approval" pendingLabel="Saving…" />
@@ -298,19 +299,19 @@ async function Budget({
       )}
 
       {isAdmin && !b.locked && inForce && (
-        <details data-ui="card" className={`${cardClass} item-add`}>
-          <summary>Record an amendment (administrators)</summary>
+        <details data-ui="card" className={`${cardClass} ${itemAddClass}`}>
+          <summary className={detailsSummaryClass}>Record an amendment (administrators)</summary>
           <p data-ui="hint" className={hintClass}>An amendment is a new numbered version. The earlier versions stay. Leave an amount empty when it is not set.</p>
           <form action={amendBudget} data-ui="form" className={formClass}>
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="period" value={period.id} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="amend-date">Date approved</label>
-              <input id="amend-date" name="decided_on" type="date" required />
+              <input id="amend-date" name="decided_on" type="date" required className={inputClass} />
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="amend-reason">Why it is being amended</label>
-              <textarea id="amend-reason" name="reason" required maxLength={1000} rows={2} />
+              <textarea id="amend-reason" name="reason" required maxLength={1000} rows={2} className={textareaClass} />
             </div>
             {inForce.lines
               .map((l) => ({ ...l, line: lines.find((x) => x.id === l.line_id) }))
@@ -325,8 +326,7 @@ async function Budget({
                     id={`amend-${l.line_id}-${l.item_name}`}
                     name={`amount:${l.line_id}:${l.item_name}`}
                     inputMode="decimal"
-                    defaultValue={l.amount === null ? "" : String(l.amount)}
-                  />
+                    defaultValue={l.amount === null ? "" : String(l.amount)} className={inputClass} />
                 </div>
               ))}
             <div data-ui="form-actions" className={formActionsClass}>
@@ -337,9 +337,9 @@ async function Budget({
       )}
 
       {(b.imports.length > 0 || b.approvals.length > 0) && (
-        <details className="report-extra">
-          <summary>History ({b.imports.length} imports, {b.approvals.length} approvals and amendments)</summary>
-          <ol className="history">
+        <details className={reportExtraClass}>
+          <summary className={detailsSummaryClass}>History ({b.imports.length} imports, {b.approvals.length} approvals and amendments)</summary>
+          <ol className={historyClass}>
             {b.approvals.map((a) => (
               <li key={a.id}>
                 {a.kind === "approved" ? "Approved by the Board" : `Amendment, version ${a.number}`} on {formatDay(a.decided_on)}, recorded by{" "}
@@ -401,7 +401,7 @@ function SheetCard({
         type="url"
         defaultValue={url ?? ""}
         placeholder="https://docs.google.com/spreadsheets/..."
-        className="min-h-11 flex-[1_1_240px] rounded-md border border-input bg-paper px-3 font-[inherit] text-navy"
+        className={inputClass + " min-h-11 flex-[1_1_240px] rounded-md border border-input bg-paper px-3 font-[inherit] text-navy"}
       />
       <SubmitButton label="Save link" pendingLabel="Saving…" variant="outline" />
     </form>
@@ -426,26 +426,26 @@ function SheetCard({
   // the sheet, and the budget imported into the portal when there is one.
   return (
     <>
-      <div className="doc-links">
-        <a href={url} target="_blank" rel="noopener noreferrer" className="doc-link">
-          <FileSpreadsheet className="doc-icon" aria-hidden="true" />
+      <div className={docLinksClass}>
+        <a href={url} target="_blank" rel="noopener noreferrer" className={docLinkClass}>
+          <FileSpreadsheet className={docIconClass} aria-hidden="true" />
           <span>
             <b>{period.name} Budget &amp; Actuals</b>
             <small>Google Sheets, opens in a new tab</small>
           </span>
-          <span className="doc-action">
+          <span className={docActionClass}>
             Open
             <ExternalLink aria-hidden="true" />
           </span>
         </a>
         {imported && (
-          <a href="#budget-lines" className="doc-link">
-            <CreditCard className="doc-icon" aria-hidden="true" />
+          <a href="#budget-lines" className={docLinkClass}>
+            <CreditCard className={docIconClass} aria-hidden="true" />
             <span>
               <b>Imported budget in the portal</b>
               <small>{imported}</small>
             </span>
-            <span className="doc-action">
+            <span className={docActionClass}>
               View
               <ArrowRight aria-hidden="true" />
             </span>

@@ -4,8 +4,7 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./styles.css": "./src/styles.css",
-    "./portal-compat.css": "./src/portal-compat.css"
+    "./styles.css": "./src/styles.css"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

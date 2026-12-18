@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formActionsClass } from "@mc/portal-core/ui-classes";
+import { formActionsClass, confirmClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { notFound } from "next/navigation";
 import { getPerson } from "@mc/portal-core/admin/data";
@@ -24,7 +24,7 @@ export default async function ConfirmAccessPage({
   const revoke = action === "revoke";
 
   return (
-    <div className="confirm">
+    <div className={confirmClass} data-ui="confirm">
       <h1>
         {revoke ? "Revoke" : "Restore"} portal access for {person.display_name}?
       </h1>

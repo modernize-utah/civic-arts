@@ -1,5 +1,5 @@
 import { MEMBERSHIP_STATUS_LABEL } from "@mc/portal-core/admin/data";
-import { fieldClass, formGridClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formGridClass, inputClass, selectClass, tableClass, cellSubClass, rowActionsClass } from "@mc/portal-core/ui-classes";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { Badge } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -17,7 +17,7 @@ export function MembershipsSection({ data }: { data: PersonPageData }) {
           <p>No memberships.</p>
         ) : (
           <div className="my-4 overflow-x-auto">
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <thead>
                 <tr>
                   <th scope="col">Role</th>
@@ -38,12 +38,12 @@ export function MembershipsSection({ data }: { data: PersonPageData }) {
                     </td>
                     <td>
                       <Badge tone={statusTone[m.status]}>{MEMBERSHIP_STATUS_LABEL[m.status]}</Badge>
-                      {m.suspension_reason && <div className="cell-sub">{m.suspension_reason}</div>}
+                      {m.suspension_reason && <div className={cellSubClass}>{m.suspension_reason}</div>}
                     </td>
                     {isAdmin && (
                       <td>
                         {m.status !== "ended" && (
-                          <div className="row-actions">
+                          <div className={rowActionsClass}>
                             <form action={endMembership} className="flex flex-wrap items-end gap-3">
                               <input type="hidden" name="person_id" value={person.id} />
                               <input type="hidden" name="membership_id" value={m.membership_id} />
@@ -51,7 +51,7 @@ export function MembershipsSection({ data }: { data: PersonPageData }) {
                               <label className="sr-only" htmlFor={`end-${m.membership_id}`}>
                                 Last day for {m.role}, {m.organization}
                               </label>
-                              <input id={`end-${m.membership_id}`} type="date" name="ends_on" required defaultValue={m.ends_on ?? ""} />
+                              <input id={`end-${m.membership_id}`} type="date" name="ends_on" required defaultValue={m.ends_on ?? ""} className={inputClass} />
                               <SubmitButton label="Set end date" pendingLabel="Saving…" variant="outline" />
                             </form>
                             {m.status === "suspended" ? (
@@ -69,7 +69,7 @@ export function MembershipsSection({ data }: { data: PersonPageData }) {
                                 <label className="sr-only" htmlFor={`reason-${m.membership_id}`}>
                                   Reason for suspending (optional)
                                 </label>
-                                <input id={`reason-${m.membership_id}`} name="reason" placeholder="Reason (optional)" />
+                                <input id={`reason-${m.membership_id}`} name="reason" placeholder="Reason (optional)" className={inputClass} />
                                 <SubmitButton label="Suspend" pendingLabel="Saving…" variant="outline" />
                               </form>
                             )}
@@ -90,7 +90,7 @@ export function MembershipsSection({ data }: { data: PersonPageData }) {
             <input type="hidden" name="person_id" value={person.id} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="add-org">Organization</label>
-              <select id="add-org" name="organization_id" required defaultValue="">
+              <select id="add-org" name="organization_id" required defaultValue="" className={selectClass}>
                 <option value="" disabled>
                   Choose
                 </option>
@@ -103,7 +103,7 @@ export function MembershipsSection({ data }: { data: PersonPageData }) {
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="add-role">Role</label>
-              <select id="add-role" name="role_id" required defaultValue="">
+              <select id="add-role" name="role_id" required defaultValue="" className={selectClass}>
                 <option value="" disabled>
                   Choose
                 </option>
@@ -116,7 +116,7 @@ export function MembershipsSection({ data }: { data: PersonPageData }) {
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="add-start">Start date</label>
-              <input id="add-start" type="date" name="starts_on" aria-describedby="add-start-hint" />
+              <input id="add-start" type="date" name="starts_on" aria-describedby="add-start-hint" className={inputClass} />
               <p id="add-start-hint" className="m-0 text-[0.9375rem] text-muted-foreground">
                 Leave blank for today.
               </p>

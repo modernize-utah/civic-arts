@@ -1,73 +1,5 @@
 @layer components {
-  /* FLD-15 rich text answer (Step 12, issue #50; approved 2026-11-11, docs/design-system.md). Matches the Portal
-   Style Guide's .rte. Every color is a token, so the dark theme (Step 11) can restyle it. Motion follows the
-   global reduced-motion rule above. */
-  .rte-label {
-    @apply mb-2 block font-heading text-[0.9375rem] font-bold;
-  }
-  .rte {
-    @apply overflow-hidden rounded-lg border border-input bg-paper;
-    transition:
-      border-color var(--dur-quick) var(--ease-out),
-      box-shadow var(--dur-quick) var(--ease-out);
-  }
-  .rte:hover {
-    @apply border-navy;
-  }
-  .rte:focus-within {
-    @apply border-navy shadow-[0_0_0_1px_var(--navy)];
-  }
-  .rte.rte-invalid {
-    @apply border-pink;
-  }
-  .rte-toolbar {
-    @apply flex min-h-[52px] flex-wrap items-center gap-0.5 border-b border-border bg-panel p-1;
-  }
-  .rte-btn {
-    @apply inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-navy;
-    transition:
-      background-color var(--dur-quick) var(--ease-out),
-      color var(--dur-quick) var(--ease-out),
-      transform 300ms var(--ease-spring);
-  }
-  .rte-btn svg {
-    @apply h-5 w-5;
-  }
-  .rte-btn:hover {
-    @apply bg-mist;
-  }
-  .rte-btn:active {
-    @apply scale-[0.92] duration-75;
-  }
-  .rte-btn[aria-pressed="true"] {
-    @apply bg-primary text-primary-foreground;
-  }
-  .rte-btn:focus-visible {
-    outline: 2px solid var(--caswj-focus);
-    outline-offset: -2px;
-  }
-  .rte-btn[aria-pressed="true"]:focus-visible {
-    outline-color: var(--caswj-on-strong);
-  }
-  .rte-sep {
-    @apply mx-1 h-8 w-px bg-[var(--rule)];
-  }
-  .rte-link {
-    @apply flex flex-wrap items-center gap-2 border-b border-border bg-paper p-2;
-  }
-  .rte-link input {
-    @apply min-h-11 min-w-0 flex-[1_1_200px] rounded-lg border border-input bg-paper px-3 font-[inherit] text-base text-navy;
-  }
-  .rte-link .rte-link-problem {
-    @apply m-0 flex-[1_1_100%];
-  }
-  .rte-body {
-    @apply min-h-[150px] px-4 py-3 leading-normal text-navy outline-none;
-    overflow-wrap: anywhere;
-  }
-  .rte-loading .rte-body {
-    @apply min-h-[150px];
-  }
+  /* FLD-15 document internals: lists, indents, and lead items drawn by Tiptap / RichText. */
   .rte-body p,
   .rte-view p {
     @apply mb-3 mt-0;
@@ -136,8 +68,6 @@
   .rte-view [data-indent="3"] {
     @apply ml-[84px];
   }
-  /* A lead item (Tab on a first bullet, Dillon 2026-11-17): no bullet, no number, no empty line; only its list.
-   The editor marks it with .rte-lead while the cursor is not on its empty line. */
   .rte-body li.rte-lead,
   .rte-view li.rte-lead {
     @apply list-none;
@@ -149,22 +79,5 @@
   .rte-body li.rte-lead > :is(ul, ol),
   .rte-view li.rte-lead > :is(ul, ol) {
     @apply mt-0;
-  }
-  .rte-view {
-    @apply whitespace-normal;
-  }
-  .rte-foot {
-    @apply flex flex-wrap justify-between gap-x-3 gap-y-1 border-t border-border px-4 py-2 text-[13px] text-muted-foreground;
-  }
-
-  /* ---------- Step 13, Annual reports ready (issues #51, #55; docs/tasks/task-13-annual-reports-criteria.md) ---------- */
-
-  /* #55: "Type or paste your answer" in an empty FLD-15 answer, in the muted text color (4.5:1 or more on paper).
-   Decoration only (aria-hidden); it never takes a click. */
-  .rte-area {
-    @apply relative;
-  }
-  .rte-placeholder {
-    @apply pointer-events-none absolute left-3.5 right-3.5 top-3 select-none leading-normal text-muted-foreground;
   }
 }

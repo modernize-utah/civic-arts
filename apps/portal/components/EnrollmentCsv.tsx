@@ -1,7 +1,7 @@
 "use client";
 
 import { ProblemMessage } from "@mc/portal-core/components/Notice";
-import { cardClass, fieldClass, formActionsClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { cardClass, fieldClass, formActionsClass, hintClass, tableWrapClass, fileInputClass, messageClass, tableClass, reportExtraClass, itemAddClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -116,8 +116,8 @@ export function EnrollmentCsv({
     : [];
 
   return (
-    <details data-ui="card" className={`${cardClass} item-add`} open={Boolean(ready) || state === "saved" || Boolean(problem) || undefined}>
-      <summary>Count from the website export (administrators)</summary>
+    <details data-ui="card" className={`${cardClass} ${itemAddClass}`} open={Boolean(ready) || state === "saved" || Boolean(problem) || undefined}>
+      <summary className={detailsSummaryClass}>Count from the website export (administrators)</summary>
       <p data-ui="hint" className={hintClass}>
         Choose the CSV exported from the website&apos;s participant list. It is read on this device only and never uploaded: the portal
         receives only the counts below. People count for {year} when {year} is in their Enrollment Years, once each (by ID or
@@ -129,7 +129,7 @@ export function EnrollmentCsv({
         </ProblemMessage>
       )}
       {state === "saved" && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>{MESSAGES["enrollment-counted"].text}</p>
         </div>
       )}
@@ -141,8 +141,7 @@ export function EnrollmentCsv({
           type="file"
           accept=".csv,text/csv"
           onChange={(e) => void onFile(e.target.files?.[0])}
-          aria-describedby="enroll-file-hint"
-        />
+          aria-describedby="enroll-file-hint" className={fileInputClass} />
         <p id="enroll-file-hint" data-ui="hint" className={hintClass}>
           {state === "reading" ? "Counting…" : "CSV only, up to 1 MB and 2,000 rows."}
         </p>
@@ -156,7 +155,7 @@ export function EnrollmentCsv({
             {ready.skipped.length.toLocaleString("en-US")} {ready.skipped.length === 1 ? "row" : "rows"} not counted. Nothing is saved yet.
           </p>
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <caption className="sr-only">Counts to be saved</caption>
               <thead>
                 <tr>
@@ -181,8 +180,8 @@ export function EnrollmentCsv({
             </table>
           </div>
           {skippedBy.length > 0 && (
-            <details className="report-extra">
-              <summary>Rows not counted ({ready.skipped.length})</summary>
+            <details className={reportExtraClass}>
+              <summary className={detailsSummaryClass}>Rows not counted ({ready.skipped.length})</summary>
               <ul>
                 {skippedBy.map((g) => (
                   <li key={g.reason}>
@@ -195,7 +194,7 @@ export function EnrollmentCsv({
             </details>
           )}
           {ready.unknown.length > 0 && (
-            <div className="message message-info" role="status">
+            <div className={messageClass} role="status" data-ui="message">
               <p>
                 Some answers are not among the form&apos;s choices, so they are not in any count:{" "}
                 {ready.unknown.map((u) => `"${u.value}" in ${u.column} (${u.rows})`).join("; ")}.

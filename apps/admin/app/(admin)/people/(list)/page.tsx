@@ -1,5 +1,6 @@
 import Form from "next/form";
-import { fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, hintClass, tableWrapClass, selectClass, checkInputClass, tableClass, cellSubClass, cellMissingClass } from "@mc/portal-core/ui-classes";
+import { rowEditTdClass, rowEditThClass } from "@mc/portal-core/ui-misc";
 import { buttonVariants, iconButtonClassName } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
@@ -76,7 +77,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       <Form prefetch={false} action="/people" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="org" defaultValue={s.org ?? ""}>
+          <select id="org" name="org" defaultValue={s.org ?? ""} className={selectClass}>
             <option value="">All</option>
             {orgs.map((o) => (
               <option key={o.id} value={o.id}>
@@ -87,7 +88,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="role">Role</label>
-          <select id="role" name="role" defaultValue={s.role ?? ""}>
+          <select id="role" name="role" defaultValue={s.role ?? ""} className={selectClass}>
             <option value="">All</option>
             {roles.map((r) => (
               <option key={r.id} value={r.id}>
@@ -98,7 +99,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="status">Status</label>
-          <select id="status" name="status" defaultValue={s.status ?? ""}>
+          <select id="status" name="status" defaultValue={s.status ?? ""} className={selectClass}>
             <option value="">All</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
@@ -119,7 +120,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
       <Form prefetch={false} action="/people/bulk">
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className={isAdmin ? "table freeze-2" : "table"} id="people-table">
+          <table className={tableClass} id="people-table" data-ui={isAdmin ? "table freeze-2" : "table"}>
             <caption className="sr-only">People, {shown.length} shown</caption>
             <thead>
               <tr>
@@ -133,7 +134,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                 <th scope="col">Status</th>
                 {isAdmin && <th scope="col">Portal access</th>}
                 {isAdmin && (
-                  <th scope="col" className="row-edit">
+                  <th scope="col" className={rowEditThClass}>
                     <span className="sr-only">Edit</span>
                   </th>
                 )}
@@ -152,19 +153,19 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                           name="id"
                           value={p.id}
                           aria-label={`Select ${p.display_name}`}
-                          className="row-check"
+                          className={checkInputClass + " row-check"}
                         />
                       </td>
                     )}
                     <td>
                       <Link href={`/people/${p.id}`}>{p.display_name}</Link>
-                      <div className="cell-sub">{p.email}</div>
+                      <div className={cellSubClass}>{p.email}</div>
                     </td>
                     <td>
                       {current.length === 0
                         ? (
                             <>
-                              <span className="cell-missing" aria-hidden="true">
+                              <span className={cellMissingClass} aria-hidden="true">
                                 –
                               </span>
                               <span className="sr-only">None</span>
@@ -181,7 +182,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                       </td>
                     )}
                     {isAdmin && (
-                      <td className="row-edit">
+                      <td className={rowEditTdClass}>
                         <Link href={`/people/${p.id}`} className={iconButtonClassName} aria-label={`Edit ${p.display_name}`} title="Edit">
                           <Pencil aria-hidden="true" focusable="false" />
                         </Link>

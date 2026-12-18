@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { fieldClass, filtersClass, formActionsClass, formClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, formActionsClass, formClass, hintClass, sectionClass, selectClass, textareaClass, messageClass, historyClass } from "@mc/portal-core/ui-classes";
 import Form from "next/form";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
@@ -48,7 +48,7 @@ export default async function ReportingPage({ searchParams }: { searchParams: Pr
         <Form prefetch={false} action="/reporting" data-ui="filters" className={filtersClass} aria-label="Choose a report" key={zone}>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="report-org">Organization</label>
-            <select id="report-org" name="org" defaultValue={org?.id ?? ""} required>
+            <select id="report-org" name="org" defaultValue={org?.id ?? ""} required className={selectClass}>
               {!org && <option value="">Choose</option>}
               {orgs.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -60,7 +60,7 @@ export default async function ReportingPage({ searchParams }: { searchParams: Pr
           {org && (
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="report-period">Period</label>
-              <select id="report-period" name="period" defaultValue={period?.id ?? ""} required>
+              <select id="report-period" name="period" defaultValue={period?.id ?? ""} required className={selectClass}>
                 {!period && <option value="">Choose</option>}
                 {periods.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -173,7 +173,7 @@ async function Report({
         </ProblemMessage>
       )}
       {locked && r.submission && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>
             Submitted by {name(r.submission.submitted_by)} on {r.submission.submitted_at ? formatDay(utahDay(r.submission.submitted_at)) : ""}.
             The numbers are read-only.
@@ -202,7 +202,7 @@ async function Report({
               <input type="hidden" name="period" value={period.id} />
               <div data-ui="field" className={fieldClass}>
                 <label htmlFor="reopen-reason">Why it is being reopened</label>
-                <textarea id="reopen-reason" name="reason" required maxLength={1000} rows={2} />
+                <textarea id="reopen-reason" name="reason" required maxLength={1000} rows={2} className={textareaClass} />
               </div>
               <div data-ui="form-actions" className={formActionsClass}>
                 <SubmitButton label="Reopen report" pendingLabel="Reopening…" variant="outline" />
@@ -219,7 +219,7 @@ async function Report({
           </p>
         )}
         {r.submission && r.submission.events.length > 0 && (
-          <ol className="history">
+          <ol className={historyClass}>
             {r.submission.events.map((e) => (
               <li key={e.created_at + e.action}>
                 {e.action === "submitted" ? "Submitted" : "Reopened"} by {name(e.actor_person_id)}, {formatDay(utahDay(e.created_at))}

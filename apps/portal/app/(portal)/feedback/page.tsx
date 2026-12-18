@@ -1,5 +1,6 @@
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
-import { fieldClass, filtersClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, hintClass, sectionClass, selectClass, cellSubClass, feedbackThreadClass, threadEntryBodyClass, threadFormsClass, commentAboutClass, commentQuoteClass, feedbackListClass, feedbackItemClass, feedbackMetaClass, feedbackBodyClass } from "@mc/portal-core/ui-classes";
+import { handoffFormsClass } from "@mc/portal-core/ui-misc";
 import { ChipGroup, FilterForm } from "@mc/portal-core/components/ChipGroup";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
@@ -66,14 +67,14 @@ function Thread({ r, replies, me, isAdmin }: { r: Row; replies: Reply[]; me?: st
   const who = (e: Reply) =>
     e.author === me ? "You" : isAdmin ? (e.writer?.display_name ?? (e.author === r.submitted_by ? r.sender?.display_name : null) ?? "Someone") : "CASWJ administrator";
   return (
-    <ol className="thread" aria-label="Replies">
+    <ol className={feedbackThreadClass} aria-label="Replies">
       {replies.map((e) => (
-        <li key={e.id} className="thread-entry">
-          <p className="cell-sub">
+        <li key={e.id}>
+          <p className={cellSubClass}>
             <strong>{who(e)}</strong>, {when(e.created_at)}
             {e.status_change && <> · Status changed to {FEEDBACK_STATUS[e.status_change]}</>}
           </p>
-          {e.body && <p className="feedback-body">{e.body}</p>}
+          {e.body && <p className={`${feedbackBodyClass} ${threadEntryBodyClass}`}>{e.body}</p>}
         </li>
       ))}
     </ol>
@@ -86,12 +87,12 @@ const statusTone = { new: "warn", in_review: "muted", in_backlog: "muted", close
 function CommentTarget({ r }: { r: Row }) {
   if (r.kind !== "page_comment") return null;
   return (
-    <div className="comment-about">
-      <p className="cell-sub">
+    <div className={commentAboutClass}>
+      <p className={cellSubClass}>
         {r.comment_type ? COMMENT_TYPE[r.comment_type] : "Comment"} about <strong>{r.target_label}</strong>
         {r.viewport_width ? `, seen at ${r.viewport_width}px wide` : ""}
       </p>
-      {r.target_text && <blockquote className="comment-quote">{r.target_text}</blockquote>}
+      {r.target_text && <blockquote className={commentQuoteClass}>{r.target_text}</blockquote>}
       {r.page_path && r.target_locator && (
         <Link href={`${r.page_path}#comment-on=${encodeURIComponent(r.target_locator)}`}>Show it on the page</Link>
       )}
@@ -208,26 +209,26 @@ export default async function FeedbackPage({
         {mine.length === 0 ? (
           <p>Nothing yet.</p>
         ) : (
-          <ol className="feedback-list">
+          <ol className={feedbackListClass}>
             {mine.map((r) => (
-              <li key={r.id} id={isAdmin ? undefined : `fb-${r.id}`} className="feedback-item">
+              <li key={r.id} id={isAdmin ? undefined : `fb-${r.id}`} className={feedbackItemClass}>
                 {!isAdmin && at === r.id && <Notice msg={s.msg} />}
-                <div className="feedback-meta">
+                <div className={feedbackMetaClass}>
                   <Badge tone={statusTone[r.status]}>{FEEDBACK_STATUS[r.status]}</Badge>
-                  <span className="cell-sub">
+                  <span className={cellSubClass}>
                     To {DIRECTED_TO[r.directed_to].toLowerCase()}, {when(r.created_at)}
                   </span>
                 </div>
-                <p className="feedback-body">{r.body}</p>
+                <p className={feedbackBodyClass}>{r.body}</p>
                 <CommentTarget r={r} />
-                <p className="cell-sub">
+                <p className={cellSubClass}>
                   Page {r.page_path ?? "not attached"}. Version {r.release_version ?? "not recorded"}.
                 </p>
                 <Thread r={r} replies={threads.get(r.id) ?? []} me={access?.person_id} isAdmin={isAdmin} />
                 {isAdmin ? (
-                  <p className="cell-sub">Reply and change the status under All feedback.</p>
+                  <p className={cellSubClass}>Reply and change the status under All feedback.</p>
                 ) : r.status === "closed" ? (
-                  <p className="cell-sub">This item is closed.</p>
+                  <p className={cellSubClass}>This item is closed.</p>
                 ) : (
                   <ReplyForm feedbackId={r.id} label="Add to this" />
                 )}
@@ -243,7 +244,7 @@ export default async function FeedbackPage({
           <FilterForm prefetch={false} action="/feedback" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="f-status">Status</label>
-              <select id="f-status" name="status" defaultValue={statusFilter ?? ""}>
+              <select id="f-status" name="status" defaultValue={statusFilter ?? ""} className={selectClass}>
                 <option value="">All</option>
                 {(Object.keys(FEEDBACK_STATUS) as FeedbackStatus[]).map((k) => (
                   <option key={k} value={k}>
@@ -293,30 +294,30 @@ export default async function FeedbackPage({
           {all.length === 0 ? (
             <p>No feedback matches.</p>
           ) : (
-            <ol className="feedback-list">
+            <ol className={feedbackListClass}>
               {all.map((r) => (
-                <li key={r.id} id={`fb-${r.id}`} className="feedback-item">
+                <li key={r.id} id={`fb-${r.id}`} className={feedbackItemClass}>
                   {at === r.id && <Notice msg={s.msg} />}
-                  <div className="feedback-meta">
+                  <div className={feedbackMetaClass}>
                     <Badge tone={statusTone[r.status]}>{FEEDBACK_STATUS[r.status]}</Badge>
                     {hasNewReply(r.submitted_by, threads.get(r.id) ?? []) && <Badge tone="warn">New reply</Badge>}
                     {r.issue_number !== null && <a href={issueUrl(r.issue_number)}>Issue #{r.issue_number}</a>}
-                    <span className="cell-sub">
+                    <span className={cellSubClass}>
                       From {r.sender?.display_name ?? "someone you cannot see"} to {DIRECTED_TO[r.directed_to].toLowerCase()},{" "}
                       {when(r.created_at)}
                     </span>
                   </div>
-                  <p className="feedback-body">{r.body}</p>
+                  <p className={feedbackBodyClass}>{r.body}</p>
                   <CommentTarget r={r} />
-                  <p className="cell-sub">
+                  <p className={cellSubClass}>
                     Page {r.page_path ?? "not attached"}. Version {r.release_version ?? "not recorded"}.
                   </p>
                   <Thread r={r} replies={threads.get(r.id) ?? []} me={access?.person_id} isAdmin />
-                  <div className="thread-forms">
+                  <div className={threadFormsClass}>
                     <StatusForm feedbackId={r.id} status={r.status} />
                     <ReplyForm feedbackId={r.id} label="Reply to the sender" />
                   </div>
-                  <div className="thread-forms handoff-forms">
+                  <div className={`${threadFormsClass} ${handoffFormsClass}`}>
                     <CopyForDeveloper
                       refLabel={feedbackRef(r.id)}
                       text={handoffText(

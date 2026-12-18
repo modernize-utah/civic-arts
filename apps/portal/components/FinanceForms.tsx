@@ -1,6 +1,7 @@
 "use client";
 
 import { chipClass, chipRowClass } from "@mc/portal-core/ui-classes";
+import { chipIconClass, ciDotClass, financeFormClass, financeFormsClass, financeFrameClass } from "@mc/portal-core/ui-misc";
 import { useState } from "react";
 import { embedUrl } from "@mc/portal-core/annual/org-profile";
 import { financeIcon } from "@/lib/finance/form-icons";
@@ -13,23 +14,23 @@ export function FinanceForms({ forms }: { forms: { id: string; name: string; url
   const [open, setOpen] = useState<string | null>(null);
   const form = forms.find((f) => f.id === open);
   return (
-    <div className="finance-forms">
+    <div className={financeFormsClass}>
       <div data-ui="chip-row" className={chipRowClass} role="group" aria-label="Finance forms">
         {forms.map((f) => {
           const Icon = financeIcon(f.icon);
           return (
-            <button key={f.id} type="button" data-ui="chip" className={`${chipClass} chip-icon`} aria-pressed={f.id === open} aria-controls={form ? "ff-frame" : undefined}
+            <button key={f.id} type="button" data-ui="chip" className={`${chipClass} group/chip ${chipIconClass}`} aria-pressed={f.id === open} aria-controls={form ? "ff-frame" : undefined}
               onClick={() => setOpen(f.id === open ? null : f.id)}>
-              <span className="ci-dot" aria-hidden="true"><Icon /></span>
+              <span className={ciDotClass} aria-hidden="true"><Icon /></span>
               {f.name}
             </button>
           );
         })}
       </div>
       {form && (
-        <div className="finance-form" id="ff-frame">
+        <div className={financeFormClass} id="ff-frame">
           <p><a href={form.url} target="_blank" rel="noopener noreferrer">Open {form.name} in a new tab</a></p>
-          <iframe key={form.id} src={embedUrl(form.url)} title={`${form.name} (Google Form)`} className="finance-frame" loading="lazy" />
+          <iframe key={form.id} src={embedUrl(form.url)} title={`${form.name} (Google Form)`} className={financeFrameClass} loading="lazy" />
         </div>
       )}
     </div>

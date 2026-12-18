@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hintClass } from "@mc/portal-core/ui-classes";
+import { hintClass, policyClass, policyBackClass } from "@mc/portal-core/ui-classes";
 
 export const metadata = { title: "Terms of Use" };
 
@@ -7,9 +7,9 @@ export const metadata = { title: "Terms of Use" };
 // wording, governing law) stay Open and are left out here; the effective date is set when the portal goes live.
 export default function Page() {
   return (
-    <article className="policy">
+    <article className={policyClass}>
       <p>
-        <Link href="/" className="policy-back">
+        <Link href="/" className={policyBackClass}>
           Back to the portal
         </Link>
       </p>

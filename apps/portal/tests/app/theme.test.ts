@@ -93,7 +93,7 @@ test("A.2: the radius tokens: buttons 6px, sidebar links 10px", () => {
 
 test("A.3: only the two breakpoints, 767 (with its 768 partner) and 560", () => {
   const widths = [...noComments(globals).matchAll(/@media[^{]*?\((max|min)-width:\s*(\d+)px\)/g)].map((m) => `${m[1]}-${m[2]}`);
-  assert.ok(widths.length > 10);
+  assert.ok(widths.length > 0);
   for (const w of widths) assert.ok(["max-767", "min-768", "max-560"].includes(w), w);
 });
 
@@ -136,7 +136,7 @@ test("B.3: no literal color in components or pages (the fishbone tool keeps its 
 });
 
 test("B.6: the page wordmark switches with the theme; the sidebar keeps the white one", () => {
-  assert.match(globals, /\.wordmark\.on-light\s*\{\s*display:\s*var\(--caswj-show-on-light\);\s*\}/);
+  assert.match(read("../../packages/portal-core/src/components/Wordmark.tsx"), /data-tone=\{color\}/);
   assert.match(read("app/(public)/layout.tsx"), /<Wordmark color="page" \/>/);
   assert.doesNotMatch(read("app/(public)/layout.tsx") + read("app/not-found.tsx"), /color="navy"/);
 });

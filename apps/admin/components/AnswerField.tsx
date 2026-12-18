@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { checkClass, fieldClass, fieldProblemClass, hintClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, fieldsetFieldClass, fieldProblemClass, hintClass, saveStateClass, saveStateProblemClass, inputClass, textareaClass, checkInputClass, historyClass, rteClass, rteToolbarClass, rteBodyClass, rteLabelClass, reportChoiceClass, reportExtraClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
+import { answerNumberClass } from "@mc/portal-core/ui-misc";
 import { buttonVariants } from "@mc/ui";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ import {
   type AnswerType,
   type AnswerValue,
 } from "@mc/portal-core/annual/format";
+import { answerEntriesClass, answerFieldClass, answerLockedClass, answerVenuesClass, historyTextClass, mutedClass } from "@mc/portal-core/ui-annual";
 
 // Tasks 4.1 and 4.2: one written answer that saves itself, exactly like Task 2.3's numbers. It saves a moment
 // after typing stops and when the person leaves the box; typing not yet confirmed stays in this browser
@@ -36,7 +38,7 @@ const DEBOUNCE_MS = 1200;
 // FLD-15 editor (Tiptap) in its own bundle, loaded only where an answer can be edited (Step 12, A.13).
 const RichTextEditor = dynamic(() => import("@mc/portal-core/components/RichTextEditor"), {
   ssr: false,
-  loading: () => <div className="rte rte-loading" aria-hidden="true"><div className="rte-toolbar" /><div className="rte-body"><span className="inline-block h-4 w-3/5 animate-pulse rounded-md bg-muted" /></div></div>,
+  loading: () => <div className={rteClass} aria-hidden="true"><div className={rteToolbarClass} /><div className={`rte-body ${rteBodyClass}`}><span className="inline-block h-4 w-3/5 animate-pulse rounded-md bg-muted" /></div></div>,
 });
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Denver" });
 const dateTime = (iso: string) =>
@@ -270,15 +272,15 @@ export function AnswerField({
   const statusId = `${id}-status`;
 
   return (
-    <div className="answer-field">
+    <div className={answerFieldClass}>
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
       {restored && <p data-ui="hint" className={hintClass}>Restored typing you had not saved. It is being saved now.</p>}
       {type === "text" && (
         <>
-          <span id={`${id}-label`} className={prompt ? "sr-only" : "rte-label"}>{label}</span>
+          <span id={`${id}-label`} className={prompt ? "sr-only" : rteLabelClass}>{label}</span>
           {locked ? (
-            <div className="answer-locked" id={id} role="group" aria-labelledby={`${id}-label`}>
-              {form.doc || form.text ? <RichText doc={form.doc} text={form.text} /> : <span className="muted">No answer</span>}
+            <div className={answerLockedClass} id={id} role="group" aria-labelledby={`${id}-label`}>
+              {form.doc || form.text ? <RichText doc={form.doc} text={form.text} /> : <span className={mutedClass}>No answer</span>}
             </div>
           ) : (
             <RichTextEditor
@@ -303,11 +305,11 @@ export function AnswerField({
         <>
           <label htmlFor={id} className={prompt ? "sr-only" : undefined}>{label}</label>
           {locked ? (
-            <p className="answer-locked" id={id}>{form.text || <span className="muted">No answer</span>}</p>
+            <p className={answerLockedClass} id={id}>{form.text || <span className={mutedClass}>No answer</span>}</p>
           ) : (
             <input
               id={id}
-              className="answer-number"
+              className={`${inputClass} ${answerNumberClass}`}
               inputMode="numeric"
               autoComplete="off"
               value={form.text}
@@ -320,13 +322,13 @@ export function AnswerField({
         </>
       )}
       {type === "entries" && (
-        <fieldset className="answer-entries">
+        <fieldset className={answerEntriesClass}>
           <legend className="sr-only">{label}</legend>
           {form.entries.map((e, i) => (
             <div key={i} data-ui="field" className={fieldClass}>
               <label htmlFor={`${id}-${i}`}>{i === 0 ? "First" : i === 1 ? "Second (optional)" : i === 2 ? "Third (optional)" : `Entry ${i + 1} (optional)`}</label>
               {locked ? (
-                <div className="answer-locked" id={`${id}-${i}`}>{e || <span className="muted">No answer</span>}</div>
+                <div className={answerLockedClass} id={`${id}-${i}`}>{e || <span className={mutedClass}>No answer</span>}</div>
               ) : (
                 <textarea
                   id={`${id}-${i}`}
@@ -338,8 +340,7 @@ export function AnswerField({
                     entries[i] = ev.target.value;
                     change({ ...form, entries });
                   }}
-                  onBlur={() => void save()}
-                />
+                  onBlur={() => void save()} className={textareaClass} />
               )}
             </div>
           ))}
@@ -349,9 +350,9 @@ export function AnswerField({
         venues.length === 0 ? (
           <p data-ui="hint" className={hintClass}>No venues are listed on this year&apos;s events yet. Add each event&apos;s venue on Reporting, and the venues appear here.</p>
         ) : (
-          <div className="answer-venues">
+          <div className={answerVenuesClass}>
             {venues.map((v) => (
-              <fieldset key={v.id} data-ui="field" className={fieldClass}>
+              <fieldset key={v.id} data-ui="field" className={fieldsetFieldClass}>
                 <legend>
                   {v.name}
                   <span data-ui="hint" className={hintClass}> {v.capacity ? `Capacity ${v.capacity.toLocaleString("en-US")}` : "Capacity not entered"}</span>
@@ -364,8 +365,7 @@ export function AnswerField({
                       value={c.value}
                       disabled={locked}
                       checked={form.venues[v.id] === c.value}
-                      onChange={() => change({ ...form, venues: { ...form.venues, [v.id]: c.value } }, false)}
-                    />
+                      onChange={() => change({ ...form, venues: { ...form.venues, [v.id]: c.value } }, false)} className={checkInputClass} />
                     {c.label}
                   </label>
                 ))}
@@ -394,7 +394,7 @@ export function AnswerField({
         <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => void save()}>Retry</button>
       )}
       {status === "conflict" && (
-        <div className="report-choice" role="group" aria-label={`Choose for ${label}`}>
+        <div className={reportChoiceClass} role="group" aria-label={`Choose for ${label}`}>
           <button
             type="button"
             className={buttonVariants({ variant: "outline", size: "sm" })}
@@ -438,12 +438,12 @@ export function AnswerField({
         </div>
       )}
       {history.length > 0 && (
-        <details className="report-extra">
-          <summary>History ({history.length})</summary>
-          <ol className="history">
+        <details className={reportExtraClass}>
+          <summary className={detailsSummaryClass}>History ({history.length})</summary>
+          <ol className={historyClass}>
             {history.map((h) => (
               <li key={h.row_version}>
-                <span className="history-text">{valueSummary(type, h.value, venueNames)}</span> by {h.by}, {dateTime(h.at)}
+                <span className={historyTextClass}>{valueSummary(type, h.value, venueNames)}</span> by {h.by}, {dateTime(h.at)}
               </li>
             ))}
           </ol>

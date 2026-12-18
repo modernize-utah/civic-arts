@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CASWJ tools: paths forward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body.slides {
+      min-height: 100vh;
+      background: #0b1524;
+    }
+
+    .deck {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .stage {
+      width: min(1280px, 100%);
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      padding: 28px 40px 20px;
+      flex-direction: column;
+    }
+
+    .slide.is-active {
+      display: flex;
+    }
+
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .slide h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.1;
+    }
+
+    .slide h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .lede {
+      margin: 0 0 16px;
+      color: var(--ink-soft);
+      font-size: 18px;
+      max-width: 62ch;
+    }
+
+    .grid-2,
+    .grid-3,
+    .grid-4 {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .card.panel {
+      background: var(--panel);
+    }
+
+    .card.navy {
+      background: var(--navy);
+      color: var(--paper);
+      border-color: var(--navy);
+    }
+
+    .card.navy p,
+    .card.navy li {
+      color: #d6dde7;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .card p,
+    .card li {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .card li + li {
+      margin-top: 6px;
+    }
+
+    .apps {
+      display: grid;
+      grid-template-columns: 1fr 80px 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 8px;
+    }
+
+    .join {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-family: var(--heading);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .problem-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sync {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sync-box {
+      border: 1px dashed var(--rule);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--mist);
+    }
+
+    .gains {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .gain {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 14px 12px;
+      min-height: 148px;
+    }
+
+    .gain strong {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--heading);
+      font-size: 16px;
+    }
+
+    .gain span {
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 8px;
+    }
+
+    .stack-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .stack-label {
+      display: grid;
+      place-items: center start;
+      color: var(--muted);
+      font-family: var(--heading);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .stack-people,
+    .stack-apps,
+    .stack-shared,
+    .stack-db {
+      display: grid;
+      gap: 8px;
+    }
+
+    .stack-apps { grid-template-columns: 1fr 1fr 1fr; }
+    .stack-shared { grid-template-columns: 1fr 1fr 1fr; }
+
+    .pill {
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      font-family: var(--heading);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .pill small {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--body);
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .pill.people { background: var(--navy); color: var(--paper); }
+    .pill.people small { color: #d6dde7; }
+    .pill.app { background: var(--paper); border: 1px solid var(--rule); }
+    .pill.shared { background: var(--mist); }
+    .pill.db { background: var(--navy); color: var(--paper); }
+    .pill.db small { color: #d6dde7; }
+
+    .writers {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .writers p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .option h3 {
+      font-size: 17px;
+    }
+
+    .option .num {
+      display: inline-block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-family: var(--heading);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .cost {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px 14px;
+      border-top: 1px solid var(--rule);
+      background: var(--paper);
+    }
+
+    .progress {
+      color: var(--muted);
+      font-family: var(--heading);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .notes {
+      display: none;
+      margin: 0;
+      padding: 10px 40px 16px;
+      background: var(--mist);
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    body.show-notes .slide.is-active .notes {
+      display: block;
+    }
+
+    .help {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .stage {
+        aspect-ratio: auto;
+        min-height: calc(100vh - 32px);
+      }
+
+      .slide {
+        padding: 20px;
+      }
+
+      .slide h1 {
+        font-size: 28px;
+      }
+
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .apps,
+      .problem-row,
+      .gains,
+      .stack-row,
+      .stack-apps,
+      .stack-shared,
+      .writers,
+      .sync {
+        grid-template-columns: 1fr;
+      }
+
+      .join {
+        min-height: 32px;
+      }
+    }
+
+    @media print {
+      body.slides,
+      .deck {
+        background: white;
+        padding: 0;
+        display: block;
+      }
+
+      .stage {
+        width: 100%;
+        aspect-ratio: auto;
+        overflow: visible;
+      }
+
+      .slide {
+        display: flex !important;
+        break-after: page;
+        min-height: 100vh;
+      }
+
+      .footer-bar,
+      .help {
+        display: none;
+      }
+
+      .notes {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body class="slides">
+  <div class="deck">
+    <div class="stage" id="stage">
+      <div class="band"></div>
+
+      <section class="slide is-active" data-slide="1" aria-label="Slide 1 of 5">
+        <div class="slide-top">
+          <div>
+            <p class="kicker">Cultural Arts Society of West Jordan</p>
+            <h1>Where we started</h1>
+          </div>
+          <img class="wordmark" src="brand/caswj_text_blue_transparent.svg" alt="CASWJ Cultural Arts Society of West Jordan">
+        </div>
+        <p class="lede">Separate apps were a good idea. The cost was two logins and the same people entered twice.</p>
+        <div class="apps">
+          <article class="card">
+            <h3>Portal</h3>
+            <p>You were already building this for CASWJ operations, reporting, and board work.</p>
+          </article>
+          <div class="join">and</div>
+          <article class="card">
+            <h3>Voluntime</h3>
+            <p>You asked for volunteer developers, and asked me to build this for volunteer time, projects, and hours.</p>
+          </article>
+        </div>
+        <div class="grid-2" style="margin-top: 14px;">
+          <article class="card panel">
+            <h3>What we agreed</h3>
+            <p>Keep the tools focused. Portal stays the operations home. Voluntime stays the volunteer time home.</p>
+          </article>
+          <article class="card panel">
+            <h3>What we needed to solve</h3>
+            <p>Staff and volunteers should not sign in twice, and CASWJ should not keep two copies of the same people.</p>
+          </article>
+        </div>
+        <p class="notes">Walk this as history, not as a technical recap. Confirm that separate apps still feel right before talking about how they share a foundation.</p>
+      </section>
+
+      <section class="slide" data-slide="2" aria-label="Slide 2 of 5">
+        <div class="slide-top">
+          <div>
+            <p class="kicker">What we learned</p>
+            <h1>Two apps drifted apart</h1>
+          </div>
+          <img class="wordmark" src="brand/caswj_text_blue_transparent.svg" alt="">
+        </div>
+        <div class="problem-row">
+          <article class="card">
+            <h3>Two logins</h3>
+            <p>A person needed a separate sign-in for each app.</p>
+          </article>
+          <article class="card">
+            <h3>Double entry</h3>
+            <p>People and organizations had to be typed in both places.</p>
+          </article>
+          <article class="card">
+            <h3>Two looks</h3>
+            <p>The apps started to look and behave like different products.</p>
+          </article>
+        </div>
+        <article class="card navy">
+          <h3>The sync we considered</h3>
+          <p>Keep two apps, and copy records from the Portal into Voluntime, with the Portal as the master. That could work. Each app could still drift in data and in look and feel, and the sync was more work than it was worth.</p>
+        </article>
+        <div class="sync" style="margin-top: 12px;">
+          <div class="sync-box">
+            <strong>Portal records</strong>
+            <p>Master copy of people and organizations</p>
+          </div>
+          <div class="sync-box">
+            <strong>Voluntime records</strong>
+            <p>A second copy that has to be kept in line</p>
+          </div>
+        </div>
+        <p class="notes">Do not reopen sync as a live option. Name it, say why it was set aside, and move on.</p>
+      </section>
+
+      <section class="slide" data-slide="3" aria-label="Slide 3 of 5">
+        <div class="slide-top">
+          <div>
+            <p class="kicker">The design</p>
+            <h1>One foundation, two focused apps</h1>
+          </div>
+          <img class="wordmark" src="brand/caswj_text_blue_transparent.svg" alt="">
+        </div>
+        <p class="lede">The apps live together and share one database. A person is entered once, signs in once, and uses the tool that fits the work.</p>
+        <div class="gains">
+          <div class="gain">
+            <strong>One sign-in</strong>
+            <span>Staff, board, leaders, and volunteers use one account.</span>
+          </div>
+          <div class="gain">
+            <strong>One directory</strong>
+            <span>People and organizations live in one place.</span>
+          </div>
+          <div class="gain">
+            <strong>Two apps</strong>
+            <span>Portal for operations. Voluntime for hours.</span>
+          </div>
+          <div class="gain">
+            <strong>One look</strong>
+            <span>Both apps draw from the same CASWJ design.</span>
+          </div>
+          <div class="gain">
+            <strong>One database</strong>
+            <span>No second copy to keep in sync.</span>
+          </div>
+        </div>
+        <article class="card panel" style="margin-top: 14px;">
+          <h3>What this means for CASWJ</h3>
+          <p>You keep focused tools, without the double work. A later arts organization could use the same foundation with its own people, brand, and data, if we choose that path.</p>
+        </article>
+        <p class="notes">Stay in user language. If Dillon asks how it is built, then say the apps share one repository and one database. Save package names for a later technical conversation.</p>
+      </section>
+
+      <section class="slide" data-slide="4" aria-label="Slide 4 of 5">
+        <div class="slide-top">
+          <div>
+            <p class="kicker">How the pieces sit together</p>
+            <h1>People, apps, then shared foundations</h1>
+          </div>
+          <img class="wordmark" src="brand/caswj_text_blue_transparent.svg" alt="">
+        </div>
+        <div class="stack">
+          <div class="stack-row">
+            <div class="stack-label">People</div>
+            <div class="pill people">CASWJ staff, board, AO leaders, and volunteers<small>They use the apps. The shared pieces stay underneath.</small></div>
+          </div>
+          <div class="stack-row">
+            <div class="stack-label">Apps</div>
+            <div class="stack-apps">
+              <div class="pill app">Portal<small>Operations, reporting, board</small></div>
+              <div class="pill app">Voluntime<small>Volunteer time and projects</small></div>
+              <div class="pill app">Admin<small>People, organizations, access</small></div>
+            </div>
+          </div>
+          <div class="stack-row">
+            <div class="stack-label">Shared</div>
+            <div class="stack-shared">
+              <div class="pill shared">One sign-in</div>
+              <div class="pill shared">One design</div>
+              <div class="pill shared">One directory</div>
+            </div>
+          </div>
+          <div class="stack-row">
+            <div class="stack-label">Records</div>
+            <div class="pill db">One database<small>Each app writes its own work. Every app reads the shared directory.</small></div>
+          </div>
+        </div>
+        <div class="writers">
+          <article class="card panel">
+            <h3>Portal writes</h3>
+            <p>Reports, calendar, budgets, board work, and imported hour totals.</p>
+          </article>
+          <article class="card panel">
+            <h3>Voluntime writes</h3>
+            <p>Volunteer projects, time entries, rates, and invitations.</p>
+          </article>
+          <article class="card panel">
+            <h3>Admin writes</h3>
+            <p>People, organizations, roles, and who may sign in.</p>
+          </article>
+        </div>
+        <p class="notes">Point at the shared row when you talk about the old double-entry problem. Each app owns its work. Nobody keeps a second people list.</p>
+      </section>
+
+      <section class="slide" data-slide="5" aria-label="Slide 5 of 5">
+        <div class="slide-top">
+          <div>
+            <p class="kicker">Paths forward</p>
+            <h1>Three ways CASWJ can proceed</h1>
+          </div>
+          <img class="wordmark" src="brand/caswj_text_blue_transparent.svg" alt="">
+        </div>
+        <div class="grid-3">
+          <article class="card option">
+            <span class="num">Option 1</span>
+            <h3>Fold Voluntime into the Portal</h3>
+            <ul>
+              <li>No shared platform. Volunteer time becomes part of the original Portal app.</li>
+              <li>CASWJ uses one combined app.</li>
+            </ul>
+            <p class="cost">Cost: the focused Voluntime app is absorbed, and much of the shared work already done is set aside.</p>
+          </article>
+          <article class="card option">
+            <span class="num">Option 2</span>
+            <h3>Finish the platform, CASWJ owns it</h3>
+            <ul>
+              <li>Keep Portal and Voluntime on the shared foundation.</li>
+              <li>Make it CASWJ only. Turn the assets over to you. I stay available as a consultant.</li>
+            </ul>
+            <p class="cost">Cost: CASWJ hosts, pays, and finds people to maintain a multi-app system.</p>
+          </article>
+          <article class="card option">
+            <span class="num">Option 3</span>
+            <h3>Finish the platform, Modernize Utah stewards it</h3>
+            <ul>
+              <li>Modernize Utah maintains, hosts, and supports the apps.</li>
+              <li>You are a contributor. CASWJ is the first organization. Other arts groups can use it later.</li>
+            </ul>
+            <p class="cost">Cost: CASWJ does not own the platform, and depends on Modernize Utah for hosting and upkeep.</p>
+          </article>
+        </div>
+        <p class="notes">Ask one question at a time. First: is the shared foundation the right shape, or should Voluntime fold into the Portal? Then: if we keep the foundation, who owns and operates it? Leave the one-page comparison with Dillon.</p>
+      </section>
+
+      <div class="footer-bar">
+        <p class="progress" id="progress">1 / 5</p>
+        <p class="help">Arrow keys or buttons. N shows notes.</p>
+        <div class="nav">
+          <button class="btn btn-secondary" type="button" id="prev">Back</button>
+          <button class="btn btn-primary" type="button" id="next">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const progress = document.getElementById("progress");
+    let index = 0;
+
+    function show(next) {
+      index = Math.max(0, Math.min(slides.length - 1, next));
+      slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
+      progress.textContent = (index + 1) + " / " + slides.length;
+      document.getElementById("prev").disabled = index === 0;
+      document.getElementById("next").disabled = index === slides.length - 1;
+    }
+
+    document.getElementById("prev").addEventListener("click", () => show(index - 1));
+    document.getElementById("next").addEventListener("click", () => show(index + 1));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") {
+        event.preventDefault();
+        show(index + 1);
+      }
+      if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        show(index - 1);
+      }
+      if (event.key === "n" || event.key === "N") {
+        document.body.classList.toggle("show-notes");
+      }
+    });
+
+    show(0);
+  </script>
+</body>
+</html>

@@ -1,7 +1,5 @@
 @import "tailwindcss";
 @import "@mc/ui/styles.css";
-@import "@mc/ui/portal-compat.css";
 @source "../../../packages/ui/src";
 @source "../../../packages/portal-core/src";
-/* Domain CSS under @mc/portal-core/styles/domains/. Primitives live in @mc/ui/portal-compat.css. */
 @import "@mc/portal-core/styles/domains/index.css";

@@ -10,7 +10,7 @@ export default function PersonLoading() {
       <p role="status" className="sr-only">
         Loading this person&apos;s record
       </p>
-      <nav aria-label="Breadcrumb" className="breadcrumb">
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
         <Link href="/">Portal</Link> / <Link href="/people">People</Link>
       </nav>
       <div className="mb-6" aria-hidden="true">

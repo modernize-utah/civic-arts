@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { fieldClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass, inputClass, textareaClass, detailsClass, historyClass } from "@mc/portal-core/ui-classes";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -46,7 +46,7 @@ export default async function MetricPage({
       <section aria-labelledby="details-h" data-ui="section" className={sectionClass} id="details">
         <h2 id="details-h">Version {m.current_version}</h2>
         {v && (
-          <dl className="details">
+          <dl className={detailsClass}>
             <dt>Definition</dt>
             <dd>{v.definition}</dd>
             <dt>Unit</dt>
@@ -73,7 +73,7 @@ export default async function MetricPage({
 
       <section aria-labelledby="versions-h" data-ui="section" className={sectionClass} id="versions">
         <h2 id="versions-h">Versions</h2>
-        <ol className="history">
+        <ol className={historyClass}>
           {m.versions.map((ver) => (
             <li key={ver.id}>
               <strong>Version {ver.version}</strong>,{" "}
@@ -113,11 +113,11 @@ export default async function MetricPage({
               <MeaningFields prefix="ver" v={v} />
               <div data-ui="field" className={fieldClass}>
                 <label htmlFor="ver-effective">Takes effect on</label>
-                <input id="ver-effective" name="effective_on" type="date" required />
+                <input id="ver-effective" name="effective_on" type="date" required className={inputClass} />
               </div>
               <div data-ui="field" className={fieldClass + " field-wide"}>
                 <label htmlFor="ver-reason">Why it is changing</label>
-                <textarea id="ver-reason" name="reason" required maxLength={1000} rows={2} />
+                <textarea id="ver-reason" name="reason" required maxLength={1000} rows={2} className={textareaClass} />
               </div>
               <div data-ui="form-actions" className={formActionsClass}>
                 <SubmitButton label="Save new version" pendingLabel="Saving…" />

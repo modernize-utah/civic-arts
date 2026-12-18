@@ -1,5 +1,7 @@
 import { ExternalLink, FileText } from "lucide-react";
 import { hintClass } from "@mc/portal-core/ui-classes";
+import { channelFlagClass, channelListClass, docActionClass, docIconClass, docLinkClass, docLinksClass, docListClass, docNameClass } from "@mc/portal-core/ui-misc";
+import { answerLockedClass, flagClass, mutedClass, questionClass } from "@mc/portal-core/ui-annual";
 import { RichText } from "@mc/portal-core/components/RichText";
 import {
   APPROVED_CHANNELS, AVOIDED_CHANNELS, CHANNEL_LABEL, NOT_APPROVED, PROFILE_QUESTIONS, docTypeText, isAvoided, type ProfileSnap,
@@ -15,42 +17,42 @@ export function ProfileView({ profile, docUrls = {} }: { profile: ProfileSnap | 
   const p = profile;
   const ticked = [...(p?.channels ?? [])].sort((a, b) => order.indexOf(a) - order.indexOf(b));
   return (
-    <div className="profile-view">
+    <div>
       {PROFILE_QUESTIONS.map((q) => {
         const a = p?.[q.key];
         return (
-          <div key={q.key} className="q">
+          <div key={q.key} className={questionClass}>
             <h4>{q.title}</h4>
             {q.key !== "mission" && <p>{q.prompt}</p>}
-            <div className="answer-locked">{a?.text ? <RichText doc={a.doc} text={a.text} /> : <span className="muted">No answer</span>}</div>
+            <div className={answerLockedClass}>{a?.text ? <RichText doc={a.doc} text={a.text} /> : <span className={mutedClass}>No answer</span>}</div>
           </div>
         );
       })}
-      <div className="q">
+      <div className={questionClass}>
         <h4>Communication channels</h4>
-        {ticked.length === 0 && !p?.other_channel ? <div className="answer-locked"><span className="muted">None ticked</span></div> : (
-          <ul className="channel-list">
+        {ticked.length === 0 && !p?.other_channel ? <div className={answerLockedClass}><span className={mutedClass}>None ticked</span></div> : (
+          <ul className={channelListClass}>
             {ticked.map((c) => (
-              <li key={c}>{CHANNEL_LABEL[c] ?? c}{isAvoided(c) && <span className="flag channel-flag">{NOT_APPROVED}</span>}</li>
+              <li key={c}>{CHANNEL_LABEL[c] ?? c}{isAvoided(c) && <span className={`${flagClass} ${channelFlagClass}`}>{NOT_APPROVED}</span>}</li>
             ))}
-            {p?.other_channel && <li>Other: {p.other_channel}<span className="flag channel-flag">{NOT_APPROVED}</span></li>}
+            {p?.other_channel && <li>Other: {p.other_channel}<span className={`${flagClass} ${channelFlagClass}`}>{NOT_APPROVED}</span></li>}
           </ul>
         )}
       </div>
-      <div className="q">
+      <div className={questionClass}>
         <h4>Organizational documents</h4>
-        {(p?.documents ?? []).length === 0 ? <div className="answer-locked"><span className="muted">None</span></div> : (
-          <ul className="doc-links doc-list">
+        {(p?.documents ?? []).length === 0 ? <div className={answerLockedClass}><span className={mutedClass}>None</span></div> : (
+          <ul className={`${docLinksClass} ${docListClass}`}>
             {p!.documents.map((d) => (
               <li key={d.id}>
                 {docUrls[d.path] ? (
-                  <a href={docUrls[d.path]} target="_blank" rel="noopener noreferrer" className="doc-link">
-                    <FileText className="doc-icon" aria-hidden="true" />
+                  <a href={docUrls[d.path]} target="_blank" rel="noopener noreferrer" className={docLinkClass}>
+                    <FileText className={docIconClass} aria-hidden="true" />
                     <span><b>{d.name}</b><small>{docTypeText(d.type)}, version {d.version}. Opens in a new tab</small></span>
-                    <span className="doc-action">Open<ExternalLink aria-hidden="true" /></span>
+                    <span className={docActionClass}>Open<ExternalLink aria-hidden="true" /></span>
                   </a>
                 ) : (
-                  <span className="doc-name">{d.name} <span data-ui="hint" className={hintClass}>({docTypeText(d.type)}, version {d.version})</span></span>
+                  <span className={docNameClass}>{d.name} <span data-ui="hint" className={hintClass}>({docTypeText(d.type)}, version {d.version})</span></span>
                 )}
               </li>
             ))}

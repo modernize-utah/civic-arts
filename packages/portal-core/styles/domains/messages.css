@@ -1,32 +1,4 @@
 @layer components {
-  /* Message styles (approved by Dillon 2026-11-04). Meaning is carried by text and a left bar, not color alone. */
-  .message {
-    @apply rounded-lg border border-border border-l-[6px] border-l-navy bg-paper px-4 py-3 text-navy;
-  }
-  .message-problem {
-    /* Brand pink bar and a light pink tint; text stays navy (pink is never text on white). */
-    @apply border-l-pink bg-[var(--caswj-problem-tint)] font-semibold;
-  }
-  /* MSG-06 (style batch 1): a navy alert icon beside the text; screen readers hear a hidden "Problem:" first.
-   Everything after the icon stays in one column, even a list or several paragraphs. */
-  .message-icon {
-    @apply flex items-start gap-3;
-  }
-  .message-icon > .message-glyph {
-    @apply mt-0.5 size-6 shrink-0 text-current;
-  }
-  .message-icon > .message-body {
-    @apply min-w-0 flex-1;
-  }
-  .message-icon > .message-body > .visually-hidden + *,
-  .message-icon > .message-body > :first-child {
-    @apply mt-0;
-  }
-  .message-icon > .message-body > :last-child {
-    @apply mb-0;
-  }
-
-
   /* Busy and disabled states (approved by Dillon 2026-11-04).
    Shown while a form is being sent: the field dims and locks, the button greys out and its label changes. */
   [data-ui~="form"] input[aria-busy="true"] {
@@ -34,13 +6,5 @@
   }
   :is([data-slot=button], .group\/button):disabled {
     @apply cursor-progress opacity-[0.55];
-  }
-
-  /* ------------------------------------------------------------------
-   Tables, fields, status labels, and confirmation pages (approved by
-   Dillon 2026-11-04). Navy text throughout; accents only as light tints.
-   ------------------------------------------------------------------ */
-  .visually-hidden {
-    @apply sr-only;
   }
 }

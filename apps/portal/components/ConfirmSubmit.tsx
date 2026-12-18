@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { formActionsClass, hintClass, confirmClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { ProblemMessage } from "@mc/portal-core/components/Notice";
@@ -76,7 +76,7 @@ export function ConfirmSubmit({
     );
   }
   return (
-    <form action={action} className="confirm">
+    <form action={action} className={confirmClass} data-ui="confirm">
       {Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {missing.length > 0 && (
         <ProblemMessage>

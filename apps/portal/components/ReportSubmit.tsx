@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { formActionsClass, hintClass, confirmClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { submitReport } from "@/app/(portal)/reporting/actions";
@@ -36,7 +36,7 @@ export function ReportSubmit({ org, period, title }: { org: string; period: stri
     );
   }
   return (
-    <form action={submitReport} className="confirm">
+    <form action={submitReport} className={confirmClass} data-ui="confirm">
       <input type="hidden" name="org" value={org} />
       <input type="hidden" name="period" value={period} />
       <p>

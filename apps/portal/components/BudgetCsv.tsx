@@ -1,7 +1,7 @@
 "use client";
 
 import { ProblemMessage } from "@mc/portal-core/components/Notice";
-import { cardClass, fieldClass, formActionsClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { cardClass, fieldClass, fieldsetFieldClass, formActionsClass, hintClass, tableWrapClass, fileInputClass, selectClass, messageClass, tableClass, reportExtraClass, itemAddClass, feedbackBodyClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -133,8 +133,8 @@ export function BudgetCsv({
     : {};
 
   return (
-    <details data-ui="card" className={`${cardClass} item-add`} open={Boolean(file) || state === "saved" || Boolean(problem) || undefined}>
-      <summary>Import from the AO&apos;s sheet (administrators)</summary>
+    <details data-ui="card" className={`${cardClass} ${itemAddClass}`} open={Boolean(file) || state === "saved" || Boolean(problem) || undefined}>
+      <summary className={detailsSummaryClass}>Import from the AO&apos;s sheet (administrators)</summary>
       <p data-ui="hint" className={hintClass}>
         In the AO&apos;s Budget &amp; Actuals sheet, open the {period.name} tab and choose File, Download, Comma-separated values. The file
         is read on this device; only the General Operating lines below are sent. The event columns are planning tools and are not
@@ -146,13 +146,13 @@ export function BudgetCsv({
         </ProblemMessage>
       )}
       {state === "saved" && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>{MESSAGES["budget-imported"].text}</p>
         </div>
       )}
       <div data-ui="field" className={fieldClass}>
         <label htmlFor="budget-file">Budget &amp; Actuals tab (CSV)</label>
-        <input ref={fileRef} id="budget-file" type="file" accept=".csv,text/csv" onChange={(e) => void onFile(e.target.files?.[0])} aria-describedby="budget-file-hint" />
+        <input ref={fileRef} id="budget-file" type="file" accept=".csv,text/csv" onChange={(e) => void onFile(e.target.files?.[0])} aria-describedby="budget-file-hint" className={fileInputClass} />
         <p id="budget-file-hint" data-ui="hint" className={hintClass}>
           {state === "reading" ? "Reading…" : "CSV only, up to 1 MB and 2,000 rows."}
         </p>
@@ -169,7 +169,7 @@ export function BudgetCsv({
           </p>
           {ready.skippedBlocks.length > 0 && <p data-ui="hint" className={hintClass}>Not imported (planning tools): {ready.skippedBlocks.join("; ")}.</p>}
 
-          <fieldset data-ui="field" className={fieldClass}>
+          <fieldset data-ui="field" className={fieldsetFieldClass}>
             <legend>Columns (General Operating)</legend>
             {(["proposed", "projected", "actual"] as Column[]).map((col) => (
               <div data-ui="field" className={fieldClass} key={col}>
@@ -177,8 +177,7 @@ export function BudgetCsv({
                 <select
                   id={`budget-col-${col}`}
                   value={ready.columns[col] ?? ""}
-                  onChange={(e) => setColumns({ ...ready.columns, [col]: e.target.value === "" ? null : Number(e.target.value) })}
-                >
+                  onChange={(e) => setColumns({ ...ready.columns, [col]: e.target.value === "" ? null : Number(e.target.value) })} className={selectClass}>
                   <option value="">Not used</option>
                   {ready.headings.map((_, i) => (
                     <option key={i} value={i}>
@@ -191,7 +190,7 @@ export function BudgetCsv({
           </fieldset>
 
           {differs > 0 && (
-            <div className="message message-info" role="status">
+            <div className={messageClass} role="status" data-ui="message">
               <p>
                 Proposed differs from the approved budget on {differs} {differs === 1 ? "line" : "lines"}. The approved budget is not
                 changed by an import; record an amendment for that.
@@ -200,7 +199,7 @@ export function BudgetCsv({
           )}
 
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <caption className="sr-only">Lines to be imported</caption>
               <thead>
                 <tr>
@@ -233,7 +232,7 @@ export function BudgetCsv({
           </div>
 
           {ready.unrecognized.length > 0 && (
-            <fieldset data-ui="field" className={fieldClass}>
+            <fieldset data-ui="field" className={fieldsetFieldClass}>
               <legend>Rows not recognized</legend>
               <p data-ui="hint" className={hintClass}>Match each to a template line, or leave it Not used (it is listed in the import history).</p>
               {ready.unrecognized.map((u) => (
@@ -241,7 +240,7 @@ export function BudgetCsv({
                   <label htmlFor={`budget-row-${u.row}`}>
                     Row {u.row}: {u.label} ({money(u.amounts.proposed)} proposed)
                   </label>
-                  <select id={`budget-row-${u.row}`} value={choices[u.row] ?? ""} onChange={(e) => setChoices({ ...choices, [u.row]: e.target.value })}>
+                  <select id={`budget-row-${u.row}`} value={choices[u.row] ?? ""} onChange={(e) => setChoices({ ...choices, [u.row]: e.target.value })} className={selectClass}>
                     <option value="">Not used</option>
                     {lines
                       .filter((l) => l.active)
@@ -257,8 +256,8 @@ export function BudgetCsv({
           )}
 
           {allProblems.length > 0 && (
-            <details className="report-extra" open>
-              <summary>Rows with problems, not imported ({allProblems.length})</summary>
+            <details className={reportExtraClass} open>
+              <summary className={detailsSummaryClass}>Rows with problems, not imported ({allProblems.length})</summary>
               <ul>
                 {allProblems.map((p) => (
                   <li key={`${p.row}:${p.reason}`}>
@@ -269,8 +268,8 @@ export function BudgetCsv({
             </details>
           )}
           {ready.warnings.length > 0 && (
-            <details className="report-extra" open>
-              <summary>Sheet totals that differ from their lines ({ready.warnings.length})</summary>
+            <details className={reportExtraClass} open>
+              <summary className={detailsSummaryClass}>Sheet totals that differ from their lines ({ready.warnings.length})</summary>
               <ul>
                 {ready.warnings.map((w) => (
                   <li key={`${w.row}:${w.column}`}>
@@ -283,7 +282,7 @@ export function BudgetCsv({
           )}
           <h4>Budget notes</h4>
           {ready.notes ? (
-            <p className="feedback-body">{ready.notes}</p>
+            <p className={feedbackBodyClass}>{ready.notes}</p>
           ) : (
             <p data-ui="hint" className={hintClass}>Budget notes are empty (the template requires them).</p>
           )}

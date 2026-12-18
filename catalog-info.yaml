@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: civic-arts
+  description: Information Systems for the Arts.
+  annotations:
+    github.com/project-slug: modernize-utah/civic-arts
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - title: Arts IS
+      url: https://artsis.org
+    - title: civic-arts
+      url: https://github.com/modernize-utah/civic-arts
+      icon: github
+spec:
+  type: library
+  lifecycle: production
+  owner: modernize-utah

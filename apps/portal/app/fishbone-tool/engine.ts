@@ -5,6 +5,10 @@
 import { brandPalette } from "@mc/brand";
 import { pdfRenderer, svgRenderer, svgToCanvas, wrap, type Pt, type Renderer } from "./export-renderers";
 import { ACCENTS, COLORS, HEAD_DETAILS, HEAD_SHAPE, TAIL_DETAILS, TAIL_SHAPE, cmdsToD, detailsSVG, placeCmds, ribSVG } from "./shapes";
+import {
+  fbBtnClass, fbBtnSolidClass, fbChipClass, fbDotClass, fbLibActsClass, fbLibInfoClass, fbLibItemClass, fbLibMetaClass,
+  fbLibProblemClass, fbLibTitleClass,
+} from "./chrome";
 
 type BoardClient = {
   from: (table: string) => any;
@@ -218,9 +222,9 @@ export function startFishbone(root: HTMLElement, sb: BoardClient, slug: string):
     list.innerHTML = "";
     people.forEach((p) => {
       const c = document.createElement("li");
-      c.className = "chip";
+      c.className = fbChipClass;
       const dot = document.createElement("span");
-      dot.className = "dot";
+      dot.className = fbDotClass;
       dot.style.background = p.color;
       const t = document.createElement("span");
       t.textContent = p.name + (p.mine ? " (you)" : "");
@@ -315,7 +319,7 @@ export function startFishbone(root: HTMLElement, sb: BoardClient, slug: string):
     const chip = $("#meChip");
     if (!me) { chip.hidden = true; return; }
     chip.hidden = false;
-    chip.innerHTML = `<span class="dot" style="background:${me.color}"></span><span></span>`;
+    chip.innerHTML = `<span class="${fbDotClass}" style="background:${me.color}"></span><span></span>`;
     (chip.lastChild as HTMLElement).textContent = me.name + " (you)";
     root.style.setProperty("--me", me.color);
     sendPresence();
@@ -784,9 +788,9 @@ export function startFishbone(root: HTMLElement, sb: BoardClient, slug: string):
     el.innerHTML = "";
     peers.filter((p) => !p.isMe && p.presence && p.presence.name).forEach((p) => {
       const c = document.createElement("span");
-      c.className = "chip";
+      c.className = fbChipClass;
       const dot = document.createElement("span");
-      dot.className = "dot";
+      dot.className = fbDotClass;
       dot.style.background = p.presence.color && COLORS.includes(p.presence.color) ? p.presence.color : "#888";
       const t = document.createElement("span");
       t.textContent = String(p.presence.name).slice(0, 40);
@@ -939,10 +943,10 @@ export function startFishbone(root: HTMLElement, sb: BoardClient, slug: string):
   let boards: BoardRow[] = [];
   async function openBoards() {
     $("#boardsOverlay").hidden = false;
-    $("#boardsList").innerHTML = `<li class="empty" style="border:none">Loading boards…</li>`;
+    $("#boardsList").innerHTML = `<li class="${fbLibItemClass} empty" style="border:none">Loading boards…</li>`;
     later(() => $("#boardsSearch").focus(), 30);
     const { data, error } = await sb.from("fishbone_boards").select("slug, title, session_date, problem, created_at, locked").order("created_at", { ascending: false }).limit(200);
-    if (error || !data) { $("#boardsList").innerHTML = `<li class="empty" style="border:none">The boards didn't load. Check your connection and try again.</li>`; return; }
+    if (error || !data) { $("#boardsList").innerHTML = `<li class="${fbLibItemClass} empty" style="border:none">The boards didn't load. Check your connection and try again.</li>`; return; }
     boards = data as BoardRow[];
     renderBoards();
   }
@@ -953,7 +957,7 @@ export function startFishbone(root: HTMLElement, sb: BoardClient, slug: string):
     const items = boards.filter((b) => !q || [b.title, b.problem, b.session_date || "", fmtDate(b.session_date || ""), b.slug].join(" ").toLowerCase().includes(q));
     if (!items.length) {
       const li = document.createElement("li");
-      li.className = "empty";
+      li.className = `${fbLibItemClass} empty`;
       li.style.border = "none";
       li.textContent = boards.length ? "No boards match that search." : "No boards yet.";
       ul.appendChild(li);
@@ -962,8 +966,8 @@ export function startFishbone(root: HTMLElement, sb: BoardClient, slug: string):
     items.forEach((b) => {
       const li = document.createElement("li");
       const here = b.slug === slug;
-      if (here) li.className = "current";
-      li.innerHTML = `<div class="info"><h3></h3><div class="m"></div><div class="p"></div></div><div class="acts"><a class="fbtn solid" data-a="open">Open</a><button class="fbtn" type="button" data-a="copy">Copy link</button></div>`;
+      li.className = `${fbLibItemClass}${here ? " current" : ""}`;
+      li.innerHTML = `<div class="${fbLibInfoClass}"><h3 class="${fbLibTitleClass}"></h3><div class="${fbLibMetaClass}"></div><div class="${fbLibProblemClass}"></div></div><div class="${fbLibActsClass}"><a class="${fbBtnSolidClass}" data-a="open">Open</a><button class="${fbBtnClass}" type="button" data-a="copy">Copy link</button></div>`;
       li.querySelector("h3")!.textContent = (b.title || "Untitled board") + (here ? " (this board)" : "");
       const started = new Date(b.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
       li.querySelector(".m")!.textContent = [fmtDate(b.session_date || "") || "No session date", `started ${started}`, b.locked ? "locked" : ""].filter(Boolean).join(", ");
@@ -998,7 +1002,7 @@ export function startFishbone(root: HTMLElement, sb: BoardClient, slug: string):
       buttons.forEach((b) => {
         const el = document.createElement("button");
         el.type = "button";
-        el.className = "fbtn" + (b.solid ? " solid" : "");
+        el.className = b.solid ? fbBtnSolidClass : fbBtnClass;
         el.textContent = b.label;
         on(el, "click", () => done(b.k));
         box.appendChild(el);
@@ -1160,7 +1164,7 @@ export function startFishbone(root: HTMLElement, sb: BoardClient, slug: string):
     });
     if (!items.length) {
       const li = document.createElement("li");
-      li.className = "empty";
+      li.className = `${fbLibItemClass} empty`;
       li.style.border = "none";
       li.textContent = savedList.length ? "No saved diagrams match that search." : "No saved diagrams yet. Use Save this diagram to keep the current board.";
       ul.appendChild(li);
@@ -1168,10 +1172,10 @@ export function startFishbone(root: HTMLElement, sb: BoardClient, slug: string):
     }
     items.forEach((s) => {
       const li = document.createElement("li");
-      if (s.id === session.savedId) li.className = "current";
       const nb = s.bones.length, nn = s.notes.length;
       const savedOn = s.savedAt ? new Date(s.savedAt).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-      li.innerHTML = `<div class="info"><h3></h3><div class="m"></div><div class="p"></div></div><div class="acts"><button class="fbtn solid" type="button" data-a="open">Open</button><button class="fbtn" type="button" data-a="del">Delete</button></div>`;
+      li.className = `${fbLibItemClass}${s.id === session.savedId ? " current" : ""}`;
+      li.innerHTML = `<div class="${fbLibInfoClass}"><h3 class="${fbLibTitleClass}"></h3><div class="${fbLibMetaClass}"></div><div class="${fbLibProblemClass}"></div></div><div class="${fbLibActsClass}"><button class="${fbBtnSolidClass}" type="button" data-a="open">Open</button><button class="${fbBtnClass}" type="button" data-a="del">Delete</button></div>`;
       li.querySelector("h3")!.textContent = (s.title || "Untitled diagram") + (s.id === session.savedId ? " (on the board now)" : "");
       li.querySelector(".m")!.textContent = [fmtDate(s.date) || "No session date", `${nb} bone${nb === 1 ? "" : "s"}, ${nn} note${nn === 1 ? "" : "s"}`, savedOn ? `saved ${savedOn}${s.savedBy ? " by " + String(s.savedBy).slice(0, 40) : ""}` : ""].filter(Boolean).join(", ");
       li.querySelector(".p")!.textContent = s.problem ? String(s.problem).slice(0, 200) : "";

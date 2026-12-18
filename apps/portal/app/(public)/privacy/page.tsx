@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hintClass } from "@mc/portal-core/ui-classes";
+import { hintClass, policyClass, policyBackClass } from "@mc/portal-core/ui-classes";
 
 export const metadata = { title: "Privacy Policy" };
 
@@ -7,9 +7,9 @@ export const metadata = { title: "Privacy Policy" };
 // are left out here; the effective date is set when the portal goes live.
 export default function Page() {
   return (
-    <article className="policy">
+    <article className={policyClass}>
       <p>
-        <Link href="/" className="policy-back">
+        <Link href="/" className={policyBackClass}>
           Back to the portal
         </Link>
       </p>
@@ -71,7 +71,7 @@ export default function Page() {
 
       <h2>Service providers</h2>
       <p>
-        The portal is hosted by Vercel (website) and PostgreSQL (database). Sign-in is handled by the shared auth service, and sign-in codes are sent by Google (Gmail) from portal@wjarts.org.
+        The portal is hosted by Vercel (website) and PostgreSQL (database). Sign-in is handled by the shared auth service, and sign-in codes are sent by Resend from Auth &lt;noreply@artsis.org&gt;.
         These providers store or process data on CASWJ&apos;s behalf under their own terms. Confirmed season calendar events (the organization, event
         name, venue, and dates) are copied to CASWJ&apos;s Google calendars, so they show on the venue&apos;s calendar and CASWJ Events. Notes and
         people&apos;s details are not sent.

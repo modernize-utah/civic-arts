@@ -1,5 +1,6 @@
 import { Badge, ProblemMessage } from "@mc/portal-core/components/Notice";
-import { hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { hintClass, sectionClass, tableWrapClass, tableClass, cellSubClass, cellMissingClass, itemAddClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
+import { totalsNameClass, totalsTableClass } from "@mc/portal-core/ui-charts";
 import { ReportEntry, type EntryMetric } from "@/components/ReportEntry";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { listMetrics } from "@/lib/admin/metrics";
@@ -174,7 +175,7 @@ export async function TotalsSection({
         <p>No totals for this kind of period yet.</p>
       ) : (
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className="table totals-table">
+          <table className={`${tableClass} ${totalsTableClass}`} data-ui="table">
             <caption className="sr-only">Totals for {period.name}, with {earlier ? earlier.name : "no earlier period"} and goals</caption>
             <thead>
               <tr>
@@ -206,8 +207,8 @@ export async function TotalsSection({
           {locked ? (
             <p data-ui="hint" className={hintClass}>The report is submitted, so goals are read-only until an administrator reopens it.</p>
           ) : org.can_submit ? (
-            <details className="item-add">
-              <summary>Set goals</summary>
+            <details className={itemAddClass}>
+              <summary className={detailsSummaryClass}>Set goals</summary>
               <p data-ui="hint" className={hintClass}>
                 Leave a goal empty for no goal; 0 is a real goal. Tick &ldquo;At most&rdquo; when less is better. Goals save on their own.
               </p>
@@ -236,17 +237,17 @@ function TotalRow({ r, soFar, hasEarlier, lastLabel }: { r: Row; soFar: boolean;
   const missing = (v: number | null) => (v === null ? "cell-missing" : undefined);
   return (
     <tr>
-      <td className="totals-name">
+      <td className={totalsNameClass}>
         <strong>{r.metric.name}</strong>
-        <details className="cell-sub">
-          <summary>Definition</summary>
+        <details className={cellSubClass}>
+          <summary className={detailsSummaryClass}>Definition</summary>
           {r.version.definition} Version {r.version.version}.
         </details>
       </td>
       <td className="num">
         <span className={missing(r.cur.value)}>{numberText(r.unit, r.cur.value)}</span>
         {r.notes.map((n) => (
-          <div key={n} className="cell-sub">
+          <div key={n} className={cellSubClass}>
             {n}
           </div>
         ))}
@@ -255,28 +256,28 @@ function TotalRow({ r, soFar, hasEarlier, lastLabel }: { r: Row; soFar: boolean;
         {r.prev ? (
           <>
             <span className={missing(r.prev.value)}>{r.prev.value === null ? "No earlier number" : numberText(r.unit, r.prev.value)}</span>
-            {r.prev.incomplete && r.prev.value !== null && <div className="cell-sub">Incomplete</div>}
-            {soFar && !r.fromItems && r.prev.value !== null && <div className="cell-sub">Full {lastLabel.replace("Last ", "")}</div>}
+            {r.prev.incomplete && r.prev.value !== null && <div className={cellSubClass}>Incomplete</div>}
+            {soFar && !r.fromItems && r.prev.value !== null && <div className={cellSubClass}>Full {lastLabel.replace("Last ", "")}</div>}
           </>
         ) : (
-          <span className="cell-missing">{hasEarlier ? "Not compared" : "None"}</span>
+          <span className={cellMissingClass}>{hasEarlier ? "Not compared" : "None"}</span>
         )}
       </td>
       <td>{r.comparisonText}</td>
       <td>
         {!r.goalAllowed ? (
-          <span className="cell-missing">No goal for this number</span>
+          <span className={cellMissingClass}>No goal for this number</span>
         ) : g ? (
           <>
             <Badge tone={TONE[r.goalStatus]}>{GOAL_WORDS[r.goalStatus]}</Badge>
             <div>{goalLabel(r.unit, g.target!, g.at_most)}</div>
-            <div className="cell-sub">{progressText(r.unit, r.cur.value, g.target)}</div>
+            <div className={cellSubClass}>{progressText(r.unit, r.cur.value, g.target)}</div>
           </>
         ) : (
-          <span className="cell-missing">No goal set</span>
+          <span className={cellMissingClass}>No goal set</span>
         )}
         {r.goalAllowed && hasEarlier && (
-          <div className="cell-sub">
+          <div className={cellSubClass}>
             {lastGoalText(r.unit, r.prevGoal?.target ?? null, r.prevGoal?.at_most ?? false, r.prevResult, lastLabel)}
           </div>
         )}

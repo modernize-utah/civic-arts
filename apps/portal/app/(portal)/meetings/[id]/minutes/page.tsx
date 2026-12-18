@@ -5,6 +5,8 @@ import { PrintButton } from "@/components/PrintButton";
 import { dayText } from "@mc/portal-core/annual/format";
 import { loadMeeting, meetingAccess } from "@/lib/meetings/data";
 import { countsText, voteCounts, voteLabel, voteSummary } from "@mc/portal-core/meetings/format";
+import { draftFlagClass } from "@mc/portal-core/ui-classes";
+import { historyTextClass, kickerClass } from "@mc/portal-core/ui-annual";
 
 export const metadata = { title: "Minutes" };
 
@@ -24,14 +26,14 @@ export default async function MinutesPrintPage({ params }: { params: Promise<{ i
   return (
     <>
       <Breadcrumb items={[{ href: "/meetings", label: "Board meetings" }, { href: `/meetings/${m.id}`, label: m.title }, { label: "Minutes" }]} />
-      <p className="kicker">Cultural Arts Society of West Jordan</p>
+      <p className={kickerClass}>Cultural Arts Society of West Jordan</p>
       <h1>{m.title}: Minutes</h1>
       <p>{dayText(m.meeting_on)}{m.location ? `, ${m.location}` : ""}</p>
       <p className="no-print"><PrintButton label="Print minutes" /> <Link href={`/meetings/${m.id}`}>Back to the meeting</Link></p>
       {!v ? <p>Minutes not approved yet.</p> : (
         <>
-          {!v.approved_on && <p><span className="draft-flag">Draft, not approved (version {v.version})</span></p>}
-          <div className="history-text">{v.body}</div>
+          {!v.approved_on && <p><span className={draftFlagClass} data-ui="draft-flag">Draft, not approved (version {v.version})</span></p>}
+          <div className={historyTextClass}>{v.body}</div>
           {vote && counts && (
             <>
               <h2>Approval</h2>

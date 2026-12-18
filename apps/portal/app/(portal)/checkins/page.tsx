@@ -1,5 +1,7 @@
 import Form from "next/form";
-import { cardClass, fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { cardClass, fieldClass, filtersClass, hintClass, tableWrapClass, selectClass, inputClass, tableClass, confirmClass, historyClass, reportExtraClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
+import { factMissingClass } from "@mc/portal-core/ui-misc";
+import { besideClass, checkinDueClass, checkinHeadClass, factClass, kickerClass, questionClass } from "@mc/portal-core/ui-annual";
 import Link from "next/link";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
@@ -70,7 +72,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
         <Form prefetch={false} action="/checkins" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a check-in">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="ci-org">Organization</label>
-            <select id="ci-org" name="org" defaultValue={org?.id ?? ""} required>
+            <select id="ci-org" name="org" defaultValue={org?.id ?? ""} required className={selectClass}>
               {!org && <option value="">Choose</option>}
               {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
@@ -78,7 +80,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
           {org && (
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="ci-month">Month</label>
-              <input id="ci-month" type="month" name="month" max={thisMonth} defaultValue={chosen ? monthValue(chosen.year, chosen.month) : thisMonth} required />
+              <input id="ci-month" type="month" name="month" max={thisMonth} defaultValue={chosen ? monthValue(chosen.year, chosen.month) : thisMonth} required className={inputClass} />
             </div>
           )}
           <SubmitButton label={org ? "Open" : "Next"} pendingLabel="Opening…" />
@@ -92,7 +94,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
             <p data-ui="hint" className={hintClass}>No submitted check-ins yet.</p>
           ) : (
             <div data-ui="table-wrap" className={tableWrapClass}>
-              <table className="table">
+              <table className={tableClass} data-ui="table">
                 <thead><tr><th scope="col">Month</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                   {months.map((m) => (
@@ -194,14 +196,14 @@ async function Checkin({ org, year, month, months, personName, isAdmin }: { org:
   const items = CHECKIN_QUESTIONS.map((q) => ({ key: q.key, label: q.label, filled: Boolean(answers.find((a) => a.question === q.key && a.body)) }));
   const noPhotographer = photos.filter((p) => !p.photographer).length;
   // A missing number reads as words, not as a figure (design fixes 2, C.2).
-  const n = (v: number | null | undefined, word = "") => (v === null || v === undefined ? <span className="fact-missing">Not entered</span> : `${Number(v).toLocaleString("en-US")}${word}`);
+  const n = (v: number | null | undefined, word = "") => (v === null || v === undefined ? <span className={factMissingClass}>Not entered</span> : `${Number(v).toLocaleString("en-US")}${word}`);
 
   return (
-    <article className="checkin" aria-labelledby="ci-h">
-      <header className="checkin-head">
-        <p className="kicker">{org.name}</p>
+    <article aria-labelledby="ci-h">
+      <header className={checkinHeadClass}>
+        <p className={kickerClass}>{org.name}</p>
         <h2 id="ci-h">{monthTitle(year, month)} check-in</h2>
-        <p className="checkin-due">
+        <p className={checkinDueClass}>
           {dueOn && <span>Due <strong>{dayText(dueOn)}</strong></span>}
           <Badge tone={CHECKIN_STATUS[status].tone}>{CHECKIN_STATUS[status].text}</Badge>
         </p>
@@ -217,11 +219,11 @@ async function Checkin({ org, year, month, months, personName, isAdmin }: { org:
         <h3 id="ci-numbers">The month&apos;s numbers</h3>
         <p data-ui="hint" className={hintClass}>From what is entered in the portal for {monthTitle(year, month)}. Read only.</p>
         {numbers ? (
-          <div className="beside">
-            <p className="fact"><b>{n(numbers.events)}</b>Events held</p>
-            <p className="fact"><b>{n(numbers.attendance)}{numbers.attendance_estimate ? " (estimate)" : ""}</b>Attendance{numbers.attendance !== null ? ` (${numbers.attendance_events} of ${numbers.events} events counted)` : ""}</p>
-            <p className="fact"><b>{n(numbers.rehearsals)}</b>Rehearsals held</p>
-            <p className="fact"><b>{n(numbers.volunteer_hours, " hours")}</b>Volunteer hours{numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""}</p>
+          <div className={besideClass}>
+            <p className={factClass}><b>{n(numbers.events)}</b>Events held</p>
+            <p className={factClass}><b>{n(numbers.attendance)}{numbers.attendance_estimate ? " (estimate)" : ""}</b>Attendance{numbers.attendance !== null ? ` (${numbers.attendance_events} of ${numbers.events} events counted)` : ""}</p>
+            <p className={factClass}><b>{n(numbers.rehearsals)}</b>Rehearsals held</p>
+            <p className={factClass}><b>{n(numbers.volunteer_hours, " hours")}</b>Volunteer hours{numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""}</p>
           </div>
         ) : (
           <p data-ui="hint" className={hintClass}>The numbers are not available.</p>
@@ -238,7 +240,7 @@ async function Checkin({ org, year, month, months, personName, isAdmin }: { org:
             ? history.filter((x) => x.answer_id === a.id).map((x) => ({ row_version: x.row_version, value: { text: x.body }, by: names[x.changed_by] ?? "someone", at: x.changed_at }))
             : [];
           return (
-            <div key={q.key} className="q">
+            <div key={q.key} className={questionClass}>
               <h4>{q.label}</h4>
               <AnswerField
                 kind="checkin"
@@ -286,21 +288,21 @@ async function Checkin({ org, year, month, months, personName, isAdmin }: { org:
           <p data-ui="hint" className={hintClass}>An AO leader or a CASWJ administrator submits the check-in.</p>
         )}
         {locked && isAdmin && (
-          <form action={reopenCheckin} className="confirm">
+          <form action={reopenCheckin} className={confirmClass} data-ui="confirm">
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="year" value={year} />
             <input type="hidden" name="month" value={month} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="ci-reason">Reason for reopening</label>
-              <input id="ci-reason" name="reason" required maxLength={1000} />
+              <input id="ci-reason" name="reason" required maxLength={1000} className={inputClass} />
             </div>
             <SubmitButton label="Reopen" pendingLabel="Reopening…" variant="outline" />
           </form>
         )}
         {events.length > 0 && (
-          <details className="report-extra">
-            <summary>History ({events.length})</summary>
-            <ol className="history">
+          <details className={reportExtraClass}>
+            <summary className={detailsSummaryClass}>History ({events.length})</summary>
+            <ol className={historyClass}>
               {events.map((e) => (
                 <li key={e.created_at}>
                   {e.action === "submitted" ? "Submitted" : "Reopened"} by {names[e.actor_person_id] ?? "someone"}, {utahDateTime(e.created_at)}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { chipClass, chipRowClass, fieldClass, filtersClass, hintClass, inlineFormClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { chipClass, chipRowClass, fieldClass, filtersClass, hintClass, inlineFormClass, sectionClass, tableWrapClass, selectClass, tableClass, monthHeadClass, monthNavClass, monthPhoneListClass, calendarEmbedClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
@@ -199,7 +199,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         />
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="filter-year">Year</label>
-          <select id="filter-year" name="year" defaultValue={String(year)}>
+          <select id="filter-year" name="year" defaultValue={String(year)} className={selectClass}>
             {yearChoices.map((y) => (
               <option key={y} value={y}>
                 {y}
@@ -209,7 +209,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="filter-venue">Venue</label>
-          <select id="filter-venue" name="venue" defaultValue={venueFilter}>
+          <select id="filter-venue" name="venue" defaultValue={venueFilter} className={selectClass}>
             <option value="">All venues</option>
             {lists.venues
               .filter((v) => !v.retired_at)
@@ -264,11 +264,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
       {view === "month" && (
         <section aria-labelledby="month-h" data-ui="section" className={sectionClass} id="month">
-          <div className="month-head">
+          <div className={monthHeadClass}>
             <h2 id="month-h">
               {MONTH_NAMES[monthNo - 1]} {year}
             </h2>
-            <nav aria-label="Months" className="month-nav">
+            <nav aria-label="Months" className={monthNavClass}>
               {monthNo > 1 && (
                 <Link href={qs({ month: String(monthNo - 1) })} className={buttonVariants({ variant: "outline", size: "sm" })}>
                   Previous month
@@ -282,7 +282,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             </nav>
           </div>
           {/* Below 768px the Month view shows the list instead (Part A.5). */}
-          <div className="month-phone-list">
+          <div className={monthPhoneListClass}>
             <EventList
               {...listProps}
               events={events.filter((e) => e.start_date.slice(0, 7) <= monthKey && e.end_date.slice(0, 7) >= monthKey)}
@@ -314,7 +314,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           {(() => {
             const src = embedUrl(settings.caswj_events_calendar_id, lists.venues);
             return src ? (
-              <iframe src={src} title="CASWJ Google calendars" className="calendar-embed" loading="lazy" />
+              <iframe src={src} title="CASWJ Google calendars" className={calendarEmbedClass} loading="lazy" />
             ) : (
               <p>No Google calendars are set yet. An administrator adds them in Calendar settings.</p>
             );
@@ -351,7 +351,7 @@ function EventList({
           <div key={g.key}>
             <h3>{g.label}</h3>
             <div data-ui="table-wrap" className={tableWrapClass}>
-              <table className="table">
+              <table className={tableClass} data-ui="table">
                 <caption className="sr-only">
                   {g.label}, {g.events.length} {g.events.length === 1 ? "event" : "events"}
                 </caption>

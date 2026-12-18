@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { fieldClass, formActionsClass, formGridClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formActionsClass, formGridClass, hintClass, sectionClass, selectClass, inputClass, plainListClass, cellSubClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import Link from "next/link";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
@@ -47,7 +47,7 @@ export default async function BulkPage({
         ))}
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="organization_id" required defaultValue={s.organization_id ?? ""}>
+          <select id="org" name="organization_id" required defaultValue={s.organization_id ?? ""} className={selectClass}>
             <option value="" disabled>
               Choose
             </option>
@@ -60,7 +60,7 @@ export default async function BulkPage({
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="role">Role</label>
-          <select id="role" name="role_id" required defaultValue={s.role_id ?? ""}>
+          <select id="role" name="role_id" required defaultValue={s.role_id ?? ""} className={selectClass}>
             <option value="" disabled>
               Choose
             </option>
@@ -73,7 +73,7 @@ export default async function BulkPage({
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="start">Start date</label>
-          <input id="start" type="date" name="starts_on" defaultValue={s.starts_on ?? ""} aria-describedby="start-hint" />
+          <input id="start" type="date" name="starts_on" defaultValue={s.starts_on ?? ""} aria-describedby="start-hint" className={inputClass} />
           <p id="start-hint" data-ui="hint" className={hintClass}>
             Leave blank for today.
           </p>
@@ -89,11 +89,11 @@ export default async function BulkPage({
             ? `Preview: ${role!.name}, ${org!.name}, starting ${s.starts_on ? formatDay(s.starts_on) : "today"}`
             : `${chosen.length} people selected`}
         </h2>
-        <ul className="plain-list">
+        <ul className={plainListClass}>
           {chosen.map((p) => (
             <li key={p.id}>
               {p.display_name}
-              {ready && already(p.id) && <span className="cell-sub"> (already in this role, will be skipped)</span>}
+              {ready && already(p.id) && <span className={cellSubClass}> (already in this role, will be skipped)</span>}
             </li>
           ))}
         </ul>

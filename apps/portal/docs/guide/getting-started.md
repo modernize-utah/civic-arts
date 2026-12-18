@@ -24,7 +24,7 @@ Everyone with a portal account: administrators, CASWJ staff, AO Chairs and Vice 
 
 1. Go to portal.wjarts.org.
 2. Type your email address and select **Email me a code**.
-3. Open the email from the CASWJ Portal and enter the 6-digit code in the six boxes: type it, or paste the whole code from the email. It signs you in on its own once all 6 digits are in; **Sign in** also works. To change one digit, select its box and type the new digit. To start again, select **Clear code**.
+3. Open the email from `Auth <noreply@artsis.org>` and enter the 6-digit code in the six boxes: type it, or paste the whole code from the email. It signs you in on its own once all 6 digits are in; **Sign in** also works. To change one digit, select its box and type the new digit. To start again, select **Clear code**.
 4. If the code has expired or did not arrive, select **Send a new code**. To use another address, select **Use a different email**.
 
 There are no passwords. If you see "Your access has ended or is paused", your membership has ended or been suspended; contact a CASWJ administrator.

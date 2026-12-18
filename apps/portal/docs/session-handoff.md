@@ -1,6 +1,8 @@
 # Session handoff
 
 > Standing note (Dillon, 2026-11-15): docs/now.md is the "Now" block; this file is the log below it. docs/progress.md is the only status file: update it and republish the CASWJ Portal Progress page (https://claude.ai/artifact/1SHWUmZARJKgRz29Ar2KxL, private) from it at every Checkpoint 3 and before each new criteria draft. Each new criteria draft starts in its own session.
+>
+> Current mail (2026-12-18): sign-in codes and reminder emails send through Resend from `noreply@artsis.org` via `@mc/mail`. Older SMTP notes below are history. See [docs/email.md](../../../docs/email.md).
 
 ## 2026-11-04, session 1
 

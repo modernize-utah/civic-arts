@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { formActionsClass, hintClass, confirmClass } from "@mc/portal-core/ui-classes";
+import { approveClass, approveDoneClass, approveStaticClass, sectionConfirmClass, sectionFootClass } from "@mc/portal-core/ui-annual";
 import { buttonVariants } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 
@@ -91,7 +92,7 @@ export function ApproveSection({
   if (approved) {
     if (confirming === "unlock") {
       return (
-        <form action={unlockAction} className="confirm section-confirm">
+        <form action={unlockAction} className={`${confirmClass} ${sectionConfirmClass}`} data-ui="confirm">
           {hidden}
           <p ref={question} tabIndex={-1}>Unlock {title}? It becomes a draft again, and its answers can be changed. The approval and the unlock stay in the history.</p>
           <div data-ui="form-actions" className={formActionsClass}>
@@ -102,14 +103,14 @@ export function ApproveSection({
       );
     }
     return (
-      <div className="section-foot">
+      <div className={sectionFootClass}>
         {canApprove ? (
-          <button ref={opener} type="button" className="approve done" aria-label={`${approvedText}. Unlock`} onClick={() => setConfirming("unlock")}>
+          <button ref={opener} type="button" className={`${approveClass} ${approveDoneClass}`} aria-label={`${approvedText}. Unlock`} onClick={() => setConfirming("unlock")}>
             <PersonLock />
             <span>{approvedText}. Unlock</span>
           </button>
         ) : (
-          <p className="approve done static" aria-label={approvedText}>
+          <p className={`${approveClass} ${approveDoneClass} ${approveStaticClass}`} aria-label={approvedText}>
             <PersonLock />
             <span>{approvedText}</span>
           </p>
@@ -120,7 +121,7 @@ export function ApproveSection({
 
   if (!canApprove) {
     return (
-      <div className="section-foot">
+      <div className={sectionFootClass}>
         <p data-ui="hint" className={hintClass}>The AO&apos;s Chair or Vice Chair approves each section.</p>
       </div>
     );
@@ -128,7 +129,7 @@ export function ApproveSection({
   const reason = unsaved > 0 ? "wait until every change is saved" : blockedReason;
   if (confirming === "approve") {
     return (
-      <form action={approveAction} className="confirm section-confirm">
+      <form action={approveAction} className={`${confirmClass} ${sectionConfirmClass}`} data-ui="confirm">
         {hidden}
         <p ref={question} tabIndex={-1}>Approving {title} locks it, so other people can no longer change its answers. You or a CASWJ administrator can unlock it later.</p>
         <div data-ui="form-actions" className={formActionsClass}>
@@ -140,11 +141,11 @@ export function ApproveSection({
   }
   const label = reason ? `Approve section: ${reason}` : "Approve section";
   return (
-    <div className="section-foot">
+    <div className={sectionFootClass}>
       <button
         ref={opener}
         type="button"
-        className="approve"
+        className={approveClass}
         aria-disabled={reason ? "true" : undefined}
         aria-label={label}
         onClick={() => { if (!reason) setConfirming("approve"); }}

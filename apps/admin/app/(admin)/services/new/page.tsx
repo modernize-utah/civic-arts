@@ -1,5 +1,5 @@
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
-import { fieldClass, formGridClass, hintClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formGridClass, hintClass, inputClass, checkInputClass } from "@mc/portal-core/ui-classes";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";
@@ -31,16 +31,16 @@ export default async function NewServicePage({ searchParams }: { searchParams: P
       <form action={createService} data-ui="form form-grid" className={formGridClass}>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="name">Name</label>
-          <input id="name" name="name" required maxLength={80} autoComplete="off" />
+          <input id="name" name="name" required maxLength={80} autoComplete="off" className={inputClass} />
         </div>
         <div data-ui="field" className={fieldClass}>
           <label>
-            <input type="checkbox" name="public_client" /> Public client (no secret)
+            <input type="checkbox" name="public_client" className={checkInputClass} /> Public client (no secret)
           </label>
         </div>
         <div data-ui="field" className={fieldClass}>
           <label>
-            <input type="checkbox" name="skip_confirmation" /> Skip the confirmation screen
+            <input type="checkbox" name="skip_confirmation" className={checkInputClass} /> Skip the confirmation screen
           </label>
           <p data-ui="hint" className={hintClass}>Only for a service CASWJ runs. The person still has to be signed in here.</p>
         </div>

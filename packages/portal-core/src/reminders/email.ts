@@ -31,7 +31,6 @@ export type ReminderLine = {
 
 export type ReminderEmail = { to: string; subject: string; text: string; html: string };
 
-export const FROM = '"CASWJ Portal" <portal@wjarts.org>';
 export const PORTAL_URL = "https://portal.wjarts.org";
 
 const TYPE_ROLE: Record<ReminderType, string> = {

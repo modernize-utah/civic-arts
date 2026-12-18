@@ -62,7 +62,7 @@ export function ProfileForm({ user }: { user: EditableProfile }) {
         <div
           role='group'
           aria-label='Profile actions'
-          className='flex flex-col gap-3 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10 sm:flex-row sm:items-center'
+          className='flex flex-col gap-3 rounded-[12px] border border-border bg-card px-4 py-3 shadow-none ring-1 ring-foreground/10 sm:flex-row sm:items-center'
         >
           <SaveBar result={profileStatus.result}>
             <SubmitButton form='profile-form' pending={profileStatus.pending} className='h-9 w-full sm:ml-auto sm:w-auto'>

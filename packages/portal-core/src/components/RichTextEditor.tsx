@@ -12,6 +12,7 @@ import { Mapping, ReplaceAroundStep } from "@tiptap/pm/transform";
 import { Bold, IndentDecrease, IndentIncrease, Italic, Link, List, ListOrdered, RemoveFormatting, Underline } from "lucide-react";
 import { buttonVariants } from "@mc/ui";
 import { cleanDoc, docKey, RICH_LIMITS, safeHref, type RichDoc } from "../annual/rich-text";
+import { inputClass, rteAreaClass, rteBodyClass, rteBtnClass, rteClass, rteFootClass, rteInvalidClass, rteLinkClass, rteLinkProblemClass, rtePlaceholderClass, rteSepClass, rteToolbarClass } from "@mc/portal-core/ui-classes";
 
 // Step 12: the FLD-15 rich text answer (.rte, approved 2026-11-11; docs/design-system.md). Loaded only by
 // AnswerField through next/dynamic, so Tiptap reaches the check-in and annual report pages alone (A.13).
@@ -306,7 +307,7 @@ export default function RichTextEditor({
     content: value ?? undefined,
     editorProps: {
       attributes: {
-        id, class: "rte-body", role: "textbox", "aria-multiline": "true", "aria-labelledby": labelId,
+        id, class: `rte-body ${rteBodyClass}`, role: "textbox", "aria-multiline": "true", "aria-labelledby": labelId,
         "aria-describedby": `${id}-words ${id}-keys ${describedBy}`.trim(),
       },
       // Formatted paste keeps only the allowed parts; plain text comes in with line breaks as paragraphs.
@@ -420,12 +421,12 @@ export default function RichTextEditor({
   return (
     // Leaving the whole answer (text, toolbar or link row) saves it; moving between its parts does not.
     <div
-      className={invalid ? "rte rte-invalid" : "rte"}
+      className={invalid ? `${rteClass} ${rteInvalidClass}` : rteClass}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlurRef.current(); }}
     >
-      <div ref={toolbar} className="rte-toolbar" role="toolbar" aria-label="Formatting" aria-controls={id} onKeyDown={onToolbarKey}>
+      <div ref={toolbar} className={rteToolbarClass} role="toolbar" aria-label="Formatting" aria-controls={id} onKeyDown={onToolbarKey}>
         {tools.map((t, k) => {
-          if (t === "sep") return <span key={`sep${k}`} className="rte-sep" aria-hidden="true" />;
+          if (t === "sep") return <span key={`sep${k}`} className={rteSepClass} aria-hidden="true" />;
           i++;
           const at = i;
           const Icon = t.icon;
@@ -433,7 +434,7 @@ export default function RichTextEditor({
             <button
               key={t.key}
               type="button"
-              className="rte-btn"
+              className={rteBtnClass}
               aria-label={t.label}
               title={t.title}
               aria-pressed={t.pressed === undefined ? undefined : Boolean(t.pressed)}
@@ -449,7 +450,7 @@ export default function RichTextEditor({
         })}
       </div>
       {linkOpen && (
-        <div className="rte-link" onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); closeLink(); } }}>
+        <div className={rteLinkClass} onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); closeLink(); } }}>
           <label className="sr-only" htmlFor={`${id}-url`}>Link address</label>
           <input
             ref={linkInput}
@@ -462,22 +463,21 @@ export default function RichTextEditor({
             aria-invalid={linkProblem ? true : undefined}
             aria-describedby={linkProblem ? `${id}-url-problem` : undefined}
             onChange={(e) => setLinkValue(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addLink(); } }}
-          />
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addLink(); } }} className={inputClass} />
           <button type="button" className={buttonVariants({ variant: "default", size: "sm" })} onClick={addLink}>Add link</button>
           {s?.link && <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={removeLink}>Remove link</button>}
           <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={closeLink}>Cancel</button>
-          {linkProblem && <p id={`${id}-url-problem`} className="m-0 font-semibold text-[var(--pink)] rte-link-problem">{linkProblem}</p>}
+          {linkProblem && <p id={`${id}-url-problem`} className={rteLinkProblemClass}>{linkProblem}</p>}
         </div>
       )}
       {/* #55 (Step 13, C.6): "Type or paste your answer" while the answer is empty. Decoration only: screen readers
           hear the question label, never the placeholder. */}
-      <div className="rte-area">
+      <div className={rteAreaClass}>
         <EditorContent editor={editor} />
-        {!editor && <div className="rte-body" aria-hidden="true" />}
-        {empty && <span className="rte-placeholder" aria-hidden="true">Type or paste your answer</span>}
+        {!editor && <div className={`rte-body ${rteBodyClass}`} aria-hidden="true" />}
+        {empty && <span className={rtePlaceholderClass} aria-hidden="true">Type or paste your answer</span>}
       </div>
-      <div className="rte-foot">
+      <div className={rteFootClass}>
         <span id={`${id}-words`}>{words.toLocaleString("en-US")} {words === 1 ? "word" : "words"}</span>
         <span id={`${id}-keys`}>In a list, Tab and Shift+Tab change the level, Enter on an empty item ends the list, and Backspace at the start of an item removes its bullet (or moves it back out a level). Outside a list, Tab moves on.</span>
       </div>

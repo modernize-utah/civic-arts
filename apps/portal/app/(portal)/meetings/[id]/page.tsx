@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { checkClass, fieldClass, formActionsClass, formClass, formGridClass, hintClass, inlineFormClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, fieldsetFieldClass, formActionsClass, formClass, formGridClass, hintClass, inlineFormClass, sectionClass, tableWrapClass, inputClass, selectClass, textareaClass, checkInputClass, cellMissingClass, cellSubClass, tableClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { notFound, redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { ConfirmSubmit, cn } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { dayText } from "@mc/portal-core/annual/format";
+import { answerLockedClass, besideClass, checkinDueClass, historyTextClass, inlineFormFieldClass } from "@mc/portal-core/ui-annual";
 import { utahToday } from "@/lib/annual/review";
 import { loadMeeting, meetingAccess, sourceChoices, type AgendaItem, type MeetingAccess } from "@/lib/meetings/data";
 import { ESIGN_ENABLED } from "@/lib/meetings/esign";
@@ -48,12 +49,12 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
     <>
       <Breadcrumb items={[{ href: "/meetings", label: "Board meetings" }, { label: m.title }]} />
       <h1>{m.title}</h1>
-      <p className="checkin-due">
+      <p className={checkinDueClass}>
         <span>{dayText(m.meeting_on)}{m.start_time ? `, ${clockText(timeToMinutes(m.start_time)!)}` : ""}{m.location ? `, ${m.location}` : ""}</span>
         <Badge tone={a.tone}>{a.text}</Badge>
         {!m.cancelled_at && <Badge tone={mi.tone}>{mi.text}</Badge>}
       </p>
-      {m.notes && <p className="history-text">{m.notes}</p>}
+      {m.notes && <p className={historyTextClass}>{m.notes}</p>}
       <p className="no-print">
         <Link href={`/meetings/${m.id}/agenda`}>Print agenda</Link> · <Link href={`/meetings/${m.id}/minutes`}>Print minutes</Link>
       </p>
@@ -91,7 +92,7 @@ function Details({ d }: { d: Loaded }) {
     <section data-ui="section" className={sectionClass + " no-print"} aria-labelledby="details-h" id="details">
       <h2 id="details-h">Meeting details</h2>
       <details>
-        <summary>Change or cancel this meeting</summary>
+        <summary className={detailsSummaryClass}>Change or cancel this meeting</summary>
         {!m.cancelled_at && (
           <form action={saveMeeting} data-ui="form form-grid" className={formGridClass}>
             <MeetingFields prefix="m" m={m} />
@@ -103,7 +104,7 @@ function Details({ d }: { d: Loaded }) {
           {!m.cancelled_at && (
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="cancel-reason">Reason for cancelling</label>
-              <input id="cancel-reason" name="reason" required maxLength={MAX_NOTE} />
+              <input id="cancel-reason" name="reason" required maxLength={MAX_NOTE} className={inputClass} />
             </div>
           )}
           <div data-ui="form-actions" className={formActionsClass}>
@@ -118,7 +119,7 @@ function Details({ d }: { d: Loaded }) {
 function Presenter({ d, it }: { d: Loaded; it: AgendaItem }) {
   if (it.presenter_id) return <>{d.name(it.presenter_id)}</>;
   if (it.presenter_name) return <>{it.presenter_name}</>;
-  return <span className="cell-missing">–</span>;
+  return <span className={cellMissingClass}>–</span>;
 }
 
 // Criterion 24: board seat holders who do not manage see the agenda once the President approves it.
@@ -136,12 +137,12 @@ function Agenda({ d, open, hidden }: { d: Loaded; open: boolean; hidden: boolean
             return (
               <li key={it.id} id={`item-${it.id}`}>
                 <h3>{it.title}</h3>
-                <p className="beside">
-                  <span className="badge badge-muted">{itemTypeLabel(it.item_type)}</span>
+                <p className={besideClass}>
+                  <Badge tone="muted">{itemTypeLabel(it.item_type)}</Badge>
                   <span>{times.starts[i] ?? "Time not set"}{it.minutes ? ` · ${it.minutes} min` : ""}</span>
                   <span>Presenter: <Presenter d={d} it={it} /></span>
                 </p>
-                {it.details && <p className="history-text">{it.details}</p>}
+                {it.details && <p className={historyTextClass}>{it.details}</p>}
                 {src && <p data-ui="hint" className={hintClass}>{src.href ? <Link href={src.href}>{src.text}</Link> : src.text}</p>}
                 {docs.length > 0 && (
                   <ul>{docs.map((x) => <li key={x.id}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.label}</a></li>)}</ul>
@@ -161,13 +162,13 @@ function ItemControls({ d, it, first, last }: { d: Loaded; it: AgendaItem; first
   const m = d.meeting;
   return (
     <div className="no-print">
-      <div className="beside">
+      <div className={besideClass}>
         {!first && <form action={moveItem}><Hidden m={m} extra={{ item_id: it.id, row_version: it.row_version, up: "true" }} /><SubmitButton label="Move up" pendingLabel="Moving…" variant="outline" size="sm" /></form>}
         {!last && <form action={moveItem}><Hidden m={m} extra={{ item_id: it.id, row_version: it.row_version, up: "false" }} /><SubmitButton label="Move down" pendingLabel="Moving…" variant="outline" size="sm" /></form>}
         <form action={removeItem}><Hidden m={m} extra={{ item_id: it.id, row_version: it.row_version }} /><ConfirmSubmit label="Remove" pendingLabel="Removing…" title={`Remove "${it.title}" from the agenda?`} size="sm" /></form>
       </div>
       <details>
-        <summary>Change this item</summary>
+        <summary className={detailsSummaryClass}>Change this item</summary>
         <form action={saveItem} data-ui="form form-grid" className={formGridClass}>
           <Hidden m={m} extra={{ item_id: it.id, row_version: it.row_version }} />
           <ItemFields d={d} prefix={`i-${it.id}`} it={it} />
@@ -183,32 +184,32 @@ function ItemFields({ d, prefix, it }: { d: Loaded; prefix: string; it?: AgendaI
     <>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-title`}>Title</label>
-        <input id={`${prefix}-title`} name="title" required maxLength={MAX_TITLE} defaultValue={it?.title} />
+        <input id={`${prefix}-title`} name="title" required maxLength={MAX_TITLE} defaultValue={it?.title} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-type`}>Type</label>
-        <select id={`${prefix}-type`} name="item_type" required defaultValue={it?.item_type ?? "report"}>
+        <select id={`${prefix}-type`} name="item_type" required defaultValue={it?.item_type ?? "report"} className={selectClass}>
           {ITEM_TYPES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
         </select>
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-minutes`}>Length in minutes (optional)</label>
-        <input id={`${prefix}-minutes`} name="minutes" type="number" min={1} max={600} step={1} inputMode="numeric" defaultValue={it?.minutes ?? ""} />
+        <input id={`${prefix}-minutes`} name="minutes" type="number" min={1} max={600} step={1} inputMode="numeric" defaultValue={it?.minutes ?? ""} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-presenter`}>Presenter with a portal account (optional)</label>
-        <select id={`${prefix}-presenter`} name="presenter_id" defaultValue={it?.presenter_id ?? ""}>
+        <select id={`${prefix}-presenter`} name="presenter_id" defaultValue={it?.presenter_id ?? ""} className={selectClass}>
           <option value="">None</option>
           {d.people.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}
         </select>
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${prefix}-pname`}>Or a guest presenter&apos;s name (optional)</label>
-        <input id={`${prefix}-pname`} name="presenter_name" maxLength={120} defaultValue={it?.presenter_name ?? ""} />
+        <input id={`${prefix}-pname`} name="presenter_name" maxLength={120} defaultValue={it?.presenter_name ?? ""} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass + " field-wide"}>
         <label htmlFor={`${prefix}-details`}>Details (optional)</label>
-        <textarea id={`${prefix}-details`} name="details" rows={3} maxLength={MAX_DETAILS} defaultValue={it?.details ?? ""} />
+        <textarea id={`${prefix}-details`} name="details" rows={3} maxLength={MAX_DETAILS} defaultValue={it?.details ?? ""} className={textareaClass} />
       </div>
     </>
   );
@@ -224,12 +225,12 @@ async function AddItem({ d, feedback }: { d: Loaded; feedback: boolean }) {
       <form action={saveItem} data-ui="form form-grid" className={formGridClass}>
         <Hidden m={m} />
         <ItemFields d={d} prefix="new-item" />
-        <fieldset data-ui="field" className={fieldClass + " field-wide"}>
+        <fieldset data-ui="field" className={fieldsetFieldClass + " field-wide"}>
           <legend>Start from (optional)</legend>
           <p data-ui="hint" className={hintClass}>The item keeps a link to its source. Feedback shows only its reference, never its text.</p>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="src-kind">Source</label>
-            <select id="src-kind" name="source_kind" defaultValue="">
+            <select id="src-kind" name="source_kind" defaultValue="" className={selectClass}>
               <option value="">None</option>
               <option value="report_section">An AO annual report section</option>
               {feedback && <option value="feedback">A feedback message</option>}
@@ -237,20 +238,20 @@ async function AddItem({ d, feedback }: { d: Loaded; feedback: boolean }) {
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="src-org">AO</label>
-            <select id="src-org" name="source_org_id" defaultValue="">
+            <select id="src-org" name="source_org_id" defaultValue="" className={selectClass}>
               <option value="">Choose</option>
               {aos.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="src-year">Report year</label>
-            <select id="src-year" name="source_year" defaultValue={choices.years[0] ?? ""}>
+            <select id="src-year" name="source_year" defaultValue={choices.years[0] ?? ""} className={selectClass}>
               {choices.years.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="src-section">Section</label>
-            <select id="src-section" name="source_section" defaultValue="">
+            <select id="src-section" name="source_section" defaultValue="" className={selectClass}>
               <option value="">Choose</option>
               {SECTIONS.map((x) => <option key={x.key} value={x.key}>{x.title}</option>)}
             </select>
@@ -258,7 +259,7 @@ async function AddItem({ d, feedback }: { d: Loaded; feedback: boolean }) {
           {feedback && (
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="src-feedback">Feedback message</label>
-              <select id="src-feedback" name="source_feedback_id" defaultValue="">
+              <select id="src-feedback" name="source_feedback_id" defaultValue="" className={selectClass}>
                 <option value="">Choose</option>
                 {choices.feedback.map((f) => (
                   <option key={f.id} value={f.id}>{feedbackRef(f.id)} ({new Date(f.created_at).toLocaleDateString("en-US", { timeZone: "America/Denver" })}, to {f.directed_to === "board" ? "the Board" : "administrators"})</option>
@@ -285,7 +286,7 @@ function Documents({ d, open }: { d: Loaded; open: boolean }) {
           {(open ? d.docs : general).map((x) => (
             <li key={x.id}>
               <a href={x.url} target="_blank" rel="noopener noreferrer">{x.label}</a>
-              {x.agenda_item_id && <span className="cell-sub"> (on {d.items.find((i) => i.id === x.agenda_item_id)?.title ?? "an item"})</span>}
+              {x.agenda_item_id && <span className={cellSubClass}> (on {d.items.find((i) => i.id === x.agenda_item_id)?.title ?? "an item"})</span>}
               {open && (
                 <form action={removeDocument} className="no-print">
                   <Hidden m={m} extra={{ document_id: x.id }} />
@@ -301,15 +302,15 @@ function Documents({ d, open }: { d: Loaded; open: boolean }) {
           <Hidden m={m} />
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="doc-label">Label</label>
-            <input id="doc-label" name="label" required maxLength={120} />
+            <input id="doc-label" name="label" required maxLength={120} className={inputClass} />
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="doc-url">Link (https://)</label>
-            <input id="doc-url" name="url" type="url" required pattern="https://.+" maxLength={500} />
+            <input id="doc-url" name="url" type="url" required pattern="https://.+" maxLength={500} className={inputClass} />
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="doc-item">Agenda item (optional)</label>
-            <select id="doc-item" name="item_id" defaultValue="">
+            <select id="doc-item" name="item_id" defaultValue="" className={selectClass}>
               <option value="">The whole meeting</option>
               {d.items.map((i) => <option key={i.id} value={i.id}>{i.title}</option>)}
             </select>
@@ -336,7 +337,7 @@ function AgendaApproval({ d, can, access }: { d: Loaded; can: boolean; access: M
           <Hidden m={m} extra={{ row_version: m.row_version }} />
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="ag-on">Approval date</label>
-            <input id="ag-on" name="approved_on" type="date" required max={latest} defaultValue={latest} />
+            <input id="ag-on" name="approved_on" type="date" required max={latest} defaultValue={latest} className={inputClass} />
           </div>
           <p data-ui="hint" className={hintClass + " field-wide"}>
             {access.for_president
@@ -357,12 +358,12 @@ function AgendaApproval({ d, can, access }: { d: Loaded; can: boolean; access: M
 function Reopen({ action, m, extra, label, id }: { action: (f: FormData) => Promise<void>; m: { id: string }; extra: Record<string, string | number>; label: string; id: string }) {
   return (
     <details className="no-print">
-      <summary>{label}</summary>
+      <summary className={detailsSummaryClass}>{label}</summary>
       <form action={action} data-ui="form" className={formClass}>
         <Hidden m={m} extra={extra} />
         <div data-ui="field" className={fieldClass}>
           <label htmlFor={id}>Reason (kept in the approval history)</label>
-          <input id={id} name="reason" required maxLength={MAX_NOTE} />
+          <input id={id} name="reason" required maxLength={MAX_NOTE} className={inputClass} />
         </div>
         <div data-ui="form-actions" className={formActionsClass}><SubmitButton label={label} pendingLabel="Reopening…" variant="outline" /></div>
       </form>
@@ -379,12 +380,12 @@ function VoteRecord({ d, vote }: { d: Loaded; vote: Loaded["votes"][number] }) {
   const counts = voteCounts(vote.members);
   const members = [...vote.members].sort((a, b) => (d.name(a.person_id) ?? "").localeCompare(d.name(b.person_id) ?? ""));
   return (
-    <div className="vote-record">
+    <div>
       <p>
         {voteSummary({ voted_on: vote.voted_on, result: vote.result, mover: d.name(vote.mover_id) ?? "–", seconder: d.name(vote.seconder_id) ?? "–", counts }, dayText)}
       </p>
-      <p className="cell-sub">Motion: {vote.motion}</p>
-      <p className="cell-sub">{countsText(counts)}</p>
+      <p className={cellSubClass}>Motion: {vote.motion}</p>
+      <p className={cellSubClass}>{countsText(counts)}</p>
       <ul>{members.map((x) => <li key={x.person_id}>{d.name(x.person_id)}: {voteLabel(x.vote)}</li>)}</ul>
     </div>
   );
@@ -406,7 +407,7 @@ function Minutes({ d, manages, can, voteOn }: { d: Loaded; manages: boolean; can
             {shown.approved_on ? <Badge tone="good">Approved {dayText(shown.approved_on)}</Badge> : <Badge tone="warn">Draft, not approved</Badge>}
           </p>
           {shownVote && <VoteRecord d={d} vote={shownVote} />}
-          {(!can || m.minutes_approved) && <div className="answer-locked">{shown.body}</div>}
+          {(!can || m.minutes_approved) && <div className={answerLockedClass}>{shown.body}</div>}
         </>
       )}
       {can && !m.minutes_approved && (
@@ -414,7 +415,7 @@ function Minutes({ d, manages, can, voteOn }: { d: Loaded; manages: boolean; can
           <Hidden m={m} extra={{ version: m.minutes_version }} />
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="minutes-body">Minutes text</label>
-            <textarea id="minutes-body" name="body" rows={14} required maxLength={MAX_MINUTES_TEXT} defaultValue={latest?.body ?? ""} />
+            <textarea id="minutes-body" name="body" rows={14} required maxLength={MAX_MINUTES_TEXT} defaultValue={latest?.body ?? ""} className={textareaClass} />
           </div>
           <p data-ui="hint" className={hintClass}>Each save keeps a new numbered version. Draft versions are seen only by those who manage meetings.</p>
           <div data-ui="form-actions" className={formActionsClass}><SubmitButton label="Save minutes" pendingLabel="Saving…" /></div>
@@ -424,12 +425,12 @@ function Minutes({ d, manages, can, voteOn }: { d: Loaded; manages: boolean; can
       {can && m.minutes_approved && <Reopen action={reopenMinutes} m={m} extra={{ version: m.minutes_version }} label="Reopen minutes" id="mi-reason" />}
       {manages && d.minutes.length > 1 && (
         <details className="no-print">
-          <summary>Earlier versions ({d.minutes.length - 1})</summary>
+          <summary className={detailsSummaryClass}>Earlier versions ({d.minutes.length - 1})</summary>
           {d.minutes.slice(1).map((v) => (
             <div key={v.version}>
               <h3>Version {v.version}{v.approved_on ? `, approved ${dayText(v.approved_on)}` : ""}</h3>
-              <p className="cell-sub">Saved by {d.name(v.saved_by)} on {when(v.saved_at)}</p>
-              <div className="answer-locked">{v.body}</div>
+              <p className={cellSubClass}>Saved by {d.name(v.saved_by)} on {when(v.saved_at)}</p>
+              <div className={answerLockedClass}>{v.body}</div>
             </div>
           ))}
         </details>
@@ -446,9 +447,9 @@ function VoteForm({ d, voteOn }: { d: Loaded; voteOn: string }) {
     <div className="no-print" id="vote">
       <h3>Record the Board&apos;s vote on version {m.minutes_version}</h3>
       <form method="get" action={`/meetings/${m.id}#vote`} data-ui="form inline-form" className={cn(formClass, inlineFormClass)}>
-        <div data-ui="field" className={fieldClass}>
+        <div data-ui="field" className={`${fieldClass} ${inlineFormFieldClass}`}>
           <label htmlFor="vote-on">Vote date</label>
-          <input id="vote-on" name="vote_on" type="date" required min={m.meeting_on} max={today} defaultValue={voteOn} />
+          <input id="vote-on" name="vote_on" type="date" required min={m.meeting_on} max={today} defaultValue={voteOn} className={inputClass} />
         </div>
         <SubmitButton label="Show the roll call for this date" pendingLabel="Loading…" variant="outline" />
       </form>
@@ -463,40 +464,40 @@ function VoteForm({ d, voteOn }: { d: Loaded; voteOn: string }) {
           </p>
           <div data-ui="field" className={fieldClass + " field-wide"}>
             <label htmlFor="vote-motion">Motion</label>
-            <input id="vote-motion" name="motion" required maxLength={MAX_NOTE} defaultValue="Approve the minutes as written" />
+            <input id="vote-motion" name="motion" required maxLength={MAX_NOTE} defaultValue="Approve the minutes as written" className={inputClass} />
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="vote-mover">Moved by</label>
-            <select id="vote-mover" name="mover_id" required defaultValue="">
+            <select id="vote-mover" name="mover_id" required defaultValue="" className={selectClass}>
               <option value="">Choose</option>
               {d.rollCall.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}
             </select>
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="vote-seconder">Seconded by</label>
-            <select id="vote-seconder" name="seconder_id" required defaultValue="">
+            <select id="vote-seconder" name="seconder_id" required defaultValue="" className={selectClass}>
               <option value="">Choose</option>
               {d.rollCall.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}
             </select>
           </div>
           {d.rollCall.map((p) => (
-            <fieldset key={p.id} data-ui="field" className={fieldClass + " field-wide"}>
+            <fieldset key={p.id} data-ui="field" className={fieldsetFieldClass + " field-wide"}>
               <legend>{p.display_name}</legend>
-              <div className="beside">
+              <div className={besideClass}>
                 {VOTE_CHOICES.map((c) => (
                   <label key={c.key} data-ui="check" className={checkClass}>
-                    <input type="radio" name={`vote_${p.id}`} value={c.key} required />
+                    <input type="radio" name={`vote_${p.id}`} value={c.key} required className={checkInputClass} />
                     {c.label}
                   </label>
                 ))}
               </div>
             </fieldset>
           ))}
-          <fieldset data-ui="field" className={fieldClass + " field-wide"}>
+          <fieldset data-ui="field" className={fieldsetFieldClass + " field-wide"}>
             <legend>Result</legend>
-            <div className="beside">
-              <label data-ui="check" className={checkClass}><input type="radio" name="result" value="passed" required /> Passed: approve and lock these minutes</label>
-              <label data-ui="check" className={checkClass}><input type="radio" name="result" value="failed" required /> Failed: the minutes stay a draft</label>
+            <div className={besideClass}>
+              <label data-ui="check" className={checkClass}><input type="radio" name="result" value="passed" required className={checkInputClass} /> Passed: approve and lock these minutes</label>
+              <label data-ui="check" className={checkClass}><input type="radio" name="result" value="failed" required className={checkInputClass} /> Failed: the minutes stay a draft</label>
             </div>
           </fieldset>
           <div data-ui="form-actions" className={formActionsClass}><SubmitButton label="Record vote" pendingLabel="Recording…" /></div>
@@ -514,17 +515,17 @@ function Actions({ d, manages }: { d: Loaded; manages: boolean }) {
       <h2 id="actions-h">Action items</h2>
       {d.actions.length === 0 ? <p>No action items.</p> : (
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className="table">
+          <table className={tableClass} data-ui="table">
             <thead><tr><th scope="col">Action</th><th scope="col">Owner</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead>
             <tbody>
               {d.actions.map((x) => (
                 <tr key={x.id}>
                   <td>
                     {x.title}
-                    {x.agenda_item_id && <span className="cell-sub">From: {d.items.find((i) => i.id === x.agenda_item_id)?.title ?? "a removed item"}</span>}
+                    {x.agenda_item_id && <span className={cellSubClass}>From: {d.items.find((i) => i.id === x.agenda_item_id)?.title ?? "a removed item"}</span>}
                     {manages && (
                       <details className="no-print">
-                        <summary>Change</summary>
+                        <summary className={detailsSummaryClass}>Change</summary>
                         <ActionForm d={d} x={x} />
                         <form action={removeAction}>
                           <Hidden m={m} extra={{ action_id: x.id, row_version: x.row_version }} />
@@ -533,7 +534,7 @@ function Actions({ d, manages }: { d: Loaded; manages: boolean }) {
                       </details>
                     )}
                   </td>
-                  <td>{x.owner_id ? d.name(x.owner_id) : <>{x.owner_name} <span className="cell-sub">No portal account</span></>}</td>
+                  <td>{x.owner_id ? d.name(x.owner_id) : <>{x.owner_name} <span className={cellSubClass}>No portal account</span></>}</td>
                   <td>{dayText(x.due_on)}</td>
                   <td>
                     {x.done_at ? <Badge tone="good">Done</Badge> : isOverdue(x.due_on, x.done_at, today) ? <Badge tone="bad">Overdue</Badge> : <Badge tone="warn">Open</Badge>}
@@ -567,26 +568,26 @@ function ActionForm({ d, x }: { d: Loaded; x?: Loaded["actions"][number] }) {
       <Hidden m={d.meeting} extra={x ? { action_id: x.id, row_version: x.row_version } : {}} />
       <div data-ui="field" className={fieldClass + " field-wide"}>
         <label htmlFor={`${p}-title`}>Action</label>
-        <input id={`${p}-title`} name="title" required maxLength={300} defaultValue={x?.title} />
+        <input id={`${p}-title`} name="title" required maxLength={300} defaultValue={x?.title} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${p}-owner`}>Owner with a portal account</label>
-        <select id={`${p}-owner`} name="owner_id" defaultValue={x?.owner_id ?? ""}>
+        <select id={`${p}-owner`} name="owner_id" defaultValue={x?.owner_id ?? ""} className={selectClass}>
           <option value="">None</option>
           {d.people.map((pp) => <option key={pp.id} value={pp.id}>{pp.display_name}</option>)}
         </select>
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${p}-oname`}>Or the owner&apos;s name, if they have no account</label>
-        <input id={`${p}-oname`} name="owner_name" maxLength={120} defaultValue={x?.owner_name ?? ""} />
+        <input id={`${p}-oname`} name="owner_name" maxLength={120} defaultValue={x?.owner_name ?? ""} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${p}-due`}>Due</label>
-        <input id={`${p}-due`} name="due_on" type="date" required defaultValue={x?.due_on} />
+        <input id={`${p}-due`} name="due_on" type="date" required defaultValue={x?.due_on} className={inputClass} />
       </div>
       <div data-ui="field" className={fieldClass}>
         <label htmlFor={`${p}-item`}>Agenda item (optional)</label>
-        <select id={`${p}-item`} name="agenda_item_id" defaultValue={x?.agenda_item_id ?? ""}>
+        <select id={`${p}-item`} name="agenda_item_id" defaultValue={x?.agenda_item_id ?? ""} className={selectClass}>
           <option value="">None</option>
           {d.items.map((i) => <option key={i.id} value={i.id}>{i.title}</option>)}
         </select>
@@ -610,7 +611,7 @@ function History({ d, manages }: { d: Loaded; manages: boolean }) {
     return (
       <li key={h.id}>
         {HISTORY_LABELS[h.action] ?? h.action}{t}{v}{on}{vote}. {d.name(h.changed_by)}{forPresident}, {when(h.changed_at)}.
-        {h.note && <span className="cell-sub"> {h.note}</span>}
+        {h.note && <span className={cellSubClass}> {h.note}</span>}
       </li>
     );
   };
@@ -620,7 +621,7 @@ function History({ d, manages }: { d: Loaded; manages: boolean }) {
       {approvals.length === 0 ? <p>No approvals recorded yet.</p> : <ul>{approvals.map(row)}</ul>}
       {manages && (
         <details className="no-print">
-          <summary>All changes ({d.history.length})</summary>
+          <summary className={detailsSummaryClass}>All changes ({d.history.length})</summary>
           <ul>{d.history.map(row)}</ul>
         </details>
       )}

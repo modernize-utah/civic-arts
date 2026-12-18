@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CASWJ tools: meeting materials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body {
+      min-height: 100vh;
+    }
+
+    main {
+      width: min(760px, calc(100% - 32px));
+      margin: 40px auto;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .inner {
+      padding: 28px;
+    }
+
+    h1 {
+      margin: 8px 0 8px;
+      font-size: 32px;
+      line-height: 1.1;
+    }
+
+    p {
+      color: var(--ink-soft);
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .choice {
+      display: block;
+      padding: 16px 18px;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .choice:hover {
+      background: var(--mist);
+    }
+
+    .choice strong {
+      display: block;
+      font-family: var(--heading);
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .choice span {
+      color: var(--ink-soft);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="band"></div>
+    <div class="inner">
+      <img class="wordmark" src="brand/caswj_text_blue_transparent.svg" alt="CASWJ Cultural Arts Society of West Jordan">
+      <p class="kicker" style="margin-top: 18px;">Meeting materials</p>
+      <h1>CASWJ tools: paths forward</h1>
+      <p>Use the slides in the meeting. Leave the one-page comparison with Dillon afterward. Arrow keys move the slides. Press N for speaker notes.</p>
+      <div class="choices">
+        <a class="choice" href="slides.html">
+          <strong>Five-slide walkthrough</strong>
+          <span>History, the problem, the shared foundation, and the three options.</span>
+        </a>
+        <a class="choice" href="leave-behind.html">
+          <strong>One-page leave-behind</strong>
+          <span>Print landscape. Same questions for each option, plus the real costs.</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

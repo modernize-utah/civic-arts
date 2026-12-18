@@ -1,5 +1,5 @@
 import { formatDay } from "@mc/portal-core/admin/history";
-import { fieldClass, formGridClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formGridClass, inputClass, selectClass, tableClass, plainListClass, cellSubClass, rowActionsInlineClass, formRowPairClass } from "@mc/portal-core/ui-classes";
 import { Badge } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { positionStatus, statusLabel, statusTone as itemTone } from "@mc/portal-core/admin/onboarding";
@@ -18,7 +18,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
           <p>No positions.</p>
         ) : (
           <div className="my-4 overflow-x-auto">
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <thead>
                 <tr>
                   <th scope="col">Position</th>
@@ -54,7 +54,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
                               <label className="sr-only" htmlFor={`pend-${p.id}`}>
                                 Last day as {positionName[p.position_id]}, {orgName[p.organization_id]}
                               </label>
-                              <input id={`pend-${p.id}`} type="date" name="ends_on" required defaultValue={p.ends_on ?? ""} />
+                              <input id={`pend-${p.id}`} type="date" name="ends_on" required defaultValue={p.ends_on ?? ""} className={inputClass} />
                               <SubmitButton label="Set end date" pendingLabel="Saving…" variant="outline" />
                             </form>
                           )}
@@ -73,7 +73,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
             <input type="hidden" name="person_id" value={person.id} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="pos-position">Position</label>
-              <select id="pos-position" name="position_id" required defaultValue="">
+              <select id="pos-position" name="position_id" required defaultValue="" className={selectClass}>
                 <option value="" disabled>
                   Choose
                 </option>
@@ -86,7 +86,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="pos-org">Organization</label>
-              <select id="pos-org" name="organization_id" required defaultValue="">
+              <select id="pos-org" name="organization_id" required defaultValue="" className={selectClass}>
                 <option value="" disabled>
                   Choose
                 </option>
@@ -99,7 +99,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="pos-start">Start date</label>
-              <input id="pos-start" type="date" name="starts_on" aria-describedby="pos-start-hint" />
+              <input id="pos-start" type="date" name="starts_on" aria-describedby="pos-start-hint" className={inputClass} />
               <p id="pos-start-hint" className="m-0 text-[0.9375rem] text-muted-foreground">
                 Leave blank for today.
               </p>
@@ -115,7 +115,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
         <section aria-labelledby="onboarding-h" className="my-6" id="onboarding">
           <h2 id="onboarding-h">Onboarding</h2>
           {checklist && checklist.groups.length > 0 ? (
-            <ul className="plain-list">
+            <ul className={plainListClass}>
               {checklist.groups.map((g) => (
                 <li key={g.id}>
                   {g.group}, {g.organization}
@@ -139,7 +139,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
 
           {checklist && checklist.items.length > 0 && (
             <div className="my-4 overflow-x-auto">
-              <table className="table">
+              <table className={tableClass} data-ui="table">
                 <caption className="sr-only">Onboarding checklist</caption>
                 <thead>
                   <tr>
@@ -153,13 +153,13 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
                     <tr key={i.item_id}>
                       <td>
                         {i.name}
-                        {i.every_year && <div className="cell-sub">Every year</div>}
-                        {i.automatic && <div className="cell-sub">Checked automatically</div>}
+                        {i.every_year && <div className={cellSubClass}>Every year</div>}
+                        {i.automatic && <div className={cellSubClass}>Checked automatically</div>}
                       </td>
                       <td>
                         <Badge tone={itemTone[i.status]}>{statusLabel(i, today)}</Badge>
                         {i.done_on && (
-                          <div className="cell-sub">
+                          <div className={cellSubClass}>
                             {i.status === "done" ? "" : "Last signed "}
                             {formatDay(i.done_on)}
                             {i.recorded_by && `, by ${i.recorded_by}`}
@@ -169,7 +169,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
                       {isAdmin && (
                         <td>
                           {!i.automatic && (
-                            <div className="row-actions-inline">
+                            <div className={rowActionsInlineClass}>
                               {i.status !== "done" && (
                                 <form action={markDone} className="flex flex-wrap items-end gap-3">
                                   <input type="hidden" name="person_id" value={person.id} />
@@ -177,7 +177,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
                                   <label className="sr-only" htmlFor={`done-${i.item_id}`}>
                                     Date done for {i.name} (blank for today)
                                   </label>
-                                  <input id={`done-${i.item_id}`} type="date" name="done_on" max={today} />
+                                  <input id={`done-${i.item_id}`} type="date" name="done_on" max={today} className={inputClass} />
                                   <SubmitButton label="Mark done" pendingLabel="Saving…" variant="outline" />
                                 </form>
                               )}
@@ -213,13 +213,13 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
           )}
 
           {isAdmin && (
-            <div className="form-row-pair">
+            <div className={formRowPairClass}>
               <form action={addGroup} data-ui="form form-grid" className={formGridClass}>
                 <h3>Add a group</h3>
                 <input type="hidden" name="person_id" value={person.id} />
                 <div data-ui="field" className={fieldClass}>
                   <label htmlFor="ob-group">Group</label>
-                  <select id="ob-group" name="group_id" required defaultValue="">
+                  <select id="ob-group" name="group_id" required defaultValue="" className={selectClass}>
                     <option value="" disabled>
                       Choose
                     </option>
@@ -232,7 +232,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
                 </div>
                 <div data-ui="field" className={fieldClass}>
                   <label htmlFor="ob-org">For organization</label>
-                  <select id="ob-org" name="organization_id" required defaultValue="">
+                  <select id="ob-org" name="organization_id" required defaultValue="" className={selectClass}>
                     <option value="" disabled>
                       Choose
                     </option>
@@ -253,7 +253,7 @@ export function PositionsSection({ data }: { data: PersonPageData }) {
                   <input type="hidden" name="person_id" value={person.id} />
                   <div data-ui="field" className={fieldClass}>
                     <label htmlFor="ob-item">Item</label>
-                    <select id="ob-item" name="item_id" required defaultValue="">
+                    <select id="ob-item" name="item_id" required defaultValue="" className={selectClass}>
                       <option value="" disabled>
                         Choose
                       </option>

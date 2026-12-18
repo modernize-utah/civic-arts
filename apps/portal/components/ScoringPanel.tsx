@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cardClass, checkClass, fieldClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { cardClass, checkClass, fieldClass, fieldsetFieldClass, saveStateClass, saveStateProblemClass, textareaClass, checkInputClass, sectionHeadClass, messageClass } from "@mc/portal-core/ui-classes";
+import { adviceClass, bandHighClass, bandLowClass, bandMidClass, bandOnClass, bandSplitClass, bandsClass, criterionClass, scoreGroupClass, scoreLeftClass, scorerClass, scorerHighClass, scorerLowClass, scorerMidClass, scoringClass } from "@mc/portal-core/ui-board";
+import { answerLockedClass, factorImpactClass, factorWellnessClass, mutedClass } from "@mc/portal-core/ui-annual";
 import { buttonVariants } from "@mc/ui";
 import { saveBoardCard, saveBoardScore, type CardField, type CardResult } from "@/app/(portal)/board/actions";
 import { BANDS, bandIndex, memberScores, REVIEW_PROBLEMS, scoreTone, varietyNote, type RubricCriterion } from "@/lib/annual/review";
 import { ScoreCards } from "./ScoreCards";
+
+const BAND_CLASS = [bandLowClass, bandLowClass, bandMidClass, bandSplitClass, bandHighClass];
+const SCORE_BUTTON = { low: scorerLowClass, mid: scorerMidClass, high: scorerHighClass };
 
 // Task 4.5: one member's scorecard for one AO. Each score saves when chosen; the recommendation saves as it
 // is typed. Nothing here approves anything, and the variety note never blocks saving.
@@ -32,16 +37,16 @@ function Criterion({
     refs.current[Math.max(0, Math.min(10, n + move))]?.focus();
   };
   return (
-    <div data-ui="card" className={`${cardClass} criterion`} id={id}>
-      <div className="section-head">
+    <div data-ui="card" className={`${cardClass} ${criterionClass}`} id={id}>
+      <div data-ui="section-head" className={sectionHeadClass}>
         <h4 id={`${id}-h`}>{c.position}. {c.title}</h4>
-        <span className={`factor ${c.score}`}>{c.score === "wellness" ? "Wellness factor" : "Impact factor"}</span>
+        <span className={c.score === "wellness" ? factorWellnessClass : factorImpactClass}>{c.score === "wellness" ? "Wellness factor" : "Impact factor"}</span>
       </div>
       <p>{c.prompt}</p>
-      <div className="bands" aria-hidden="true">
-        {BANDS.map((b, i) => <div key={b.from} className={i === band ? "on" : undefined}><b>{b.from} to {b.to}</b>{b.text}</div>)}
+      <div className={bandsClass} aria-hidden="true">
+        {BANDS.map((b, i) => <div key={b.from} className={i === band ? `${BAND_CLASS[i]} ${bandOnClass}` : BAND_CLASS[i]}><b>{b.from} to {b.to}</b>{b.text}</div>)}
       </div>
-      <div className="scorer" role="radiogroup" aria-labelledby={`${id}-h`} aria-describedby={`${id}-state`}>
+      <div className={scorerClass} role="radiogroup" aria-labelledby={`${id}-h`} aria-describedby={`${id}-state`}>
         {Array.from({ length: 11 }, (_, n) => (
           <button
             key={n}
@@ -51,7 +56,7 @@ function Criterion({
             aria-checked={value === n}
             aria-label={`${n}, ${BANDS[bandIndex(n)].text}`}
             tabIndex={n === focusAt ? 0 : -1}
-            className={scoreTone(n)}
+            className={SCORE_BUTTON[scoreTone(n)]}
             disabled={disabled}
             onKeyDown={(e) => onKey(e, n)}
             onClick={() => save(n)}
@@ -111,7 +116,7 @@ function RecText({
     <div data-ui="field" className={fieldClass}>
       <label htmlFor={id}>{label}</label>
       {disabled ? (
-        <div className="answer-locked" id={id}>{text || <span className="muted">Nothing written</span>}</div>
+        <div className={answerLockedClass} id={id}>{text || <span className={mutedClass}>Nothing written</span>}</div>
       ) : (
         <textarea
           id={id}
@@ -120,8 +125,7 @@ function RecText({
           maxLength={3200}
           aria-describedby={`${id}-state`}
           onChange={(e) => { setText(e.target.value); setSt(null); clearTimeout(timer.current); timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS); }}
-          onBlur={() => void saveRef.current()}
-        />
+          onBlur={() => void saveRef.current()} className={textareaClass} />
       )}
       {!disabled && (
         <p id={`${id}-state`} data-ui="save-state" className={st?.state === "problem" ? saveStateProblemClass : saveStateClass}>
@@ -199,13 +203,13 @@ export function ScoringPanel({
     const list = rubric.filter((k) => k.score === kind);
     const note = varietyNote(rubric, scores, kind);
     return (
-      <section className="score-group" aria-labelledby={`g-${kind}`}>
+      <section className={scoreGroupClass} aria-labelledby={`g-${kind}`}>
         <h3 id={`g-${kind}`}>{kind === "wellness" ? "Wellness" : "Impact"} ({kind === "wellness" ? "40%" : "60%"} of the overall score)</h3>
         {list.map((c) => (
           <Criterion key={c.key} c={c} value={scores[c.key] ?? null} disabled={locked} status={status[c.key]} save={(n) => void saveScore(c.key, n)} />
         ))}
         {note && !conflict && (
-          <div className="advice" role="status">
+          <div className={adviceClass} role="status">
             <b>A check on variety.</b> {note} Scores are most useful when each criterion is judged on its own. You can keep them as they are.
           </div>
         )}
@@ -214,12 +218,12 @@ export function ScoringPanel({
   };
 
   return (
-    <div className="scoring" aria-labelledby="scoring-h">
+    <div className={scoringClass} aria-labelledby="scoring-h">
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
       <h2 id="scoring-h">Your scores for {orgName}</h2>
-      {readOnlyReason && <div className="message message-info" role="status"><p>{readOnlyReason}</p></div>}
+      {readOnlyReason && <div className={messageClass} role="status" data-ui="message"><p>{readOnlyReason}</p></div>}
       <ScoreCards wellness={mine.wellness.average} impact={mine.impact.average} overall={mine.overall} />
-      <p className="score-left" role="status">
+      <p className={scoreLeftClass} role="status">
         {conflict ? "You marked a conflict, so your scorecard for this organization is left out of the results."
           : mine.complete ? counted ? `All ${rubric.length} criteria are scored. Your scores count in the Board's averages.` : `All ${rubric.length} criteria are scored. As an administrator, your scores are shown apart for reference and not counted in the averages.`
           : `${mine.left} of ${rubric.length} criteria left to score. Your scores count only when all ${rubric.length} are scored.`}
@@ -237,8 +241,7 @@ export function ScoringPanel({
               const r = await saveCard("conflict", v ? "true" : "false");
               if (r.status === "saved") setCardState({ state: "saved", at: r.updated_at });
               else { setConflict(!v); setCardState({ state: "problem", problem: r.problem }); }
-            }}
-          />
+            }} className={checkInputClass} />
           I have a conflict of interest with this organization (skip scoring it)
         </label>
         {cardState && (
@@ -249,9 +252,9 @@ export function ScoringPanel({
       </div>
       {group("wellness")}
       {group("impact")}
-      <section data-ui="card" className={`${cardClass} score-group`} aria-labelledby="rec-h">
+      <section data-ui="card" className={`${cardClass} ${scoreGroupClass}`} aria-labelledby="rec-h">
         <h3 id="rec-h">Your funding recommendation</h3>
-        <fieldset data-ui="field" className={fieldClass}>
+        <fieldset data-ui="field" className={fieldsetFieldClass}>
           <legend>Do you recommend full funding as requested?</legend>
           {([true, false] as const).map((v) => (
             <label key={String(v)} data-ui="check" className={checkClass}>
@@ -267,8 +270,7 @@ export function ScoringPanel({
                   const r = await saveCard("full_funding", v ? "true" : "false");
                   if (r.status === "saved") setFundState({ state: "saved", at: r.updated_at });
                   else { setFunding(before); setFundState({ state: "problem", problem: r.problem }); }
-                }}
-              />
+                }} className={checkInputClass} />
               {v ? "Yes" : "No"}
             </label>
           ))}

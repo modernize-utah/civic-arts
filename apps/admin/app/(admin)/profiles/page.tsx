@@ -1,5 +1,6 @@
 import Form from "next/form";
-import { fieldClass, filtersClass, hintClass, inlineFormClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, hintClass, inlineFormClass, sectionClass, inputClass, selectClass, cellSubClass, rowActionsClass } from "@mc/portal-core/ui-classes";
+import { profileNameClass, profileRowBodyClass } from "@mc/portal-core/ui-misc";
 import Link from "next/link";
 import { getAccess } from "@/lib/data/client";
 import { Notice } from "@mc/portal-core/components/Notice";
@@ -55,9 +56,9 @@ export default async function ProfilesPage({
                 ) : (
                   <span className="inline-grid aspect-square w-14 shrink-0 place-items-center rounded-full bg-brand object-cover font-heading text-lg font-bold text-on-brand" aria-hidden="true">{initials(w.display_name)}</span>
                 )}
-                <div className="profile-row-body">
+                <div className={profileRowBodyClass}>
                   <Link href={`/profiles/${w.person_id}`}>{w.display_name}</Link>
-                  <div className="row-actions">
+                  <div className={rowActionsClass}>
                     <form action={reviewProfilePhoto} data-ui="inline-form" className={inlineFormClass}>
                       <input type="hidden" name="person_id" value={w.person_id} />
                       <input type="hidden" name="decision" value="approve" />
@@ -69,7 +70,7 @@ export default async function ProfilesPage({
                       <label className="sr-only" htmlFor={`reason-${w.person_id}`}>
                         Reason for declining {w.display_name}&apos;s photo (optional, they see it)
                       </label>
-                      <input id={`reason-${w.person_id}`} name="reason" maxLength={300} placeholder="Reason (optional, they see it)" />
+                      <input id={`reason-${w.person_id}`} name="reason" maxLength={300} placeholder="Reason (optional, they see it)" className={inputClass} />
                       <SubmitButton label="Decline" pendingLabel="Declining…" variant="outline" />
                     </form>
                   </div>
@@ -83,11 +84,11 @@ export default async function ProfilesPage({
       <Form prefetch={false} action="/profiles" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="q">Search name</label>
-          <input id="q" name="q" type="search" defaultValue={s.q ?? ""} />
+          <input id="q" name="q" type="search" defaultValue={s.q ?? ""} className={inputClass} />
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="org" defaultValue={s.org ?? ""}>
+          <select id="org" name="org" defaultValue={s.org ?? ""} className={selectClass}>
             <option value="">All</option>
             {orgs.map((o) => (
               <option key={o.id} value={o.id}>
@@ -114,14 +115,14 @@ export default async function ProfilesPage({
               ) : (
                 <span className="inline-grid aspect-square w-14 shrink-0 place-items-center rounded-full bg-brand object-cover font-heading text-lg font-bold text-on-brand" aria-hidden="true">{initials(p.display_name)}</span>
               )}
-              <div className="profile-row-body">
-                <Link href={`/profiles/${p.person_id}`} className="profile-name">
+              <div className={profileRowBodyClass}>
+                <Link href={`/profiles/${p.person_id}`} className={profileNameClass}>
                   {p.display_name}
                 </Link>
-                <div className="cell-sub">
+                <div className={cellSubClass}>
                   {p.organizations.map((o) => `${o.role}, ${o.name}`).join(" · ") || "No current organization"}
                 </div>
-                {p.day_job && <div className="cell-sub">{p.day_job}</div>}
+                {p.day_job && <div className={cellSubClass}>{p.day_job}</div>}
               </div>
             </li>
           ))}

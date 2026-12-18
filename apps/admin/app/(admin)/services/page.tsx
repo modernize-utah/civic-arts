@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { hintClass, sectionClass, tableWrapClass, tableClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
@@ -40,7 +40,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
         records change. Each grant is turned on separately. An empty organization list grants nothing.
       </p>
       <div data-ui="table-wrap" className={tableWrapClass}>
-        <table className="table">
+        <table className={tableClass} data-ui="table">
           <thead>
             <tr>
               <th scope="col">Service</th>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fieldClass, hintClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, hintClass, saveStateClass, saveStateProblemClass, inputClass, selectClass, messageClass, itemFactsClass, reportChoiceClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { saveItemDetails, type DetailsResult, type ItemDetails as Details } from "@/app/(portal)/reporting/item-actions";
 import {
@@ -179,7 +179,7 @@ export function ItemDetails({
 
   if (locked) {
     return (
-      <dl className="item-facts">
+      <dl className={itemFactsClass}>
         <dt>Date</dt>
         <dd>{d.item_date}</dd>
         <dt>Name</dt>
@@ -209,24 +209,24 @@ export function ItemDetails({
   }
 
   return (
-    <div className="item-details">
+    <div>
       {restored && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>Restored changes you had not saved. They are being saved now.</p>
         </div>
       )}
       <div className="my-4 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-4">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-date">Date</label>
-          <input id="d-date" type="date" value={d.item_date} required onChange={(e) => change({ item_date: e.target.value }, true)} />
+          <input id="d-date" type="date" value={d.item_date} required onChange={(e) => change({ item_date: e.target.value }, true)} className={inputClass} />
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-name">Name</label>
-          <input id="d-name" value={d.name} maxLength={200} required onChange={(e) => change({ name: e.target.value })} onBlur={() => void save()} />
+          <input id="d-name" value={d.name} maxLength={200} required onChange={(e) => change({ name: e.target.value })} onBlur={() => void save()} className={inputClass} />
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-type">{kind === "event" ? "Activity type" : "Kind"}</label>
-          <select id="d-type" value={d.type} onChange={(e) => change({ type: e.target.value }, true)}>
+          <select id="d-type" value={d.type} onChange={(e) => change({ type: e.target.value }, true)} className={selectClass}>
             {Object.entries(types).map(([k, label]) => (
               <option key={k} value={k}>
                 {label}
@@ -237,7 +237,7 @@ export function ItemDetails({
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-venue">Venue</label>
           {/* A different venue clears the setup: a setup belongs to one venue (Task 2.4c). */}
-          <select id="d-venue" value={d.venue} onChange={(e) => change({ venue: e.target.value, setup: "" }, e.target.value !== "other")}>
+          <select id="d-venue" value={d.venue} onChange={(e) => change({ venue: e.target.value, setup: "" }, e.target.value !== "other")} className={selectClass}>
             <option value="">{kind === "event" ? "Choose" : "None"}</option>
             {venues.map((v) => (
               <option key={v.id} value={v.id}>
@@ -250,13 +250,13 @@ export function ItemDetails({
         {d.venue === "other" && (
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="d-venue-other">Venue name (not listed)</label>
-            <input id="d-venue-other" value={d.venue_other} maxLength={160} onChange={(e) => change({ venue_other: e.target.value })} onBlur={() => void save()} />
+            <input id="d-venue-other" value={d.venue_other} maxLength={160} onChange={(e) => change({ venue_other: e.target.value })} onBlur={() => void save()} className={inputClass} />
           </div>
         )}
         {kind === "event" && (setups[d.venue]?.length ?? 0) > 0 && (
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="d-setup">Setup</label>
-            <select id="d-setup" value={d.setup} onChange={(e) => change({ setup: e.target.value }, true)} aria-describedby="d-setup-hint">
+            <select id="d-setup" value={d.setup} onChange={(e) => change({ setup: e.target.value }, true)} aria-describedby="d-setup-hint" className={selectClass}>
               <option value="">None (usual capacity)</option>
               {setups[d.venue].map((o) => (
                 <option key={o.id} value={o.id}>
@@ -271,7 +271,7 @@ export function ItemDetails({
         )}
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="d-production">Production</label>
-          <select id="d-production" value={d.production} onChange={(e) => change({ production: e.target.value }, true)}>
+          <select id="d-production" value={d.production} onChange={(e) => change({ production: e.target.value }, true)} className={selectClass}>
             <option value="">None</option>
             {productions.map((p) => (
               <option key={p.id} value={p.id}>
@@ -284,7 +284,7 @@ export function ItemDetails({
           <>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="d-free">Free or paid</label>
-              <select id="d-free" value={d.is_free} onChange={(e) => change({ is_free: e.target.value as Details["is_free"] }, true)}>
+              <select id="d-free" value={d.is_free} onChange={(e) => change({ is_free: e.target.value as Details["is_free"] }, true)} className={selectClass}>
                 <option value="">Not entered</option>
                 <option value="free">Free (no charge to attend)</option>
                 <option value="paid">Paid</option>
@@ -292,7 +292,7 @@ export function ItemDetails({
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="d-residency">How residency was known</label>
-              <select id="d-residency" value={d.residency_method} onChange={(e) => change({ residency_method: e.target.value }, true)}>
+              <select id="d-residency" value={d.residency_method} onChange={(e) => change({ residency_method: e.target.value }, true)} className={selectClass}>
                 <option value="">Not entered</option>
                 {Object.entries(RESIDENCY_METHODS).map(([k, label]) => (
                   <option key={k} value={k}>
@@ -319,7 +319,7 @@ export function ItemDetails({
         </button>
       )}
       {status === "conflict" && (
-        <div className="report-choice" role="group" aria-label="Choose for the details">
+        <div className={reportChoiceClass} role="group" aria-label="Choose for the details">
           <button
             type="button"
             className={buttonVariants({ variant: "outline", size: "sm" })}

@@ -4,7 +4,8 @@
 // the GitHub issue that tracks it. Administrators only; the page shows these only to them.
 
 import { useActionState, useRef, useState } from "react";
-import { fieldClass, formClass, hintClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formClass, hintClass, textareaClass, inputClass, replyFormClass } from "@mc/portal-core/ui-classes";
+import { handoffClass, handoffTextClass, issueInputClass } from "@mc/portal-core/ui-misc";
 import { buttonVariants } from "@mc/ui";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -28,7 +29,7 @@ export function CopyForDeveloper({ text, refLabel }: { text: string; refLabel: s
   }
 
   return (
-    <div className="handoff">
+    <div className={handoffClass}>
       <button
         type="button"
         className={buttonVariants({ variant: "outline" })}
@@ -48,7 +49,7 @@ export function CopyForDeveloper({ text, refLabel }: { text: string; refLabel: s
           <label className="sr-only" htmlFor={`${refLabel}-text`}>
             Handoff text for {refLabel}
           </label>
-          <textarea id={`${refLabel}-text`} ref={box} className="handoff-text" readOnly rows={10} value={text} />
+          <textarea id={`${refLabel}-text`} ref={box} className={`${textareaClass} ${handoffTextClass}`} readOnly rows={10} value={text} />
         </Notice>
       )}
     </div>
@@ -60,7 +61,7 @@ export function IssueForm({ feedbackId, issue }: { feedbackId: string; issue: nu
   const [state, action] = useActionState<IssueState, FormData>(setFeedbackIssue, {});
   const id = `iss-${feedbackId}`;
   return (
-    <form action={action} data-ui="form" className={formClass + " reply-form"} key={state.msg ? JSON.stringify(state) : "fresh"}>
+    <form action={action} data-ui="form" className={formClass + " " + replyFormClass} key={state.msg ? JSON.stringify(state) : "fresh"}>
       <Notice msg={state.msg} />
       <input type="hidden" name="id" value={feedbackId} />
       <div data-ui="field" className={fieldClass}>
@@ -72,7 +73,7 @@ export function IssueForm({ feedbackId, issue }: { feedbackId: string; issue: nu
           autoComplete="off"
           defaultValue={state.issue ?? (issue ? String(issue) : "")}
           aria-describedby={`${id}-hint`}
-          className="issue-input"
+          className={`${inputClass} ${issueInputClass}`}
         />
         <p id={`${id}-hint`} data-ui="hint" className={hintClass}>
           Only administrators see this. Leave it empty to clear it.

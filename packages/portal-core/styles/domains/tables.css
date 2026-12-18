@@ -1,159 +1,55 @@
 @layer components {
-  /* Tables */
-  /* Tables follow the Finance mockup: white card, uppercase muted headings over a 2px navy rule. */
-  [data-ui~="table-wrap"] {
-    /* Keeps visually hidden labels inside the scroll box so the page never scrolls sideways. */
-    @apply relative my-3 overflow-x-auto rounded-xl border border-border bg-paper px-3 py-1;
-  }
+  /* Table wrap chrome lives on tableWrapClass. Nested wraps flatten in fields.css. */
   [data-ui~="section"] [data-ui~="table-wrap"] {
     @apply border-0 p-0;
   }
-  .table {
-    @apply w-full border-collapse text-[0.9375rem] tabular-nums;
-  }
-  .table th {
-    @apply border-b-2 border-navy px-3 py-3 text-left font-heading text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted-foreground;
-  }
-  /* Table rules from the data-table reel (docs/ui-ux-principles.md, Part 3):
-   even-width digits, 48px default rows, one hairline between rows, the row under the mouse
-   highlighted, a dash for a missing value. */
-  .table .num {
-    @apply text-right;
-  }
-  .table td {
-    @apply h-12 border-b border-border p-3 align-top;
-  }
+
+  /* First-column hover bar, kept off the Tailwind string so freeze rules can override it. */
   @media (hover: hover) {
-    .table tbody tr {
-      @apply transition-colors duration-[var(--dur-quick)] ease-[var(--ease-out)];
-    }
-    .table tbody tr:hover {
-      @apply bg-panel;
-    }
-    .table tbody tr:hover > :first-child {
+    [data-ui~="table"] tbody tr:hover > :first-child {
       box-shadow: inset 3px 0 0 var(--caswj-teal-deep);
     }
-  }
-  .cell-missing {
-    @apply text-muted-foreground;
-  }
-  .table tbody tr:last-child td {
-    @apply border-b-0;
-  }
-  .cell-sub {
-    @apply text-sm text-muted-foreground;
-  }
-  .row-actions {
-    @apply grid gap-2;
-  }
-  [data-ui~="inline-form"] {
-    @apply flex flex-wrap items-center gap-2;
-  }
-
-  /* Status labels: text carries the meaning; tint is secondary. */
-  .badge {
-    @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-transparent px-3 py-[3px] font-heading text-[0.8125rem] font-bold text-navy;
-  }
-  .badge::before {
-    @apply content-[''];
-    @apply size-2 rounded-full bg-current;
-  }
-  .badge-good {
-    @apply border-status-good-line bg-status-good;
-  }
-  .badge-warn {
-    @apply border-status-warn-line bg-status-warn;
-  }
-  .badge-bad {
-    @apply border-status-bad-line bg-status-bad;
-  }
-  .badge-muted {
-    @apply border-border bg-mist;
-  }
-  /* BDG-10 (style batch 1): an icon per state in place of the dot, so the states differ in shape, not only tint. */
-  .badge-icon::before {
-    content: none;
-  }
-  .badge-icon > svg {
-    @apply h-3.5 w-3.5 shrink-0;
-  }
-
-  /* Lists, details, history, confirmations */
-  .plain-list {
-    @apply pl-6;
-  }
-  .details {
-    @apply grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2;
-  }
-  .details dt {
-    @apply font-bold;
-  }
-  .details dd {
-    @apply m-0;
-  }
-  .history {
-    @apply m-0 list-none border-l-2 border-border p-0;
-  }
-  .history li {
-    @apply py-2 pl-4;
-  }
-  .confirm {
-    @apply max-w-[560px] rounded-xl border border-border border-l-[6px] border-l-navy bg-paper p-6;
-  }
-  .confirm h1 {
-    @apply text-2xl;
-  }
-
-  /* Row headings in tables read as names, not as uppercase column labels. */
-  .table tbody th {
-    @apply border-b border-border p-3 text-left align-top text-[0.9375rem] font-bold normal-case tracking-normal whitespace-normal;
-  }
-  .table tbody tr:last-child th {
-    @apply border-b-0;
   }
 
   /* Frozen first column (Dillon 2026-11-11): in every standard table, the row names stay in view while the
    other columns scroll sideways. Same pattern as the onboarding table. A hairline on its right edge shows
    where the frozen part ends, and a paper edge on its left hides cells passing under the table's padding.
    People (administrators) freezes the select box and the name together. */
-  [data-ui~="table-wrap"] :is(.table, .score-table) :is(thead, tbody) tr > :first-child {
+  [data-ui~="table-wrap"] [data-ui~="table"] :is(thead, tbody) tr > :first-child {
     @apply sticky left-0 z-[1] bg-paper;
     box-shadow: inset -1px 0 0 var(--caswj-rule);
   }
-  [data-ui~="table-wrap"] :is(.table, .score-table) thead tr > :first-child {
+  [data-ui~="table-wrap"] [data-ui~="table"] thead tr > :first-child {
     @apply z-[2];
   }
-  /* A solid paper block to the left of the frozen column, out to the edge of the table's box, so cells
-   scrolling past never show beside it. (Box shadows do not paint on cells of a collapsed-border table.) */
-  [data-ui~="table-wrap"] :is(.table, .score-table) tr > :first-child::before {
+  [data-ui~="table-wrap"] [data-ui~="table"] tr > :first-child::before {
     @apply content-[''];
     @apply pointer-events-none absolute top-0 right-full bottom-[-1px] w-6 bg-paper;
   }
-  /* In the heading row the block carries the navy rule itself, so the rule holds still too. */
-  [data-ui~="table-wrap"] .table thead tr > :first-child::before {
+  [data-ui~="table-wrap"] [data-ui~="table"] thead tr > :first-child::before {
     @apply bottom-[-2px] border-b-2 border-navy;
   }
-  [data-ui~="table-wrap"] .table.freeze-2 tr > :first-child {
+  [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] tr > :first-child {
     @apply box-border w-12 min-w-12 max-w-12 px-3 shadow-none;
   }
-  [data-ui~="table-wrap"] .table.freeze-2 tr > :nth-child(2) {
+  [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] tr > :nth-child(2) {
     @apply sticky left-12 z-[1] bg-paper;
     box-shadow: inset -1px 0 0 var(--caswj-rule);
   }
-  [data-ui~="table-wrap"] .table.freeze-2 thead tr > :nth-child(2) {
+  [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] thead tr > :nth-child(2) {
     @apply z-[2];
   }
   @media (hover: hover) {
-    [data-ui~="table-wrap"] .table tbody tr:hover > :first-child,
-    [data-ui~="table-wrap"] .table.freeze-2 tbody tr:hover > :nth-child(2) {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr:hover > :first-child,
+    [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] tbody tr:hover > :nth-child(2) {
       @apply bg-panel;
     }
-    [data-ui~="table-wrap"] .table tbody tr:hover > :first-child {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr:hover > :first-child {
       box-shadow:
         inset 3px 0 0 var(--caswj-teal-deep),
         inset -1px 0 0 var(--caswj-rule);
     }
-    [data-ui~="table-wrap"] .table.freeze-2 tbody tr:hover > :first-child {
+    [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] tbody tr:hover > :first-child {
       box-shadow: inset 3px 0 0 var(--caswj-teal-deep);
     }
   }
@@ -164,80 +60,70 @@
     [data-ui~="table-wrap"] {
       @apply overflow-x-visible border-0 bg-transparent p-0;
     }
-    [data-ui~="table-wrap"] :is(.table, .score-table),
-    [data-ui~="table-wrap"] :is(.table, .score-table) :is(tbody, tr, td, th) {
+    [data-ui~="table-wrap"] [data-ui~="table"],
+    [data-ui~="table-wrap"] [data-ui~="table"] :is(tbody, tr, td, th) {
       @apply block w-auto min-w-0 max-w-none;
     }
-    [data-ui~="table-wrap"] :is(.table, .score-table) thead {
+    [data-ui~="table-wrap"] [data-ui~="table"] thead {
       @apply absolute size-px overflow-hidden whitespace-nowrap;
       clip: rect(0 0 0 0);
     }
-    [data-ui~="table-wrap"] :is(.table, .score-table) caption {
+    [data-ui~="table-wrap"] [data-ui~="table"] caption {
       @apply block text-left;
     }
-    [data-ui~="table-wrap"] :is(.table, .score-table) tbody tr {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr {
       @apply mb-3 rounded-lg border border-border bg-paper px-4 py-1;
     }
-    [data-ui~="table-wrap"] :is(.table, .score-table) tbody tr > * {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr > * {
       @apply static h-auto border-b border-border py-3 text-left whitespace-normal shadow-none;
     }
-    [data-ui~="table-wrap"] :is(.table, .score-table) tbody tr > :last-child {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr > :last-child {
       @apply border-b-0;
     }
-    /* Each line: label on the left, value on the right. */
-    [data-ui~="table-wrap"] :is(.table, .score-table) tbody tr > :not(:first-child)[data-label]:not([data-label=""]) {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr > :not(:first-child)[data-label]:not([data-label=""]) {
       @apply grid grid-cols-[minmax(96px,_40%)_1fr] items-baseline gap-3;
     }
-    [data-ui~="table-wrap"] :is(.table, .score-table) tbody tr > :not(:first-child)[data-label]:not([data-label=""])::before {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr > :not(:first-child)[data-label]:not([data-label=""])::before {
       content: attr(data-label);
       @apply font-heading text-[0.8125rem] font-bold uppercase tracking-[0.04em] text-muted-foreground;
     }
-    [data-ui~="table-wrap"] :is(.table, .score-table) tr > :first-child::before {
+    [data-ui~="table-wrap"] [data-ui~="table"] tr > :first-child::before {
       content: none;
     }
-    /* The first cell is the card's title. */
-    [data-ui~="table-wrap"] :is(.table, .score-table) tbody tr > :first-child {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr > :first-child {
       @apply font-heading text-[1.0625rem] font-bold normal-case tracking-normal text-navy;
     }
-    /* People (administrators): the select box sits beside the name in the title row. */
-    [data-ui~="table-wrap"] .table.freeze-2 tbody tr {
+    [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] tbody tr {
       @apply grid grid-cols-[36px_1fr] gap-x-2;
     }
-    [data-ui~="table-wrap"] .table.freeze-2 tbody tr > :first-child {
+    [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] tbody tr > :first-child {
       @apply w-auto min-w-0 max-w-none pb-0 pt-3;
     }
-    [data-ui~="table-wrap"] .table.freeze-2 tbody tr > :nth-child(2) {
+    [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] tbody tr > :nth-child(2) {
       @apply static font-heading text-[1.0625rem] font-bold shadow-none;
     }
-    [data-ui~="table-wrap"] .table.freeze-2 tbody tr > :nth-child(n + 3) {
+    [data-ui~="table-wrap"] [data-ui~="table"][data-ui~="freeze-2"] tbody tr > :nth-child(n + 3) {
       @apply col-span-full;
     }
-    /* A line under the title, such as an email, stays in body text. */
-    [data-ui~="table-wrap"] :is(.table, .score-table) tbody tr > * .cell-sub {
-      @apply font-sans text-sm font-normal;
-    }
-    [data-ui~="table-wrap"] :is(.table, .score-table) tbody tr:hover,
-    [data-ui~="table-wrap"] :is(.table, .score-table) tbody tr:hover > * {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr:hover,
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr:hover > * {
       @apply bg-paper shadow-none;
     }
   }
 
-  /* Row edit button on phones (TBL-06): top right of the row card, no label line, no divider. */
   @media (max-width: 767px) {
-    [data-ui~="table-wrap"] .table tbody tr:has(> td.row-edit) {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr:has(> td.row-edit) {
       @apply relative pr-[60px];
     }
-    /* The :has() and [data-label] forms outweigh the People grid rule and the label rule above, which they override.
-     grid-column: auto places the cell against the row's edge, not its grid area, in the People grid row. */
-    [data-ui~="table-wrap"] .table tbody tr:has(> td.row-edit) > td.row-edit,
-    [data-ui~="table-wrap"] .table tbody tr > td.row-edit:not(:first-child)[data-label] {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr:has(> td.row-edit) > td.row-edit,
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr > td.row-edit:not(:first-child)[data-label] {
       @apply absolute top-[10px] right-[10px] col-auto block w-auto border-b-0 p-0;
     }
-    [data-ui~="table-wrap"] .table tbody tr > td.row-edit::before,
-    [data-ui~="table-wrap"] .table tbody tr > td.row-edit:not(:first-child)[data-label]::before {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr > td.row-edit::before,
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr > td.row-edit:not(:first-child)[data-label]::before {
       content: none;
     }
-    [data-ui~="table-wrap"] .table tbody tr:has(> td.row-edit) > :nth-last-child(2) {
+    [data-ui~="table-wrap"] [data-ui~="table"] tbody tr:has(> td.row-edit) > :nth-last-child(2) {
       @apply border-b-0;
     }
   }

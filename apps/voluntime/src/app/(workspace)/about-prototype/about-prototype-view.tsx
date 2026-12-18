@@ -252,7 +252,7 @@ export function AboutPrototypeView() {
   return (
     <div className="flex flex-col gap-8">
       <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-foreground/10">
-        <div className="brand-hero-navy px-6 py-8 sm:px-8 sm:py-10">
+        <div className="relative bg-primary px-6 py-8 text-primary-foreground sm:px-8 sm:py-10">
           <p className="text-xs font-semibold tracking-[0.22em] text-highlight uppercase">Prototype guide</p>
           <h1 className="mt-3 text-2xl font-semibold tracking-tight lg:hidden">Guide</h1>
           <h2 className="mt-3 max-w-3xl font-heading text-3xl font-semibold tracking-tight sm:text-4xl">How this app works</h2>
@@ -261,14 +261,14 @@ export function AboutPrototypeView() {
             for the first person setting it up. Admins open it from Manage.
           </p>
         </div>
-        <div className="brand-rule" />
+        <div className="h-0.5 bg-highlight" />
       </section>
 
       <section className="flex flex-col gap-4" aria-labelledby="start-here">
         <SectionLabel id="start-here">Start here</SectionLabel>
         <ol className="grid gap-3 lg:grid-cols-5">
           {steps.map((step, index) => (
-            <li key={step.href} className="flex flex-col rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+            <li key={step.href} className="flex flex-col rounded-[12px] border border-border bg-card p-4 shadow-none ring-1 ring-foreground/10">
               <span className="flex size-7 items-center justify-center rounded-full bg-highlight text-sm font-semibold text-primary">
                 {index + 1}
               </span>
@@ -338,7 +338,7 @@ export function AboutPrototypeView() {
           <SectionLabel id={`section-${section.label}`}>{section.label}</SectionLabel>
           <div className="flex flex-col gap-3">
             {section.features.map((feature) => (
-              <article key={feature.title} className="rounded-xl bg-card p-5 ring-1 ring-foreground/10">
+              <article key={feature.title} className="rounded-[12px] border border-border bg-card p-5 shadow-none ring-1 ring-foreground/10">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                   <h3 className="font-heading text-lg font-semibold tracking-tight">{feature.title}</h3>
                   {feature.href ? (
@@ -409,7 +409,7 @@ function RoleCard({
   }[tone];
 
   return (
-    <article className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+    <article className="overflow-hidden rounded-[12px] border border-border bg-card shadow-none ring-1 ring-foreground/10">
       <div className={`h-1 ${bar}`} />
       <div className="flex flex-col gap-3 p-4">
         <span className={`flex size-8 items-center justify-center rounded-lg ${iconTone}`}>
@@ -440,7 +440,7 @@ function ValueNote({
   }[tone];
 
   return (
-    <div className="flex gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+    <div className="flex gap-3 rounded-[12px] border border-border bg-card p-4 shadow-none ring-1 ring-foreground/10">
       <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${iconTone}`}>
         <Icon className="size-4" />
       </span>

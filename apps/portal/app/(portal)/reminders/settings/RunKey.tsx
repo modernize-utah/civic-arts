@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { fieldClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, inputClass } from "@mc/portal-core/ui-classes";
 import { ConfirmDialog, buttonVariants } from "@mc/ui";
 import { ProblemMessage } from "@mc/portal-core/components/Notice";
 import { MESSAGES } from "@mc/portal-core/admin/messages";
 import { newRunKey } from "../actions";
+import { stackFormClass } from "@mc/portal-core/ui-annual";
 
 // Makes a new scheduled run key and shows it once (criterion 19: only its hash is kept in the database).
 export function RunKey() {
@@ -25,12 +26,12 @@ export function RunKey() {
   };
 
   return (
-    <div className="stack-form">
+    <div className={stackFormClass}>
       {problem && <ProblemMessage as="p">{problem}</ProblemMessage>}
       {key && (
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="run-key">New key (shown once)</label>
-          <input id="run-key" readOnly value={key} onFocus={(e) => e.currentTarget.select()} />
+          <input id="run-key" readOnly value={key} onFocus={(e) => e.currentTarget.select()} className={inputClass} />
           <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })}
             onClick={() => navigator.clipboard.writeText(key).then(() => setCopied(true), () => setCopied(false))}>
             {copied ? "Copied" : "Copy key"}

@@ -12,7 +12,7 @@ function GradientBand() {
   return (
     <div
       aria-hidden
-      className="h-1.5 w-full bg-[linear-gradient(90deg,var(--band-navy),var(--band-accent),var(--band-gold))]"
+      className="h-1.5 w-full bg-[linear-gradient(90deg,var(--band-navy),var(--band-accent),var(--band-gold))] print:hidden"
     />
   );
 }

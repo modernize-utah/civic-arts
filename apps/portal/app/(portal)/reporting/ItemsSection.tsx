@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { cardClass, fieldClass, filtersClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { cardClass, fieldClass, filtersClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, tableWrapClass, selectClass, inputClass, tableClass, cellSubClass, itemAddClass, setupListClass, cellNowrapClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import Link from "next/link";
 import { Badge, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -94,7 +94,7 @@ export async function ItemsSection({
           <input type="hidden" name="period" value={period.id} />
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="filter-production">Production</label>
-            <select id="filter-production" name="production" defaultValue={production ?? ""}>
+            <select id="filter-production" name="production" defaultValue={production ?? ""} className={selectClass}>
               <option value="">All</option>
               {productions.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -118,7 +118,7 @@ export async function ItemsSection({
         </p>
       ) : (
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className="table">
+          <table className={tableClass} data-ui="table">
             <caption className="sr-only">Events and rehearsals, {shown.length} shown</caption>
             <thead>
               <tr>
@@ -133,14 +133,14 @@ export async function ItemsSection({
             <tbody>
               {shown.map((i) => (
                 <tr key={i.id}>
-                  <td className="cell-nowrap">{formatDay(i.item_date)}</td>
+                  <td className={cellNowrapClass}>{formatDay(i.item_date)}</td>
                   <td>
                     <Link href={itemHref(i)}>{i.name}</Link> {i.cancelled_at && <Badge tone="muted">Cancelled</Badge>}
                   </td>
                   <td>{typeLabel(i)}</td>
                   <td>{prodName(i.production_id)}</td>
                   <td>{venueName(i)}</td>
-                  <td className="cell-sub">
+                  <td className={cellSubClass}>
                     {i.cancelled_at
                       ? "Not counted"
                       : i.kind === "event"
@@ -157,15 +157,15 @@ export async function ItemsSection({
       {canEnter && (
         <>
           {(["event", "rehearsal"] as const).map((kind) => (
-            <details key={kind} data-ui="card" className={`${cardClass} item-add`} id={`add-${kind}`}>
-              <summary>{kind === "event" ? "Add an event" : "Add a rehearsal"}</summary>
+            <details key={kind} data-ui="card" className={`${cardClass} ${itemAddClass}`} id={`add-${kind}`}>
+              <summary className={detailsSummaryClass}>{kind === "event" ? "Add an event" : "Add a rehearsal"}</summary>
               <form action={addItem} data-ui="form form-grid" className={formGridClass}>
                 <input type="hidden" name="org" value={org.id} />
                 <input type="hidden" name="period" value={period.id} />
                 <input type="hidden" name="kind" value={kind} />
                 <div data-ui="field" className={fieldClass}>
                   <label htmlFor={`${kind}-date`}>Date</label>
-                  <input id={`${kind}-date`} name="item_date" type="date" required defaultValue={defaultDate} />
+                  <input id={`${kind}-date`} name="item_date" type="date" required defaultValue={defaultDate} className={inputClass} />
                 </div>
                 <div data-ui="field" className={fieldClass}>
                   <label htmlFor={`${kind}-name`}>Name</label>
@@ -174,12 +174,11 @@ export async function ItemsSection({
                     name="name"
                     required
                     maxLength={200}
-                    placeholder={kind === "event" ? "For example, Spring Concert" : "For example, Act 1 blocking"}
-                  />
+                    placeholder={kind === "event" ? "For example, Spring Concert" : "For example, Act 1 blocking"} className={inputClass} />
                 </div>
                 <div data-ui="field" className={fieldClass}>
                   <label htmlFor={`${kind}-type`}>{kind === "event" ? "Activity type" : "Kind"}</label>
-                  <select id={`${kind}-type`} name="type" required defaultValue="">
+                  <select id={`${kind}-type`} name="type" required defaultValue="" className={selectClass}>
                     <option value="" disabled>
                       Choose
                     </option>
@@ -193,11 +192,11 @@ export async function ItemsSection({
                 <VenueSetupPicker kind={kind} venues={venueChoices} setups={setupChoicesByVenue} />
                 <div data-ui="field" className={fieldClass}>
                   <label htmlFor={`${kind}-venue-other`}>Venue name, if not listed</label>
-                  <input id={`${kind}-venue-other`} name="venue_other" maxLength={160} />
+                  <input id={`${kind}-venue-other`} name="venue_other" maxLength={160} className={inputClass} />
                 </div>
                 <div data-ui="field" className={fieldClass}>
                   <label htmlFor={`${kind}-production`}>Production</label>
-                  <select id={`${kind}-production`} name="production" defaultValue={production ?? ""}>
+                  <select id={`${kind}-production`} name="production" defaultValue={production ?? ""} className={selectClass}>
                     <option value="">None</option>
                     {activeProductions.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -227,19 +226,19 @@ export async function ItemsSection({
         {activeProductions.length === 0 ? (
           <p>No productions yet.</p>
         ) : (
-          <ul className="setup-list">
+          <ul className={setupListClass}>
             {activeProductions.map((p) => (
               <li key={p.id}>
                 {canEnter ? (
                   <details>
-                    <summary>{p.name}</summary>
+                    <summary className={detailsSummaryClass}>{p.name}</summary>
                     <form action={renameProduction} data-ui="form" className={formClass}>
                       <input type="hidden" name="org" value={org.id} />
                       <input type="hidden" name="period" value={period.id} />
                       <input type="hidden" name="id" value={p.id} />
                       <div data-ui="field" className={fieldClass}>
                         <label htmlFor={`prod-${p.id}`}>Name</label>
-                        <input id={`prod-${p.id}`} name="name" required maxLength={160} defaultValue={p.name} />
+                        <input id={`prod-${p.id}`} name="name" required maxLength={160} defaultValue={p.name} className={inputClass} />
                       </div>
                       <div data-ui="form-actions" className={formActionsClass}>
                         <SubmitButton label="Rename" pendingLabel="Saving…" variant="outline" />
@@ -251,7 +250,7 @@ export async function ItemsSection({
                       <input type="hidden" name="id" value={p.id} />
                       <div data-ui="field" className={fieldClass}>
                         <label htmlFor={`prod-why-${p.id}`}>Remove, because</label>
-                        <input id={`prod-why-${p.id}`} name="reason" required maxLength={1000} />
+                        <input id={`prod-why-${p.id}`} name="reason" required maxLength={1000} className={inputClass} />
                       </div>
                       <div data-ui="form-actions" className={formActionsClass}>
                         <SubmitButton label="Remove production" pendingLabel="Removing…" variant="outline" />
@@ -271,7 +270,7 @@ export async function ItemsSection({
             <input type="hidden" name="period" value={period.id} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="new-production">New production</label>
-              <input id="new-production" name="name" required maxLength={160} placeholder="For example, Spring Concert 2026" />
+              <input id="new-production" name="name" required maxLength={160} placeholder="For example, Spring Concert 2026" className={inputClass} />
             </div>
             <div data-ui="form-actions" className={formActionsClass}>
               <SubmitButton label="Add production" pendingLabel="Adding…" variant="outline" />

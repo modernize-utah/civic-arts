@@ -1,7 +1,7 @@
 // Tests for the typed environment readers in src/env.ts.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { EnvError, appEnv, authClient, isLocalEnvironment, smtpEnv } from "../src/env";
+import { EnvError, appEnv, authClient, isLocalEnvironment, mailEnv, mailFrom } from "../src/env";
 
 const env = process.env as Record<string, string | undefined>;
 const saved = { ...env };
@@ -35,14 +35,17 @@ test("an issuer that is not a URL is a clear error, not a silent default", () =>
 });
 
 test("blank values read as unset", () => {
-  set({ AUTH_CLIENT_ID: "   ", AUTH_SMTP_USER: "" });
+  set({ AUTH_CLIENT_ID: "   ", RESEND_API_KEY: "" });
   assert.equal(authClient({ clientId: "fallback", redirectUri: "" }).clientId, "fallback");
-  assert.equal(smtpEnv().AUTH_SMTP_USER, undefined);
+  assert.equal(mailEnv().RESEND_API_KEY, undefined);
 });
 
-test("SMTP settings coerce the port and default to Gmail", () => {
-  set({ AUTH_SMTP_HOST: undefined, AUTH_SMTP_PORT: "587" });
-  assert.deepEqual([smtpEnv().AUTH_SMTP_HOST, smtpEnv().AUTH_SMTP_PORT], ["smtp.gmail.com", 587]);
+test("mail settings default to the Resend API and prefer FROM_EMAIL", () => {
+  set({ FROM_EMAIL: undefined, EMAIL_FROM: "Old <noreply@example.com>", RESEND_API_URL: undefined });
+  assert.equal(mailEnv().RESEND_API_URL, "https://api.resend.com/emails");
+  assert.equal(mailFrom(), "Old <noreply@example.com>");
+  set({ FROM_EMAIL: "Auth <noreply@artsis.org>" });
+  assert.equal(mailFrom(), "Auth <noreply@artsis.org>");
 });
 
 // Readers cache once NODE_ENV is production, so each case loads its own copy of the module.

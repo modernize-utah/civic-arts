@@ -1,5 +1,45 @@
 import Form from "next/form";
-import { cardClass, fieldClass, filtersClass, hintClass, inlineFormClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { cardClass, fieldClass, filtersClass, hintClass, inlineFormClass, tableWrapClass, selectClass, inputClass, sectionHeadClass, coverClass, messageClass, tableClass, confirmClass, historyClass, thanksClass, reportExtraClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
+import { flagFillClass } from "@mc/portal-core/ui-misc";
+import {
+  ackClass,
+  annualClass,
+  besideClass,
+  coverArtClass,
+  coverDaysLeftSoonClass,
+  coverDueClass,
+  coverInnerClass,
+  coverKickerClass,
+  coverNoteClass,
+  coverOrgClass,
+  coverTitleClass,
+  factClass,
+  factorImpactClass,
+  factorWellnessClass,
+  flagClass,
+  inlineFormFieldClass,
+  progressClass,
+  questionClass,
+  questionMetaClass,
+  questionNeedsClass,
+  railClass,
+  railDotApprovedClass,
+  railDotAttentionClass,
+  railDotDraftClass,
+  railDotEmptyClass,
+  railHeadClass,
+  railLinkClass,
+  railListClass,
+  railNameClass,
+  railNavClass,
+  railScrimClass,
+  railStateClass,
+  railTitleClass,
+  reportSectionClass,
+  thanksArtClass,
+  trackingClass,
+} from "@mc/portal-core/ui-annual";
+import { railCountClass } from "@mc/portal-core/ui-board";
 import { buttonVariants } from "@mc/ui";
 import { Fragment } from "react";
 import { DrawnCheck } from "@mc/portal-core/components/DrawnCheck";
@@ -71,9 +111,9 @@ const valueOf = (a: { text_value: string | null; text_doc?: RichDoc | null; numb
 });
 
 const Dot = ({ status }: { status: SectionStatus }) => {
-  const cls = status === "approved" ? "approved" : status === "draft" ? "draft" : status === "needs_attention" ? "attention" : "empty";
+  const cls = status === "approved" ? railDotApprovedClass : status === "draft" ? railDotDraftClass : status === "needs_attention" ? railDotAttentionClass : railDotEmptyClass;
   return (
-    <span className={`dot ${cls}`} aria-hidden="true">
+    <span className={cls} aria-hidden="true">
       {status === "approved" && (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
       )}
@@ -88,9 +128,9 @@ const Dot = ({ status }: { status: SectionStatus }) => {
 };
 
 const Flag = () => (
-  <span className="flag">
+  <span className={flagClass}>
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" className="flag-fill" />
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" className={flagFillClass} />
       <line x1="4" x2="4" y1="22" y2="15" />
     </svg>
     Needs attention
@@ -99,8 +139,8 @@ const Flag = () => (
 
 const Factors = ({ list }: { list: readonly string[] }) => (
   <>
-    {list.includes("wellness") && <span className="factor wellness">Wellness factor</span>}
-    {list.includes("impact") && <span className="factor impact">Impact factor</span>}
+    {list.includes("wellness") && <span className={factorWellnessClass}>Wellness factor</span>}
+    {list.includes("impact") && <span className={factorImpactClass}>Impact factor</span>}
   </>
 );
 
@@ -143,14 +183,14 @@ export default async function AnnualPage({ searchParams }: { searchParams: Promi
         <Form prefetch={false} action="/annual" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a report">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="ar-org">Organization</label>
-            <select id="ar-org" name="org" defaultValue={org?.id ?? ""} required>
+            <select id="ar-org" name="org" defaultValue={org?.id ?? ""} required className={selectClass}>
               {!org && <option value="">Choose</option>}
               {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="ar-year">Report year</label>
-            <select id="ar-year" name="year" defaultValue={year?.year}>
+            <select id="ar-year" name="year" defaultValue={year?.year} className={selectClass}>
               {years.map((y) => <option key={y.year} value={y.year}>{y.year}</option>)}
             </select>
           </div>
@@ -319,13 +359,13 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
     if (!q.shows || !numbers) return null;
     if (q.shows === "attendance") {
       return (
-        <div className="beside">
-          <p className="fact"><b>{fact(numbers.attendance, "")}</b>Attendance in the portal ({numbers.attendance_events} of {numbers.events} events counted)</p>
+        <div className={besideClass}>
+          <p className={factClass}><b>{fact(numbers.attendance, "")}</b>Attendance in the portal ({numbers.attendance_events} of {numbers.events} events counted)</p>
         </div>
       );
     }
     if (q.shows === "volunteer_hours") {
-      return <div className="beside"><p className="fact"><b>{fact(numbers.volunteer_hours, " hours")}</b>Volunteer hours in the portal{numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""}</p></div>;
+      return <div className={besideClass}><p className={factClass}><b>{fact(numbers.volunteer_hours, " hours")}</b>Volunteer hours in the portal{numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""}</p></div>;
     }
     if (q.shows === "goals") {
       return <p data-ui="hint" className={hintClass}>{calendar ? <Link href={`/summary?org=${org.id}&period=${calendar.id}`}>See {y} goals and results on the Annual summary</Link> : `No ${y} reporting period yet.`}</p>;
@@ -345,10 +385,10 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
       (q.answer_type === "venue_capacity" && venues.some((v) => !(a.list_value as Record<string, string> | null)?.[v.id]));
     const needs = q.required && empty && (statuses[q.section]?.status === "needs_attention");
     return (
-      <div key={q.key} className={needs ? "q needs" : "q"} id={`q-${q.key}`}>
+      <div key={q.key} className={needs ? questionNeedsClass : questionClass} id={`q-${q.key}`}>
         {q.title && <h4>{q.label ? `${q.label}. ` : ""}{fillPrompt(q.title, y)}</h4>}
         <p>{fillPrompt(q.prompt, y)}{!q.required && <span data-ui="hint" className={hintClass}> (optional)</span>}</p>
-        {(q.factors.length > 0 || needs) && <p className="meta"><Factors list={q.factors} />{needs && <Flag />}</p>}
+        {(q.factors.length > 0 || needs) && <p className={questionMetaClass}><Factors list={q.factors} />{needs && <Flag />}</p>}
         {older && <p data-ui="hint" className={hintClass}>Answered when the question read: &ldquo;{fillPrompt(older.prompt, y)}&rdquo;</p>}
         {beside(q)}
         <AnswerField
@@ -376,7 +416,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
   const head = (key: SectionKey, factors: readonly string[]) => {
     const st = statuses[key]?.status ?? "not_started";
     return (
-      <div className="section-head">
+      <div data-ui="section-head" className={sectionHeadClass}>
         <h3>{sectionTitle(key)}</h3>
         <Factors list={factors} />
         {st === "needs_attention" ? <Flag /> : <Badge tone={st === "approved" ? "good" : st === "draft" ? "warn" : "muted"}>{SECTION_STATUS[st]}</Badge>}
@@ -425,49 +465,49 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
   const notApproved = SECTIONS.filter((x) => statuses[x.key]?.status !== "approved").map((x) => x.title);
 
   return (
-    <div className="annual">
-      <nav className="rail" aria-label="Report sections">
-        <div className="rail-nav">
-          <div className="rail-head" tabIndex={0} aria-label="Report sections menu">
+    <div className={annualClass}>
+      <nav className={railClass} data-ui="rail" aria-label="Report sections">
+        <div className={railNavClass}>
+          <div className={railHeadClass} tabIndex={0} aria-label="Report sections menu">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></svg>
-            <span className="rail-title">Report sections</span>
+            <span className={railTitleClass}>Report sections</span>
           </div>
-          <ol>
+          <ol className={railListClass}>
             {SECTIONS.map((x) => {
               const st = statuses[x.key]?.status ?? "not_started";
               return (
                 <Fragment key={x.key}>
                   <li>
-                    <a href={`#s-${x.key}`}>
-                      <Dot status={st} /><span className="name">{x.title}</span>
-                      {openBySection[x.key] ? <span className="rail-count" aria-label={`${openBySection[x.key]} open ${openBySection[x.key] === 1 ? "comment" : "comments"}`}>{openBySection[x.key]}</span> : null}
-                      <span className="state">{SECTION_STATUS[st]}</span>
+                    <a className={railLinkClass} href={`#s-${x.key}`}>
+                      <Dot status={st} /><span className={railNameClass}>{x.title}</span>
+                      {openBySection[x.key] ? <span className={railCountClass} aria-label={`${openBySection[x.key]} open ${openBySection[x.key] === 1 ? "comment" : "comments"}`}>{openBySection[x.key]}</span> : null}
+                      <span className={railStateClass}>{SECTION_STATUS[st]}</span>
                     </a>
                   </li>
                   {x.key === "data_tracking" && (
-                    <li><a href="#s-tracked"><Dot status="not_started" /><span className="name">Numbers tracked</span><span className="state">For reading</span></a></li>
+                    <li><a className={railLinkClass} href="#s-tracked"><Dot status="not_started" /><span className={railNameClass}>Numbers tracked</span><span className={railStateClass}>For reading</span></a></li>
                   )}
                 </Fragment>
               );
             })}
-            <li><a href="#s-agreement"><Dot status={locked ? "approved" : "not_started"} /><span className="name">Agreement and submit</span><span className="state">{locked ? "Submitted" : "Not submitted"}</span></a></li>
+            <li><a className={railLinkClass} href="#s-agreement"><Dot status={locked ? "approved" : "not_started"} /><span className={railNameClass}>Agreement and submit</span><span className={railStateClass}>{locked ? "Submitted" : "Not submitted"}</span></a></li>
           </ol>
         </div>
       </nav>
 
       {/* Dims everything but the section menu while it is open (Dillon 2026-11-10). */}
-      <div className="rail-scrim" aria-hidden="true" />
-      <div className="annual-body">
-      <section className="cover" aria-labelledby="cover-h">
-        <div className="cover-art">
+      <div className={railScrimClass} data-ui="rail-scrim" aria-hidden="true" />
+      <div>
+      <section className={coverClass} aria-labelledby="cover-h" data-ui="cover">
+        <div className={coverArtClass}>
           { }
           <img src="/brand/caswj_text_white_transparent.svg" alt="Cultural Arts Society of West Jordan" />
         </div>
-        <div className="inner">
-          <p className="kicker">Annual report</p>
-          <h2 id="cover-h">{y} Annual Report</h2>
-          <p className="org">{org.name}</p>
-          <div className="due">
+        <div className={coverInnerClass}>
+          <p className={coverKickerClass}>Annual report</p>
+          <h2 className={coverTitleClass} id="cover-h">{y} Annual Report</h2>
+          <p className={coverOrgClass}>{org.name}</p>
+          <div className={coverDueClass}>
             <span>Opens <strong>{year.opens_at ? utahDateTime(year.opens_at) : "date not set"}</strong></span>
             <span>Deadline <strong>{year.deadline_at ? utahDateTime(year.deadline_at) : "date not set"}</strong></span>
             {/* Step 16: days left, only while open and not submitted; gold in the last 7 days. */}
@@ -476,12 +516,12 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
               const now = new Date();
               if (now.getTime() < Date.parse(year.opens_at)) return null;
               const n = daysLeft(year.deadline_at, now);
-              return n === null ? null : <strong className={n <= 7 ? "days-left soon" : "days-left"}>{daysLeftText(n)}</strong>;
+              return n === null ? null : <strong className={n <= 7 ? coverDaysLeftSoonClass : "days-left"}>{daysLeftText(n)}</strong>;
             })()}
             <span>{approvedCount} of {SECTIONS.length} sections approved</span>
           </div>
-          <div className="progress" aria-hidden="true"><span style={{ width: `${(approvedCount / SECTIONS.length) * 100}%` }} /></div>
-          <p className="cover-note"><em>Failure to submit the Annual Report by this deadline may result in a reduction of awarded funds.</em></p>
+          <div className={progressClass} aria-hidden="true"><span style={{ width: `${(approvedCount / SECTIONS.length) * 100}%` }} /></div>
+          <p className={coverNoteClass}><em>Failure to submit the Annual Report by this deadline may result in a reduction of awarded funds.</em></p>
         </div>
       </section>
 
@@ -499,16 +539,16 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
               ? "the deadline has passed"
               : null;
         return outside ? (
-          <div className="message message-info" role="status">
+          <div className={messageClass} role="status" data-ui="message">
             <p>Administrator: {outside}, but administrators can make changes until a final report exists. Organization leaders follow the dates.</p>
           </div>
         ) : null;
       })()}
-      {win === "unset" && <div className="message message-info" role="status"><p>An administrator has not set this year&apos;s dates yet. The questions can be read, but not answered.</p></div>}
-      {win === "preview" && <div className="message message-info" role="status"><p>Preview: the report opens {year.opens_at ? utahDateTime(year.opens_at) : "soon"}. Until then the questions can be read, but not answered.</p></div>}
+      {win === "unset" && <div className={messageClass} role="status" data-ui="message"><p>An administrator has not set this year&apos;s dates yet. The questions can be read, but not answered.</p></div>}
+      {win === "preview" && <div className={messageClass} role="status" data-ui="message"><p>Preview: the report opens {year.opens_at ? utahDateTime(year.opens_at) : "soon"}. Until then the questions can be read, but not answered.</p></div>}
       {win === "closed" && !locked && <ProblemMessage><p>Not submitted by the deadline. The report is closed; only a CASWJ administrator can reopen it.</p></ProblemMessage>}
       {latestFinal && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>
             {latestFinal.status === "final" ? "Final" : "Finalized as not submitted"}, version {latestFinal.version}, {utahDate(latestFinal.finalized_at)}.{" "}
             <Link href={`/annual/final?org=${org.id}&year=${y}`}>Open the final report</Link>
@@ -516,15 +556,15 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         </div>
       )}
       {openComments.length > 0 && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>CASWJ staff left {openComments.length} open {openComments.length === 1 ? "comment" : "comments"} on this report. Comments and replies never change an answer.</p>
         </div>
       )}
-      {locked && <div className="message message-info" role="status"><p>Submitted by {report?.ack_name}, {report?.ack_role}, on {report?.ack_date ? utahDate(`${report.ack_date}T12:00:00Z`) : ""}. The report is read-only.</p></div>}
+      {locked && <div className={messageClass} role="status" data-ui="message"><p>Submitted by {report?.ack_name}, {report?.ack_role}, on {report?.ack_date ? utahDate(`${report.ack_date}T12:00:00Z`) : ""}. The report is read-only.</p></div>}
 
       <section data-ui="card" className={cardClass} aria-labelledby="intro-h">
         <h3 id="intro-h">Introduction</h3>
-        <p className="lede">
+        <p>
           <em>
             As part of the Cultural Arts Society of West Jordan&apos;s commitment to fostering growth, transparency, and impactful programming,
             the Board of Directors will carefully review your responses in this {y} Annual Report. Utilizing a standardized rubric, we will
@@ -539,16 +579,16 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
           <form action={savePriorReportUrl} data-ui="inline-form" className={inlineFormClass}>
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="year" value={y} />
-            <div data-ui="field" className={fieldClass}>
+            <div data-ui="field" className={`${fieldClass} ${inlineFormFieldClass}`}>
               <label htmlFor="prior-url">Link to {org.short_name}&apos;s earlier report (administrators)</label>
-              <input id="prior-url" name="url" type="url" defaultValue={report?.prior_report_url ?? ""} placeholder="https://docs.google.com/..." />
+              <input id="prior-url" name="url" type="url" defaultValue={report?.prior_report_url ?? ""} placeholder="https://docs.google.com/..." className={inputClass} />
             </div>
             <SubmitButton label="Save link" pendingLabel="Saving…" variant="outline" />
           </form>
         )}
       </section>
 
-      <section data-ui="card" className={`${cardClass} report-section`} id="s-organization" aria-label={sectionTitle("organization")}>
+      <section data-ui="card" className={`${cardClass} ${reportSectionClass}`} id="s-organization" aria-label={sectionTitle("organization")}>
         {headWithComments("organization", [])}
         <p>
           {org.name}&apos;s Organization profile: mission, communication and documents. It carries over from year to year.
@@ -564,13 +604,13 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         {foot("organization")}
       </section>
 
-      <section data-ui="card" className={`${cardClass} report-section`} id="s-data_tracking" aria-label={sectionTitle("data_tracking")}>
+      <section data-ui="card" className={`${cardClass} ${reportSectionClass}`} id="s-data_tracking" aria-label={sectionTitle("data_tracking")}>
         {headWithComments("data_tracking", ["wellness"])}
         <p>The records this report relies on for January to December {y}, with their state in the portal.</p>
         {tracking ? (
-          <ul className="tracking">
+          <ul className={trackingClass}>
             <li><strong>Volunteer hours:</strong> Logged in Voluntime{numbers?.volunteer_hours != null ? ` (${fact(numbers.volunteer_hours, " hours")}${numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""})` : ""}. <Link href="/volunteers">Volunteer hours</Link></li>
-            <li><strong>Event attendance</strong> <span className="factor impact">Impact factor</span>: {tracking.events_with_attendance} of {tracking.events} events have attendance entered. <Link href={`/reporting?org=${org.id}`}>Reporting</Link></li>
+            <li><strong>Event attendance</strong> <span className={factorImpactClass}>Impact factor</span>: {tracking.events_with_attendance} of {tracking.events} events have attendance entered. <Link href={`/reporting?org=${org.id}`}>Reporting</Link></li>
             <li><strong>Committee roles</strong> as of January 31, {y + 1}: {tracking.committee_roles} positions recorded. <Link href={adminPath("/people")}>People</Link></li>
             <li><strong>Event locations:</strong> {tracking.events_with_location} of {tracking.events} events have a venue.</li>
             <li><strong>{y + 1} events:</strong> {tracking.next_year_events} entered so far.</li>
@@ -580,15 +620,15 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         {foot("data_tracking")}
       </section>
 
-      <section data-ui="card" className={`${cardClass} report-section tracked-section`} id="s-tracked" aria-labelledby="tracked-h">
-        <div className="section-head">
+      <section data-ui="card" className={`${cardClass} ${reportSectionClass}`} id="s-tracked" aria-labelledby="tracked-h">
+        <div data-ui="section-head" className={sectionHeadClass}>
           <h3 id="tracked-h">Numbers tracked for {org.short_name}, {y}</h3>
         </div>
         <p>Every other number the portal tracks for {org.name} this year, by area. For reading only; nothing here needs approval.</p>
         <TrackedNumbers org={{ id: org.id, name: org.name, short_name: org.short_name, kind: "ao", can_submit: false }} year={y} />
       </section>
 
-      <section data-ui="card" className={`${cardClass} report-section`} id="s-compliance" aria-label={sectionTitle("compliance")}>
+      <section data-ui="card" className={`${cardClass} ${reportSectionClass}`} id="s-compliance" aria-label={sectionTitle("compliance")}>
         {headWithComments("compliance", ["wellness"])}
         <p>
           Key volunteers and committee members, with their compliance items, as of January 31, {y + 1}. CASWJ administrators update these on
@@ -597,7 +637,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         <p><strong>Compliance status for {org.short_name}:</strong> {compliance.length === 0 ? "No key volunteers or committee members listed yet" : complianceDone ? "Complete" : "In progress"}</p>
         {compliance.length > 0 && (
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <thead><tr><th scope="col">Person</th><th scope="col">Items</th></tr></thead>
               <tbody>
                 {Object.entries(complianceBy).map(([id, p]) => (
@@ -614,14 +654,14 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
       </section>
 
       {(["reflection", "financial_compliance", "financial_planning"] as const).map((key) => (
-        <section key={key} data-ui="card" className={`${cardClass} report-section`} id={`s-${key}`} aria-label={sectionTitle(key)}>
+        <section key={key} data-ui="card" className={`${cardClass} ${reportSectionClass}`} id={`s-${key}`} aria-label={sectionTitle(key)}>
           {headWithComments(key, SECTIONS.find((x) => x.key === key)!.factors)}
           {key === "reflection" && <p>Please respond on behalf of your organization as a whole. These questions give context for the Wellness and Impact scores.</p>}
           {key === "financial_planning" && (
-            <div className="q">
+            <div className={questionClass}>
               <h4>1. Budget Completion Status</h4>
               <p>Has your organization completed a proposed budget for the {fiscalYearText(y + 1)} fiscal year? Please note that increases to program funding are unlikely, except under special circumstances.</p>
-              <p className="fact-line">
+              <p>
                 <strong>{nextFy ? (nextBudget === null ? "Visible to finance readers only" : nextBudget.imported ? "Complete" : "Incomplete") : `No ${fiscalYearText(y + 1)} period yet`}</strong>
                 {" "}<Link href="/budgets">Budgets</Link>
               </p>
@@ -632,15 +672,15 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         </section>
       ))}
 
-      <section data-ui="card" className={`${cardClass} report-section`} id="s-photos" aria-label={sectionTitle("photos")}>
+      <section data-ui="card" className={`${cardClass} ${reportSectionClass}`} id="s-photos" aria-label={sectionTitle("photos")}>
         {headWithComments("photos", [])}
         <p>Photos from the year. Each needs the photographer&apos;s name; the credit shows as &ldquo;Photo: [photographer]&rdquo;.</p>
         <PhotoPanel target={{ org: org.id, kind: "annual", year: y }} photos={photos} canEdit={canWrite && !sectionLocked("photos")} />
         {foot("photos")}
       </section>
 
-      <section data-ui="card" className={`${cardClass} report-section`} id="s-agreement" aria-labelledby="agree-h">
-        <div className="section-head"><h3 id="agree-h">Final agreement and acknowledgment</h3></div>
+      <section data-ui="card" className={`${cardClass} ${reportSectionClass}`} id="s-agreement" aria-labelledby="agree-h">
+        <div data-ui="section-head" className={sectionHeadClass}><h3 id="agree-h">Final agreement and acknowledgment</h3></div>
         <p>
           By submitting this Annual Report, we confirm that the information provided is accurate and complete to the best of our knowledge and
           reflects a good-faith effort to report honestly on our organization&apos;s activities, operations, and impact.
@@ -652,7 +692,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
           Events with incomplete information or missing promotional graphics by the 45-day deadline may not receive social media promotion or
           distribution through CASWJ marketing channels.
         </p>
-        <dl className="ack">
+        <dl className={ackClass}>
           <div><dt>Authorized representative</dt><dd>{locked ? report?.ack_name : org.can_approve ? personName : "Filled in when the Chair or Vice Chair submits"}</dd></div>
           <div><dt>Role or title</dt><dd>{locked ? report?.ack_role : "Filled in from their position"}</dd></div>
           <div><dt>Date</dt><dd>{locked && report?.ack_date ? utahDate(`${report.ack_date}T12:00:00Z`) : "The day it is submitted"}</dd></div>
@@ -668,20 +708,20 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         )}
         {!locked && !org.can_approve && <p data-ui="hint" className={hintClass}>The AO&apos;s Chair or Vice Chair signs and submits the report.</p>}
         {isAdmin && (locked || win === "closed") && (
-          <form action={reopenAnnual} className="confirm">
+          <form action={reopenAnnual} className={confirmClass} data-ui="confirm">
             <input type="hidden" name="org" value={org.id} />
             <input type="hidden" name="year" value={y} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="ar-reason">Reason for reopening {org.short_name}&apos;s report</label>
-              <input id="ar-reason" name="reason" required maxLength={1000} />
+              <input id="ar-reason" name="reason" required maxLength={1000} className={inputClass} />
             </div>
             <SubmitButton label="Reopen" pendingLabel="Reopening…" variant="outline" />
           </form>
         )}
         {events.length > 0 && (
-          <details className="report-extra">
-            <summary>History ({events.length})</summary>
-            <ol className="history">
+          <details className={reportExtraClass}>
+            <summary className={detailsSummaryClass}>History ({events.length})</summary>
+            <ol className={historyClass}>
               {events.map((e, i) => (
                 <li key={`${e.created_at}-${i}`}>
                   {e.action === "approved" ? `Approved ${sectionTitle(e.section ?? "")}` : e.action === "unlocked" ? `Unlocked ${sectionTitle(e.section ?? "")}` : e.action === "submitted" ? "Submitted" : "Reopened"}
@@ -694,8 +734,8 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
       </section>
 
       {locked && (
-        <section className="thanks" aria-labelledby="thanks-h">
-          <div className="cover-art thanks-art" aria-hidden="true" />
+        <section className={thanksClass} aria-labelledby="thanks-h" data-ui="thanks">
+          <div className={thanksArtClass} aria-hidden="true" />
           <div className="inner">
             <DrawnCheck size={64} />
             <h3 id="thanks-h">Thank you</h3>

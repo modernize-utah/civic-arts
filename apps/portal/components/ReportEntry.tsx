@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@mc/portal-core/components/Notice";
-import { cardClass, checkClass, fieldClass, hintClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { cardClass, checkClass, fieldClass, hintClass, saveStateClass, saveStateProblemClass, inputClass, checkInputClass, textareaClass, messageClass, historyClass, reportMetricClass, itemCalcsClass, reportFieldsClass, reportFieldsMonthsClass, reportFieldClass, reportLockedValueClass, reportChoiceClass, reportExtraClass, saveSummaryClass, reportFieldActionClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { saveGoal, saveValue, type SaveResult } from "@/app/(portal)/reporting/actions";
@@ -347,19 +347,19 @@ export function ReportEntry({
   const lastSaved = states.map((f) => f.savedAt).filter((x): x is string => Boolean(x)).sort().pop();
 
   return (
-    <div className="report-entry">
+    <div>
       <p className="sr-only" role="status" aria-live="polite">
         {announce}
       </p>
       {restored > 0 && (
-        <div className="message message-info" role="status">
+        <div className={messageClass} role="status" data-ui="message">
           <p>
             Restored changes you had not saved ({restored} {restored === 1 ? "field" : "fields"}). They are being saved now.
           </p>
         </div>
       )}
       {!locked && (
-        <p className="save-summary" aria-hidden="true">
+        <p className={saveSummaryClass} aria-hidden="true">
           {saving
             ? "Saving…"
             : failing > 0
@@ -375,9 +375,9 @@ export function ReportEntry({
       )}
 
       {calcs.length > 0 && (
-        <section data-ui="card" className={`${cardClass} report-metric`} aria-labelledby="calcs-h">
+        <section data-ui="card" className={`${cardClass} ${reportMetricClass}`} aria-labelledby="calcs-h">
           <h3 id="calcs-h">Calculated</h3>
-          <dl className="item-calcs">
+          <dl className={itemCalcsClass}>
             {calcs.map((c) => {
               const values = c.metricIds.map((id) => {
                 const f = fields[fieldKey(id, 0)];
@@ -400,7 +400,7 @@ export function ReportEntry({
       )}
 
       {metrics.map((m) => (
-        <section key={m.metricId} data-ui="card" className={`${cardClass} report-metric`} aria-labelledby={`m-${m.metricId}`}>
+        <section key={m.metricId} data-ui="card" className={`${cardClass} ${reportMetricClass}`} aria-labelledby={`m-${m.metricId}`}>
           <h3 id={`m-${m.metricId}`}>
             {m.name}{" "}
             {m.open && <Badge tone="warn">Open: definition not confirmed</Badge>}
@@ -408,7 +408,7 @@ export function ReportEntry({
           <p data-ui="hint" className={hintClass}>
             {m.definition} Unit: {m.unit === "dollars" ? "dollars" : m.unit === "count" ? "count (whole number)" : m.unit}. Version {m.version}.
           </p>
-          <div className={m.fields.length > 1 ? "report-fields report-fields-months" : "report-fields"}>
+          <div className={m.fields.length > 1 ? `${reportFieldsClass} ${reportFieldsMonthsClass}` : reportFieldsClass}>
             {m.fields.filter((f) => fields[f.key]).map((f) => (
               <Field
                 key={f.key}
@@ -480,14 +480,14 @@ function Field({
   const empty = goal ? "No goal set" : "Not entered";
   const shown = (v: number | string | null) => (v === null || v === "" ? empty : displayValue(unit, v));
   return (
-    <div data-ui="field" className={fieldClass + " report-field"}>
+    <div data-ui="field" className={`${fieldClass} ${reportFieldClass}`}>
       <label htmlFor={`${id}-value`}>
         {label}
         {unit === "dollars" ? " ($)" : ""}
         {f.is_estimate && !locked ? mark : ""}
       </label>
       {locked ? (
-        <p className="report-locked-value" id={`${id}-value`}>
+        <p className={reportLockedValueClass} id={`${id}-value`}>
           {shown(f.base.text === "" ? null : f.base.text)}
           {f.base.is_estimate && f.base.text !== "" ? mark : ""}
         </p>
@@ -501,8 +501,7 @@ function Field({
           aria-describedby={statusId}
           aria-invalid={bad || undefined}
           onChange={(e) => onChange({ text: e.target.value })}
-          onBlur={onLeave}
-        />
+          onBlur={onLeave} className={inputClass} />
       )}
       <p id={statusId} data-ui="save-state" className={bad ? saveStateProblemClass : saveStateClass}>
         {f.status === "saving" && "Saving…"}
@@ -517,12 +516,12 @@ function Field({
             : "Not saved. Someone else changed this number first.")}
       </p>
       {f.status === "problem" && (
-        <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={onRetry}>
+        <button type="button" className={`${buttonVariants({ variant: "outline", size: "sm" })} ${reportFieldActionClass}`} onClick={onRetry}>
           Retry
         </button>
       )}
       {f.status === "conflict" && (
-        <div className="report-choice" aria-label={`Choose for ${fullLabel}`} role="group">
+        <div className={reportChoiceClass} aria-label={`Choose for ${fullLabel}`} role="group">
           <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={onKeepTheirs}>
             Keep theirs
           </button>
@@ -532,14 +531,13 @@ function Field({
         </div>
       )}
       {!locked && (
-        <details className="report-extra">
-          <summary>{goal ? "At least or at most, and note" : "Estimate and note"}</summary>
+        <details className={reportExtraClass}>
+          <summary className={detailsSummaryClass}>{goal ? "At least or at most, and note" : "Estimate and note"}</summary>
           <label data-ui="check" className={checkClass}>
             <input
               type="checkbox"
               checked={f.is_estimate}
-              onChange={(e) => onChange({ is_estimate: e.target.checked }, false)}
-            />
+              onChange={(e) => onChange({ is_estimate: e.target.checked }, false)} className={checkInputClass} />
             {goal ? "At most (less is better). Leave unticked for at least (more is better)." : "Estimate (a good-faith estimate, not an exact count)"}
           </label>
           <label htmlFor={`${id}-note`}>{goal ? "Note (optional). Do not enter names." : "Note (optional)"}</label>
@@ -549,15 +547,14 @@ function Field({
             maxLength={500}
             value={f.note}
             onChange={(e) => onChange({ note: e.target.value })}
-            onBlur={onLeave}
-          />
+            onBlur={onLeave} className={textareaClass} />
         </details>
       )}
       {locked && f.base.note && <p data-ui="hint" className={hintClass}>Note: {f.base.note}</p>}
       {f.history.length > 0 && (
-        <details className="report-extra">
-          <summary>History ({f.history.length})</summary>
-          <ol className="history">
+        <details className={reportExtraClass}>
+          <summary className={detailsSummaryClass}>History ({f.history.length})</summary>
+          <ol className={historyClass}>
             {f.history.map((h) => (
               <li key={h.row_version}>
                 {shown(h.value)}

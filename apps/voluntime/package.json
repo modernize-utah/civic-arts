@@ -40,6 +40,7 @@
     "@mc/brand": "workspace:*",
     "@mc/config": "workspace:*",
     "@mc/db": "workspace:*",
+    "@mc/mail": "workspace:*",
     "@mc/ui": "workspace:*",
     "@modelcontextprotocol/server": "^2.3.1",
     "@prisma/orm-postgres": "catalog:",

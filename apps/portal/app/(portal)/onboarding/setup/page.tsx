@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { checkClass, fieldClass, formActionsClass, formClass, formGridClass, hintClass, inlineFormClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, formActionsClass, formClass, formGridClass, hintClass, inlineFormClass, sectionClass, inputClass, checkInputClass, groupFormClass, setupListClass, setupNameClass } from "@mc/portal-core/ui-classes";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -31,21 +31,21 @@ export default async function OnboardingSetupPage({ searchParams }: { searchPara
           checklists already given; it applies the next time someone gets the group.
         </p>
         {groups.map((g) => (
-          <form action={saveGroup} data-ui="form" className={formClass + " group-form"} key={g.id}>
+          <form action={saveGroup} data-ui="form" className={formClass + " " + groupFormClass} key={g.id}>
             <input type="hidden" name="id" value={g.id} />
             <input type="hidden" name="expected" value={g.updated_at} />
             <h3>{g.name}</h3>
             <div className="my-4 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-4">
               <div data-ui="field" className={fieldClass}>
                 <label htmlFor={`gname-${g.id}`}>Name</label>
-                <input id={`gname-${g.id}`} name="name" defaultValue={g.name} required />
+                <input id={`gname-${g.id}`} name="name" defaultValue={g.name} required className={inputClass} />
               </div>
               <label data-ui="check" className={checkClass}>
-                <input type="checkbox" name="chair_visible" defaultChecked={g.chair_visible} />
+                <input type="checkbox" name="chair_visible" defaultChecked={g.chair_visible} className={checkInputClass} />
                 The AO&apos;s Chair and Vice Chair can see these checklists
               </label>
               <label data-ui="check" className={checkClass}>
-                <input type="checkbox" name="active" defaultChecked={g.active} />
+                <input type="checkbox" name="active" defaultChecked={g.active} className={checkInputClass} />
                 In use
               </label>
             </div>
@@ -59,10 +59,10 @@ export default async function OnboardingSetupPage({ searchParams }: { searchPara
           <h3>Add a group</h3>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="new-group">Name</label>
-            <input id="new-group" name="name" required />
+            <input id="new-group" name="name" required className={inputClass} />
           </div>
           <label data-ui="check" className={checkClass}>
-            <input type="checkbox" name="chair_visible" />
+            <input type="checkbox" name="chair_visible" className={checkInputClass} />
             The AO&apos;s Chair and Vice Chair can see these checklists
           </label>
           <p data-ui="hint" className={hintClass}>Choose its items after it is added.</p>
@@ -78,7 +78,7 @@ export default async function OnboardingSetupPage({ searchParams }: { searchPara
           Each item records only that it is done and the date. Every-year items are signed at first onboarding, then again
           in January or February each year. An item no longer in use stays on past records.
         </p>
-        <ul className="setup-list">
+        <ul className={setupListClass}>
           {items.map((i) => (
             <li key={i.id}>
               <form action={saveItem} data-ui="inline-form" className={inlineFormClass}>
@@ -87,17 +87,17 @@ export default async function OnboardingSetupPage({ searchParams }: { searchPara
                 <label className="sr-only" htmlFor={`iname-${i.id}`}>
                   Item name
                 </label>
-                <input id={`iname-${i.id}`} name="name" defaultValue={i.name} required className="setup-name" />
+                <input id={`iname-${i.id}`} name="name" defaultValue={i.name} required className={inputClass + " " + setupNameClass} />
                 {i.automatic ? (
                   <span data-ui="hint" className={hintClass}>Checked automatically from portal access</span>
                 ) : (
                   <label data-ui="check" className={checkClass}>
-                    <input type="checkbox" name="every_year" defaultChecked={i.every_year} />
+                    <input type="checkbox" name="every_year" defaultChecked={i.every_year} className={checkInputClass} />
                     Every year
                   </label>
                 )}
                 <label data-ui="check" className={checkClass}>
-                  <input type="checkbox" name="active" defaultChecked={i.active} />
+                  <input type="checkbox" name="active" defaultChecked={i.active} className={checkInputClass} />
                   In use
                 </label>
                 <SubmitButton label="Save" pendingLabel="Saving…" variant="outline" />
@@ -109,10 +109,10 @@ export default async function OnboardingSetupPage({ searchParams }: { searchPara
           <h3>Add an item</h3>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="new-item">Name</label>
-            <input id="new-item" name="name" required />
+            <input id="new-item" name="name" required className={inputClass} />
           </div>
           <label data-ui="check" className={checkClass}>
-            <input type="checkbox" name="every_year" />
+            <input type="checkbox" name="every_year" className={checkInputClass} />
             Every year
           </label>
           <div data-ui="form-actions" className={formActionsClass}>
@@ -129,7 +129,7 @@ export default async function OnboardingSetupPage({ searchParams }: { searchPara
           CASWJ gives access to Board meetings (President, Vice President, Secretary, and Treasurer also manage them). Which
           positions do this is set by a reviewed change, not on this page.
         </p>
-        <ul className="setup-list">
+        <ul className={setupListClass}>
           {positions.map((p) => (
             <li key={p.id}>
               <form action={savePosition} data-ui="inline-form" className={inlineFormClass}>
@@ -138,11 +138,11 @@ export default async function OnboardingSetupPage({ searchParams }: { searchPara
                 <label className="sr-only" htmlFor={`pname-${p.id}`}>
                   Position name
                 </label>
-                <input id={`pname-${p.id}`} name="name" defaultValue={p.name} required className="setup-name" />
+                <input id={`pname-${p.id}`} name="name" defaultValue={p.name} required className={inputClass + " " + setupNameClass} />
                 {p.sees_onboarding && <span data-ui="hint" className={hintClass}>Sees the AO&apos;s onboarding</span>}
                 {p.board_seat && <span data-ui="hint" className={hintClass}>Board seat</span>}
                 <label data-ui="check" className={checkClass}>
-                  <input type="checkbox" name="active" defaultChecked={p.active} />
+                  <input type="checkbox" name="active" defaultChecked={p.active} className={checkInputClass} />
                   In use
                 </label>
                 <SubmitButton label="Save" pendingLabel="Saving…" variant="outline" />
@@ -154,7 +154,7 @@ export default async function OnboardingSetupPage({ searchParams }: { searchPara
           <h3>Add a position</h3>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="new-position">Name</label>
-            <input id="new-position" name="name" required />
+            <input id="new-position" name="name" required className={inputClass} />
           </div>
           <div data-ui="form-actions" className={formActionsClass}>
             <SubmitButton label="Add position" pendingLabel="Adding…" />

@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { fieldClass, filtersClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, hintClass, sectionClass, tableWrapClass, selectClass, tableClass, itemFactsClass, reportExtraClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
@@ -35,7 +35,7 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
         <Form prefetch={false} action="/volunteers" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose an organization and year">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="vol-org">Organization</label>
-            <select id="vol-org" name="org" defaultValue={org?.id ?? ""} required>
+            <select id="vol-org" name="org" defaultValue={org?.id ?? ""} required className={selectClass}>
               {!org && <option value="">Choose</option>}
               {orgs.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -47,7 +47,7 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
           {org && (
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="vol-period">Calendar year</label>
-              <select id="vol-period" name="period" defaultValue={period?.id ?? ""} required>
+              <select id="vol-period" name="period" defaultValue={period?.id ?? ""} required className={selectClass}>
                 {!period && <option value="">Choose</option>}
                 {periods.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -90,7 +90,7 @@ async function Volunteers({
       ) : (
         <>
           <p data-ui="hint" className={hintClass}>From Voluntime.</p>
-          <dl className="item-facts">
+          <dl className={itemFactsClass}>
             <dt>Volunteer hours</dt>
             <dd>{hoursText(t.hours ?? 0)}</dd>
             <dt>Different volunteers</dt>
@@ -102,7 +102,7 @@ async function Volunteers({
             </dd>
           </dl>
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <caption>Hours by month</caption>
               <thead>
                 <tr>
@@ -121,7 +121,7 @@ async function Volunteers({
             </table>
           </div>
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <caption>Hours by task category</caption>
               <thead>
                 <tr>
@@ -140,7 +140,7 @@ async function Volunteers({
             </table>
           </div>
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <caption>Hours by project or event</caption>
               <thead>
                 <tr>
@@ -159,11 +159,11 @@ async function Volunteers({
             </table>
           </div>
           {entries.length > 0 && (
-            <details className="report-extra">
-              <summary>Entries ({entries.length})</summary>
+            <details className={reportExtraClass}>
+              <summary className={detailsSummaryClass}>Entries ({entries.length})</summary>
               <p data-ui="hint" className={hintClass}>Names and emails are shown only to administrators, CASWJ staff, and the organization&apos;s leaders.</p>
               <div data-ui="table-wrap" className={tableWrapClass}>
-                <table className="table">
+                <table className={tableClass} data-ui="table">
                   <caption className="sr-only">Volunteer entries</caption>
                   <thead>
                     <tr>

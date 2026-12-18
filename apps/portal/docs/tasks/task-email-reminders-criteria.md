@@ -10,7 +10,7 @@ Source: Dillon, 2026-11-12: "I do want to be able to have email reminders go out
 
 All earlier open decisions are answered. Answers given 2026-11-12 (first draft, then docs/tasks/task-email-reminders-checkpoint-1-answers.md) and 2026-11-15 (this session):
 
-1. Sending: free. Google Workspace SMTP from portal@wjarts.org with its own app password (no new account or cost on the existing Workspace). One new mail package (nodemailer) is part of this approval.
+1. Sending: originally Google Workspace SMTP from portal@wjarts.org with nodemailer. As of 2026-12-18, reminders send through the shared Resend package (`@mc/mail`) using `RESEND_API_KEY` and `FROM_EMAIL`.
 2. Daily run: a Vercel scheduled job calls a protected portal address, which calls one narrowly scoped database function.
 3. Frequency: once a day.
 4. Run time: early morning Utah time, fixed in UTC, accepting the one-hour daylight-saving shift.
@@ -38,7 +38,7 @@ All earlier open decisions are answered. Answers given 2026-11-12 (first draft, 
 - Board meetings (0.24.0) added action items with an owner and a due date, shown under "Your action items" on the Board meetings page (function my_board_action_items). Nothing emails them (decision 13).
 - "My tasks" (Task 3.5) is not built; Phase 3 is parked.
 - Onboarding items show "Late" from March 1 with no reminder sent (decision 2026-11-05).
-- The portal sends no email of its own. Supabase sends only the sign-in code emails through its own SMTP connection with portal@wjarts.org (dev and production, separate app passwords, docs/production-setup-guide.md Part A step 6). The portal cannot send other mail through that connection.
+- Current sending (2026-12-18): the portal and admin send reminder emails through Resend via `@mc/mail`. Sign-in codes are sent by the auth app, also through Resend. The original 2026-11 note below is history: the portal sent no email of its own, and Supabase sent sign-in codes through SMTP with portal@wjarts.org.
 - No secret database key is used anywhere in app/ or lib/. Every database read runs as the signed-in person.
 - No scheduled jobs: no vercel.json, no cron.
 - The package list has no mail package.
@@ -113,7 +113,7 @@ No role starts ticked (decision 5).
 
 17. Dev never emails real people. On dev, the portal sends only to addresses on the dev test list (starting value: Dillon's address only) and logs every other email as "skipped on dev". This rule is in code, so it cannot be turned off on dev.
 18. Reminder emails stay Paused in production until Dillon's production go-ahead (Checkpoint 4); an administrator then switches them On.
-19. The app password and the scheduled run key live only in Vercel's encrypted settings, dev and production separately, never in the repository or the database.
+19. The Resend API key and the scheduled run key live only in Vercel's encrypted settings, never in the repository or the database. `FROM_EMAIL` is the verified sender.
 20. The scheduled run's database access is narrow: it can only list reminders that are due and write log lines. It cannot read report answers, contacts or other personal records.
 
 ### Data rules
@@ -199,8 +199,8 @@ Approved in outline with Part 1 (2026-11-15); written in full and approved at Ch
 
 ## Manual steps for Dillon (one at a time, after approval)
 
-1. Create a new app password for portal@wjarts.org for the app (separate from the Supabase ones, so each can be revoked alone).
-2. Add it and the scheduled run key to Vercel's encrypted settings, dev and production separately.
+1. Confirm `RESEND_API_KEY` and `FROM_EMAIL` are set on the portal and admin Vercel projects.
+2. Add the scheduled run key to Vercel's encrypted settings as `CRON_SECRET`.
 3. Confirm the dev test list.
 
 ## Out of scope

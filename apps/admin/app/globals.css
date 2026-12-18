@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "@mc/ui/styles.css";
-@import "@mc/ui/portal-compat.css";
 @source "../../../packages/ui/src";
 @source "../../../packages/portal-core/src";
 @import "@mc/portal-core/styles/domains/index.css";

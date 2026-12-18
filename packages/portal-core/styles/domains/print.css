@@ -1,17 +1,17 @@
 @layer components {
   @media print {
-    .sidebar,
-    .gradient-band,
+    nav[aria-label="Main"],
+    nav[aria-label="Admin"],
+    [data-slot="breadcrumb"],
+    [data-comment-tool],
     .no-print,
-    .breadcrumb,
-    .comment-tool,
     footer,
     button {
       @apply !hidden;
     }
-    .shell,
-    .content {
-      @apply !m-0 !block !p-0;
+    main[data-shell-frame],
+    main[data-shell-frame] > div {
+      @apply !m-0 !block !max-w-none !p-0;
     }
     [data-ui~="table-wrap"] {
       @apply !overflow-visible;
@@ -22,14 +22,13 @@
   }
 
   @media print {
-    .back-to-top,
-    .policy-back {
+    a[href="#main"] {
       @apply !hidden;
     }
   }
 
   @media print {
-    [data-ui~="table-wrap"] :is(.table, .score-table) tr > :is(:first-child, :nth-child(2)) {
+    [data-ui~="table-wrap"] [data-ui~="table"] tr > :is(:first-child, :nth-child(2)) {
       @apply static shadow-none;
     }
   }

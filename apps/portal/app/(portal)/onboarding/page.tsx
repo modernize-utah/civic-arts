@@ -1,5 +1,5 @@
 import Form from "next/form";
-import { checkClass, fieldClass, filtersClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, filtersClass, hintClass, tableWrapClass, selectClass, checkInputClass, tableClass, cellSubClass, cellMissingClass, onboardingTableClass, doneCellClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
@@ -65,7 +65,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       <Form prefetch={false} action="/onboarding" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="group">Group</label>
-          <select id="group" name="group" defaultValue={s.group ?? ""}>
+          <select id="group" name="group" defaultValue={s.group ?? ""} className={selectClass}>
             <option value="">All</option>
             {groups.map((g) => (
               <option key={g.id} value={g.id}>
@@ -76,7 +76,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="org" defaultValue={s.org ?? ""}>
+          <select id="org" name="org" defaultValue={s.org ?? ""} className={selectClass}>
             <option value="">All</option>
             {orgs.map((o) => (
               <option key={o.id} value={o.id}>
@@ -86,7 +86,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
           </select>
         </div>
         <label data-ui="check" className={checkClass}>
-          <input type="checkbox" name="left" value="1" defaultChecked={s.left === "1"} />
+          <input type="checkbox" name="left" value="1" defaultChecked={s.left === "1"} className={checkInputClass} />
           Has items left
         </label>
         <SubmitButton label="Filter" pendingLabel="Filtering…" variant="outline" />
@@ -102,7 +102,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         </p>
       ) : (
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className="table onboarding-table">
+          <table className={`${tableClass} ${onboardingTableClass}`} data-ui="table">
             <caption className="sr-only">Onboarding checklists, {shown.length} shown</caption>
             <thead>
               <tr>
@@ -111,7 +111,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
                 {columns.map((c) => (
                   <th scope="col" key={c.item_id}>
                     {c.name}
-                    {c.every_year && <span className="cell-sub">Every year</span>}
+                    {c.every_year && <span className={cellSubClass}>Every year</span>}
                   </th>
                 ))}
               </tr>
@@ -123,7 +123,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
                   <tr key={c.person_id}>
                     <th scope="row">
                       {isAdmin ? <Link href={adminPath(`/people/${c.person_id}#onboarding`)}>{c.display_name}</Link> : c.display_name}
-                      <div className="cell-sub">{c.groups.map((g) => `${g.group}, ${g.organization}`).join("; ")}</div>
+                      <div className={cellSubClass}>{c.groups.map((g) => `${g.group}, ${g.organization}`).join("; ")}</div>
                     </th>
                     <td>
                       {done} of {c.items.length}
@@ -133,7 +133,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
                       if (!i)
                         return (
                           <td key={col.item_id}>
-                            <span className="cell-missing" aria-hidden="true">
+                            <span className={cellMissingClass} aria-hidden="true">
                               –
                             </span>
                             <span className="sr-only">Not on their list</span>
@@ -142,19 +142,19 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
                       return (
                         <td key={col.item_id}>
                           {i.status === "done" ? (
-                            <span className="done-cell">
+                            <span className={doneCellClass}>
                               <span aria-hidden="true">✓ </span>
                               <span className="sr-only">Done </span>
                               {formatDay(i.done_on)}
                             </span>
                           ) : i.status === "not_done" ? (
-                            <span className="cell-sub">Not done</span>
+                            <span className={cellSubClass}>Not done</span>
                           ) : (
                             <Badge tone={statusTone[i.status]}>{statusLabel(i, today)}</Badge>
                           )}
                           {/* Email reminders Part 1 (criterion 11): to the ticked Chair and Vice Chair positions of the AO where this person is on a Chair-visible checklist (the database finds it). */}
                           {isAdmin && i.status !== "done" && !i.automatic && c.groups.length > 0 && (
-                            <div className="cell-sub">
+                            <div className={cellSubClass}>
                               <Link href={`/reminders/send?type=onboarding&ref=${encodeURIComponent(JSON.stringify({ person: c.person_id, item: i.item_id }))}`}>
                                 Remind<span className="sr-only"> about {col.name} for {c.display_name}</span>
                               </Link>

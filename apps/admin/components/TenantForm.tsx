@@ -2,6 +2,7 @@
 
 import { brandFontLabels, brandFonts, brandStyle, defaultTheme, type BrandTheme } from "@mc/brand";
 import { Button, Input, Label } from "@mc/ui";
+import { selectClass } from "@mc/portal-core/ui-classes";
 
 type TenantValues = {
   id?: string;
@@ -83,7 +84,7 @@ export function TenantForm({
         {tenant ? (
           <div className="grid gap-2">
             <Label htmlFor="logoKind">Logo type</Label>
-            <select id="logoKind" name="logoKind" className="h-11 rounded-[var(--radius-button)] border border-input bg-card px-3">
+            <select id="logoKind" name="logoKind" className={selectClass + " h-11 rounded-[var(--radius-button)] border border-input bg-card px-3"}>
               <option value="mark">Mark</option>
               <option value="wordmark">Light on dark</option>
               <option value="wordmarkOnLight">Dark on light</option>
@@ -131,7 +132,7 @@ function FontField({ name, label, defaultValue }: { name: string; label: string;
   return (
     <div className="grid gap-2">
       <Label htmlFor={name}>{label}</Label>
-      <select id={name} name={name} defaultValue={defaultValue} className="h-11 rounded-[var(--radius-button)] border border-input bg-card px-3">
+      <select id={name} name={name} defaultValue={defaultValue} className={selectClass + " h-11 rounded-[var(--radius-button)] border border-input bg-card px-3"}>
         {brandFonts.map((font) => (
           <option key={font} value={font}>
             {brandFontLabels[font]}

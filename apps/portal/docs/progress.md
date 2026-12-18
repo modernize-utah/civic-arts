@@ -393,7 +393,7 @@ Approvals and checks (in the order they unblock work):
 1. Help guides for 0.24.0 (declined for now 2026-11-15): Board meetings page; President, Vice President, Board Member positions.
 2. Help guides for 0.23.0 (declined for now 2026-11-15): administrators.md (Launch page, Feedback count), getting-started.md (icons).
 3. Google calendars tidy-up (when Dillon wants): with Chelsea and the treasurer, delete the 15 hand-made 2027 season events that the portal now also sends (13 on CVCU, Art in the Park 5/1 and Plein Arts Festival on CASWJ Events), and stop adding season events by hand; Google keeps deleted events in Trash for 30 days.
-3. Email reminders Checkpoint 4 (production switch-on), when wanted: add REMINDER_SMTP_USER and REMINDER_SMTP_PASSWORD to caswj-portal-prod in Vercel, make a run key on the live Reminder settings and add it as CRON_SECRET, tick roles, send a test email, then switch On. Personal reminders (0.27.0) are On by default and start going out at the same time.
+3. Email reminders Checkpoint 4 (production switch-on), when wanted: confirm RESEND_API_KEY and FROM_EMAIL on the current Vercel projects, make a run key on the live Reminder settings and add it as CRON_SECRET, tick roles, send a test email, then switch On. Personal reminders (0.27.0) are On by default and start going out at the same time. Current mail path: docs/email.md (Resend, 2026-12-18).
 4. Signed-in checks of 0.20.0: menu Escape and focus, check-in photos, budget cards, score cards.
 5. Turn on Web Analytics in the Vercel project, and the Privacy page wording about visit counting (open).
 6. Leaders import: the CSV location for the dry run (Part B) and the welcome email review (Part C).

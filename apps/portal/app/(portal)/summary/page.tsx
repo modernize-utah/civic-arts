@@ -1,5 +1,7 @@
 import Form from "next/form";
-import { fieldClass, filtersClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, hintClass, sectionClass, tableWrapClass, selectClass, tableClass, sectionHeadClass, cellMissingClass, cellSubClass, coverClass, coverCompactClass } from "@mc/portal-core/ui-classes";
+import { coverArtCompactClass, coverBadgeClass, coverInnerClass, coverKickerClass, coverNoteClass, coverOrgClass, coverTitleCompactClass, missingListClass, reportViewClass } from "@mc/portal-core/ui-annual";
+import { combinedFigureClass, combinedLabelClass, combinedTotalHintClass, combinedValueClass, missingValueClass, perOrgBarClass, perOrgBarMissingClass, perOrgClass, perOrgItemClass, perOrgNameClass, perOrgValueClass } from "@mc/portal-core/ui-charts";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { ProblemMessage, Badge } from "@mc/portal-core/components/Notice";
 import Link from "next/link";
@@ -79,7 +81,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
         <Form prefetch={false} action="/summary" key={JSON.stringify(s)} data-ui="filters" className={filtersClass + " no-print"} aria-label="Choose a summary">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="sum-org">Organization</label>
-            <select id="sum-org" name="org" defaultValue={org === null ? ALL : (org?.id ?? "")} required>
+            <select id="sum-org" name="org" defaultValue={org === null ? ALL : (org?.id ?? "")} required className={selectClass}>
               {org === undefined && <option value="">Choose</option>}
               {combined && <option value={ALL}>All organizations (combined CASWJ view)</option>}
               {orgs.map((o) => (
@@ -91,7 +93,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="sum-year">Calendar year</label>
-            <select id="sum-year" name="period" defaultValue={period?.id ?? ""} required>
+            <select id="sum-year" name="period" defaultValue={period?.id ?? ""} required className={selectClass}>
               {!period && <option value="">Choose</option>}
               {calendar.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -112,7 +114,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
 function Table({ caption, rows, header }: { caption: string; rows: { label: string; value: string; note?: string; extra?: string }[]; header?: string }) {
   return (
     <div data-ui="table-wrap" className={tableWrapClass}>
-      <table className="table">
+      <table className={tableClass} data-ui="table">
         <caption>{caption}</caption>
         <thead>
           <tr>
@@ -171,29 +173,29 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
   const sinceText = (r: (typeof totals.rows)[number]) => (r.prev ? `${totals.earlier?.name ?? "Earlier"}: ${numberText(r.unit, r.prev.value)}. ${r.comparisonText}` : r.comparisonText);
 
   return (
-    <div className="summary report-view">
+    <div className={`summary ${reportViewClass}`}>
     <SummaryCover kicker="Annual summary" title={`${year.name} Annual Summary`} org={org.name} />
     <section data-ui="section" className={sectionClass}>
-      <div className="section-head">
+      <div data-ui="section-head" className={sectionHeadClass}>
         <h3>What is missing</h3>
         <Badge tone={missing.length === 0 ? "good" : "warn"}>{missing.length === 0 ? "Complete" : `${missing.length} to finish`}</Badge>
       </div>
       {missing.length === 0 ? <p>Nothing is missing.</p> : (
-        <ul className="missing-list">
+        <ul className={missingListClass}>
           {missing.map((m) => (
             <li key={m}>{m}</li>
           ))}
         </ul>
       )}
 
-      <div className="section-head">
+      <div data-ui="section-head" className={sectionHeadClass}>
         <h3>Programs, attendance, and participants</h3>
       </div>
       {totals.rows.length === 0 ? (
         <p>Nothing entered yet. Add events, rehearsals, and numbers on <Link href={`/reporting?org=${org.id}&period=${year.id}`}>Reporting</Link>.</p>
       ) : (
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className="table">
+          <table className={tableClass} data-ui="table">
             <caption className="sr-only">Totals with goals and the earlier year</caption>
             <thead>
               <tr>
@@ -208,9 +210,9 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
                 <tr key={r.metric.id}>
                   <th scope="row">{r.metric.name}</th>
                   <td>
-                    <strong className={r.cur.value === null ? "cell-missing" : undefined}>{numberText(r.unit, r.cur.value)}</strong>
-                    {r.notes.length > 0 && <span className="cell-sub"> {r.notes.join(". ")}</span>}
-                    <span className="cell-sub"> {SOURCE[r.metric.entry]}</span>
+                    <strong className={r.cur.value === null ? cellMissingClass : undefined}>{numberText(r.unit, r.cur.value)}</strong>
+                    {r.notes.length > 0 && <span className={cellSubClass}> {r.notes.join(". ")}</span>}
+                    <span className={cellSubClass}> {SOURCE[r.metric.entry]}</span>
                   </td>
                   <td>{sinceText(r)}</td>
                   <td>{r.goal && r.goal.target !== null ? `${goalLabel(r.unit, r.goal.target, r.goal.at_most)}: ${GOAL_WORDS[r.goalStatus]}` : GOAL_WORDS.none}</td>
@@ -223,7 +225,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
 
       {org.kind === "ao" && (
         <>
-          <div className="section-head">
+          <div data-ui="section-head" className={sectionHeadClass}>
             <h3>Enrollment</h3>
           </div>
           <p>
@@ -233,7 +235,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
         </>
       )}
 
-      <div className="section-head">
+      <div data-ui="section-head" className={sectionHeadClass}>
         <h3>Volunteer hours</h3>
       </div>
       {!vol ? (
@@ -255,7 +257,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
 
       {showFinance && (
         <>
-          <div className="section-head">
+          <div data-ui="section-head" className={sectionHeadClass}>
             <h3>Budget and actuals</h3>
             <span data-ui="hint" className={hintClass}>{fy ? `${fy.name}, fiscal year July to June` : "No fiscal year"}</span>
           </div>
@@ -267,7 +269,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
             </p>
           ) : (
             <div data-ui="table-wrap" className={tableWrapClass}>
-              <table className="table">
+              <table className={tableClass} data-ui="table">
                 <caption>
                   Proposed and Projected budget{fin.budget_kind === "proposed" ? "" : fin.budget_kind === "approved" ? " (approved by the Board)" : " (amended)"}
                   and actuals from the AO sheet, imported {formatDay(utahDay(fin.imported_at))}. QuickBooks is the official record.
@@ -308,7 +310,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
         </>
       )}
 
-      <div className="section-head">
+      <div data-ui="section-head" className={sectionHeadClass}>
         <h3>Leadership compliance</h3>
       </div>
       <p>Not worked out in the portal yet; see the onboarding checklists.</p>
@@ -322,28 +324,28 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
 // organization as a row with a teal amount bar (one scale per number). Missing is gray, never a bar.
 function CombinedTable({ caption, rows }: { caption: string; rows: CombinedRow[] }) {
   return (
-    <section className="report-block" aria-label={caption}>
-      <div className="section-head">
+    <section aria-label={caption}>
+      <div data-ui="section-head" className={sectionHeadClass}>
         <h3>{caption}</h3>
       </div>
       {rows.map((r) => {
         const max = Math.max(0, ...r.perOrg.map((p) => p.value ?? 0));
         return (
-          <div key={r.label} className="combined-figure">
-            <div className="combined-total">
-              <p className="combined-label">{r.label}</p>
-              {r.notAdded ? <p data-ui="hint" className={hintClass}>{r.notAdded}</p> : <p className="combined-value">{formatValue(r.unit, r.value)}</p>}
-              {!r.notAdded && r.incomplete.length > 0 && <p data-ui="hint" className={hintClass}>Incomplete: {r.incomplete.join(", ")}.</p>}
-              {r.note && <p data-ui="hint" className={hintClass}>{r.note}.</p>}
+          <div key={r.label} className={combinedFigureClass}>
+            <div>
+              <p className={combinedLabelClass}>{r.label}</p>
+              {r.notAdded ? <p data-ui="hint" className={`${hintClass} ${combinedTotalHintClass}`}>{r.notAdded}</p> : <p className={combinedValueClass}>{formatValue(r.unit, r.value)}</p>}
+              {!r.notAdded && r.incomplete.length > 0 && <p data-ui="hint" className={`${hintClass} ${combinedTotalHintClass}`}>Incomplete: {r.incomplete.join(", ")}.</p>}
+              {r.note && <p data-ui="hint" className={`${hintClass} ${combinedTotalHintClass}`}>{r.note}.</p>}
             </div>
-            <ul className="per-org" aria-label={`${r.label}, each organization`}>
+            <ul className={perOrgClass} aria-label={`${r.label}, each organization`}>
               {r.perOrg.map((p) => (
-                <li key={p.name}>
-                  <span className="per-org-name">{p.name}</span>
-                  <span className="per-org-bar" aria-hidden="true">
+                <li key={p.name} className={perOrgItemClass}>
+                  <span className={perOrgNameClass}>{p.name}</span>
+                  <span className={p.value === null ? `${perOrgBarClass} ${perOrgBarMissingClass}` : perOrgBarClass} aria-hidden="true">
                     {p.value !== null && p.value > 0 && max > 0 && <span style={{ width: `${Math.max(2, (p.value / max) * 100)}%` }} />}
                   </span>
-                  <span className={p.value === null ? "per-org-value missing" : "per-org-value"}>
+                  <span className={p.value === null ? `${perOrgValueClass} ${missingValueClass}` : perOrgValueClass}>
                     {formatValue(r.unit, p.value)}
                     {p.note ? ` (${p.note})` : ""}
                   </span>
@@ -359,17 +361,17 @@ function CombinedTable({ caption, rows }: { caption: string; rows: CombinedRow[]
 
 function SummaryCover({ kicker, title, org }: { kicker: string; title: string; org: string }) {
   return (
-    <section className="cover cover-compact" aria-labelledby="sum-h">
-      <div className="cover-art">
+    <section className={`${coverClass} ${coverCompactClass}`} aria-labelledby="sum-h" data-ui="cover cover-compact">
+      <div className={coverArtCompactClass}>
         { }
         <img src="/brand/caswj_text_white_transparent.svg" alt="Cultural Arts Society of West Jordan" />
       </div>
-      <div className="inner">
-        <p className="kicker">{kicker}</p>
-        <h2 id="sum-h">{title}</h2>
-        <p className="org">{org}</p>
-        <p className="cover-note">
-          <Badge tone="warn">Draft, not certified</Badge> Worked out fresh each time it is opened; nothing here is saved or final.
+      <div className={coverInnerClass}>
+        <p className={coverKickerClass}>{kicker}</p>
+        <h2 className={coverTitleCompactClass} id="sum-h">{title}</h2>
+        <p className={coverOrgClass}>{org}</p>
+        <p className={coverNoteClass}>
+          <span className={coverBadgeClass}><Badge tone="warn">Draft, not certified</Badge></span> Worked out fresh each time it is opened; nothing here is saved or final.
         </p>
       </div>
     </section>
@@ -393,7 +395,7 @@ async function Combined({ year }: { year: PeriodLite }) {
   const c = data as { fiscal_year: { name: string } | null; next_fiscal_year: { name: string } | null; orgs: OrgFigures[] };
   const orgs = c.orgs;
   return (
-    <div className="summary report-view">
+    <div className={`summary ${reportViewClass}`}>
       <SummaryCover kicker="Annual summary" title={`${year.name} Annual Summary`} org="All organizations (combined CASWJ view)" />
       <section data-ui="section" className={sectionClass}>
       <p data-ui="hint" className={hintClass}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { inputClass } from "@mc/portal-core/ui-classes";
 
 // Filters table rows in the browser so search text (names, emails) never goes into the address bar or server logs.
 export function TableSearch({ tableId, label }: { tableId: string; label: string }) {
@@ -14,7 +15,7 @@ export function TableSearch({ tableId, label }: { tableId: string; label: string
         id={`${tableId}-search`}
         type="search"
         autoComplete="off"
-        className="min-h-11 rounded-lg border border-input bg-card px-3 font-sans text-foreground"
+        className={inputClass + " min-h-11 rounded-lg border border-input bg-card px-3 font-sans text-foreground"}
         onInput={(e) => {
           const q = e.currentTarget.value.trim().toLowerCase();
           const rows = document.querySelectorAll<HTMLTableRowElement>(`#${tableId} tbody tr[data-search]`);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fieldClass, formGridClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formGridClass, inputClass, textareaClass, detailsClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { grantAccess, saveContactDetails, updateDetails } from "../actions";
@@ -18,25 +18,25 @@ export function DetailsSection({ data }: { data: PersonPageData }) {
             <input type="hidden" name="expected" value={person.updated_at} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="display_name">Name</label>
-              <input id="display_name" name="display_name" defaultValue={person.display_name} required />
+              <input id="display_name" name="display_name" defaultValue={person.display_name} required className={inputClass} />
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="email">Email</label>
-              <input id="email" value={person.email} readOnly aria-describedby="email-note" />
+              <input id="email" value={person.email} readOnly aria-describedby="email-note" className={inputClass} />
               <p id="email-note" className="m-0 text-[0.9375rem] text-muted-foreground">
                 Email cannot be changed here yet.
               </p>
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="city">City of residence</label>
-              <input id="city" name="city_of_residence" defaultValue={person.city_of_residence ?? ""} />
+              <input id="city" name="city_of_residence" defaultValue={person.city_of_residence ?? ""} className={inputClass} />
             </div>
             <div className="flex flex-wrap gap-3">
               <SubmitButton label="Save details" pendingLabel="Saving…" />
             </div>
           </form>
         ) : (
-          <dl className="details">
+          <dl className={detailsClass}>
             <dt>Email</dt>
             <dd>{person.email}</dd>
             <dt>City of residence</dt>
@@ -59,7 +59,7 @@ export function DetailsSection({ data }: { data: PersonPageData }) {
               <input type="hidden" name="expected" value={contact?.updated_at ?? ""} />
               <div data-ui="field" className={fieldClass}>
                 <label htmlFor="phone">Phone</label>
-                <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={40} defaultValue={contact?.phone ?? ""} />
+                <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={40} defaultValue={contact?.phone ?? ""} className={inputClass} />
               </div>
               <div data-ui="field" className={fieldClass}>
                 <label htmlFor="mailing_address">Mailing address</label>
@@ -69,8 +69,7 @@ export function DetailsSection({ data }: { data: PersonPageData }) {
                   rows={3}
                   autoComplete="street-address"
                   maxLength={300}
-                  defaultValue={contact?.mailing_address ?? ""}
-                />
+                  defaultValue={contact?.mailing_address ?? ""} className={textareaClass} />
               </div>
               <div data-ui="field" className={fieldClass}>
                 <label htmlFor="other_email">Other email</label>
@@ -80,8 +79,7 @@ export function DetailsSection({ data }: { data: PersonPageData }) {
                   type="email"
                   autoComplete="email"
                   aria-describedby="other-email-hint"
-                  defaultValue={contact?.other_email ?? ""}
-                />
+                  defaultValue={contact?.other_email ?? ""} className={inputClass} />
                 <p id="other-email-hint" className="m-0 text-[0.9375rem] text-muted-foreground">
                   A second address, for example a personal one. Sign-in codes still go to {person.email}.
                 </p>
@@ -91,7 +89,7 @@ export function DetailsSection({ data }: { data: PersonPageData }) {
               </div>
             </form>
           ) : (
-            <dl className="details">
+            <dl className={detailsClass}>
               <dt>Phone</dt>
               <dd>{contact?.phone ?? "Not given"}</dd>
               <dt>Mailing address</dt>

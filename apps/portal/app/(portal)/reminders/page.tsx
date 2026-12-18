@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { hintClass, tableWrapClass, cellSubClass, tableClass, cellMissingClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { redirect } from "next/navigation";
 import { Notice, Badge } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -75,9 +75,9 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
   const now = Date.now();
   const status = (l: Line) => {
     if (l.status === "sent") return <Badge tone="good">Sent</Badge>;
-    if (l.status === "skipped") return <><Badge tone="muted">Skipped</Badge><div className="cell-sub">{SKIP_REASONS[l.reason ?? ""] ?? l.reason}</div></>;
-    if (l.status === "failed") return <><Badge tone="bad">Failed</Badge><div className="cell-sub">{l.reason}</div></>;
-    if (now - new Date(l.created_at).getTime() > STALE_MS) return <><Badge tone="bad">No result</Badge><div className="cell-sub">The send never reported back</div></>;
+    if (l.status === "skipped") return <><Badge tone="muted">Skipped</Badge><div className={cellSubClass}>{SKIP_REASONS[l.reason ?? ""] ?? l.reason}</div></>;
+    if (l.status === "failed") return <><Badge tone="bad">Failed</Badge><div className={cellSubClass}>{l.reason}</div></>;
+    if (now - new Date(l.created_at).getTime() > STALE_MS) return <><Badge tone="bad">No result</Badge><div className={cellSubClass}>The send never reported back</div></>;
     return <Badge tone="warn">Sending</Badge>;
   };
   const canRetry = (l: Line) =>
@@ -103,7 +103,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
         <p>No reminder emails yet.</p>
       ) : (
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className="table">
+          <table className={tableClass} data-ui="table">
             <thead>
               <tr>
                 <th scope="col">When</th>
@@ -119,15 +119,15 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
                 <tr key={l.id}>
                   <td>{utahDateTime(l.created_at)}</td>
                   {access.is_admin && (
-                    <td>{names[l.person_id] ?? "A person"}<div className="cell-sub">{l.email}</div></td>
+                    <td>{names[l.person_id] ?? "A person"}<div className={cellSubClass}>{l.email}</div></td>
                   )}
                   <td>
                     {l.details.title ?? TYPE_LABELS[l.reminder_type]}
-                    {l.details.ao && <div className="cell-sub">{l.details.ao}</div>}
+                    {l.details.ao && <div className={cellSubClass}>{l.details.ao}</div>}
                   </td>
                   <td>
                     {STEP_LABELS[l.step]}
-                    {l.sent_by && <div className="cell-sub">by {names[l.sent_by] ?? "an administrator"}{l.retry_of ? " (retry)" : ""}</div>}
+                    {l.sent_by && <div className={cellSubClass}>by {names[l.sent_by] ?? "an administrator"}{l.retry_of ? " (retry)" : ""}</div>}
                   </td>
                   <td>{status(l)}</td>
                   {access.is_admin && (
@@ -135,8 +135,8 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
                       {canRetry(l) && l.status === "pending" ? (
                         // No result came back: the email may have arrived, so retrying could send it twice.
                         <details>
-                          <summary>Retry</summary>
-                          <p className="cell-sub">The send never reported back, so this email may already have arrived. Retrying could send it twice.</p>
+                          <summary className={detailsSummaryClass}>Retry</summary>
+                          <p className={cellSubClass}>The send never reported back, so this email may already have arrived. Retrying could send it twice.</p>
                           <form action={retryReminder}>
                             <input type="hidden" name="id" value={l.id} />
                             <SubmitButton label="Send it again" pendingLabel="Sending…" variant="outline" size="sm" />
@@ -147,7 +147,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
                           <input type="hidden" name="id" value={l.id} />
                           <SubmitButton label="Retry" pendingLabel="Sending…" variant="outline" size="sm" />
                         </form>
-                      ) : <span className="cell-missing">None</span>}
+                      ) : <span className={cellMissingClass}>None</span>}
                     </td>
                   )}
                 </tr>

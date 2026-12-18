@@ -1,4 +1,5 @@
 import defaults from "../../../emails/dist/defaults.json";
+import { MailError, sendMail } from "@mc/mail";
 import { fail } from "@/lib/api/errors";
 import { prisma } from "@/lib/prisma";
 import {
@@ -83,35 +84,16 @@ export async function sendEmail({
     return;
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  const url = process.env.RESEND_API_URL || "https://api.resend.com/emails";
-  if (!apiKey || !from) {
-    fail(502, "email_failed", "Email is not configured.");
-  }
-
   const filled = renderEmail(content, context);
-  let response: Response;
   try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject: filled.subject,
-        html: filled.html,
-        text: filled.text,
-      }),
+    await sendMail({
+      to,
+      subject: filled.subject,
+      html: filled.html,
+      text: filled.text,
     });
-  } catch {
-    fail(502, "email_failed", "The email could not be sent.");
-  }
-
-  if (!response.ok) {
-    fail(502, "email_failed", "The email could not be sent.");
+  } catch (error) {
+    const message = error instanceof MailError ? error.message : "The email could not be sent.";
+    fail(502, "email_failed", message);
   }
 }

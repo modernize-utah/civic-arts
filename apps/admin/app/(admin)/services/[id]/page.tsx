@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { fieldClass, formClass, formGridClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formClass, formGridClass, hintClass, sectionClass, inputClass, checkInputClass, selectClass } from "@mc/portal-core/ui-classes";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { ConfirmSubmit, buttonVariants } from "@mc/ui";
@@ -94,11 +94,11 @@ export default async function ServicePage({
           <input type="hidden" name="id" value={id} />
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="name">Name</label>
-            <input id="name" name="name" required maxLength={80} defaultValue={client.name} />
+            <input id="name" name="name" required maxLength={80} defaultValue={client.name} className={inputClass} />
           </div>
           <div data-ui="field" className={fieldClass}>
             <label>
-              <input type="checkbox" name="skip_confirmation" defaultChecked={client.skipConfirmation} /> Skip the confirmation screen
+              <input type="checkbox" name="skip_confirmation" defaultChecked={client.skipConfirmation} className={checkInputClass} /> Skip the confirmation screen
             </label>
           </div>
           <SubmitButton label="Save" pendingLabel="Saving…" />
@@ -115,7 +115,7 @@ export default async function ServicePage({
               <legend>Organizations</legend>
               {organizations.map((org) => (
                 <label key={org.id}>
-                  <input type="checkbox" name="orgs" value={org.id} defaultChecked={orgSet.has(org.id)} /> {org.short_name} — {org.name}
+                  <input type="checkbox" name="orgs" value={org.id} defaultChecked={orgSet.has(org.id)} className={checkInputClass} /> {org.short_name} — {org.name}
                 </label>
               ))}
             </fieldset>
@@ -123,7 +123,7 @@ export default async function ServicePage({
               <legend>Scopes</legend>
               {catalogRows.map((scope) => (
                 <label key={scope.key}>
-                  <input type="checkbox" name="scopes" value={scope.key} defaultChecked={scopeSet.has(scope.key)} /> {scope.key}
+                  <input type="checkbox" name="scopes" value={scope.key} defaultChecked={scopeSet.has(scope.key)} className={checkInputClass} /> {scope.key}
                   <span data-ui="hint" className={hintClass}> — {scope.description}</span>
                 </label>
               ))}
@@ -175,7 +175,7 @@ export default async function ServicePage({
               <input type="hidden" name="id" value={id} />
               <div data-ui="field" className={fieldClass}>
                 <label htmlFor="host">Domain</label>
-                <input id="host" name="host" required autoComplete="off" placeholder="service.example.com" />
+                <input id="host" name="host" required autoComplete="off" placeholder="service.example.com" className={inputClass} />
               </div>
               <SubmitButton label="Add domain" pendingLabel="Adding…" variant="outline" />
             </form>
@@ -183,7 +183,7 @@ export default async function ServicePage({
               <input type="hidden" name="id" value={id} />
               <div data-ui="field" className={fieldClass}>
                 <label htmlFor="uri">Callback URL</label>
-                <input id="uri" name="uri" required autoComplete="off" placeholder="https://service.example.com/callback" />
+                <input id="uri" name="uri" required autoComplete="off" placeholder="https://service.example.com/callback" className={inputClass} />
               </div>
               <SubmitButton label="Add callback" pendingLabel="Adding…" variant="outline" />
             </form>
@@ -242,11 +242,11 @@ export default async function ServicePage({
             <input type="hidden" name="id" value={id} />
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="url">Webhook URL</label>
-              <input id="url" name="url" required placeholder="https://service.example.com/hooks" />
+              <input id="url" name="url" required placeholder="https://service.example.com/hooks" className={inputClass} />
             </div>
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="organization">Limit to one organization</label>
-              <select id="organization" name="organization" defaultValue="">
+              <select id="organization" name="organization" defaultValue="" className={selectClass}>
                 <option value="">Every allowed organization</option>
                 {organizations.filter((org) => orgSet.has(org.id)).map((org) => (
                   <option key={org.id} value={org.id}>
@@ -259,7 +259,7 @@ export default async function ServicePage({
               <legend>Events</legend>
               {EVENT_TYPES.map((type) => (
                 <label key={type}>
-                  <input type="checkbox" name="events" value={type} /> {type}
+                  <input type="checkbox" name="events" value={type} className={checkInputClass} /> {type}
                 </label>
               ))}
             </fieldset>

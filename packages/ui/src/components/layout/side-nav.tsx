@@ -150,7 +150,7 @@ export function SideNav({
         inert={!desktop && !open ? true : undefined}
         data-collapsed={collapsed ? "true" : "false"}
         className={cn(
-          "group/nav fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-foreground outline-none transition-transform duration-200 motion-reduce:transition-none md:relative md:z-30 md:max-w-none md:translate-x-0",
+          "group/nav fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-foreground outline-none transition-transform duration-200 motion-reduce:transition-none print:hidden md:relative md:z-30 md:max-w-none md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
           collapsed ? "md:w-16" : "md:w-72",
           className,

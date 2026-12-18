@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { checkClass, fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, fieldsetFieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, inputClass, selectClass, checkInputClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { notFound, redirect } from "next/navigation";
@@ -46,21 +46,21 @@ export default async function RolePage({
         <input type="hidden" name="expected" value={role?.updated_at ?? ""} />
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="name">Name</label>
-          <input id="name" name="name" required defaultValue={role?.name ?? ""} />
+          <input id="name" name="name" required defaultValue={role?.name ?? ""} className={inputClass} />
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="description">Description (optional)</label>
-          <input id="description" name="description" defaultValue={role?.description ?? ""} />
+          <input id="description" name="description" defaultValue={role?.description ?? ""} className={inputClass} />
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="scope">Applies to</label>
-          <select id="scope" name="scope" defaultValue={role?.scope ?? "ao"}>
+          <select id="scope" name="scope" defaultValue={role?.scope ?? "ao"} className={selectClass}>
             <option value="ao">Artistic organizations</option>
             <option value="society">CASWJ</option>
           </select>
         </div>
 
-        <fieldset data-ui="field" className={fieldClass}>
+        <fieldset data-ui="field" className={fieldsetFieldClass}>
           <legend>What this role can do</legend>
           {permissions.map((p) => (
             <div data-ui="check" className={checkClass} key={p.key}>
@@ -69,8 +69,7 @@ export default async function RolePage({
                 type="checkbox"
                 name="permissions"
                 value={p.key}
-                defaultChecked={role?.permissions.includes(p.key) ?? false}
-              />
+                defaultChecked={role?.permissions.includes(p.key) ?? false} className={checkInputClass} />
               <label htmlFor={`perm-${p.key}`}>{p.description}</label>
             </div>
           ))}
@@ -78,7 +77,7 @@ export default async function RolePage({
         </fieldset>
 
         <div data-ui="check" className={checkClass}>
-          <input id="active" name="active" type="checkbox" defaultChecked={role?.active ?? true} />
+          <input id="active" name="active" type="checkbox" defaultChecked={role?.active ?? true} className={checkInputClass} />
           <label htmlFor="active">Active (an inactive role grants nothing; roles in use cannot be deleted)</label>
         </div>
 
@@ -100,7 +99,7 @@ export default async function RolePage({
           <form action={saveReminderTicks} data-ui="form" className={formClass}>
             <input type="hidden" name="role_id" value={role!.id} />
             <input type="hidden" name="scope" value={role!.scope} />
-            <fieldset data-ui="field" className={fieldClass}>
+            <fieldset data-ui="field" className={fieldsetFieldClass}>
               <legend>This role gets</legend>
               {/* AO reminders reach people through their AO memberships; the weekly summary goes to administrators, whose role is CASWJ-wide. */}
               {(role!.scope === "ao"
@@ -110,7 +109,7 @@ export default async function RolePage({
                 const [t, label] = entry as readonly [string, string];
                 return (
                 <div data-ui="check" className={checkClass} key={t}>
-                  <input id={`rem-${t}`} type="checkbox" name="types" value={t} defaultChecked={ticked.has(t)} />
+                  <input id={`rem-${t}`} type="checkbox" name="types" value={t} defaultChecked={ticked.has(t)} className={checkInputClass} />
                   <label htmlFor={`rem-${t}`}>{label}</label>
                 </div>
                 );

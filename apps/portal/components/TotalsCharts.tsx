@@ -1,7 +1,39 @@
 "use client";
 
 import { Badge } from "@mc/portal-core/components/Notice";
-import { cardClass, hintClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { cardClass, hintClass, tableWrapClass, tableClass, cellSubClass } from "@mc/portal-core/ui-classes";
+import {
+  changeBarNegClass,
+  changeBarPosClass,
+  changeDotMidClass,
+  changeDotNoneClass,
+  changeNameClass,
+  changeRowClass,
+  changeRowsClass,
+  changeStrongClass,
+  changeTrackClass,
+  changeValueClass,
+  chartCardClass,
+  chartClass,
+  chartDotS1Class,
+  chartDotS2Class,
+  chartGridCardsClass,
+  chartGridClass,
+  chartHeadClass,
+  chartLineS1Class,
+  chartLineS2Class,
+  chartMarkClass,
+  chartTextInkClass,
+  chartTipClass,
+  keyS1Class,
+  keyS2Class,
+  legendClass,
+  meterClass,
+  meterFillClass,
+  meterMissingClass,
+  meterTopClass,
+  meterTrackClass,
+} from "@mc/portal-core/ui-charts";
 import { buttonVariants } from "@mc/ui";
 import { useState } from "react";
 import { numberText, pctText, type Unit } from "@/lib/reporting/compare-format";
@@ -30,8 +62,8 @@ export type ChartData = {
 function Card({ id, title, sub, table, children }: { id: string; title: string; sub: string; table: React.ReactNode; children: React.ReactNode }) {
   const [showTable, setShowTable] = useState(false);
   return (
-    <section data-ui="card" className={`${cardClass} chart-card`} aria-labelledby={`${id}-h`}>
-      <div className="chart-head">
+    <section data-ui="card" className={`${cardClass} ${chartCardClass}`} aria-labelledby={`${id}-h`}>
+      <div className={chartHeadClass}>
         <h3 id={`${id}-h`}>{title}</h3>
         <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} aria-expanded={showTable} onClick={() => setShowTable((v) => !v)}>
           {showTable ? "Show chart" : "Show table"}
@@ -50,7 +82,8 @@ function useTip() {
     tabIndex: 0,
     role: "img",
     "aria-label": text,
-    className: `chart-mark ${cls}`,
+    className: `${chartMarkClass} ${cls}`,
+    "data-ui": "chart-dot",
     onMouseEnter: () => setTip({ text, x, y }),
     onMouseLeave: () => setTip(null),
     onFocus: () => setTip({ text, x, y }),
@@ -62,7 +95,7 @@ function useTip() {
 function Tip({ tip, width, height }: { tip: { text: string; x: number; y: number } | null; width: number; height: number }) {
   if (!tip) return null;
   return (
-    <div className="chart-tip" role="presentation" style={{ left: `${(tip.x / width) * 100}%`, top: `${(tip.y / height) * 100}%` }}>
+    <div className={chartTipClass} role="presentation" style={{ left: `${(tip.x / width) * 100}%`, top: `${(tip.y / height) * 100}%` }}>
       {tip.text}
     </div>
   );
@@ -75,7 +108,7 @@ function GoalsChart({ goals }: { goals: ChartData["goals"] }) {
       title="Progress toward this period's goals"
       sub="Each bar is the number so far against its goal. Status words are facts only: reached or not, within or over."
       table={
-        <table className="table">
+        <table className={tableClass} data-ui="table">
           <thead>
             <tr>
               <th scope="col">Number</th>
@@ -104,21 +137,21 @@ function GoalsChart({ goals }: { goals: ChartData["goals"] }) {
       {goals.map((g) => {
         const share = g.value === null || g.target === 0 ? null : Math.min(g.value / g.target, 1);
         return (
-          <div className="meter" key={g.name}>
-            <div className="meter-top">
+          <div className={meterClass} key={g.name}>
+            <div className={meterTopClass}>
               <b>{g.name}</b>
               <Badge tone={g.tone}>{g.status}</Badge>
             </div>
             <div
-              className={g.value === null ? "meter-track meter-missing" : "meter-track"}
+              className={g.value === null ? `${meterTrackClass} ${meterMissingClass}` : meterTrackClass}
               role="img"
               tabIndex={0}
               aria-label={`${g.name}: ${g.progress}. ${g.status}.`}
               title={`${g.progress}. ${g.status}.`}
             >
-              {share !== null && <span className="meter-fill" style={{ width: `${share * 100}%` }} />}
+              {share !== null && <span className={meterFillClass} style={{ width: `${share * 100}%` }} />}
             </div>
-            <p className="cell-sub">
+            <p className={cellSubClass}>
               {g.atMost ? "At most" : "At least"} {numberText(g.unit, g.target)}: {g.progress}
             </p>
           </div>
@@ -153,8 +186,8 @@ function AttendanceChart({ a }: { a: NonNullable<ChartData["attendance"]> }) {
     return i;
   };
   const series = [
-    { name: a.currentName, vals: a.current, cls: "s1" },
-    ...(a.earlier && a.earlierName ? [{ name: a.earlierName, vals: a.earlier, cls: "s2" }] : []),
+    { name: a.currentName, vals: a.current, cls: "s1" as const },
+    ...(a.earlier && a.earlierName ? [{ name: a.earlierName, vals: a.earlier, cls: "s2" as const }] : []),
   ];
   // Lines actually drawn (a series with no values draws nothing), for the end label rule.
   const drawn = series.filter((s) => last(s.vals) >= 0).length;
@@ -164,7 +197,7 @@ function AttendanceChart({ a }: { a: NonNullable<ChartData["attendance"]> }) {
       title={a.earlierName ? `Attendance so far, ${a.currentName} compared with ${a.earlierName}` : `Attendance so far, ${a.currentName}`}
       sub={`Running total of people at activities, by month of the period.${a.incomplete ? " Some events have no attendance entered, so these totals are incomplete." : ""}${a.earlierMissing ? " The earlier period has no attendance entered, so it is not drawn." : ""}`}
       table={
-        <table className="table">
+        <table className={tableClass} data-ui="table">
           <thead>
             <tr>
               <th scope="col">Month</th>
@@ -190,22 +223,22 @@ function AttendanceChart({ a }: { a: NonNullable<ChartData["attendance"]> }) {
         </table>
       }
     >
-      <ul className="legend">
+      <ul className={legendClass}>
         {series.map((s) => (
           <li key={s.name}>
-            <span className={`key-line key-${s.cls}`} aria-hidden="true" />
+            <span className={s.cls === "s1" ? keyS1Class : keyS2Class} aria-hidden="true" />
             {s.name}
           </li>
         ))}
       </ul>
-      <div className="chart">
+      <div className={chartClass} data-ui="chart">
         <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Attendance running total by month">
           {[0, 1, 2, 3, 4].map((k) => {
             const v = (top / 4) * k;
             if (v > top) return null;
             return (
               <g key={k}>
-                <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="chart-grid" />
+                <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={chartGridClass} />
                 <text x={L - 8} y={y(v) + 4} textAnchor="end">
                   {v.toLocaleString("en-US")}
                 </text>
@@ -221,10 +254,10 @@ function AttendanceChart({ a }: { a: NonNullable<ChartData["attendance"]> }) {
           )}
           {[...series].reverse().map((s) => (
             <g key={s.name}>
-              <polyline points={path(s.vals)} className={`chart-line line-${s.cls}`} fill="none" />
+              <polyline points={path(s.vals)} className={s.cls === "s1" ? chartLineS1Class : chartLineS2Class} fill="none" />
               {s.vals.map((v, i) => {
                 if (v === null) return null;
-                const mark = bind(`${s.name}, ${a.labels[i]}: ${numberText("count", v)}`, x(i), y(v), `dot-${s.cls}`);
+                const mark = bind(`${s.name}, ${a.labels[i]}: ${numberText("count", v)}`, x(i), y(v), s.cls === "s1" ? chartDotS1Class : chartDotS2Class);
                 // CHT-01: the second series has square points, 8px wide like the round dots.
                 return s.cls === "s2" ? (
                   <rect key={i} x={x(i) - 4} y={y(v) - 4} width={8} height={8} {...mark} />
@@ -234,7 +267,7 @@ function AttendanceChart({ a }: { a: NonNullable<ChartData["attendance"]> }) {
               })}
               {/* A single line is named by the chart title, so it gets no end label. */}
               {drawn > 1 && last(s.vals) >= 0 && (
-                <text x={x(last(s.vals)) + 8} y={y(s.vals[last(s.vals)]!) + 4} className="ink">
+                <text x={x(last(s.vals)) + 8} y={y(s.vals[last(s.vals)]!) + 4} className={chartTextInkClass}>
                   {s.name}
                 </text>
               )}
@@ -261,7 +294,7 @@ function ChangeChart({ rows, earlierName }: { rows: ChartData["changes"]; earlie
       title={`Change from ${earlierName}`}
       sub="Teal is above the earlier number, pink below. Percents of counts and dollars; percentage points for numbers that are already percents. Rows that are not compared say why."
       table={
-        <table className="table">
+        <table className={tableClass} data-ui="table">
           <thead>
             <tr>
               <th scope="col">Number</th>
@@ -279,25 +312,25 @@ function ChangeChart({ rows, earlierName }: { rows: ChartData["changes"]; earlie
         </table>
       }
     >
-      <ul className="change-rows">
+      <ul className={changeRowsClass}>
         {rows.map((r) => {
           const drawn = r.kind === "change" && r.value !== null;
           const w = drawn ? (Math.abs(r.value!) / max) * 50 : 0;
           const pos = drawn && r.value! > 0;
           return (
-            <li key={r.name} className="change-row" tabIndex={0} aria-label={`${r.name}: ${r.text}`} title={`${r.name}: ${r.text}`}>
-              <span className="change-name">{r.name}</span>
-              <span className="change-track" aria-hidden="true">
+            <li key={r.name} className={changeRowClass} tabIndex={0} aria-label={`${r.name}: ${r.text}`} title={`${r.name}: ${r.text}`}>
+              <span className={changeNameClass}>{r.name}</span>
+              <span className={changeTrackClass} aria-hidden="true">
                 {drawn ? (
                   <span
-                    className={pos ? "change-bar bar-pos" : "change-bar bar-neg"}
+                    className={pos ? changeBarPosClass : changeBarNegClass}
                     style={pos ? { left: "50%", width: `${Math.max(w, 0.5)}%` } : { right: "50%", width: `${Math.max(w, 0.5)}%` }}
                   />
                 ) : (
-                  <span className={r.kind === "no-change" || r.kind === "new" ? "change-dot bar-mid" : "change-dot bar-none"} />
+                  <span className={r.kind === "no-change" || r.kind === "new" ? changeDotMidClass : changeDotNoneClass} />
                 )}
               </span>
-              <span className={drawn || r.kind === "new" ? "change-value change-strong" : "change-value"}>{short(r)}</span>
+              <span className={drawn || r.kind === "new" ? `${changeValueClass} ${changeStrongClass}` : changeValueClass}>{short(r)}</span>
             </li>
           );
         })}
@@ -317,7 +350,7 @@ export function TotalsCharts({ data }: { data: ChartData }) {
   const any = data.goals.length > 0 || data.attendance || data.changes.length > 0;
   if (!any) return null;
   return (
-    <div className="chart-grid-cards">
+    <div className={chartGridCardsClass}>
       {data.goals.length > 0 && <GoalsChart goals={data.goals} />}
       {data.attendance && <AttendanceChart a={data.attendance} />}
       {data.changes.length > 0 && data.earlierName && <ChangeChart rows={data.changes} earlierName={data.earlierName} />}

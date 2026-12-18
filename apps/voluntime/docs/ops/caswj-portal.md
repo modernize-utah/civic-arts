@@ -14,7 +14,7 @@ Launching an tenant writes `Tenant.slug` in that environment's database from **S
 | ------------ | ----------------------------------- | ----------------------------------------------------- | ------------------------------------------- |
 | `APP_URL`    | `https://voluntime.app`             | `https://staging.voluntime.app`                       | `http://localhost:3025`                     |
 | `APP_HOST`   | `voluntime.app`                     | `staging.voluntime.app`                               | unset (or `localhost` for subdomain checks) |
-| `EMAIL_FROM` | `VolunTime <noreply@voluntime.app>` | `VolunTime (staging) <noreply@staging.voluntime.app>` | `VolunTime (dev) <noreply@voluntime.app>`   |
+| `FROM_EMAIL` | `VolunTime <noreply@artsis.org>` | `VolunTime (staging) <noreply@artsis.org>` | `VolunTime <noreply@artsis.org>`   |
 
 - **Apex host**: `APP_HOST`, `www.{APP_HOST}`, `localhost`, `127.0.0.1`, or any host that is not a single DNS label under `APP_HOST` (such as `*.vercel.app` or `*.baddley.us`). Serves multi-tenant VolunTime with public sign-up and the tenant switcher.
 - **Tenant host**: `{slug}.{APP_HOST}` (for example, `caswj.voluntime.app` on production and `caswj.staging.voluntime.app` on staging). Tenant resolution pins Next.js pages, server actions, and API requests to that tenant.
@@ -39,7 +39,7 @@ DNS wildcards match only a single label, so `*.voluntime.app` does not match `ca
 
 ## Email and Resend
 
-- Verify `voluntime.app` and `staging.voluntime.app` in Resend so `EMAIL_FROM` can send from each environment's apex.
+- Verify `artsis.org` in Resend so `FROM_EMAIL` can send from `noreply@artsis.org`.
 - When an tenant has a `slug`, invitation links (`https://{slug}.{APP_HOST}/accept?code=...`) and password-reset links (`https://{slug}.{APP_HOST}/forgot-password?code=...`) automatically point to the tenant's launched host. When `slug` is null, links use `APP_URL`.
 
 ## Local subdomain verification

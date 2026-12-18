@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { fieldClass, filtersClass, formActionsClass, formGridClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, filtersClass, formActionsClass, formGridClass, hintClass, sectionClass, tableWrapClass, selectClass, tableClass } from "@mc/portal-core/ui-classes";
+import { rowEditTdClass, rowEditThClass } from "@mc/portal-core/ui-misc";
 import { iconButtonClassName } from "@mc/ui";
 import { Pencil } from "lucide-react";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
@@ -51,7 +52,7 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
       <FilterForm prefetch={false} action="/metrics" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="filter-area">Area</label>
-          <select id="filter-area" name="area" defaultValue={area}>
+          <select id="filter-area" name="area" defaultValue={area} className={selectClass}>
             <option value="">All</option>
             {Object.entries(AREAS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -88,7 +89,7 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
             <div key={a}>
               <h3>{AREAS[a]}</h3>
               <div data-ui="table-wrap" className={tableWrapClass}>
-                <table className="table">
+                <table className={tableClass} data-ui="table">
                   <caption className="sr-only">
                     {AREAS[a]} metrics, {list.length} shown
                   </caption>
@@ -102,7 +103,7 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
                       <th scope="col">Period</th>
                       <th scope="col">Status</th>
                       {isAdmin && (
-                        <th scope="col" className="row-edit">
+                        <th scope="col" className={rowEditThClass}>
                           <span className="sr-only">Edit</span>
                         </th>
                       )}
@@ -132,7 +133,7 @@ export default async function MetricsPage({ searchParams }: { searchParams: Prom
                             )}
                           </td>
                           {isAdmin && (
-                            <td className="row-edit">
+                            <td className={rowEditTdClass}>
                               <Link href={`/metrics/${m.id}`} className={iconButtonClassName} aria-label={`Edit ${m.name}`} title="Edit">
                                 <Pencil aria-hidden="true" focusable="false" />
                               </Link>

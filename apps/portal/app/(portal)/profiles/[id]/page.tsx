@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { fieldClass, formGridClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formGridClass, textareaClass, inputClass, plainListClass } from "@mc/portal-core/ui-classes";
+import { profileAnswersClass, profileHeadClass, profilePendingClass } from "@mc/portal-core/ui-misc";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
@@ -50,7 +51,7 @@ export default async function ProfilePage({
     <>
       <Breadcrumb items={[{ href: "/", label: "Home" }, { label: isSelf ? "My profile" : p.display_name }]} />
       <Notice msg={msg} />
-      <div className="profile-head">
+      <div className={profileHeadClass}>
         {photo ? (
            
           <img className="inline-grid aspect-square w-40 shrink-0 place-items-center rounded-xl bg-brand object-cover font-heading text-5xl font-bold text-on-brand max-[560px]:w-28 max-[560px]:text-[2.25rem]" src={photo} alt={`Photo of ${p.display_name}`} />
@@ -59,7 +60,7 @@ export default async function ProfilePage({
         )}
         <div>
           <h1>{p.display_name}</h1>
-          <ul className="plain-list">
+          <ul className={plainListClass}>
             {p.organizations.map((o) => (
               <li key={`${o.id}-${o.role}`}>
                 {o.role}, {o.name}
@@ -79,7 +80,7 @@ export default async function ProfilePage({
           {answered.length === 0 ? (
             <p>{p.display_name} has not added anything yet.</p>
           ) : (
-            <dl className="profile-answers">
+            <dl className={profileAnswersClass}>
               {answered.map((f) => (
                 <div key={f.key}>
                   <dt>{f.label}</dt>
@@ -96,7 +97,7 @@ export default async function ProfilePage({
           <section aria-labelledby="photo-h" className="my-6">
             <h2 id="photo-h">Photo</h2>
             {p.pending_status === "waiting" && (
-              <div className="profile-pending">
+              <div className={profilePendingClass}>
                 {pending && (
                    
                   <img className="inline-grid aspect-square w-14 shrink-0 place-items-center rounded-full bg-brand object-cover font-heading text-lg font-bold text-on-brand" src={pending} alt="New photo waiting for approval" />
@@ -110,7 +111,7 @@ export default async function ProfilePage({
               </div>
             )}
             {p.pending_status === "declined" && (
-              <div className="profile-pending">
+              <div className={profilePendingClass}>
                 {pending && (
                    
                   <img className="inline-grid aspect-square w-14 shrink-0 place-items-center rounded-full bg-brand object-cover font-heading text-lg font-bold text-on-brand" src={pending} alt="Declined photo" />
@@ -142,9 +143,9 @@ export default async function ProfilePage({
                 <div data-ui="field" className={fieldClass} key={f.key}>
                   <label htmlFor={f.key}>{f.label}</label>
                   {f.long ? (
-                    <textarea id={f.key} name={f.key} rows={4} maxLength={f.max} defaultValue={p[f.key] ?? ""} aria-describedby={`${f.key}-hint`} />
+                    <textarea id={f.key} name={f.key} rows={4} maxLength={f.max} defaultValue={p[f.key] ?? ""} aria-describedby={`${f.key}-hint`} className={textareaClass} />
                   ) : (
-                    <input id={f.key} name={f.key} maxLength={f.max} defaultValue={p[f.key] ?? ""} aria-describedby={`${f.key}-hint`} />
+                    <input id={f.key} name={f.key} maxLength={f.max} defaultValue={p[f.key] ?? ""} aria-describedby={`${f.key}-hint`} className={inputClass} />
                   )}
                   <p id={`${f.key}-hint`} className="m-0 text-[0.9375rem] text-muted-foreground">
                     Up to {f.max.toLocaleString("en-US")} characters.

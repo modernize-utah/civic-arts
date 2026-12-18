@@ -1,5 +1,5 @@
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
-import { checkClass, fieldClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass, tableWrapClass, checkInputClass, inputClass, tableClass } from "@mc/portal-core/ui-classes";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";
@@ -49,17 +49,17 @@ export default async function CalendarSettingsPage({ searchParams }: { searchPar
           <input type="hidden" name="updated_at" value={settings.updated_at} />
           <div data-ui="field" className={fieldClass + " field-wide"}>
             <label data-ui="check" className={checkClass}>
-              <input type="checkbox" name="google_sync_on" defaultChecked={settings.google_sync_on} /> Send Confirmed events to Google (off means
+              <input type="checkbox" name="google_sync_on" defaultChecked={settings.google_sync_on} className={checkInputClass} /> Send Confirmed events to Google (off means
               Paused)
             </label>
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="caswj-cal">CASWJ Events calendar ID</label>
-            <input id="caswj-cal" name="caswj_events_calendar_id" maxLength={255} defaultValue={settings.caswj_events_calendar_id ?? ""} />
+            <input id="caswj-cal" name="caswj_events_calendar_id" maxLength={255} defaultValue={settings.caswj_events_calendar_id ?? ""} className={inputClass} />
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="mkt-url">Marketing timeline planner address (https)</label>
-            <input id="mkt-url" name="marketing_planner_url" type="url" maxLength={500} defaultValue={settings.marketing_planner_url ?? ""} />
+            <input id="mkt-url" name="marketing_planner_url" type="url" maxLength={500} defaultValue={settings.marketing_planner_url ?? ""} className={inputClass} />
             <p data-ui="hint" className={hintClass}>Until it is set, the Plan marketing links are hidden.</p>
           </div>
           <div data-ui="form-actions" className={formActionsClass}>
@@ -75,7 +75,7 @@ export default async function CalendarSettingsPage({ searchParams }: { searchPar
           service account with &quot;Make changes to events&quot;. A venue with no calendar gets no copy; CASWJ Events always does.
         </p>
         <div data-ui="table-wrap" className={tableWrapClass}>
-          <table className="table">
+          <table className={tableClass} data-ui="table">
             <thead>
               <tr>
                 <th scope="col">Venue</th>
@@ -94,7 +94,7 @@ export default async function CalendarSettingsPage({ searchParams }: { searchPar
                         <label className="sr-only" htmlFor={`vc-${v.id}`}>
                           Google calendar ID for {v.name}
                         </label>
-                        <input id={`vc-${v.id}`} name="google_calendar_id" maxLength={255} defaultValue={v.google_calendar_id ?? ""} />
+                        <input id={`vc-${v.id}`} name="google_calendar_id" maxLength={255} defaultValue={v.google_calendar_id ?? ""} className={inputClass} />
                         <SubmitButton label="Save" pendingLabel="Saving…" variant="outline" size="sm" />
                       </form>
                     </td>
@@ -123,11 +123,11 @@ export default async function CalendarSettingsPage({ searchParams }: { searchPar
         <form action={addPartner} data-ui="form form-grid" className={formGridClass}>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="pt-name">Partner name</label>
-            <input id="pt-name" name="name" required maxLength={120} />
+            <input id="pt-name" name="name" required maxLength={120} className={inputClass} />
           </div>
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="pt-short">Short name</label>
-            <input id="pt-short" name="short_name" required maxLength={20} />
+            <input id="pt-short" name="short_name" required maxLength={20} className={inputClass} />
           </div>
           <div data-ui="form-actions" className={formActionsClass}>
             <SubmitButton label="Add partner" pendingLabel="Adding…" variant="outline" />

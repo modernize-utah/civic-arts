@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formActionsClass, hintClass } from "@mc/portal-core/ui-classes";
+import { formActionsClass, hintClass, fileInputClass, inputClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { Maximize2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -9,6 +9,26 @@ import { uploadToSignedUrl } from "@/lib/data/browser-client";
 import { recordPhoto, removePhoto, savePhotoDetails, startPhotoUpload, type PhotoTarget } from "@/app/(portal)/checkins/actions";
 import { PHOTO_MAX_BYTES, PHOTO_PROBLEMS, PHOTO_TYPES, photoCredit } from "@mc/portal-core/annual/format";
 import { ProblemMessage, Badge } from "@mc/portal-core/components/Notice";
+import {
+  besideClass,
+  flagClass,
+  flagLineClass,
+  mutedClass,
+  photoClass,
+  photoDialogBodyClass,
+  photoDialogClass,
+  photoDimsClass,
+  photoDropClass,
+  photoDropOverClass,
+  photoExpandClass,
+  photoLargeClass,
+  photoMetaActionsClass,
+  photoMetaClass,
+  photoPreviewButtonClass,
+  photoReqClass,
+  photosClass,
+  photoTagsClass,
+} from "@mc/portal-core/ui-annual";
 
 // Phase 4 plan decisions 16 and 17: photos in the check-in and the annual report. Each photo saves as soon
 // as it uploads; more can be added any time while the report is open. Each needs the photographer's name
@@ -84,10 +104,10 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
   const needs = photos.filter((p) => !p.photographer).length;
 
   return (
-    <div className="photo-panel">
+    <div>
       {canEdit && (
         <div
-          className={over ? "photo-drop photo-drop-over" : "photo-drop"}
+          className={over ? `${photoDropClass} ${photoDropOverClass}` : photoDropClass}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }}
           onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); void add(e.dataTransfer.files); }}
@@ -97,7 +117,7 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
             Choose photos
             <input
               type="file"
-              className="sr-only"
+              className={fileInputClass + " sr-only"}
               accept="image/jpeg,image/png,image/heic,.heic,.heif,.jpg,.jpeg,.png"
               multiple
               disabled={busy !== null}
@@ -114,24 +134,24 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
         </ProblemMessage>
       )}
       {needs > 0 && canEdit && (
-        <p className="flag-line">
-          <span className="flag">{needs === 1 ? "1 photo needs" : `${needs} photos need`} the photographer&apos;s name</span>
+        <p className={flagLineClass}>
+          <span className={flagClass}>{needs === 1 ? "1 photo needs" : `${needs} photos need`} the photographer&apos;s name</span>
         </p>
       )}
       {photos.length === 0 ? (
         <p data-ui="hint" className={hintClass}>No photos yet.</p>
       ) : (
-        <ul className="photos">
+        <ul className={photosClass}>
           {photos.map((p, i) => (
             <PhotoCard key={p.id} photo={p} index={i} canEdit={canEdit} onOpen={() => setOpen(i)} onDone={() => router.refresh()} />
           ))}
         </ul>
       )}
-      <dialog ref={dialog} className="photo-dialog" onClose={() => { setConfirmRemove(false); setOpen(null); }} aria-label="Photo preview">
+      <dialog ref={dialog} className={photoDialogClass} onClose={() => { setConfirmRemove(false); setOpen(null); }} aria-label="Photo preview">
         {open !== null && photos[open] && (
-          <div className="photo-dialog-body">
+          <div className={photoDialogBodyClass}>
             {photos[open].url ? <PhotoImg url={photos[open].url!} alt={photos[open].caption ?? `Photo ${open + 1}`} large /> : null}
-            <p>{photos[open].caption ?? <span className="muted">No caption</span>}</p>
+            <p>{photos[open].caption ?? <span className={mutedClass}>No caption</span>}</p>
             <p data-ui="hint" className={hintClass}>{photoCredit(photos[open].photographer)}. Added by {photos[open].added_by}.</p>
             <div data-ui="form-actions" className={formActionsClass}>
               <button type="button" className={buttonVariants({ variant: "outline" })} disabled={open === 0} onClick={() => { setConfirmRemove(false); setOpen(open - 1); }}>Previous</button>
@@ -143,7 +163,7 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
                 </button>
               )}
               {canEdit && confirmRemove && (
-                <span role="group" aria-label="Remove this photo from the report?" className="beside">
+                <span role="group" aria-label="Remove this photo from the report?" className={besideClass}>
                   <span>Remove this photo from the report?</span>
                   <button
                     type="button"
@@ -177,17 +197,17 @@ export function PhotoPanel({ target, photos, canEdit }: { target: PhotoTarget; p
 function PhotoCard({ photo, index, canEdit, onOpen, onDone }: { photo: PanelPhoto; index: number; canEdit: boolean; onOpen: () => void; onDone: () => void }) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   return (
-    <li className="photo">
-      <button type="button" className="ph" onClick={onOpen} aria-label={`Open photo ${index + 1}${photo.caption ? `: ${photo.caption}` : ""}`}>
+    <li className={photoClass}>
+      <button type="button" className={photoPreviewButtonClass} onClick={onOpen} aria-label={`Open photo ${index + 1}${photo.caption ? `: ${photo.caption}` : ""}`}>
         {photo.url ? <PhotoImg url={photo.url} alt={photo.caption ?? `Photo ${index + 1}`} onSize={setSize} /> : <span data-ui="hint" className={hintClass}>Preview not available</span>}
-        <span className="ph-expand" aria-hidden="true">
+        <span className={photoExpandClass} aria-hidden="true">
           <Maximize2 />
         </span>
       </button>
       {(!photo.photographer || size) && (
-        <p className="photo-tags">
+        <p className={photoTagsClass}>
           {!photo.photographer && <Badge tone="bad">Needs credit</Badge>}
-          {size && <span className="photo-dims">Original {size.w} × {size.h}</span>}
+          {size && <span className={photoDimsClass}>Original {size.w} × {size.h}</span>}
         </p>
       )}
       <PhotoDetails photo={photo} canEdit={canEdit} onDone={onDone} />
@@ -210,7 +230,7 @@ function PhotoImg({ url, alt, large = false, onSize }: { url: string; alt: strin
       ref={img}
       src={url}
       alt={alt}
-      className={large ? "photo-large" : undefined}
+      className={large ? photoLargeClass : undefined}
       onError={() => setFailed(true)}
       onLoad={(e) => onSize?.({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
     />
@@ -226,15 +246,15 @@ function PhotoDetails({ photo, canEdit, onDone }: { photo: PanelPhoto; canEdit: 
 
   if (!canEdit) {
     return (
-      <div className="photo-meta">
-        <p>{photo.caption ?? <span className="muted">No caption</span>}</p>
+      <div className={photoMetaClass}>
+        <p>{photo.caption ?? <span className={mutedClass}>No caption</span>}</p>
         <p data-ui="hint" className={hintClass}>{photoCredit(photo.photographer)}</p>
       </div>
     );
   }
   return (
     <form
-      className="photo-meta"
+      className={photoMetaClass}
       onSubmit={async (e) => {
         e.preventDefault();
         setState("Saving…");
@@ -246,11 +266,11 @@ function PhotoDetails({ photo, canEdit, onDone }: { photo: PanelPhoto; canEdit: 
         } else setState(PHOTO_PROBLEMS[r.problem] ?? PHOTO_PROBLEMS.failed);
       }}
     >
-      <label htmlFor={`pg-${photo.id}`}>Photographer <span className="req">Required</span></label>
-      <input id={`pg-${photo.id}`} value={photographer} maxLength={120} onChange={(e) => setPhotographer(e.target.value)} />
-      <label htmlFor={`pc-${photo.id}`}>Caption <span className="req">Optional. Do not include names.</span></label>
-      <input id={`pc-${photo.id}`} value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} />
-      <div className="photo-meta-actions">
+      <label htmlFor={`pg-${photo.id}`}>Photographer <span className={photoReqClass}>Required</span></label>
+      <input id={`pg-${photo.id}`} value={photographer} maxLength={120} onChange={(e) => setPhotographer(e.target.value)} className={inputClass} />
+      <label htmlFor={`pc-${photo.id}`}>Caption <span className={photoReqClass}>Optional. Do not include names.</span></label>
+      <input id={`pc-${photo.id}`} value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} className={inputClass} />
+      <div className={photoMetaActionsClass}>
         <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })} disabled={!changed}>Save details</button>
         <span data-ui="hint" className={hintClass} role="status">{state}</span>
       </div>

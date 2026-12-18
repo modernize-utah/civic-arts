@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { cleanDoc, isLeadItem, type RichDoc, type RichNode } from "../annual/rich-text";
+import { rteViewClass } from "@mc/portal-core/ui-classes";
 
 // Step 12 (FLD-15 C.1): a formatted answer drawn read only with React from its document. No HTML string is
 // ever made, so text is always escaped. The document is cleaned again here, so anything stored before the
@@ -34,5 +35,5 @@ function block(n: RichNode, i: number): ReactNode {
 export function RichText({ doc, text }: { doc?: RichDoc | null; text?: string | null }) {
   const d = doc ? cleanDoc(doc) : null;
   if (!d) return <>{text}</>;
-  return <div className="rte-view">{d.content.map(block)}</div>;
+  return <div className={`rte-view ${rteViewClass}`}>{d.content.map(block)}</div>;
 }

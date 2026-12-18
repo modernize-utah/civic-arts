@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { fieldClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass, textareaClass, tableClass, cellSubClass } from "@mc/portal-core/ui-classes";
+import { emailPreviewClass } from "@mc/portal-core/ui-misc";
 import { buttonVariants } from "@mc/ui";
 import { redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
@@ -63,7 +64,7 @@ export default async function SendReminderPage({ searchParams }: { searchParams:
           <p>Nobody gets this reminder yet. Tick roles for it on the <Link href={adminPath("/roles")}>Roles</Link> page{type === "onboarding" ? <>, or positions in <Link href="/reminders/settings#reminders">Reminder settings</Link></> : null}.</p>
         ) : (
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <thead><tr><th scope="col">Person</th><th scope="col">Email</th><th scope="col">Will it send?</th></tr></thead>
               <tbody>
                 {data.recipients.map((r) => (
@@ -72,8 +73,8 @@ export default async function SendReminderPage({ searchParams }: { searchParams:
                     <td>{r.email}</td>
                     <td>
                       {r.status === "pending" && <Badge tone="good">Yes</Badge>}
-                      {r.status === "skipped" && <><Badge tone="muted">No</Badge><div className="cell-sub">{SKIP_REASONS[r.reason ?? ""] ?? r.reason}</div></>}
-                      {r.status === "already" && <><Badge tone="muted">No</Badge><div className="cell-sub">Already sent today by {r.already_by} at {r.already_at ? utahDateTime(r.already_at) : ""}</div></>}
+                      {r.status === "skipped" && <><Badge tone="muted">No</Badge><div className={cellSubClass}>{SKIP_REASONS[r.reason ?? ""] ?? r.reason}</div></>}
+                      {r.status === "already" && <><Badge tone="muted">No</Badge><div className={cellSubClass}>Already sent today by {r.already_by} at {r.already_at ? utahDateTime(r.already_at) : ""}</div></>}
                     </td>
                   </tr>
                 ))}
@@ -87,7 +88,7 @@ export default async function SendReminderPage({ searchParams }: { searchParams:
         <section data-ui="section" className={sectionClass} aria-labelledby="preview-h">
           <h2 id="preview-h">Preview</h2>
           <p><strong>Subject:</strong> {preview.subject}</p>
-          <pre className="email-preview">{preview.text}</pre>
+          <pre className={emailPreviewClass}>{preview.text}</pre>
         </section>
       )}
 
@@ -96,7 +97,7 @@ export default async function SendReminderPage({ searchParams }: { searchParams:
         <input type="hidden" name="ref" value={s.ref} />
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="note">Note (optional, up to 500 characters)</label>
-          <textarea id="note" name="note" rows={3} maxLength={500} aria-describedby="note-hint" />
+          <textarea id="note" name="note" rows={3} maxLength={500} aria-describedby="note-hint" className={textareaClass} />
           <p data-ui="hint" className={hintClass} id="note-hint">Shown in the email with your name. Do not include youth names or report answers.</p>
         </div>
         <div data-ui="form-actions" className={formActionsClass}>

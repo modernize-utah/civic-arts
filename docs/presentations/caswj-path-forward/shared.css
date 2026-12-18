@@ -1,0 +1,104 @@
+:root {
+  --navy: #001836;
+  --paper: #ffffff;
+  --muted: #4a5a70;
+  --ink-soft: #2b3b52;
+  --mist: #edf1f6;
+  --panel: #f4f6f9;
+  --rule: #d6dde7;
+  --teal-deep: #0e6e73;
+  --gold: #d4ac59;
+  --pink: #ff5e9f;
+  --teal: #4ebfae;
+  --band: linear-gradient(90deg, #202848, #e85838, #e8a030);
+  --heading: Arimo, "Helvetica Neue", Arial, sans-serif;
+  --body: "Nunito Sans", "Avenir Next", "Source Sans 3", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  color: var(--navy);
+  background: var(--panel);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+.kicker,
+.btn,
+th {
+  font-family: var(--heading);
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: var(--teal-deep);
+}
+
+a:hover {
+  color: var(--navy);
+}
+
+.band {
+  height: 6px;
+  background: var(--band);
+}
+
+.wordmark {
+  display: block;
+  width: 160px;
+  height: auto;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  color: var(--paper);
+  background: var(--navy);
+  border: 0;
+  border-bottom: 3px solid var(--gold);
+}
+
+.btn-secondary {
+  color: var(--navy);
+  background: var(--paper);
+  border: 2px solid var(--navy);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}

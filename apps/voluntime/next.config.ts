@@ -11,7 +11,7 @@ const securityHeaderList = securityHeaders({
 });
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@mc/config", "@mc/ui", "@mc/auth", "@mc/brand"],
+  transpilePackages: ["@mc/config", "@mc/ui", "@mc/auth", "@mc/brand", "@mc/mail"],
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { hintClass, labelClass } from "@mc/portal-core/ui-classes";
+import { hintClass, labelClass, inputClass, cellSubClass, plainListClass, orderListClass, orderRowClass, dragHandleClass, orderNumberClass, orderNameClass, orderButtonsClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 
 type Item = { id: string; name: string; every_year: boolean };
@@ -25,17 +25,17 @@ export function GroupItemsEditor({ groupName, items, initial }: { groupName: str
   };
 
   return (
-    <div className="group-editor">
+    <div>
       <p className="sr-only" aria-live="polite">
         {said}
       </p>
-      <ol className="order-list" aria-label={`Items in ${groupName}, in order`}>
+      <ol className={orderListClass} aria-label={`Items in ${groupName}, in order`}>
         {order.map((id, index) => {
           const item = byId.get(id)!;
           return (
             <li
               key={id}
-              className="order-row"
+              className={orderRowClass}
               data-dragging={dragging === id || undefined}
               draggable
               onDragStart={(e) => {
@@ -51,7 +51,7 @@ export function GroupItemsEditor({ groupName, items, initial }: { groupName: str
               onDragEnd={() => setDragging(null)}
             >
               <input type="hidden" name="item" value={id} />
-              <span className="drag-handle" aria-hidden="true" title="Drag to reorder">
+              <span className={dragHandleClass} aria-hidden="true" title="Drag to reorder">
                 ⋮⋮
               </span>
               <label className="sr-only" htmlFor={`pos-${groupName}-${id}`}>
@@ -59,7 +59,7 @@ export function GroupItemsEditor({ groupName, items, initial }: { groupName: str
               </label>
               <input
                 id={`pos-${groupName}-${id}`}
-                className="order-number"
+                className={inputClass + " " + orderNumberClass}
                 type="number"
                 min={1}
                 max={order.length}
@@ -77,11 +77,11 @@ export function GroupItemsEditor({ groupName, items, initial }: { groupName: str
                   }
                 }}
               />
-              <span className="order-name">
+              <span className={orderNameClass}>
                 {item.name}
-                {item.every_year && <span className="cell-sub"> Every year</span>}
+                {item.every_year && <span className={cellSubClass}> Every year</span>}
               </span>
-              <span className="order-buttons">
+              <span className={orderButtonsClass}>
                 <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} disabled={index === 0} onClick={() => moveTo(id, index - 1)}>
                   Move up<span className="sr-only">: {item.name}</span>
                 </button>
@@ -110,9 +110,9 @@ export function GroupItemsEditor({ groupName, items, initial }: { groupName: str
         {order.length === 0 && <li data-ui="hint" className={hintClass}>No items yet. Add some below.</li>}
       </ol>
       {left.length > 0 && (
-        <div className="order-add">
+        <div>
           <p data-ui="label" className={labelClass}>Not in this group</p>
-          <ul className="plain-list">
+          <ul className={plainListClass}>
             {left.map((i) => (
               <li key={i.id}>
                 <button

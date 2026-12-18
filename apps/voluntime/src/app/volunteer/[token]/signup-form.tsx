@@ -71,7 +71,7 @@ export function VolunteerSignup({
   if (signedUp) {
     const vetted = signedUp.vetted;
     return (
-      <p className="rounded-xl border bg-card p-4 text-sm">
+      <p className="rounded-[12px] border border-border bg-card p-4 text-sm shadow-none">
         {vetted
           ? "You are signed up and a spot is saved for you."
           : "You are signed up. Someone will review your answers before a spot is saved."}

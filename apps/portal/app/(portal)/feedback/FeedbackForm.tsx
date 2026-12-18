@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { checkClass, fieldClass, formActionsClass, formGridClass, hintClass } from "@mc/portal-core/ui-classes";
+import { checkClass, fieldClass, fieldsetFieldClass, formActionsClass, formGridClass, hintClass, checkInputClass, textareaClass, detailsClass } from "@mc/portal-core/ui-classes";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { DIRECTED_TO, MAX_FEEDBACK_LENGTH } from "@mc/portal-core/feedback";
@@ -21,7 +21,7 @@ export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | nu
         </div>
       )}
       <input type="hidden" name="page_path" value={path ?? ""} />
-      <fieldset data-ui="field" className={fieldClass}>
+      <fieldset data-ui="field" className={fieldsetFieldClass}>
         <legend>Who is this for?</legend>
         {(Object.keys(DIRECTED_TO) as (keyof typeof DIRECTED_TO)[]).map((k) => (
           <div data-ui="check" className={checkClass} key={k}>
@@ -31,8 +31,7 @@ export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | nu
               name="directed_to"
               value={k}
               defaultChecked={(v?.directed_to || "admin") === k}
-              required
-            />
+              required className={checkInputClass} />
             <label htmlFor={`to-${k}`}>{DIRECTED_TO[k]}</label>
           </div>
         ))}
@@ -47,8 +46,7 @@ export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | nu
           maxLength={MAX_FEEDBACK_LENGTH}
           defaultValue={v?.body ?? ""}
           aria-describedby="body-hint body-count"
-          onChange={(e) => setLength(e.target.value.length)}
-        />
+          onChange={(e) => setLength(e.target.value.length)} className={textareaClass} />
         <p id="body-hint" data-ui="hint" className={hintClass}>
           Please do not include personal details about participants, and never anything about individual youth.
         </p>
@@ -56,7 +54,7 @@ export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | nu
           {length.toLocaleString("en-US")} of {MAX_FEEDBACK_LENGTH.toLocaleString("en-US")} characters
         </p>
       </div>
-      <dl className="details" style={{ gridColumn: "1 / -1" }}>
+      <dl className={detailsClass} style={{ gridColumn: "1 / -1" }}>
         <dt>Page</dt>
         <dd>{path ?? "Not attached (sent from the Feedback page)"}</dd>
         <dt>Release</dt>

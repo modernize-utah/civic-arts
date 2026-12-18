@@ -1,5 +1,5 @@
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
-import { labelClass, noticeClass, sectionClass, tableWrapClass } from "@mc/portal-core/ui-classes";
+import { labelClass, noticeClass, sectionClass, tableWrapClass, tableClass, cellSubClass } from "@mc/portal-core/ui-classes";
 import { getDb } from "@mc/db";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { release } from "@/lib/release";
@@ -44,7 +44,7 @@ export default async function ReleasesPage() {
           <p>No releases recorded yet.</p>
         ) : (
           <div data-ui="table-wrap" className={tableWrapClass}>
-            <table className="table">
+            <table className={tableClass} data-ui="table">
               <thead>
                 <tr>
                   <th scope="col">Version</th>
@@ -58,7 +58,7 @@ export default async function ReleasesPage() {
                   <tr key={r.version} aria-current={r.version === release.version ? "true" : undefined}>
                     <td>
                       {r.version}
-                      {r.version === release.version && <div className="cell-sub">Current</div>}
+                      {r.version === release.version && <div className={cellSubClass}>Current</div>}
                     </td>
                     <td>{formatDay(r.released_at)}</td>
                     <td>{r.git_sha ? r.git_sha.slice(0, 7) : "–"}</td>

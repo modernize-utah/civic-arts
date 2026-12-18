@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fieldClass, fieldProblemClass, formActionsClass, hintClass, saveStateClass, saveStateProblemClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, fieldProblemBannerClass, formActionsClass, hintClass, saveStateClass, saveStateProblemClass, textareaClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
+import { commentAddClass, commentBodyClass, commentBoxClass, commentClass, commentReplyClass, commentsClass, commentsHeadClass, commentTagClass, commentThreadClass, commentThreadResolvedClass, commentWhoClass, linkButtonClass } from "@mc/portal-core/ui-board";
 import { buttonVariants } from "@mc/ui";
 import { useRouter } from "next/navigation";
 import { resolveComment, saveComment, type CommentResult } from "@/app/(portal)/review/actions";
@@ -96,7 +97,7 @@ function CommentBox({
 
   const id = `cb-${replyTo ?? existing?.id ?? `${section}-${question ?? "s"}`}`;
   return (
-    <div data-ui="field" className={`comment-box ${fieldClass}`}>
+    <div data-ui="field" className={`${commentBoxClass} ${fieldClass}`}>
       <p className="sr-only" role="status" aria-live="polite">{announce}</p>
       <label htmlFor={id}>{label}</label>
       <textarea
@@ -113,8 +114,7 @@ function CommentBox({
           clearTimeout(timer.current);
           timer.current = setTimeout(() => void saveRef.current(), DEBOUNCE_MS);
         }}
-        onBlur={() => void saveRef.current()}
-      />
+        onBlur={() => void saveRef.current()} className={textareaClass} />
       <p id={`${id}-state`} data-ui="save-state" className={status === "problem" ? saveStateProblemClass : saveStateClass}>
         {status === "idle" && (existing ? "Saved" : "Saves on its own as you type.")}
         {status === "typing" && "Not saved yet"}
@@ -162,9 +162,9 @@ export function CommentThreads({
     const replies = comments.filter((r) => r.reply_to === c.id);
     const mine = (x: ReportComment) => !readOnly && x.author_id === me && !c.resolved_at && !comments.some((r) => r.reply_to === x.id);
     const one = (x: ReportComment) => (
-      <div className={x.reply_to ? "comment reply" : "comment"} key={x.id}>
-        <p className="comment-who">
-          <strong>{x.author}</strong>{x.is_staff && <span className="comment-tag">CASWJ staff</span>}
+      <div className={x.reply_to ? commentReplyClass : commentClass} key={x.id}>
+        <p className={commentWhoClass}>
+          <strong>{x.author}</strong>{x.is_staff && <span className={commentTagClass}>CASWJ staff</span>}
           <span data-ui="hint" className={hintClass}> {when(x.created_at)}{x.updated_at !== x.created_at && x.row_version > 1 ? ", edited" : ""}</span>
         </p>
         {open === `edit-${x.id}` ? (
@@ -172,8 +172,8 @@ export function CommentThreads({
             existing={{ id: x.id, row_version: x.row_version, body: x.body }} label={`Edit your ${x.reply_to ? "reply" : "comment"}`} onDone={done} />
         ) : (
           <>
-            <p className="comment-body">{x.body}</p>
-            {mine(x) && <button type="button" className="link-button" onClick={() => setOpen(`edit-${x.id}`)}>Edit</button>}
+            <p className={commentBodyClass}>{x.body}</p>
+            {mine(x) && <button type="button" className={linkButtonClass} onClick={() => setOpen(`edit-${x.id}`)}>Edit</button>}
           </>
         )}
       </div>
@@ -207,25 +207,25 @@ export function CommentThreads({
       </>
     );
     return c.resolved_at ? (
-      <details className="thread resolved" key={c.id}>
-        <summary>Resolved comment by {c.author}{c.resolved_by ? `, resolved by ${c.resolved_by}` : ""} ({replies.length} {replies.length === 1 ? "reply" : "replies"})</summary>
+      <details className={commentThreadResolvedClass} key={c.id}>
+        <summary className={detailsSummaryClass}>Resolved comment by {c.author}{c.resolved_by ? `, resolved by ${c.resolved_by}` : ""} ({replies.length} {replies.length === 1 ? "reply" : "replies"})</summary>
         {body}
       </details>
     ) : (
-      <div className="thread" key={c.id}>{body}</div>
+      <div className={commentThreadClass} key={c.id}>{body}</div>
     );
   };
 
   const openCount = top.filter((c) => !c.resolved_at).length;
   return (
-    <div className="comments" aria-label={`Staff comments on ${title}`} role="group">
-      {top.length > 0 && <p className="comments-head">Staff comments{openCount > 0 ? ` (${openCount} open)` : ""}</p>}
-      {problem && <p data-ui="field-problem" className={fieldProblemClass} role="alert">{problem}</p>}
+    <div className={commentsClass} aria-label={`Staff comments on ${title}`} role="group">
+      {top.length > 0 && <p className={commentsHeadClass}>Staff comments{openCount > 0 ? ` (${openCount} open)` : ""}</p>}
+      {problem && <p data-ui="field-problem" className={fieldProblemBannerClass} role="alert">{problem}</p>}
       {top.map(thread)}
       {!readOnly && canComment && (open === "new" ? (
         <CommentBox org={org} year={year} section={section} question={question} replyTo={null} label={`Staff comment on ${title}`} onDone={done} />
       ) : (
-        <button type="button" className={buttonVariants({ variant: "outline", size: "sm" }) + " comment-add"} onClick={() => setOpen("new")}>Add a staff comment</button>
+        <button type="button" className={`${buttonVariants({ variant: "outline", size: "sm" })} ${commentAddClass}`} onClick={() => setOpen("new")}>Add a staff comment</button>
       ))}
     </div>
   );

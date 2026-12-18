@@ -1,5 +1,5 @@
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
-import { fieldClass, formActionsClass, formGridClass, hintClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formActionsClass, formGridClass, hintClass, selectClass } from "@mc/portal-core/ui-classes";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";
@@ -41,7 +41,7 @@ export default async function NewEventPage({ searchParams }: { searchParams: Pro
           {access.is_admin && (
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="ev-status">Status</label>
-              <select id="ev-status" name="status" defaultValue="tentative">
+              <select id="ev-status" name="status" defaultValue="tentative" className={selectClass}>
                 <option value="tentative">Tentative</option>
                 <option value="confirmed">Confirmed (copied to Google)</option>
               </select>

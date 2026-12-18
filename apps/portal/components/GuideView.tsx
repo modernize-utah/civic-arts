@@ -1,5 +1,7 @@
 import { inline, type Block } from "@/lib/help";
 import { tableWrapClass } from "@mc/portal-core/ui-classes";
+import { guideClass, guideMetaClass, guideShotClass, guideTocClass } from "@mc/portal-core/ui-misc";
+import { kickerClass } from "@mc/portal-core/ui-annual";
 
 // Help: one guide drawn from its file, in the portal's design. Headings get anchors so "Help for this page"
 // and the contents list can jump to them.
@@ -13,7 +15,7 @@ const Text = ({ text }: { text: string }) => (
 export function GuideView({ blocks }: { blocks: Block[] }) {
   const sections = blocks.filter((b): b is Extract<Block, { pages: string[] }> => b.kind === "h2");
   return (
-    <article className="guide">
+    <article className={guideClass}>
       {blocks.map((b, i) => {
         switch (b.kind) {
           case "h1":
@@ -21,8 +23,8 @@ export function GuideView({ blocks }: { blocks: Block[] }) {
               <div key={i}>
                 <h1>{b.text}</h1>
                 {sections.length > 2 && (
-                  <nav className="guide-toc" aria-label="Contents">
-                    <p className="kicker">Contents</p>
+                  <nav className={guideTocClass} aria-label="Contents">
+                    <p className={kickerClass}>Contents</p>
                     <ol>{sections.map((s) => <li key={s.id}><a href={`#${s.id}`}>{s.text}</a></li>)}</ol>
                   </nav>
                 )}
@@ -34,7 +36,7 @@ export function GuideView({ blocks }: { blocks: Block[] }) {
             return <h3 key={i} id={b.id} tabIndex={-1}>{b.text}</h3>;
           case "meta":
             return (
-              <dl key={i} className="guide-meta">
+              <dl key={i} className={guideMetaClass}>
                 {b.items.map((m) => <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
               </dl>
             );
@@ -56,7 +58,7 @@ export function GuideView({ blocks }: { blocks: Block[] }) {
           }
           case "img":
             return (
-              <figure key={i} className="guide-shot">
+              <figure key={i} className={guideShotClass}>
                 { }
                 <img src={b.src} alt={b.alt} loading="lazy" />
                 <figcaption>{b.alt} (sample data)</figcaption>
