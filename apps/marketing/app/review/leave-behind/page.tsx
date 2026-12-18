@@ -17,12 +17,12 @@ import { ReviewFrame } from "../frame";
 import { PrintButton } from "../print-button";
 
 const comparison = [
-  ["What CASWJ uses", "One combined Portal app", "Portal and Voluntime, CASWJ only", "Portal and Voluntime, CASWJ as first organization"],
-  ["Sign-in and people", "One system, rebuilt inside the Portal", "One shared system", "One shared system"],
-  ["Who owns the work", "Needs a separate ownership decision", "CASWJ, after handoff", "Modernize Utah"],
-  ["Who hosts and pays", "Needs a separate hosting decision", "CASWJ", "Modernize Utah"],
-  ["Who maintains", "Whoever is named as owner", "CASWJ, with me as later consultant", "Modernize Utah, with Dillon as contributor"],
-  ["Dillon’s role", "Product owner of one CASWJ app", "Owner and maintainer", "Contributor for CASWJ needs"],
+  ["What CASWJ uses", "One combined app", "Portal and Voluntime (CASWJ only)", "Portal and Voluntime (first org)"],
+  ["Sign-in and people", "Rebuilt inside Portal", "One shared system", "One shared system"],
+  ["Who owns code", "CASWJ", "CASWJ (after handoff)", "Modernize Utah"],
+  ["Who hosts and pays", "CASWJ", "CASWJ", "Modernize Utah"],
+  ["Who maintains", "CASWJ + consultant", "CASWJ + consultant", "Modernize Utah + Dillon"],
+  ["Dillon’s role", "Product owner", "Owner and maintainer", "Contributor for CASWJ"],
   ["Other arts orgs", "No", "No", "Yes, later"],
 ];
 
@@ -40,9 +40,9 @@ const story = [
 ];
 
 const costs = [
-  ["Option 1 cost", "Simplest CASWJ story: one app. Voluntime’s volunteer workflow is absorbed into a Portal built for operations and reporting, and the shared-platform work is set aside."],
-  ["Option 2 cost", "CASWJ keeps full control, matching the original account-ownership model. CASWJ also takes on hosting, cost, and finding people to maintain the system."],
-  ["Option 3 cost", "CASWJ gets the tools without hosting cost or sole maintenance, and Dillon can still add features. CASWJ does not own the platform, and uptime depends on Modernize Utah."],
+  ["Option 1 tradeoff", "Voluntime’s workflow is absorbed into one Portal, and the shared-platform work is set aside. CASWJ owns, hosts, and maintains it, with a consultant."],
+  ["Option 2 tradeoff", "CASWJ keeps the shared apps and full control. CASWJ also hosts, pays, and finds people to maintain the system."],
+  ["Option 3 tradeoff", "Modernize Utah hosts the platform at no cost to CASWJ, and Dillon can still contribute. CASWJ depends on Modernize Utah, and other arts organizations can use it later."],
 ];
 
 export default function LeaveBehindPage() {

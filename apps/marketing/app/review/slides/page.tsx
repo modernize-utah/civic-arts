@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ReviewFrame } from "../frame";
 import { SlideDeck } from "./deck";
 
 export const metadata: Metadata = {
@@ -7,9 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function SlidesPage() {
-  return (
-    <ReviewFrame>
-      <SlideDeck />
-    </ReviewFrame>
-  );
+  return <SlideDeck />;
 }
