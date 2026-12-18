@@ -1,0 +1,4568 @@
+{
+  "review": {
+    "purpose": "Catalog seed for the CASWJ tenant. Named workbook people and hours stay in the local gitignored caswj-tenant.json.",
+    "decisions": {
+      "tenantId": "Use the proposed seed id c5a10000-ca5a-4000-8000-000000000001.",
+      "superadmins": "Jason Baddley <jasonbaddley@gmail.com> and Dillon Workman <executivedirector@wjarts.org>.",
+      "optionalSample": "Do not include fictional example.com sample people or contacts.",
+      "workbook": "Include workbook organizations, projects, categories, people, tags, and hours.",
+      "roleScope": "Keep original portal scopes society and ao.",
+      "globalPermissions": "Keep invite.code and reset.code as global permissions."
+    },
+    "tenantKey": "caswj",
+    "sources": [
+      {
+        "path": "/Users/jasonbaddley/code/caswj-portal/supabase/production/start.sql",
+        "usedFor": "Production organizations, roles, founding administrator, reporting periods, and 2026 report-year dates."
+      },
+      {
+        "path": "/Users/jasonbaddley/code/caswj-portal/supabase/migrations/*.sql",
+        "usedFor": "Catalog rows that originally shipped inside portal migrations: permissions, positions, onboarding, metrics, budget lines, volunteer categories, report questions, rubric, service scopes, calendar and reminder settings."
+      },
+      {
+        "path": "/Users/jasonbaddley/code/caswj-portal/supabase/seed.sql",
+        "usedFor": "Dev sample people and contacts. Excluded from this seed after review."
+      },
+      {
+        "path": "/Users/jasonbaddley/code/clocked-in/scripts/caswj-workbook.ts and seed-caswj.ts",
+        "usedFor": "Original Voluntime CASWJ tenant name, theme, labels, volunteer rate, and founding Voluntime users."
+      },
+      {
+        "path": "/Users/jasonbaddley/code/clocked-in-private/2026 Volunteer Hours.xlsx",
+        "usedFor": "Named 2026 volunteer workbook: groups, projects, categories, people, tags, and hour rows."
+      },
+      {
+        "path": "/Users/jasonbaddley/code/master-community/apps/voluntime/emails/defaults.ts",
+        "usedFor": "Default Voluntime email templates created when a tenant is first opened."
+      },
+      {
+        "path": "local database platform.tenant slug=caswj",
+        "usedFor": "Current local tenant shell already created through admin: description, website, and brand file paths."
+      }
+    ],
+    "mappingNotes": [
+      "Original portal tables had no tenantId. Every tenant-owned row below is meant to belong to the CASWJ tenant.",
+      "Original portal people are now auth.User plus platform.UserProfile. Memberships now point at userId.",
+      "Current Role rows require code, isSystem, and level. Portal role codes below are proposed mappings; original portal roles had names only.",
+      "Portal roles keep the original scopes: society for CASWJ-wide roles and ao for AO roles.",
+      "Workbook group names Literary Arts Society and Visual Arts Society map onto the portal organization names Literary Arts Society of West Jordan and Visual Arts Society of West Jordan.",
+      "contacts.import was removed in the original portal and is omitted here.",
+      "MetricVersion in the current schema has no effectiveOn or reason. Those original values are kept as originalEffectiveOn and originalReason for review.",
+      "Participants expected at a rehearsal was renamed Participants called to a rehearsal; version 2 is the current meaning.",
+      "The original 2026 question list starts financial_planning at p02. There is no p01 in the original seed.",
+      "Finance form links were never seeded; administrators added the five production forms on screen. Names and icons are listed as proposedOptional.",
+      "Passwords are omitted. Voluntime seed required SEED_SUPERADMIN_PASSWORD and printed a one-time dworkman password.",
+      "Named workbook people, memberships, and hour rows are omitted from this catalog file."
+    ],
+    "openDecisions": [],
+    "excludedFromInitialSeed": [
+      "Sample people, contacts, import batches, and onboarding completions from caswj-portal/supabase/seed.sql.",
+      "Venues, venue setups, calendar partners, finance form URLs, org profiles, annual report answers, meetings, and reminder ticks. Original portal did not seed these.",
+      "Release history, feedback, audit events, and operational records.",
+      "Passwords, API keys, webhook secrets, and reminder run keys."
+    ],
+    "currentLocalDatabase": {
+      "caswjTenantAlreadyExists": true,
+      "caswjTenantId": "20dd8361-2b39-45bf-99de-3f1bbce11062",
+      "caswjOrganizations": 0,
+      "portalCatalogRows": "empty (metrics, positions, and related catalogs are not present)",
+      "note": "A CASWJ tenant shell already exists locally. The seed will create the proposed seed id instead of reusing that shell."
+    },
+    "counts": {
+      "organizations": 10,
+      "permissions": 15,
+      "roles": 7,
+      "rolePermissions": 20,
+      "reportingPeriods": 5,
+      "positions": 13,
+      "onboardingItems": 12,
+      "onboardingGroups": 6,
+      "onboardingGroupItems": 53,
+      "metrics": 59,
+      "metricVersions": 63,
+      "budgetLines": 59,
+      "volunteerTaskCategories": 13,
+      "reportQuestions": 28,
+      "rubricCriteria": 18,
+      "emailTemplates": 13,
+      "hourlyRates": 1,
+      "voluntimeTaskCategories": 4,
+      "tags": 10,
+      "projects": 35,
+      "workbookPeople": 19,
+      "workbookTenantMemberships": 19,
+      "workbookOrganizationMemberships": 11,
+      "timeEntries": 249,
+      "timeEntryTags": 386,
+      "workbookHours": 14609.41667,
+      "workbookInKind": 517273.91
+    }
+  },
+  "platform": {
+    "theme": {
+      "id": "c5a10000-ca5a-4000-8000-000000000002",
+      "name": "CASWJ",
+      "tenantOwned": true,
+      "primary": "#001836",
+      "primaryForeground": "#FFFFFF",
+      "highlight": "#D4AC59",
+      "accent": "#FF5E9F",
+      "success": "#4EBFAE",
+      "surface": "#FFFFFF",
+      "surfaceForeground": "#001836",
+      "foreground": "#001836",
+      "chartColor": "#001836",
+      "headingFont": "HelveticaNeue",
+      "bodyFont": "AvenirNext",
+      "categoricalPalette": [
+        "#001836",
+        "#D4AC59",
+        "#4EBFAE",
+        "#FF5E9F",
+        "#738091",
+        "#EAD6AC"
+      ],
+      "sequentialPalette": [
+        "#E8EEF4",
+        "#9AADC2",
+        "#4A6580",
+        "#001836",
+        "#000D1A"
+      ],
+      "divergingPalette": [
+        "#FF5E9F",
+        "#FF9EC4",
+        "#FFD6E6",
+        "#FFFFFF",
+        "#B8E8DE",
+        "#4EBFAE",
+        "#001836"
+      ]
+    },
+    "defaultTheme": {
+      "id": "44444444-4444-4444-8444-444444444441",
+      "name": "Arts IS",
+      "tenantOwned": false,
+      "note": "Platform default theme. Needed before any tenant can be created. Current local row is named Civic Arts."
+    },
+    "tenant": {
+      "id": "c5a10000-ca5a-4000-8000-000000000001",
+      "name": "Cultural Arts Society of West Jordan",
+      "slug": "caswj",
+      "publicSlug": null,
+      "description": "Artistic organizations of the Cultural Arts Society of West Jordan.",
+      "websiteUrl": "https://wjarts.org",
+      "defaultRateType": "Volunteer",
+      "markUrl": "/brand/caswj_flame_badge_100.png",
+      "wordmarkUrl": "/brand/caswj_text_white_transparent.svg",
+      "wordmarkOnLightUrl": "/brand/caswj_text_blue_transparent.svg",
+      "accentImageUrl": null,
+      "preferences": {
+        "allowTimeEntryEditing": true,
+        "allowVolunteersToAddVolunteers": false,
+        "entityLabels": {
+          "tenant": "Tenant",
+          "project": "Project / Event",
+          "organization": "Group",
+          "taskCategory": "Task Category"
+        },
+        "feedbackNotifyUserIds": [],
+        "emailSettings": {
+          "LoggedTime": "immediate",
+          "UnclassifiedEntry": "immediate",
+          "FeedbackReceived": true,
+          "FeedbackNotify": true,
+          "FeedbackCompleted": true,
+          "AccessRequestReceived": true,
+          "AccessRequestDecided": true,
+          "NeedSubmitted": true,
+          "NeedDecided": true,
+          "VolunteerMessage": true
+        },
+        "portalOrigin": "https://portal.wjarts.org",
+        "portalDirectoryCron": null,
+        "portalSignIn": false,
+        "portalDirectorySync": false
+      }
+    },
+    "permissions": [
+      {
+        "key": "system.admin",
+        "description": "Full administration of the portal"
+      },
+      {
+        "key": "people.read",
+        "description": "View people and memberships in the organization"
+      },
+      {
+        "key": "contacts.read",
+        "description": "View contacts in the organization"
+      },
+      {
+        "key": "audit.read",
+        "description": "View change history for the organization"
+      },
+      {
+        "key": "orgs.read_all",
+        "description": "Read people, contacts, and history in every organization (CASWJ memberships only)"
+      },
+      {
+        "key": "reports.enter",
+        "description": "See and enter report numbers for the organization (CASWJ memberships: every organization)"
+      },
+      {
+        "key": "reports.submit",
+        "description": "Submit the organization's report numbers for a period, which locks them"
+      },
+      {
+        "key": "finance.read",
+        "description": "See the organization's budget and actual figures (CASWJ memberships: every organization)"
+      },
+      {
+        "key": "volunteers.names",
+        "description": "See adult volunteer names and emails on volunteer hour entries (CASWJ memberships: every organization)"
+      },
+      {
+        "key": "summary.combined",
+        "description": "See the combined CASWJ annual summary, read only (CASWJ memberships only)"
+      },
+      {
+        "key": "reports.board_read",
+        "description": "Read submitted check-ins and, during board review, annual reports (CASWJ memberships only)"
+      },
+      {
+        "key": "people.contact",
+        "description": "See phone, mailing address, and other email of people in the organization (CASWJ memberships: every organization)"
+      },
+      {
+        "key": "calendar.propose",
+        "description": "See the season calendar and propose Tentative events for the organization"
+      },
+      {
+        "key": "invite.code",
+        "description": "Send invite codes"
+      },
+      {
+        "key": "reset.code",
+        "description": "Send reset codes"
+      }
+    ],
+    "roles": [
+      {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "code": "ADMIN",
+        "name": "Admin",
+        "description": "Tenant administrator for Voluntime and tenant membership.",
+        "scope": "tenant",
+        "isSystem": true,
+        "active": true,
+        "level": "any",
+        "tenantScoped": false
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222224",
+        "code": "VOLUNTEER",
+        "name": "Volunteer",
+        "description": "Default Voluntime member role.",
+        "scope": "tenant",
+        "isSystem": true,
+        "active": true,
+        "level": "any",
+        "tenantScoped": false
+      },
+      {
+        "id": "00000000-0000-4000-8100-000000000001",
+        "code": "SYSTEM_ADMIN",
+        "name": "System administrator",
+        "description": "Full administration.",
+        "scope": "society",
+        "isSystem": false,
+        "active": true,
+        "level": "any",
+        "tenantScoped": true
+      },
+      {
+        "id": "00000000-0000-4000-8100-000000000002",
+        "code": "CASWJ_STAFF",
+        "name": "CASWJ staff",
+        "description": "Reads every organization.",
+        "scope": "society",
+        "isSystem": false,
+        "active": true,
+        "level": "any",
+        "tenantScoped": true
+      },
+      {
+        "id": "00000000-0000-4000-8100-000000000003",
+        "code": "AO_LEADER",
+        "name": "AO leader",
+        "description": "Leads one artistic organization.",
+        "scope": "ao",
+        "isSystem": false,
+        "active": true,
+        "level": "any",
+        "tenantScoped": true
+      },
+      {
+        "id": "00000000-0000-4000-8100-000000000004",
+        "code": "CONTRIBUTOR",
+        "name": "Contributor",
+        "description": "Contributes to one artistic organization.",
+        "scope": "ao",
+        "isSystem": false,
+        "active": true,
+        "level": "any",
+        "tenantScoped": true
+      },
+      {
+        "id": "00000000-0000-4000-8100-000000000005",
+        "code": "BOARD_REVIEWER",
+        "name": "Board reviewer",
+        "description": "Reads and scores the annual reports.",
+        "scope": "society",
+        "isSystem": false,
+        "active": true,
+        "level": "any",
+        "tenantScoped": true
+      }
+    ],
+    "rolePermissions": [
+      {
+        "roleId": "00000000-0000-4000-8100-000000000001",
+        "permissionKey": "system.admin",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000002",
+        "permissionKey": "orgs.read_all",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000002",
+        "permissionKey": "reports.enter",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000002",
+        "permissionKey": "finance.read",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000002",
+        "permissionKey": "volunteers.names",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000002",
+        "permissionKey": "people.contact",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000003",
+        "permissionKey": "people.read",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000003",
+        "permissionKey": "contacts.read",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000003",
+        "permissionKey": "audit.read",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000003",
+        "permissionKey": "reports.enter",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000003",
+        "permissionKey": "reports.submit",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000003",
+        "permissionKey": "finance.read",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000003",
+        "permissionKey": "volunteers.names",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000003",
+        "permissionKey": "people.contact",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000003",
+        "permissionKey": "calendar.propose",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000004",
+        "permissionKey": "people.read",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000004",
+        "permissionKey": "contacts.read",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000004",
+        "permissionKey": "reports.enter",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000005",
+        "permissionKey": "summary.combined",
+        "allowed": true
+      },
+      {
+        "roleId": "00000000-0000-4000-8100-000000000005",
+        "permissionKey": "reports.board_read",
+        "allowed": true
+      }
+    ],
+    "organizations": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Cultural Arts Society of West Jordan",
+        "shortName": "CASWJ",
+        "kind": "society",
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "name": "Jordan River Chamber Orchestra",
+        "shortName": "Jordan River Chamber Orchestra",
+        "kind": "ao",
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "name": "Literary Arts Society of West Jordan",
+        "shortName": "Literary Arts Society of West Jordan",
+        "kind": "ao",
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "name": "Sugar Factory Playhouse",
+        "shortName": "Sugar Factory Playhouse",
+        "kind": "ao",
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "name": "Visual Arts Society of West Jordan",
+        "shortName": "Visual Arts Society of West Jordan",
+        "kind": "ao",
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "name": "West Jordan Community Band",
+        "shortName": "West Jordan Community Band",
+        "kind": "ao",
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "name": "West Jordan Jazz Band",
+        "shortName": "West Jordan Jazz Band",
+        "kind": "ao",
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "name": "West Jordan Symphony",
+        "shortName": "West Jordan Symphony",
+        "kind": "ao",
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "name": "West Jordan Winds",
+        "shortName": "West Jordan Winds",
+        "kind": "ao",
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "name": "West Jordan Youth Theatre",
+        "shortName": "West Jordan Youth Theatre",
+        "kind": "ao",
+        "active": true
+      }
+    ],
+    "users": [
+      {
+        "id": "00000000-0000-4000-8200-000000000001",
+        "name": "Dillon Workman",
+        "email": "executivedirector@wjarts.org",
+        "username": "dworkman",
+        "emailVerified": true,
+        "isSample": false,
+        "isSuperAdmin": true,
+        "mustChangePassword": true,
+        "source": "review 2026-12-17: superadmin; portal production email",
+        "profile": {
+          "firstName": "Dillon",
+          "lastName": "Workman",
+          "displayName": "Dillon Workman",
+          "timezone": "America/Denver",
+          "preferenceTheme": "system"
+        }
+      },
+      {
+        "id": "c5a10000-ca5a-4000-8000-000000000010",
+        "name": "Jason Baddley",
+        "email": "jasonbaddley@gmail.com",
+        "username": "jbaddley",
+        "emailVerified": true,
+        "isSample": false,
+        "isSuperAdmin": true,
+        "mustChangePassword": false,
+        "source": "review 2026-12-17: superadmin",
+        "profile": {
+          "firstName": "Jason",
+          "lastName": "Baddley",
+          "displayName": "Jason Baddley",
+          "timezone": "America/Denver",
+          "preferenceTheme": "system"
+        }
+      }
+    ],
+    "allowedEmails": [
+      {
+        "email": "executivedirector@wjarts.org",
+        "userId": "00000000-0000-4000-8200-000000000001"
+      },
+      {
+        "email": "jasonbaddley@gmail.com",
+        "userId": "c5a10000-ca5a-4000-8000-000000000010"
+      }
+    ],
+    "tenantMemberships": [
+      {
+        "userId": "00000000-0000-4000-8200-000000000001",
+        "roleId": "22222222-2222-4222-8222-222222222222",
+        "rateType": "Volunteer",
+        "isActive": true
+      },
+      {
+        "userId": "c5a10000-ca5a-4000-8000-000000000010",
+        "roleId": "22222222-2222-4222-8222-222222222222",
+        "rateType": "Volunteer",
+        "isActive": true
+      }
+    ],
+    "organizationMemberships": [
+      {
+        "userId": "00000000-0000-4000-8200-000000000001",
+        "organizationId": "00000000-0000-4000-8000-000000000001",
+        "roleId": "00000000-0000-4000-8100-000000000001",
+        "startsOn": "2026-01-01",
+        "endsOn": null
+      }
+    ],
+    "reportingPeriods": [
+      {
+        "kind": "calendar_year",
+        "name": "2025",
+        "startsOn": "2025-01-01",
+        "endsOn": "2025-12-31",
+        "organizationId": null
+      },
+      {
+        "kind": "calendar_year",
+        "name": "2026",
+        "startsOn": "2026-01-01",
+        "endsOn": "2026-12-31",
+        "organizationId": null
+      },
+      {
+        "kind": "fiscal_year",
+        "name": "FY 2024-2025",
+        "startsOn": "2024-07-01",
+        "endsOn": "2025-06-30",
+        "organizationId": null
+      },
+      {
+        "kind": "fiscal_year",
+        "name": "FY 2025-2026",
+        "startsOn": "2025-07-01",
+        "endsOn": "2026-06-30",
+        "organizationId": null
+      },
+      {
+        "kind": "fiscal_year",
+        "name": "FY 2026-2027",
+        "startsOn": "2026-07-01",
+        "endsOn": "2027-06-30",
+        "organizationId": null
+      }
+    ],
+    "serviceScopes": [
+      {
+        "key": "openid",
+        "description": "Sign in and receive a stable person id",
+        "kind": "sign_in"
+      },
+      {
+        "key": "profile",
+        "description": "Name on the sign-in token",
+        "kind": "sign_in"
+      },
+      {
+        "key": "email",
+        "description": "Email on the sign-in token",
+        "kind": "sign_in"
+      },
+      {
+        "key": "memberships",
+        "description": "Active memberships and positions on the sign-in token",
+        "kind": "sign_in"
+      },
+      {
+        "key": "people.read",
+        "description": "Read people",
+        "kind": "read"
+      },
+      {
+        "key": "organizations.read",
+        "description": "Read organizations",
+        "kind": "read"
+      },
+      {
+        "key": "roles.read",
+        "description": "Read portal roles",
+        "kind": "read"
+      },
+      {
+        "key": "memberships.read",
+        "description": "Read memberships",
+        "kind": "read"
+      },
+      {
+        "key": "positions.read",
+        "description": "Read position holdings",
+        "kind": "read"
+      }
+    ]
+  },
+  "portal": {
+    "positions": [
+      {
+        "id": "00000000-0000-4000-8500-000000000001",
+        "name": "Chair",
+        "seesOnboarding": true,
+        "boardSeat": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000002",
+        "name": "Vice Chair",
+        "seesOnboarding": true,
+        "boardSeat": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000003",
+        "name": "Secretary",
+        "seesOnboarding": false,
+        "boardSeat": true,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000004",
+        "name": "Treasurer",
+        "seesOnboarding": false,
+        "boardSeat": true,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000005",
+        "name": "Marketing/Communications",
+        "seesOnboarding": false,
+        "boardSeat": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000006",
+        "name": "Social Media",
+        "seesOnboarding": false,
+        "boardSeat": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000007",
+        "name": "Fundraising Representative",
+        "seesOnboarding": false,
+        "boardSeat": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000008",
+        "name": "Director",
+        "seesOnboarding": false,
+        "boardSeat": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000009",
+        "name": "Producer",
+        "seesOnboarding": false,
+        "boardSeat": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000010",
+        "name": "24-hour contact",
+        "seesOnboarding": false,
+        "boardSeat": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000011",
+        "name": "President",
+        "seesOnboarding": false,
+        "boardSeat": true,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000012",
+        "name": "Vice President",
+        "seesOnboarding": false,
+        "boardSeat": true,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8500-000000000013",
+        "name": "Board Member",
+        "seesOnboarding": false,
+        "boardSeat": true,
+        "active": true
+      }
+    ],
+    "financePositions": [
+      {
+        "positionId": "00000000-0000-4000-8500-000000000004"
+      }
+    ],
+    "onboardingItems": [
+      {
+        "id": "00000000-0000-4000-8600-000000000001",
+        "name": "VolunTime access",
+        "everyYear": false,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000002",
+        "name": "wjarts.org email",
+        "everyYear": false,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000003",
+        "name": "Added to ops chat",
+        "everyYear": false,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000004",
+        "name": "Added to announcements chat",
+        "everyYear": false,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000005",
+        "name": "Added to internal newsletter",
+        "everyYear": false,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000006",
+        "name": "Background check consent",
+        "everyYear": false,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000007",
+        "name": "Code of conduct and ethics policy signed",
+        "everyYear": true,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000008",
+        "name": "Conflict of interest form signed",
+        "everyYear": true,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000009",
+        "name": "Attended CASWJ orientation",
+        "everyYear": false,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000010",
+        "name": "Participant enrollment form",
+        "everyYear": false,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000011",
+        "name": "Committee Member Enrollment & CASWJ Email Request form",
+        "everyYear": false,
+        "automatic": null,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8600-000000000012",
+        "name": "Portal access granted",
+        "everyYear": false,
+        "automatic": "portal_access",
+        "active": true
+      }
+    ],
+    "onboardingGroups": [
+      {
+        "id": "00000000-0000-4000-8700-000000000001",
+        "name": "Admin",
+        "chairVisible": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8700-000000000002",
+        "name": "Staff",
+        "chairVisible": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8700-000000000003",
+        "name": "Board member",
+        "chairVisible": false,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8700-000000000004",
+        "name": "AO committee member",
+        "chairVisible": true,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8700-000000000005",
+        "name": "Key volunteer",
+        "chairVisible": true,
+        "active": true
+      },
+      {
+        "id": "00000000-0000-4000-8700-000000000006",
+        "name": "Volunteer",
+        "chairVisible": true,
+        "active": true
+      }
+    ],
+    "onboardingGroupItems": [
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000001",
+        "position": 1
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000002",
+        "position": 2
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000003",
+        "position": 3
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000004",
+        "position": 4
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000005",
+        "position": 5
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000006",
+        "position": 6
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000007",
+        "position": 7
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000008",
+        "position": 8
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000009",
+        "position": 9
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000010",
+        "position": 10
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000001",
+        "itemId": "00000000-0000-4000-8600-000000000012",
+        "position": 11
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000001",
+        "position": 1
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000002",
+        "position": 2
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000003",
+        "position": 3
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000004",
+        "position": 4
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000005",
+        "position": 5
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000006",
+        "position": 6
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000007",
+        "position": 7
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000008",
+        "position": 8
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000010",
+        "position": 9
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000002",
+        "itemId": "00000000-0000-4000-8600-000000000012",
+        "position": 10
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000003",
+        "itemId": "00000000-0000-4000-8600-000000000001",
+        "position": 1
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000003",
+        "itemId": "00000000-0000-4000-8600-000000000002",
+        "position": 2
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000003",
+        "itemId": "00000000-0000-4000-8600-000000000005",
+        "position": 3
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000003",
+        "itemId": "00000000-0000-4000-8600-000000000006",
+        "position": 4
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000003",
+        "itemId": "00000000-0000-4000-8600-000000000007",
+        "position": 5
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000003",
+        "itemId": "00000000-0000-4000-8600-000000000008",
+        "position": 6
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000003",
+        "itemId": "00000000-0000-4000-8600-000000000009",
+        "position": 7
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000003",
+        "itemId": "00000000-0000-4000-8600-000000000010",
+        "position": 8
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000003",
+        "itemId": "00000000-0000-4000-8600-000000000012",
+        "position": 9
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000001",
+        "position": 1
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000002",
+        "position": 2
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000003",
+        "position": 3
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000004",
+        "position": 4
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000005",
+        "position": 5
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000006",
+        "position": 6
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000007",
+        "position": 7
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000008",
+        "position": 8
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000009",
+        "position": 9
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000010",
+        "position": 10
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000011",
+        "position": 11
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000004",
+        "itemId": "00000000-0000-4000-8600-000000000012",
+        "position": 12
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000005",
+        "itemId": "00000000-0000-4000-8600-000000000001",
+        "position": 1
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000005",
+        "itemId": "00000000-0000-4000-8600-000000000004",
+        "position": 2
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000005",
+        "itemId": "00000000-0000-4000-8600-000000000005",
+        "position": 3
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000005",
+        "itemId": "00000000-0000-4000-8600-000000000006",
+        "position": 4
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000005",
+        "itemId": "00000000-0000-4000-8600-000000000007",
+        "position": 5
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000005",
+        "itemId": "00000000-0000-4000-8600-000000000008",
+        "position": 6
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000005",
+        "itemId": "00000000-0000-4000-8600-000000000010",
+        "position": 7
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000005",
+        "itemId": "00000000-0000-4000-8600-000000000012",
+        "position": 8
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000006",
+        "itemId": "00000000-0000-4000-8600-000000000001",
+        "position": 1
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000006",
+        "itemId": "00000000-0000-4000-8600-000000000005",
+        "position": 2
+      },
+      {
+        "groupId": "00000000-0000-4000-8700-000000000006",
+        "itemId": "00000000-0000-4000-8600-000000000010",
+        "position": 3
+      }
+    ],
+    "metrics": [
+      {
+        "key": "activities",
+        "name": "Activities",
+        "area": "programs",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "rehearsals-held",
+        "name": "Rehearsals held",
+        "area": "programs",
+        "reportedBy": "each_ao",
+        "source": "Rehearsal records (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 2
+      },
+      {
+        "key": "participants-present-at-a-rehearsal",
+        "name": "Participants present at a rehearsal",
+        "area": "programs",
+        "reportedBy": "each_ao",
+        "source": "Rehearsal participation records",
+        "frequency": "per_rehearsal",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 2
+      },
+      {
+        "key": "participants-called-to-a-rehearsal",
+        "name": "Participants called to a rehearsal",
+        "area": "programs",
+        "reportedBy": "each_ao",
+        "source": "Rehearsal participation records",
+        "frequency": "per_rehearsal",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 2
+      },
+      {
+        "key": "rehearsal-participation-rate",
+        "name": "Rehearsal participation rate",
+        "area": "programs",
+        "reportedBy": "each_ao",
+        "source": "Calculated",
+        "frequency": "per_rehearsal",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 2
+      },
+      {
+        "key": "attendance-per-event",
+        "name": "Attendance per event",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "[AO] Event Attendance sheet",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "west-jordan-residents-at-the-event",
+        "name": "West Jordan residents at the event",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "[AO] Event Attendance sheet",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "non-west-jordan-residents-at-the-event",
+        "name": "Non-West Jordan residents at the event",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "[AO] Event Attendance sheet",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "residency-unknown-at-the-event",
+        "name": "Residency unknown at the event",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Calculated",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "venue-capacity-for-the-event",
+        "name": "Venue capacity for the event",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Venue list or the AO",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "capacity-utilization",
+        "name": "Capacity utilization",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Calculated",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "fully-free-activities",
+        "name": "Fully free activities",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "free-or-discounted-tickets-used",
+        "name": "Free or discounted tickets used",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Ticketing reports or sign-in",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "participants-who-live-in-west-jordan",
+        "name": "Participants who live in West Jordan",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Participant City of Residence sheet",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "typed",
+        "currentVersion": 1
+      },
+      {
+        "key": "participants-from-other-communities",
+        "name": "Participants from other communities",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Participant City of Residence sheet",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "typed",
+        "currentVersion": 1
+      },
+      {
+        "key": "total-participants",
+        "name": "Total participants",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Calculated",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "percent-of-participants-from-west-jordan",
+        "name": "Percent of participants from West Jordan",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Calculated",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "volunteer-hours",
+        "name": "Volunteer hours",
+        "area": "volunteers",
+        "reportedBy": "each_ao",
+        "source": "Clockify through the Volunteer Hours sheet (Task 2.7)",
+        "frequency": "monthly",
+        "status": "confirmed",
+        "entry": "import",
+        "currentVersion": 1
+      },
+      {
+        "key": "unique-volunteers",
+        "name": "Unique volunteers",
+        "area": "volunteers",
+        "reportedBy": "each_ao",
+        "source": "Calculated from the volunteer log",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "volunteer-entries",
+        "name": "Volunteer entries",
+        "area": "volunteers",
+        "reportedBy": "each_ao",
+        "source": "Calculated from the volunteer log",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "in-kind-value-of-volunteer-time",
+        "name": "In-kind value of volunteer time",
+        "area": "volunteers",
+        "reportedBy": "each_ao",
+        "source": "Calculated",
+        "frequency": "per_period",
+        "status": "open",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "total-earned-income",
+        "name": "Total earned income",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "Budget & Actuals sheet (Task 2.6)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "import",
+        "currentVersion": 1
+      },
+      {
+        "key": "total-public-support",
+        "name": "Total public support",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "Budget & Actuals sheet (Task 2.6)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "import",
+        "currentVersion": 1
+      },
+      {
+        "key": "total-private-support",
+        "name": "Total private support",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "Budget & Actuals sheet (Task 2.6)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "import",
+        "currentVersion": 1
+      },
+      {
+        "key": "total-operating-revenue",
+        "name": "Total operating revenue",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "Calculated",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "total-operating-expenses",
+        "name": "Total operating expenses",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "Budget & Actuals sheet (Task 2.6)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "import",
+        "currentVersion": 1
+      },
+      {
+        "key": "in-kind-donations",
+        "name": "In-kind donations",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "Budget & Actuals sheet (Task 2.6)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "import",
+        "currentVersion": 1
+      },
+      {
+        "key": "caswj-funding-request",
+        "name": "CASWJ funding request",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "Proposed budget",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "typed",
+        "currentVersion": 1
+      },
+      {
+        "key": "funding-request-growth",
+        "name": "Funding request growth",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "Calculated",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "contributed-revenue",
+        "name": "Contributed revenue",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "CASWJ KPI MASTER",
+        "frequency": "per_period",
+        "status": "open",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "self-generated-revenue",
+        "name": "Self-generated revenue",
+        "area": "finance",
+        "reportedBy": "each_ao",
+        "source": "CASWJ KPI MASTER",
+        "frequency": "per_period",
+        "status": "open",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "days-of-activity-at-a-location",
+        "name": "Days of activity at a location",
+        "area": "locations",
+        "reportedBy": "each_ao",
+        "source": "UA&M Project Activity Location sheet",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "uses-of-each-named-venue",
+        "name": "Uses of each named venue",
+        "area": "venues",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "open",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "leadership-compliance-status",
+        "name": "Leadership compliance status",
+        "area": "compliance",
+        "reportedBy": "each_ao",
+        "source": "Onboarding checklists",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "website-site-visits",
+        "name": "Website site visits",
+        "area": "website",
+        "reportedBy": "caswj",
+        "source": "Wix reports",
+        "frequency": "monthly",
+        "status": "confirmed",
+        "entry": "typed",
+        "currentVersion": 1
+      },
+      {
+        "key": "website-unique-visitors",
+        "name": "Website unique visitors",
+        "area": "website",
+        "reportedBy": "caswj",
+        "source": "Wix reports",
+        "frequency": "monthly",
+        "status": "confirmed",
+        "entry": "typed",
+        "currentVersion": 1
+      },
+      {
+        "key": "tickets-sold",
+        "name": "Tickets sold",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Ticketing reports",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "complimentary-tickets",
+        "name": "Complimentary tickets",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Ticketing reports",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "tickets-issued",
+        "name": "Tickets issued",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Calculated",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "tickets-checked-in",
+        "name": "Tickets checked in",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Ticketing check-in or door count",
+        "frequency": "per_event",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "participants-enrolled-for-a-rehearsal",
+        "name": "Participants enrolled for a rehearsal",
+        "area": "programs",
+        "reportedBy": "each_ao",
+        "source": "Rehearsal participation records",
+        "frequency": "per_rehearsal",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "participants-enrolled",
+        "name": "Participants enrolled",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Participant enrollment form",
+        "frequency": "enrollment",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "enrolled-participants-by-age-range",
+        "name": "Enrolled participants by age range",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Participant enrollment form",
+        "frequency": "enrollment",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "enrolled-participants-by-zip-code",
+        "name": "Enrolled participants by ZIP code",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Participant enrollment form",
+        "frequency": "enrollment",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "enrolled-participants-by-role",
+        "name": "Enrolled participants by role",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Participant enrollment form",
+        "frequency": "enrollment",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "enrolled-participants-by-how-they-heard",
+        "name": "Enrolled participants by how they heard",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Participant enrollment form",
+        "frequency": "enrollment",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "enrolled-participants-who-live-in-west-jordan",
+        "name": "Enrolled participants who live in West Jordan",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Participant enrollment form",
+        "frequency": "enrollment",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "enrolled-participants-from-other-communities",
+        "name": "Enrolled participants from other communities",
+        "area": "participation",
+        "reportedBy": "each_ao",
+        "source": "Participant enrollment form",
+        "frequency": "enrollment",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "attendance-period-total",
+        "name": "Attendance, period total",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "west-jordan-residents-at-events-period-total",
+        "name": "West Jordan residents at events, period total",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "non-west-jordan-residents-at-events-period-total",
+        "name": "Non-West Jordan residents at events, period total",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "residency-unknown-at-events-period-total",
+        "name": "Residency unknown at events, period total",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "free-or-discounted-tickets-used-period-total",
+        "name": "Free or discounted tickets used, period total",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "tickets-sold-period-total",
+        "name": "Tickets sold, period total",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "complimentary-tickets-period-total",
+        "name": "Complimentary tickets, period total",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "tickets-issued-period-total",
+        "name": "Tickets issued, period total",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "tickets-checked-in-period-total",
+        "name": "Tickets checked in, period total",
+        "area": "attendance",
+        "reportedBy": "each_ao",
+        "source": "Events list (Task 2.4)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "events",
+        "currentVersion": 1
+      },
+      {
+        "key": "website-site-visits-yearly",
+        "name": "Website site visits, yearly",
+        "area": "website",
+        "reportedBy": "caswj",
+        "source": "Calculated from the monthly Wix figures",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "calculated",
+        "currentVersion": 1
+      },
+      {
+        "key": "website-unique-visitors-yearly",
+        "name": "Website unique visitors, yearly",
+        "area": "website",
+        "reportedBy": "caswj",
+        "source": "Wix reports (yearly)",
+        "frequency": "per_period",
+        "status": "confirmed",
+        "entry": "typed",
+        "currentVersion": 1
+      }
+    ],
+    "metricVersions": [
+      {
+        "metricKey": "activities",
+        "version": 1,
+        "definition": "Number of activities. Each session counts once, even within a series: a 12-week class is 12 activities.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Count of the organization's events and sessions in the period.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "rehearsals-held",
+        "version": 1,
+        "definition": "Number of rehearsals or recurring artistic sessions held. Open: confirm what counts as a rehearsal for organizations without rehearsals.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Count of rehearsal records in the period.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "participants-present-at-a-rehearsal",
+        "version": 1,
+        "definition": "Number of participants present at one rehearsal. A count only; no names.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "any",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "participants-called-to-a-rehearsal",
+        "version": 1,
+        "definition": "Number of participants expected or enrolled for one rehearsal. Open: expected or enrolled, confirm which.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "any",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "rehearsal-participation-rate",
+        "version": 1,
+        "definition": "Share of expected participants who were present.",
+        "unit": "percent",
+        "calculated": true,
+        "formula": "Participants present divided by participants expected; N/A when none were expected.",
+        "periodType": "any",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "attendance-per-event",
+        "version": 1,
+        "definition": "Every attendee counted every time they come, including repeat visitors across a series. No de-duplication. Use the best available data (ticket counts, sign-ins, good-faith estimates).",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "west-jordan-residents-at-the-event",
+        "version": 1,
+        "definition": "Number of attendees at the event who live in West Jordan.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "non-west-jordan-residents-at-the-event",
+        "version": 1,
+        "definition": "Number of attendees at the event who live outside West Jordan.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "residency-unknown-at-the-event",
+        "version": 1,
+        "definition": "Attendees whose city of residence is not known. Shown as unknown, never guessed.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Attendance minus West Jordan residents minus non-West Jordan residents.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "venue-capacity-for-the-event",
+        "version": 1,
+        "definition": "Seating or attendance capacity of the venue as set up for the event.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "any",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "capacity-utilization",
+        "version": 1,
+        "definition": "How full the venue was for the event.",
+        "unit": "percent",
+        "calculated": true,
+        "formula": "Attendance divided by venue capacity, per event; N/A when capacity is missing.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "fully-free-activities",
+        "version": 1,
+        "definition": "Number of activities that were completely free to attend.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Count of the period's events marked free.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "free-or-discounted-tickets-used",
+        "version": 1,
+        "definition": "Number of people who actually used a free or discounted ticket. Only actual use counts, not how many comps or discounts were offered.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "participants-who-live-in-west-jordan",
+        "version": 1,
+        "definition": "Unique participants in the organization during the period who live in West Jordan. A count only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "participants-from-other-communities",
+        "version": 1,
+        "definition": "Unique participants in the organization during the period who live outside West Jordan. A count only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "total-participants",
+        "version": 1,
+        "definition": "Unique participants in the organization during the period.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Participants who live in West Jordan plus participants from other communities.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "percent-of-participants-from-west-jordan",
+        "version": 1,
+        "definition": "Share of the period's participants who live in West Jordan.",
+        "unit": "percent",
+        "calculated": true,
+        "formula": "Participants who live in West Jordan divided by total participants; N/A when there are none.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "volunteer-hours",
+        "version": 1,
+        "definition": "Hours of volunteer service given to the organization, recorded through the year rather than reconstructed at the end.",
+        "unit": "hours",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "unique-volunteers",
+        "version": 1,
+        "definition": "Number of different volunteers who logged time in the period.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Count of distinct volunteers in the volunteer log for the period.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "volunteer-entries",
+        "version": 1,
+        "definition": "Number of volunteer time entries in the period.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Count of volunteer log entries for the period.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "in-kind-value-of-volunteer-time",
+        "version": 1,
+        "definition": "Value of volunteer time. Open: confirm where each year's Utah volunteer rate comes from and when a professional rate applies.",
+        "unit": "dollars",
+        "calculated": true,
+        "formula": "Hours times the hourly rate: the year's Utah volunteer rate, or an approved professional billing rate for that volunteer.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "total-earned-income",
+        "version": 1,
+        "definition": "Ticket sales, participant fees or tuition, merchandise and concessions, cast DVD and T-shirt sales, and other earned income.",
+        "unit": "dollars",
+        "calculated": false,
+        "formula": null,
+        "periodType": "fiscal_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "total-public-support",
+        "version": 1,
+        "definition": "CASWJ funding, city, state, county, and other public support.",
+        "unit": "dollars",
+        "calculated": false,
+        "formula": null,
+        "periodType": "fiscal_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "total-private-support",
+        "version": 1,
+        "definition": "Business and corporate donations or grants, business and individual donations, fundraising events, and other private support.",
+        "unit": "dollars",
+        "calculated": false,
+        "formula": null,
+        "periodType": "fiscal_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "total-operating-revenue",
+        "version": 1,
+        "definition": "All operating revenue. Excludes in-kind.",
+        "unit": "dollars",
+        "calculated": true,
+        "formula": "Total earned income plus total public support plus total private support.",
+        "periodType": "fiscal_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "total-operating-expenses",
+        "version": 1,
+        "definition": "All operating expenses on the Budget Template. Excludes in-kind.",
+        "unit": "dollars",
+        "calculated": false,
+        "formula": null,
+        "periodType": "fiscal_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "in-kind-donations",
+        "version": 1,
+        "definition": "In-kind services and goods, kept apart from revenue and expenses.",
+        "unit": "dollars",
+        "calculated": false,
+        "formula": null,
+        "periodType": "fiscal_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "caswj-funding-request",
+        "version": 1,
+        "definition": "Amount the organization requests from CASWJ in its proposed budget for the fiscal year.",
+        "unit": "dollars",
+        "calculated": false,
+        "formula": null,
+        "periodType": "fiscal_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "funding-request-growth",
+        "version": 1,
+        "definition": "Change in the CASWJ funding request from the previous fiscal year.",
+        "unit": "percent",
+        "calculated": true,
+        "formula": "This year's request minus last year's, divided by last year's; N/A (new) when last year's request was zero or missing.",
+        "periodType": "fiscal_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "contributed-revenue",
+        "version": 1,
+        "definition": "Revenue given to the organization. Open: confirm which budget lines count as contributed.",
+        "unit": "dollars",
+        "calculated": true,
+        "formula": "Open: to be confirmed by Dillon.",
+        "periodType": "any",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "self-generated-revenue",
+        "version": 1,
+        "definition": "Revenue the organization raises itself. Open: confirm the formula (contributed plus earned, or another).",
+        "unit": "dollars",
+        "calculated": true,
+        "formula": "Open: to be confirmed by Dillon.",
+        "periodType": "any",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "days-of-activity-at-a-location",
+        "version": 1,
+        "definition": "Number of days of activity at one street location, for the Utah Arts & Museums grant. No home addresses; Utah only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "fiscal_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "uses-of-each-named-venue",
+        "version": 1,
+        "definition": "Number of uses of each named venue by type (event, audition, exhibit). Open: confirm the venue list.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Count of the period's events at each venue, by use type.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "leadership-compliance-status",
+        "version": 1,
+        "definition": "Complete only when every key volunteer and committee member has every required compliance item; In progress when one or more items remain; Incomplete otherwise.",
+        "unit": "status",
+        "calculated": true,
+        "formula": "From the onboarding checklists of the organization's key volunteers and committee members.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "website-site-visits",
+        "version": 1,
+        "definition": "Visits to wjarts.org in the month, from Wix reports. The Wix report name is to be confirmed from an export.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "website-unique-visitors",
+        "version": 1,
+        "definition": "Unique visitors to wjarts.org in the month, from Wix reports. The Wix report name is to be confirmed from an export.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "tickets-sold",
+        "version": 1,
+        "definition": "Tickets paid for at any price, discounted tickets included.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "complimentary-tickets",
+        "version": 1,
+        "definition": "Tickets given at no charge, Insider seats included.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "tickets-issued",
+        "version": 1,
+        "definition": "Every ticket created for the event, paid or complimentary.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Tickets sold plus complimentary tickets; N/A when either is missing.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "tickets-checked-in",
+        "version": 1,
+        "definition": "Tickets scanned or marked at the door. Attendance stays a separate number, since it includes walk-ins without tickets.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "participants-enrolled-for-a-rehearsal",
+        "version": 1,
+        "definition": "Performers and crew enrolled in the production or group the rehearsal belongs to. A count only; no names.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "any",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "participants-enrolled",
+        "version": 1,
+        "definition": "People enrolled in the organization's programs for the calendar year through the Program Participant Enrollment form, each person counted once. A count only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "enrolled-participants-by-age-range",
+        "version": 1,
+        "definition": "Enrolled participants in each age range on the form (Under 13, 13 to 17, 18 to 24, 25 to 34, 35 to 54, 55 to 64, 65 and over). Never crossed with ZIP code. A count only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "enrolled-participants-by-zip-code",
+        "version": 1,
+        "definition": "Enrolled participants by the ZIP code they gave on the form. Never crossed with age range. A count only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "enrolled-participants-by-role",
+        "version": 1,
+        "definition": "Enrolled participants who chose each role on the form. People may choose several, so these can add up to more than the total. A count only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "enrolled-participants-by-how-they-heard",
+        "version": 1,
+        "definition": "Enrolled participants who chose each answer to \"How did you hear about your program or CASWJ?\". People may choose several or none. A count only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "enrolled-participants-who-live-in-west-jordan",
+        "version": 1,
+        "definition": "Enrolled participants who marked \"I am a resident of West Jordan City\" on the form. A count only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "enrolled-participants-from-other-communities",
+        "version": 1,
+        "definition": "Enrolled participants who did not mark \"I am a resident of West Jordan City\" on the form. A count only.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "attendance-period-total",
+        "version": 1,
+        "definition": "Everyone counted at the period's activities, added up from each event's attendance. Auditions and cancelled or removed events are not included. Not the same as tickets sold.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of Attendance per event over the period's activities; events without it entered are listed as not entered.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "west-jordan-residents-at-events-period-total",
+        "version": 1,
+        "definition": "Attendees who live in West Jordan, added up over the period's activities.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of West Jordan residents at the event over the period's activities.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "non-west-jordan-residents-at-events-period-total",
+        "version": 1,
+        "definition": "Attendees who live outside West Jordan, added up over the period's activities.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of Non-West Jordan residents at the event over the period's activities.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "residency-unknown-at-events-period-total",
+        "version": 1,
+        "definition": "Attendees whose city of residence is not known, added up over the period's activities. Never guessed.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of Residency unknown at the event over the period's activities (events with attendance and both residency counts entered).",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "free-or-discounted-tickets-used-period-total",
+        "version": 1,
+        "definition": "People who actually used a free or discounted ticket, added up over the period's activities.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of Free or discounted tickets used over the period's activities.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "tickets-sold-period-total",
+        "version": 1,
+        "definition": "Tickets paid for at any price, added up over the period's activities. Not attendance.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of Tickets sold over the period's activities.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "complimentary-tickets-period-total",
+        "version": 1,
+        "definition": "Tickets given at no charge, Insider seats included, added up over the period's activities.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of Complimentary tickets over the period's activities.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "tickets-issued-period-total",
+        "version": 1,
+        "definition": "Every ticket created, paid or complimentary, added up over the period's activities.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of Tickets issued (sold plus complimentary) over the period's activities with both entered.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "tickets-checked-in-period-total",
+        "version": 1,
+        "definition": "Tickets scanned or marked at the door, added up over the period's activities. Not attendance.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of Tickets checked in over the period's activities.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "website-site-visits-yearly",
+        "version": 1,
+        "definition": "Visits to wjarts.org in the calendar year: the twelve monthly figures added up.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Sum of Website site visits for January to December; incomplete while any month is not entered.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "website-unique-visitors-yearly",
+        "version": 1,
+        "definition": "Unique visitors to wjarts.org in the calendar year, typed from Wix's yearly report. Not added up from months, since the same visitor comes back in different months.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "calendar_year",
+        "originalEffectiveOn": null,
+        "originalReason": null
+      },
+      {
+        "metricKey": "participants-called-to-a-rehearsal",
+        "version": 2,
+        "definition": "Performers and crew called to that rehearsal. A count only; no names.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "any",
+        "originalEffectiveOn": "2026-01-01",
+        "originalReason": "Dillon's rehearsal and ticket answers, 2026-11-06"
+      },
+      {
+        "metricKey": "participants-present-at-a-rehearsal",
+        "version": 2,
+        "definition": "Performers and crew present at one rehearsal (cast, musicians, singers, stage crew, tech, student helpers); not directors or staff. A count only; no names.",
+        "unit": "count",
+        "calculated": false,
+        "formula": null,
+        "periodType": "any",
+        "originalEffectiveOn": "2026-01-01",
+        "originalReason": "Dillon's rehearsal and ticket answers, 2026-11-06"
+      },
+      {
+        "metricKey": "rehearsal-participation-rate",
+        "version": 2,
+        "definition": "Share of those called to the rehearsal who were present.",
+        "unit": "percent",
+        "calculated": true,
+        "formula": "Participants present divided by participants called; N/A when none were called.",
+        "periodType": "any",
+        "originalEffectiveOn": "2026-01-01",
+        "originalReason": "Dillon's rehearsal and ticket answers, 2026-11-06"
+      },
+      {
+        "metricKey": "rehearsals-held",
+        "version": 2,
+        "definition": "Number of rehearsals held: full-group rehearsals, sectionals and small groups, tech and dress rehearsals, and classes or workshops for the group's own members. A class open to the public is a Class event instead.",
+        "unit": "count",
+        "calculated": true,
+        "formula": "Count of rehearsal records in the period, not counting cancelled or removed ones.",
+        "periodType": "calendar_year",
+        "originalEffectiveOn": "2026-01-01",
+        "originalReason": "Dillon's rehearsal and ticket answers, 2026-11-06"
+      }
+    ],
+    "enrollmentMetrics": [
+      {
+        "role": "total",
+        "metricKey": "participants-enrolled"
+      },
+      {
+        "role": "age_range",
+        "metricKey": "enrolled-participants-by-age-range"
+      },
+      {
+        "role": "zip",
+        "metricKey": "enrolled-participants-by-zip-code"
+      },
+      {
+        "role": "role",
+        "metricKey": "enrolled-participants-by-role"
+      },
+      {
+        "role": "heard",
+        "metricKey": "enrolled-participants-by-how-they-heard"
+      },
+      {
+        "role": "west_jordan",
+        "metricKey": "enrolled-participants-who-live-in-west-jordan"
+      },
+      {
+        "role": "other_residents",
+        "metricKey": "enrolled-participants-from-other-communities"
+      }
+    ],
+    "itemMetrics": [
+      {
+        "role": "attendance",
+        "metricKey": "attendance-per-event"
+      },
+      {
+        "role": "west_jordan",
+        "metricKey": "west-jordan-residents-at-the-event"
+      },
+      {
+        "role": "other_residents",
+        "metricKey": "non-west-jordan-residents-at-the-event"
+      },
+      {
+        "role": "capacity",
+        "metricKey": "venue-capacity-for-the-event"
+      },
+      {
+        "role": "free_used",
+        "metricKey": "free-or-discounted-tickets-used"
+      },
+      {
+        "role": "sold",
+        "metricKey": "tickets-sold"
+      },
+      {
+        "role": "complimentary",
+        "metricKey": "complimentary-tickets"
+      },
+      {
+        "role": "checked_in",
+        "metricKey": "tickets-checked-in"
+      }
+    ],
+    "totalMetrics": [
+      {
+        "role": "activities",
+        "metricKey": "activities"
+      },
+      {
+        "role": "free_activities",
+        "metricKey": "fully-free-activities"
+      },
+      {
+        "role": "rehearsals",
+        "metricKey": "rehearsals-held"
+      },
+      {
+        "role": "attendance",
+        "metricKey": "attendance-period-total"
+      },
+      {
+        "role": "west_jordan",
+        "metricKey": "west-jordan-residents-at-events-period-total"
+      },
+      {
+        "role": "other_residents",
+        "metricKey": "non-west-jordan-residents-at-events-period-total"
+      },
+      {
+        "role": "unknown",
+        "metricKey": "residency-unknown-at-events-period-total"
+      },
+      {
+        "role": "free_used",
+        "metricKey": "free-or-discounted-tickets-used-period-total"
+      },
+      {
+        "role": "sold",
+        "metricKey": "tickets-sold-period-total"
+      },
+      {
+        "role": "complimentary",
+        "metricKey": "complimentary-tickets-period-total"
+      },
+      {
+        "role": "issued",
+        "metricKey": "tickets-issued-period-total"
+      },
+      {
+        "role": "checked_in",
+        "metricKey": "tickets-checked-in-period-total"
+      },
+      {
+        "role": "site_visits_year",
+        "metricKey": "website-site-visits-yearly"
+      }
+    ],
+    "budgetLines": [
+      {
+        "category": "earned",
+        "groupName": "Earned Income",
+        "name": "Ticket Sales",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 10,
+        "active": true
+      },
+      {
+        "category": "earned",
+        "groupName": "Earned Income",
+        "name": "Participant Fees/Tuition",
+        "matchNames": [
+          "Paricipant Fees/Tuition"
+        ],
+        "isOther": false,
+        "sort": 20,
+        "active": true
+      },
+      {
+        "category": "earned",
+        "groupName": "Earned Income",
+        "name": "Merchandise/Concessions Sales",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 30,
+        "active": true
+      },
+      {
+        "category": "earned",
+        "groupName": "Earned Income",
+        "name": "Cast DVD & T-Shirt Sales",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 40,
+        "active": true
+      },
+      {
+        "category": "earned",
+        "groupName": "Earned Income",
+        "name": "Other",
+        "matchNames": [
+          "Other (please itemize)"
+        ],
+        "isOther": true,
+        "sort": 50,
+        "active": true
+      },
+      {
+        "category": "public",
+        "groupName": "Public Support",
+        "name": "CASWJ Funding",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 110,
+        "active": true
+      },
+      {
+        "category": "public",
+        "groupName": "Public Support",
+        "name": "City",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 120,
+        "active": true
+      },
+      {
+        "category": "public",
+        "groupName": "Public Support",
+        "name": "State",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 130,
+        "active": true
+      },
+      {
+        "category": "public",
+        "groupName": "Public Support",
+        "name": "County",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 140,
+        "active": true
+      },
+      {
+        "category": "public",
+        "groupName": "Public Support",
+        "name": "Other",
+        "matchNames": [
+          "Other (please itemize)"
+        ],
+        "isOther": true,
+        "sort": 150,
+        "active": true
+      },
+      {
+        "category": "private",
+        "groupName": "Private Support",
+        "name": "Business/Corporate Donations or Grants",
+        "matchNames": [
+          "Business/Corporate Donations or Grants (Please List)"
+        ],
+        "isOther": false,
+        "sort": 210,
+        "active": true
+      },
+      {
+        "category": "private",
+        "groupName": "Private Support",
+        "name": "Event Program Advertising/Sponsorship",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 220,
+        "active": true
+      },
+      {
+        "category": "private",
+        "groupName": "Private Support",
+        "name": "Business/Individual Donations",
+        "matchNames": [
+          "Buisness/Individual Donations"
+        ],
+        "isOther": false,
+        "sort": 230,
+        "active": true
+      },
+      {
+        "category": "private",
+        "groupName": "Private Support",
+        "name": "Fundraising Events",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 240,
+        "active": true
+      },
+      {
+        "category": "private",
+        "groupName": "Private Support",
+        "name": "Other",
+        "matchNames": [
+          "Other (please itemize)"
+        ],
+        "isOther": true,
+        "sort": 250,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Artistic & Professional Services",
+        "name": "Honorariums, artists, contracts (as paid on 1099)",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 310,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Artistic & Professional Services",
+        "name": "Other",
+        "matchNames": [],
+        "isOther": true,
+        "sort": 320,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Travel & Lodging",
+        "name": "Travel & Lodging",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 410,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Travel & Lodging",
+        "name": "Other",
+        "matchNames": [],
+        "isOther": true,
+        "sort": 420,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Facility",
+        "name": "Facility Rental/Mortgage",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 510,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Facility",
+        "name": "Facility Operations & Maintenance",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 520,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Facility",
+        "name": "Other",
+        "matchNames": [],
+        "isOther": true,
+        "sort": 530,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Storage & Moving",
+        "name": "Moving Expenses (U-Haul or Trailer)",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 610,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Storage & Moving",
+        "name": "Storage Expenses",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 620,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Storage & Moving",
+        "name": "Other",
+        "matchNames": [],
+        "isOther": true,
+        "sort": 630,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Royalties, Licensing Fees, Scripts, Music",
+        "name": "Royalties & Licensing Fees",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 710,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Royalties, Licensing Fees, Scripts, Music",
+        "name": "Scripts",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 720,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Royalties, Licensing Fees, Scripts, Music",
+        "name": "Sheet Music",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 730,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Royalties, Licensing Fees, Scripts, Music",
+        "name": "Other",
+        "matchNames": [],
+        "isOther": true,
+        "sort": 740,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Costumes",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 810,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Stage Props",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 820,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Equipment Rental",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 830,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Set building materials/rentals",
+        "matchNames": [
+          "Set building materials/ rentals"
+        ],
+        "isOther": false,
+        "sort": 840,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Set purchases",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 850,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Printing Scripts & Music",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 860,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Printing Programs",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 870,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "New Instruments & Instrument Repairs",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 880,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Cast & Artist expenses: Gifts",
+        "matchNames": [
+          "Gifts"
+        ],
+        "isOther": false,
+        "sort": 890,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Cast & Artist expenses: Meals, Food, Drinks",
+        "matchNames": [
+          "\"Meals",
+          "Food",
+          "Drinks\""
+        ],
+        "isOther": false,
+        "sort": 891,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Cast & Artist expenses: Appreciation Event",
+        "matchNames": [
+          "Appreciation Event"
+        ],
+        "isOther": false,
+        "sort": 892,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Cast & Artist expenses: T-Shirts",
+        "matchNames": [
+          "T-Shirts"
+        ],
+        "isOther": false,
+        "sort": 893,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Cast & Artist expenses: DVDs",
+        "matchNames": [
+          "DVDs"
+        ],
+        "isOther": false,
+        "sort": 894,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Production/Program",
+        "name": "Other",
+        "matchNames": [
+          "Other (Please Itemize)"
+        ],
+        "isOther": true,
+        "sort": 899,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Marketing",
+        "name": "Printing Posters & Signs for advertising",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 910,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Marketing",
+        "name": "Facebook & IG Ads",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 920,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Marketing",
+        "name": "Other Advertising",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 930,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Marketing",
+        "name": "Other",
+        "matchNames": [],
+        "isOther": true,
+        "sort": 940,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Concessions & Merchandise Costs",
+        "name": "Food & Drinks for Concessions Sale",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 1010,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Concessions & Merchandise Costs",
+        "name": "Merchandise for Sale",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 1020,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Concessions & Merchandise Costs",
+        "name": "Other",
+        "matchNames": [],
+        "isOther": true,
+        "sort": 1030,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Office Expenses",
+        "name": "Hot Spot/Internet",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 1110,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Office Expenses",
+        "name": "Other Office Supplies (paper, printer, ink, pens, ect)",
+        "matchNames": [
+          "Other Office Supplies"
+        ],
+        "isOther": false,
+        "sort": 1120,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Office Expenses",
+        "name": "Other Supplies (misc)",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 1130,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Office Expenses",
+        "name": "Postage",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 1140,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Office Expenses",
+        "name": "Books, subscriptions, references",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 1150,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Office Expenses",
+        "name": "Printing",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 1160,
+        "active": true
+      },
+      {
+        "category": "expense",
+        "groupName": "Office Expenses",
+        "name": "Other",
+        "matchNames": [
+          "Other (Please Itemize)"
+        ],
+        "isOther": true,
+        "sort": 1170,
+        "active": true
+      },
+      {
+        "category": "inkind",
+        "groupName": "In-kind",
+        "name": "In-kind services",
+        "matchNames": [
+          "In-kind services (explain justification if needed)"
+        ],
+        "isOther": false,
+        "sort": 1210,
+        "active": true
+      },
+      {
+        "category": "inkind",
+        "groupName": "In-kind",
+        "name": "In-kind goods",
+        "matchNames": [],
+        "isOther": false,
+        "sort": 1220,
+        "active": true
+      }
+    ],
+    "volunteerTaskCategories": [
+      {
+        "name": "Administration",
+        "sort": 10,
+        "active": true
+      },
+      {
+        "name": "Artistic / Performance",
+        "sort": 20,
+        "active": true
+      },
+      {
+        "name": "Board / Governance",
+        "sort": 30,
+        "active": true
+      },
+      {
+        "name": "Event Setup",
+        "sort": 40,
+        "active": true
+      },
+      {
+        "name": "Event Cleanup",
+        "sort": 50,
+        "active": true
+      },
+      {
+        "name": "Front of House",
+        "sort": 60,
+        "active": true
+      },
+      {
+        "name": "Marketing / Communications",
+        "sort": 70,
+        "active": true
+      },
+      {
+        "name": "Production / Technical",
+        "sort": 80,
+        "active": true
+      },
+      {
+        "name": "Rehearsal",
+        "sort": 90,
+        "active": true
+      },
+      {
+        "name": "Teaching / Education",
+        "sort": 100,
+        "active": true
+      },
+      {
+        "name": "Fundraising",
+        "sort": 110,
+        "active": true
+      },
+      {
+        "name": "Community Outreach",
+        "sort": 120,
+        "active": true
+      },
+      {
+        "name": "Other",
+        "sort": 130,
+        "active": true
+      }
+    ],
+    "reportYears": [
+      {
+        "year": 2026,
+        "opensAt": "2026-11-16T00:00:00-07:00",
+        "deadlineAt": "2027-01-31T23:59:00-07:00",
+        "boardReviewStartsOn": "2027-02-06",
+        "boardReviewEndsOn": "2027-02-27",
+        "boardMeetingOn": "2027-02-13",
+        "finalizedOn": "2027-02-28"
+      }
+    ],
+    "reportQuestions": [
+      {
+        "year": 2026,
+        "key": "q01a",
+        "version": 1,
+        "section": "reflection",
+        "position": 10,
+        "label": "1",
+        "title": "Data & Materials Submission",
+        "prompt": "Describe your organization's process for submitting marketing materials, event details, and required documentation on time. What systems or practices are working well?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q01b",
+        "version": 1,
+        "section": "reflection",
+        "position": 11,
+        "label": "1",
+        "title": null,
+        "prompt": "If inconsistency or delays have occurred, please explain why.",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q01c",
+        "version": 1,
+        "section": "reflection",
+        "position": 12,
+        "label": "1",
+        "title": null,
+        "prompt": "How many times in {year} did your organization submit marketing materials at least 45 days prior to an event?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "number",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q02",
+        "version": 1,
+        "section": "reflection",
+        "position": 20,
+        "label": "2",
+        "title": "Attendance & Volunteer Tracking",
+        "prompt": "Explain how your organization tracks event attendance and volunteer hours. How do you ensure this information is recorded accurately and consistently throughout the year?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": "volunteer_hours"
+      },
+      {
+        "year": 2026,
+        "key": "q03",
+        "version": 1,
+        "section": "reflection",
+        "position": 30,
+        "label": "3",
+        "title": "Event Attendance Overview",
+        "prompt": "Provide an estimated total attendance across all events in {year}, using the best available data. When exact counts are unavailable, provide reasonable, good-faith estimates.",
+        "factors": [],
+        "answerType": "number",
+        "maxEntries": null,
+        "required": true,
+        "shows": "attendance"
+      },
+      {
+        "year": 2026,
+        "key": "q04",
+        "version": 1,
+        "section": "reflection",
+        "position": 40,
+        "label": "4",
+        "title": "Capacity Awareness",
+        "prompt": "For each venue used in {year}, please indicate the typical seating or attendance capacity and whether events generally: sold out or reached capacity; approached capacity; or fell below expected attendance.",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "venue_capacity",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q05",
+        "version": 1,
+        "section": "reflection",
+        "position": 50,
+        "label": "5",
+        "title": "High-Demand Events",
+        "prompt": "Were there events in {year} that sold out or exceeded expected attendance? If so, what factors contributed to strong attendance (e.g., programming, timing, promotion, partnerships)?",
+        "factors": [
+          "wellness",
+          "impact"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q06",
+        "version": 1,
+        "section": "reflection",
+        "position": 60,
+        "label": "6",
+        "title": "Lower-Attendance Events",
+        "prompt": "Were there events in {year} that experienced lower-than-expected attendance? If so, what factors may have contributed (e.g., scheduling conflicts, venue size, promotion timing, external factors)?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q07",
+        "version": 1,
+        "section": "reflection",
+        "position": 70,
+        "label": "7",
+        "title": "Planning & Adjustment",
+        "prompt": "How is attendance data used to inform future decisions around venue selection, scheduling, capacity planning, and marketing efforts?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q08",
+        "version": 1,
+        "section": "reflection",
+        "position": 80,
+        "label": "8",
+        "title": "Data Collection Challenges",
+        "prompt": "What challenges has your organization encountered in collecting, tracking, or submitting program data and marketing materials in a timely manner?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q09",
+        "version": 1,
+        "section": "reflection",
+        "position": 90,
+        "label": "9",
+        "title": "Continuous Improvement",
+        "prompt": "How does your organization plan to address these challenges and improve accuracy, consistency, and timeliness of data submission moving forward?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q10",
+        "version": 1,
+        "section": "reflection",
+        "position": 100,
+        "label": "10",
+        "title": "CASWJ Guidance & Support",
+        "prompt": "Based on your responses above, in what ways could support from CASWJ leadership, staff, or other volunteers help strengthen your organization's systems, improve timeliness of submissions, or support operational consistency? Please identify any areas where additional guidance, coordination, or shared resources would be helpful.",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q11",
+        "version": 1,
+        "section": "reflection",
+        "position": 110,
+        "label": "11",
+        "title": "Access & Inclusion Efforts",
+        "prompt": "Has your organization made efforts to engage underrepresented communities or individuals with limited access to arts and cultural opportunities? Please describe these efforts and their impact.",
+        "factors": [
+          "impact"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q12",
+        "version": 1,
+        "section": "reflection",
+        "position": 120,
+        "label": "12",
+        "title": "Success Stories & Testimonials",
+        "prompt": "Share one or more success stories, testimonials, or meaningful moments that reflect your program's positive impact on participants, audiences, or the broader community.",
+        "factors": [
+          "impact"
+        ],
+        "answerType": "entries",
+        "maxEntries": 3,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q13",
+        "version": 1,
+        "section": "reflection",
+        "position": 130,
+        "label": "13",
+        "title": "Organizational Growth & Evolution",
+        "prompt": "How has your organization grown or evolved over the past year? Describe any notable improvements, changes, or new approaches you have implemented.",
+        "factors": [
+          "impact"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q14",
+        "version": 1,
+        "section": "reflection",
+        "position": 140,
+        "label": "14",
+        "title": "Goal Achievement",
+        "prompt": "In what ways did your organization accomplish the goals set at the beginning of {year}? What factors contributed to this progress?",
+        "factors": [
+          "impact"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": "goals"
+      },
+      {
+        "year": 2026,
+        "key": "q15",
+        "version": 1,
+        "section": "reflection",
+        "position": 150,
+        "label": "15",
+        "title": "Goal Gaps & Learning",
+        "prompt": "In what ways did your organization fall short of its {year} goals, and what lessons were learned that will inform future planning?",
+        "factors": [
+          "impact"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": "goals"
+      },
+      {
+        "year": 2026,
+        "key": "q16",
+        "version": 1,
+        "section": "reflection",
+        "position": 160,
+        "label": "16",
+        "title": "Partnerships",
+        "prompt": "Describe any collaborations with external entities such as local organizations, schools, government agencies, or community partners. How did these partnerships enhance your program's reach or impact? If none, please list one collaboration partner your organization can work with in {next_year}.",
+        "factors": [
+          "impact"
+        ],
+        "answerType": "entries",
+        "maxEntries": 3,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q17a",
+        "version": 1,
+        "section": "reflection",
+        "position": 170,
+        "label": "17",
+        "title": "Cross-Organization Collaboration ({year})",
+        "prompt": "List all collaborations your group engaged in with other CASWJ groups in {year}.",
+        "factors": [
+          "impact",
+          "wellness"
+        ],
+        "answerType": "entries",
+        "maxEntries": 3,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q17b",
+        "version": 1,
+        "section": "reflection",
+        "position": 171,
+        "label": "17",
+        "title": null,
+        "prompt": "How did these collaborations strengthen your programming or expand community engagement?",
+        "factors": [
+          "impact",
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q18",
+        "version": 1,
+        "section": "reflection",
+        "position": 180,
+        "label": "18",
+        "title": "Cross-Organizational Collaboration ({next_year})",
+        "prompt": "How do you plan to collaborate with other CASWJ groups in {next_year} to strengthen programming, share resources, or expand community engagement?",
+        "factors": [
+          "impact"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "q19",
+        "version": 1,
+        "section": "reflection",
+        "position": 190,
+        "label": "19",
+        "title": "Use of CASWJ Funding",
+        "prompt": "How has CASWJ funding supported your program's success to date, and how do you plan to use future funding to support growth, sustainability, or expanded impact?",
+        "factors": [
+          "impact",
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "f01",
+        "version": 1,
+        "section": "financial_compliance",
+        "position": 10,
+        "label": "1",
+        "title": "Budget Alignment & Financial Discipline",
+        "prompt": "How has your organization remained in alignment with the approved budget for the {fy_current} fiscal year? Please note any material variances and how they were identified and addressed.",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": "budget"
+      },
+      {
+        "year": 2026,
+        "key": "f02",
+        "version": 1,
+        "section": "financial_compliance",
+        "position": 20,
+        "label": "2",
+        "title": "Financial Documentation & Timeliness",
+        "prompt": "Describe your organization's process for submitting required financial forms, receipts, and documentation. How do you ensure these materials are submitted accurately and on time?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "f03a",
+        "version": 1,
+        "section": "financial_compliance",
+        "position": 30,
+        "label": "3",
+        "title": "Compensation, Stipends & Role Clarity",
+        "prompt": "If any committee members or key volunteers receive stipends or compensation, how are potential conflicts of interest managed when determining compensation amounts and eligibility?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "f03b",
+        "version": 1,
+        "section": "financial_compliance",
+        "position": 31,
+        "label": "3",
+        "title": null,
+        "prompt": "Additionally, how does your organization ensure that leadership responsibilities, decision-making authority, and accountability remain clear and appropriate when stipends are paid?",
+        "factors": [
+          "wellness"
+        ],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      },
+      {
+        "year": 2026,
+        "key": "p02",
+        "version": 1,
+        "section": "financial_planning",
+        "position": 20,
+        "label": "2",
+        "title": "Budget Alignment & Realism",
+        "prompt": "How does your proposed budget align with your organization's anticipated programming, staffing, and operational capacity for the {fy_next} fiscal year? Please note any assumptions, risks, or known funding gaps.",
+        "factors": [],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": "budget"
+      },
+      {
+        "year": 2026,
+        "key": "p03",
+        "version": 1,
+        "section": "financial_planning",
+        "position": 30,
+        "label": "3",
+        "title": "Financial Sustainability Planning",
+        "prompt": "What financial or operational goals has your organization set to improve long-term sustainability and reduce reliance on CASWJ funding? Please describe any planned strategies such as revenue diversification, fundraising efforts, partnerships, earned income, cost controls, or capacity building.",
+        "factors": [],
+        "answerType": "text",
+        "maxEntries": null,
+        "required": true,
+        "shows": null
+      }
+    ],
+    "rubricCriteria": [
+      {
+        "year": 2026,
+        "key": "w_timeliness",
+        "score": "wellness",
+        "position": 1,
+        "title": "Timeliness of Submissions & Compliance",
+        "prompt": "How consistently did the organization submit required materials (marketing assets, event details, reports, compliance items) on time and in accordance with CASWJ standards?"
+      },
+      {
+        "year": 2026,
+        "key": "w_data",
+        "score": "wellness",
+        "position": 2,
+        "title": "Program Data & Metrics Reliability",
+        "prompt": "How accurate, complete, and consistent was the organization's reporting of volunteer hours, attendance, event locations, and required tracking data?"
+      },
+      {
+        "year": 2026,
+        "key": "w_financial",
+        "score": "wellness",
+        "position": 3,
+        "title": "Financial Discipline & Stewardship",
+        "prompt": "How well did the organization operate within its approved budget, submit financial documentation on time, and demonstrate responsible financial oversight?"
+      },
+      {
+        "year": 2026,
+        "key": "w_attendance",
+        "score": "wellness",
+        "position": 4,
+        "title": "Attendance Awareness & Capacity Planning",
+        "prompt": "How effectively did the organization track attendance, understand venue capacity, and demonstrate awareness of sold-out versus under-attended events?"
+      },
+      {
+        "year": 2026,
+        "key": "w_improvement",
+        "score": "wellness",
+        "position": 5,
+        "title": "Responsiveness & Improvement Efforts",
+        "prompt": "How effectively did the organization identify challenges and demonstrate realistic plans to improve systems, timeliness, and data quality?"
+      },
+      {
+        "year": 2026,
+        "key": "w_governance",
+        "score": "wellness",
+        "position": 6,
+        "title": "Governance, Ethics & Role Clarity",
+        "prompt": "How clearly did the organization demonstrate ethical leadership, conflict-of-interest management, and appropriate role boundaries, especially where stipends or compensation are involved?"
+      },
+      {
+        "year": 2026,
+        "key": "w_communication",
+        "score": "wellness",
+        "position": 7,
+        "title": "Communication Responsiveness & Follow-Through",
+        "prompt": "How responsive and reliable was the organization in communicating with CASWJ leadership throughout the year, including follow-up on requests, corrections, and required actions?"
+      },
+      {
+        "year": 2026,
+        "key": "w_planning",
+        "score": "wellness",
+        "position": 8,
+        "title": "Planning Readiness & Forward Alignment",
+        "prompt": "How well did the organization demonstrate readiness and planning alignment for upcoming programming, including accurate event listings, calendars, and advance preparation?"
+      },
+      {
+        "year": 2026,
+        "key": "w_burden",
+        "score": "wellness",
+        "position": 9,
+        "title": "Administrative Burden & Support Load",
+        "prompt": "To what extent did the organization operate independently within CASWJ systems without requiring repeated intervention, correction, or administrative support?"
+      },
+      {
+        "year": 2026,
+        "key": "i_engagement",
+        "score": "impact",
+        "position": 1,
+        "title": "Community Engagement & Reach",
+        "prompt": "How strong was the organization's overall attendance, visibility, and community participation relative to its scale and capacity?"
+      },
+      {
+        "year": 2026,
+        "key": "i_artistic",
+        "score": "impact",
+        "position": 2,
+        "title": "Artistic Contribution & Program Quality",
+        "prompt": "How effectively did the organization contribute to the artistic, cultural, and creative life of West Jordan?"
+      },
+      {
+        "year": 2026,
+        "key": "i_access",
+        "score": "impact",
+        "position": 3,
+        "title": "Access, Inclusion & Equity Efforts",
+        "prompt": "How meaningfully did the organization work to engage underrepresented communities or individuals with limited access to the arts?"
+      },
+      {
+        "year": 2026,
+        "key": "i_growth",
+        "score": "impact",
+        "position": 4,
+        "title": "Organizational Growth & Learning",
+        "prompt": "How clearly did the organization demonstrate growth, adaptation, and learning over the past year?"
+      },
+      {
+        "year": 2026,
+        "key": "i_partnerships",
+        "score": "impact",
+        "position": 5,
+        "title": "Partnerships & Collaboration",
+        "prompt": "How effectively did the organization collaborate with external partners and other CASWJ groups to expand reach or impact?"
+      },
+      {
+        "year": 2026,
+        "key": "i_funding",
+        "score": "impact",
+        "position": 6,
+        "title": "Use of CASWJ Funding Toward Impact",
+        "prompt": "How well did the organization use CASWJ funding to advance mission-aligned outcomes, sustainability, and community impact?"
+      },
+      {
+        "year": 2026,
+        "key": "i_volunteers",
+        "score": "impact",
+        "position": 7,
+        "title": "Volunteer Engagement & Participation",
+        "prompt": "How effectively did the organization recruit, retain, and meaningfully engage volunteers in support of its programs and mission?"
+      },
+      {
+        "year": 2026,
+        "key": "i_west_jordan",
+        "score": "impact",
+        "position": 8,
+        "title": "West Jordan Community Participation",
+        "prompt": "To what extent did the organization engage West Jordan residents as participants, artists, volunteers, or audience members?"
+      },
+      {
+        "year": 2026,
+        "key": "i_donors",
+        "score": "impact",
+        "position": 9,
+        "title": "Donor & Sponsor Engagement",
+        "prompt": "How effectively did the organization cultivate donors, sponsors, or individual supporters to strengthen program sustainability?"
+      }
+    ],
+    "calendarSetting": {
+      "googleSyncOn": false,
+      "caswjEventsCalendarId": null,
+      "marketingPlannerUrl": null
+    },
+    "reminderSetting": {
+      "emailsOn": false,
+      "checkinOn": true,
+      "annualOn": true,
+      "onboardingOn": true,
+      "weeklyOn": true,
+      "personalOn": true,
+      "checkinDaysBefore": 7,
+      "checkinDueToday": true,
+      "checkinDaysAfter": 3,
+      "weeklyDay": 1,
+      "devTestList": []
+    },
+    "fishboneBoards": [
+      {
+        "slug": "main",
+        "title": "",
+        "seeded": true,
+        "locked": false
+      }
+    ],
+    "financeFormLinks": {
+      "seededInOriginal": false,
+      "proposedOptional": [
+        {
+          "name": "Expense Card Tracking",
+          "icon": "credit-card",
+          "url": null
+        },
+        {
+          "name": "Check Request",
+          "icon": "file-check",
+          "url": null
+        },
+        {
+          "name": "Reimbursement Form",
+          "icon": "arrow-left-right",
+          "url": null
+        },
+        {
+          "name": "General Operating Expense Tracking",
+          "icon": "banknote",
+          "url": null
+        },
+        {
+          "name": "Income Form",
+          "icon": "trending-up",
+          "url": null
+        }
+      ]
+    }
+  },
+  "voluntime": {
+    "hourlyRates": [
+      {
+        "id": "c5a10000-ca5a-4000-8000-000000000020",
+        "type": "Volunteer",
+        "name": "Volunteer",
+        "perHourRate": "35.47",
+        "isDefault": true,
+        "isArchived": false
+      }
+    ],
+    "emailTemplates": [
+      {
+        "purpose": "Invite",
+        "name": "Invitation",
+        "subject": "{{tenant.name}} invited you to join VolunTime",
+        "heading": "You have an invite",
+        "preview": "Log your volunteer hours with {{tenant.name}}.",
+        "template": "<p>{{tenant.name}} invited you to join the {{invite.targetKind}} {{invite.targetName}} as {{invite.roleName}}.</p><p>Your username will be {{user.username}}.</p><p>Use this code to accept the invite:</p><p>{{invite.code}}</p><p><em>The code expires in 7 days.</em></p><p>Enter the code at <a href=\"{{invite.url}}\">{{invite.url}}</a></p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "Welcome",
+        "name": "Account welcome",
+        "subject": "Your account for {{tenant.name}}",
+        "heading": "Your account is ready",
+        "preview": "Your temporary password for {{tenant.name}} is inside.",
+        "template": "<p>An administrator created a VolunTime account for you at {{tenant.name}}.</p><p>Username: {{user.username}}</p><p>Temporary password: {{user.password}}</p><p><em>You will choose a new password the first time you sign in.</em></p><p>Sign in at <a href=\"{{account.url}}\">{{account.url}}</a></p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "PasswordReset",
+        "name": "Password reset",
+        "subject": "Your VolunTime password reset code",
+        "heading": "Reset your password",
+        "preview": "Your VolunTime password reset code is inside.",
+        "template": "<p>Use this code to reset your VolunTime password:</p><p>{{reset.code}}</p><p><em>The code expires in 15 minutes. If you did not ask for this, you can ignore this email.</em></p><p>Enter the code at <a href=\"{{reset.url}}\">{{reset.url}}</a></p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "LoggedTime",
+        "name": "Hours logged",
+        "subject": "Your hours for {{tenant.name}} were saved",
+        "heading": "Hours logged",
+        "preview": "{{entry.hours}} hours were saved on {{entry.date}}.",
+        "template": "<p>Hi {{user.firstName}},</p><p>{{entry.hours}} hours were saved on {{entry.date}}.</p><p><a href=\"{{entry.url}}\">Review your hours</a></p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "UnclassifiedEntry",
+        "name": "Unclassified time",
+        "subject": "Please classify your volunteer time",
+        "heading": "Unclassified time",
+        "preview": "Your last time entry needs a project, task category, or group.",
+        "template": "<p>Hi {{user.firstName}}, your last timer save has no project, task category, or group. Classify it or delete it so grant reports stay accurate.</p><p><a href=\"{{entry.url}}\">Review unclassified entries</a></p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "FeedbackReceived",
+        "name": "Feedback received",
+        "subject": "Thanks for your {{feedback.typeLabel}}",
+        "heading": "We got your feedback",
+        "preview": "Thanks for telling us about {{feedback.title}}.",
+        "template": "<p>Hi {{user.firstName}},</p><p>Thank you for sending this {{feedback.typeLabel}}: {{feedback.title}}. We read every report and use it to make VolunTime better.</p><p><em>We will email you again if this is completed.</em></p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "FeedbackNotify",
+        "name": "New feedback (admins)",
+        "subject": "New {{feedback.typeLabel}}: {{feedback.title}}",
+        "heading": "New feedback received",
+        "preview": "{{feedback.submitterName}} submitted a {{feedback.typeLabel}}.",
+        "template": "<p>{{feedback.submitterName}} submitted a {{feedback.typeLabel}}: {{feedback.title}}</p><p><em>Priority {{feedback.priorityLabel}} · {{feedback.areaLabel}}</em></p><p>{{feedback.description}}</p><p>Review it at <a href=\"{{feedback.url}}\">{{feedback.url}}</a></p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "FeedbackCompleted",
+        "name": "Feedback completed",
+        "subject": "Update on your {{feedback.typeLabel}}",
+        "heading": "Your feedback is complete",
+        "preview": "An update on {{feedback.title}}.",
+        "template": "<p>Hi {{user.firstName}},</p><p>About your {{feedback.typeLabel}} \"{{feedback.title}}\": {{feedback.outcome}}.</p><p>{{feedback.note}}</p><p><em>Thank you for helping us improve VolunTime.</em></p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "AccessRequestReceived",
+        "name": "Access request (admins)",
+        "subject": "Access request for {{tenant.name}}",
+        "heading": "Access request",
+        "preview": "{{request.requesterEmail}} asked for more access in {{tenant.name}}.",
+        "template": "<p>{{request.requesterEmail}} requested more access in {{tenant.name}}. Review the request in People settings.</p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "AccessRequestDecided",
+        "name": "Access request decided",
+        "subject": "Your access request was {{request.decision}}",
+        "heading": "Access request update",
+        "preview": "Your request for more access in {{tenant.name}} was {{request.decision}}.",
+        "template": "<p>Hi {{user.name}}, your request for more access in {{tenant.name}} was {{request.decision}}.</p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "NeedSubmitted",
+        "name": "Need submitted (admins)",
+        "subject": "Need waiting for approval: {{need.name}}",
+        "heading": "Need submitted",
+        "preview": "{{need.managerName}} submitted {{need.name}} for approval.",
+        "template": "<p>{{need.managerName}} submitted “{{need.name}}” in {{tenant.name}} for admin approval.</p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "NeedDecided",
+        "name": "Need decided",
+        "subject": "Your need was {{need.decision}}: {{need.name}}",
+        "heading": "Need update",
+        "preview": "“{{need.name}}” was {{need.decision}}.",
+        "template": "<p>Your need “{{need.name}}” in {{tenant.name}} was {{need.decision}}.</p>",
+        "isEnabled": true,
+        "version": 1
+      },
+      {
+        "purpose": "VolunteerMessage",
+        "name": "Message to volunteers",
+        "subject": "{{message.subject}}",
+        "heading": "{{need.name}}",
+        "preview": "A message about {{need.name}}.",
+        "template": "<p>{{message.body}}</p><p><em>This message is about a volunteer need you signed up for. You are not on a mailing list.</em></p>",
+        "isEnabled": true,
+        "version": 1
+      }
+    ],
+    "taskCategories": [
+      {
+        "id": "ff88765f-f908-425a-8c40-75782500401b",
+        "name": "CASWJ Board Hours"
+      },
+      {
+        "id": "506477ec-0857-45e4-818a-e3ad0216ef78",
+        "name": "Committee Member Hours"
+      },
+      {
+        "id": "4080148a-f3f5-4a56-88bc-0658c35f65f7",
+        "name": "Participant Hours"
+      },
+      {
+        "id": "42fba18e-85fe-4688-85a9-58464c2260e3",
+        "name": "Volunteer Hours"
+      }
+    ],
+    "tags": [
+      {
+        "id": "2241d9f8-24fb-4169-8723-99cf49766731",
+        "name": "(Event) Art in the Park 2026"
+      },
+      {
+        "id": "aa769842-7d9d-4389-8021-34e03fa70aa9",
+        "name": "(Org) CASWJ Board"
+      },
+      {
+        "id": "4f277008-6668-499d-8bcc-c6e5e227e453",
+        "name": "(Org) Sugar Factory Playhouse"
+      },
+      {
+        "id": "2f48e463-0b25-4451-82a9-1b1fd5d6b85b",
+        "name": "(Org) Visual Arts Society"
+      },
+      {
+        "id": "689a1393-9562-4b8a-8d4d-cf291f199f3f",
+        "name": "(Org) West Jordan Symphony"
+      },
+      {
+        "id": "f7ca95b1-6084-4291-85a9-8eba079fd43e",
+        "name": "(Org) West Jordan Youth Theatre"
+      },
+      {
+        "id": "c31fcca9-0eff-4e2c-8c12-9a32a092b631",
+        "name": "(Type) CASWJ Board Hours"
+      },
+      {
+        "id": "d045273f-706c-439d-85de-eec97868a751",
+        "name": "(Type) Committee Member Hours"
+      },
+      {
+        "id": "3520277f-7894-43e0-88f4-50d0e008adef",
+        "name": "(Type) Participant Hours"
+      },
+      {
+        "id": "58e82190-2a46-463f-806e-7cfafa517115",
+        "name": "(Type) Volunteer Hours"
+      }
+    ],
+    "projects": [
+      {
+        "id": "002acf2f-8f29-4b2d-89b0-68247e7cbfed",
+        "title": "No Specific Project",
+        "projectType": "Project",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": null,
+        "workbookGroup": "CASWJ"
+      },
+      {
+        "id": "f38ab2b1-b9b9-42cb-8655-43b960834e48",
+        "title": "Literary Arts Society",
+        "projectType": "Project",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000003",
+        "workbookGroup": "Literary Arts Society"
+      },
+      {
+        "id": "08f7d2ae-4a17-43cd-8742-fca7bed64ed5",
+        "title": "Sugar Factory Playhouse",
+        "projectType": "Project",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000004",
+        "workbookGroup": "Sugar Factory Playhouse"
+      },
+      {
+        "id": "bc378feb-c18f-4a6d-8498-d81b7aa25341",
+        "title": "Visual Arts Society",
+        "projectType": "Project",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000005",
+        "workbookGroup": "Visual Arts Society"
+      },
+      {
+        "id": "56ef90ed-5a09-4e6b-8876-2d32c962a4e2",
+        "title": "West Jordan Community Band",
+        "projectType": "Project",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000006",
+        "workbookGroup": "West Jordan Community Band"
+      },
+      {
+        "id": "6044f8e1-5319-4b2d-83b8-0ae67dd45e7b",
+        "title": "West Jordan Jazz Band",
+        "projectType": "Project",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000007",
+        "workbookGroup": "West Jordan Jazz Band"
+      },
+      {
+        "id": "0fd4710c-0e56-4071-8cdb-d0a3adaf5952",
+        "title": "West Jordan Symphony",
+        "projectType": "Project",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000008",
+        "workbookGroup": "West Jordan Symphony"
+      },
+      {
+        "id": "62d24a14-ae4d-4231-8e8e-18b88e77584e",
+        "title": "West Jordan Winds",
+        "projectType": "Project",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000009",
+        "workbookGroup": "West Jordan Winds"
+      },
+      {
+        "id": "004f5443-a0d8-4414-8319-93033a2991b4",
+        "title": "West Jordan Youth Theatre",
+        "projectType": "Project",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000010",
+        "workbookGroup": "West Jordan Youth Theatre"
+      },
+      {
+        "id": "46485a1a-4259-4ef7-8c76-593b668e45a1",
+        "title": "American Dreams February 2026",
+        "projectType": "Event",
+        "startDate": "2026-02-07",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000005",
+        "workbookGroup": "Visual Arts Society"
+      },
+      {
+        "id": "4b71a48b-7533-4fe9-821f-d2eb431ab3d6",
+        "title": "Valentine's Concert February 2026",
+        "projectType": "Event",
+        "startDate": "2026-02-13",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000007",
+        "workbookGroup": "West Jordan Jazz Band"
+      },
+      {
+        "id": "f7dcbaca-236a-4790-8b6a-d5d7f26f29c6",
+        "title": "Mid-Winter Concert February 2026",
+        "projectType": "Event",
+        "startDate": "2026-02-20",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000010",
+        "workbookGroup": "West Jordan Youth Theatre"
+      },
+      {
+        "id": "dc82d071-d4f8-4b50-8420-08c29b54b679",
+        "title": "Solo & Ensemble Showcase February 2026",
+        "projectType": "Event",
+        "startDate": "2026-02-28",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000008",
+        "workbookGroup": "West Jordan Symphony"
+      },
+      {
+        "id": "7f69c32f-fede-43d1-829c-61b042f8d392",
+        "title": "A Midsummer Night's Dream March 2026",
+        "projectType": "Event",
+        "startDate": "2026-03-19",
+        "endDate": "2026-03-28",
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000004",
+        "workbookGroup": "Sugar Factory Playhouse"
+      },
+      {
+        "id": "7295c784-2092-4f1f-81b3-65e09fbca432",
+        "title": "Spring Concert April 2026",
+        "projectType": "Event",
+        "startDate": "2026-04-01",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000006",
+        "workbookGroup": "West Jordan Community Band"
+      },
+      {
+        "id": "c4a56f86-152d-498f-8b7e-530d89ab43a6",
+        "title": "Spring Concert - April 2026",
+        "projectType": "Event",
+        "startDate": "2026-04-01",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000009",
+        "workbookGroup": "West Jordan Winds"
+      },
+      {
+        "id": "b971b25e-7311-4b4d-8929-5735dea9b51f",
+        "title": "Into the Woods - April 2026",
+        "projectType": "Event",
+        "startDate": "2026-04-17",
+        "endDate": "2026-04-25",
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000010",
+        "workbookGroup": "West Jordan Youth Theatre"
+      },
+      {
+        "id": "c5fad0cc-9fb4-4b8d-884b-3a6e8914f8bd",
+        "title": "Art in the Park - May 2026",
+        "projectType": "Event",
+        "startDate": "2026-05-02",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000005",
+        "workbookGroup": "Visual Arts Society"
+      },
+      {
+        "id": "d34f9848-7434-4db7-8b82-bbee6c337daa",
+        "title": "Summer Concert - May 2026",
+        "projectType": "Event",
+        "startDate": "2026-05-01",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000007",
+        "workbookGroup": "West Jordan Jazz Band"
+      },
+      {
+        "id": "aac3752c-b03e-496f-8268-522f64ad6507",
+        "title": "Summer Pops Concert - May 2026",
+        "projectType": "Event",
+        "startDate": "2026-05-29",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000006",
+        "workbookGroup": "West Jordan Community Band"
+      },
+      {
+        "id": "609d2d69-18cb-4f52-8852-e9322ce97106",
+        "title": "Generations - A Masterworks Performance - May 2026",
+        "projectType": "Event",
+        "startDate": "2026-05-30",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000008",
+        "workbookGroup": "West Jordan Symphony"
+      },
+      {
+        "id": "e08cd985-cc94-4530-804a-7d510ecd5f3f",
+        "title": "Footloose June 2026",
+        "projectType": "Event",
+        "startDate": "2026-06-18",
+        "endDate": "2026-06-27",
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000004",
+        "workbookGroup": "Sugar Factory Playhouse"
+      },
+      {
+        "id": "f42945de-ed2c-425d-8fbc-bbd986ce5854",
+        "title": "Mixtape Vol. 1 Road Trip - July 2026",
+        "projectType": "Event",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000008",
+        "workbookGroup": "West Jordan Symphony"
+      },
+      {
+        "id": "62383ee1-930e-4d6d-8227-210a41fcf384",
+        "title": "Frozen July & August 2026",
+        "projectType": "Event",
+        "startDate": "2026-07-31",
+        "endDate": "2026-08-08",
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000010",
+        "workbookGroup": "West Jordan Youth Theatre"
+      },
+      {
+        "id": "b32954fb-b286-42ad-8c7b-b911cf6c5134",
+        "title": "Hound of the Baskervilles September 2026",
+        "projectType": "Event",
+        "startDate": "2026-09-17",
+        "endDate": "2026-09-26",
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000004",
+        "workbookGroup": "Sugar Factory Playhouse"
+      },
+      {
+        "id": "b5692d6d-05c2-436d-8ecc-99500ead363f",
+        "title": "Plein Air 2026",
+        "projectType": "Event",
+        "startDate": "2026-09-26",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000005",
+        "workbookGroup": "Visual Arts Society"
+      },
+      {
+        "id": "ded1add6-23e9-450c-86b9-a26bd0b2aa18",
+        "title": "First/Final Concert October 2026",
+        "projectType": "Event",
+        "startDate": "2026-10-02",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000008",
+        "workbookGroup": "West Jordan Symphony"
+      },
+      {
+        "id": "d02cf317-5201-4fad-827a-934fb4bcbc35",
+        "title": "Into the Stars October 2026",
+        "projectType": "Event",
+        "startDate": "2026-10-10",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000008",
+        "workbookGroup": "West Jordan Symphony"
+      },
+      {
+        "id": "55ff9d59-a966-461a-83b1-9ecdf4be6c27",
+        "title": "Fall Concert 2026",
+        "projectType": "Event",
+        "startDate": "2026-10-15",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000006",
+        "workbookGroup": "West Jordan Community Band"
+      },
+      {
+        "id": "0e2bf1f8-524d-4fd0-8da3-5e23064242a5",
+        "title": "Matilda November 2026",
+        "projectType": "Event",
+        "startDate": "2026-11-06",
+        "endDate": "2026-11-14",
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000010",
+        "workbookGroup": "West Jordan Youth Theatre"
+      },
+      {
+        "id": "cfa7a498-27a2-4d27-8d12-42cabba8953a",
+        "title": "Utah Readers Fest 2026",
+        "projectType": "Event",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000003",
+        "workbookGroup": "Literary Arts Society"
+      },
+      {
+        "id": "1482bbae-72e9-431f-8c73-c824266011e0",
+        "title": "Anthology 2026",
+        "projectType": "Event",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000003",
+        "workbookGroup": "Literary Arts Society"
+      },
+      {
+        "id": "d75e6abc-3f6b-48eb-8b43-0b65844c361e",
+        "title": "The Man Who Came to Dinner - December 2026",
+        "projectType": "Event",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000004",
+        "workbookGroup": "Sugar Factory Playhouse"
+      },
+      {
+        "id": "e98b60d3-4f77-42e4-8f07-0dc30a3c3059",
+        "title": "Holiday Concert - December 2026",
+        "projectType": "Event",
+        "startDate": null,
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000007",
+        "workbookGroup": "West Jordan Jazz Band"
+      },
+      {
+        "id": "09d14eca-3a28-4ad1-8f0c-ffb3f48b9536",
+        "title": "Messiah - December 2026",
+        "projectType": "Event",
+        "startDate": "2026-12-20",
+        "endDate": null,
+        "isActive": true,
+        "accessType": "Public",
+        "ownerUserId": "c5a10000-ca5a-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-000000000008",
+        "workbookGroup": "West Jordan Symphony"
+      }
+    ],
+    "people": [],
+    "tenantMemberships": [],
+    "organizationMemberships": [],
+    "timeEntries": [],
+    "timeEntryTags": []
+  }
+}

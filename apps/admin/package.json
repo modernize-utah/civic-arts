@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3005",
-    "build": "next build",
+    "build": "node ../../packages/db/seed/run-if-production.mjs && next build",
     "start": "next start --port 3005",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."

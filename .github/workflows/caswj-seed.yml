@@ -1,0 +1,37 @@
+name: CASWJ tenant seed
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    name: Seed CASWJ if missing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Seed the CASWJ tenant once
+        env:
+          APP_ENV: production
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL || secrets.DATABASE_URL }}
+          SEED_SUPERADMIN_PASSWORD: ${{ secrets.SEED_SUPERADMIN_PASSWORD }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "No production DATABASE_URL secret is set. Admin's production build seeds CASWJ instead."
+            exit 0
+          fi
+          pnpm --filter @mc/db seed:caswj:if-missing

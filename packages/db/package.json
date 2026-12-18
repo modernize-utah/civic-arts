@@ -10,7 +10,9 @@
     "contract:emit": "prisma contract emit",
     "typecheck": "tsc --noEmit",
     "postinstall": "prisma contract emit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "seed:caswj": "node seed/seed-caswj.mjs",
+    "seed:caswj:if-missing": "node seed/seed-caswj.mjs --if-missing"
   },
   "dependencies": {
     "@prisma/orm-postgres": "catalog:",

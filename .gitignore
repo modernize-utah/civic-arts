@@ -18,3 +18,4 @@ storybook-static
 apps/portal/tests/smoke/.world.json
 apps/portal/tests/smoke/test-results
 apps/portal/tests/smoke/playwright-report
+packages/db/seed/caswj-tenant.json
