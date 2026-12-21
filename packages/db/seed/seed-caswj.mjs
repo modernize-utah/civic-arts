@@ -54,7 +54,7 @@ async function main() {
   const path = seedPath();
   if (!existsSync(path)) throw new Error(`Seed file not found: ${path}`);
   const payload = JSON.parse(readFileSync(path, "utf8"));
-  const namedHours = (payload.voluntime?.timeEntries ?? []).length > 0;
+  const namedHours = (payload.timetrack?.timeEntries ?? []).length > 0;
   if (namedHours && isProduction() && process.env.SEED_ALLOW_REAL_NAMES !== "1") {
     throw new Error("Named CASWJ workbook rows are local-only unless SEED_ALLOW_REAL_NAMES=1.");
   }
@@ -81,8 +81,8 @@ async function main() {
         source: path,
         namedHours,
         organizations: payload.platform.organizations.length,
-        people: (payload.voluntime.people ?? []).length,
-        timeEntries: (payload.voluntime.timeEntries ?? []).length,
+        people: (payload.timetrack.people ?? []).length,
+        timeEntries: (payload.timetrack.timeEntries ?? []).length,
       }),
     );
   } catch (error) {
@@ -110,15 +110,15 @@ async function replaceEmptySlugShell(client) {
     `select
       (select count(*) from platform.organization where "tenantId" = $1) as orgs,
       (select count(*) from portal.metric where "tenantId" = $1) as metrics,
-      (select count(*) from voluntime.project where "tenantId" = $1) as projects,
-      (select count(*) from voluntime.user_time_entry where "tenantId" = $1) as entries`,
+      (select count(*) from timetrack.project where "tenantId" = $1) as projects,
+      (select count(*) from timetrack.user_time_entry where "tenantId" = $1) as entries`,
     [tenantId],
   );
   const row = counts.rows[0];
   if (Number(row.orgs) || Number(row.metrics) || Number(row.projects) || Number(row.entries)) {
     throw new Error(`Tenant slug caswj already exists as ${tenantId} and is not an empty shell.`);
   }
-  await client.query(`delete from voluntime.user_time_entry where "tenantId" = $1`, [tenantId]);
+  await client.query(`delete from timetrack.user_time_entry where "tenantId" = $1`, [tenantId]);
   await client.query("delete from platform.tenant where id = $1", [tenantId]);
   await client.query("delete from platform.theme where id = $1 and \"tenantId\" is null", [shell.rows[0].themeId]);
   console.log(`Removed empty CASWJ shell ${tenantId}.`);
@@ -194,7 +194,7 @@ async function seedAll(client, payload) {
     );
   }
 
-  const users = [...payload.platform.users, ...(payload.voluntime.people ?? [])];
+  const users = [...payload.platform.users, ...(payload.timetrack.people ?? [])];
   for (const user of users) {
     const actualId = await upsertUser(client, user, stamp);
     idMap.set(user.id, actualId);
@@ -211,7 +211,7 @@ async function seedAll(client, payload) {
     );
   }
 
-  const memberships = [...payload.platform.tenantMemberships, ...(payload.voluntime.tenantMemberships ?? [])];
+  const memberships = [...payload.platform.tenantMemberships, ...(payload.timetrack.tenantMemberships ?? [])];
   for (const row of memberships) {
     await client.query(
       `insert into platform.tenant_membership
@@ -221,7 +221,7 @@ async function seedAll(client, payload) {
     );
   }
 
-  const orgMemberships = [...payload.platform.organizationMemberships, ...(payload.voluntime.organizationMemberships ?? [])];
+  const orgMemberships = [...payload.platform.organizationMemberships, ...(payload.timetrack.organizationMemberships ?? [])];
   for (const row of orgMemberships) {
     await client.query(
       `insert into platform.organization_membership
@@ -437,31 +437,31 @@ async function seedAll(client, payload) {
     );
   }
 
-  for (const row of payload.voluntime.hourlyRates) {
+  for (const row of payload.timetrack.hourlyRates) {
     await client.query(
-      `insert into voluntime.hourly_rate
+      `insert into timetrack.hourly_rate
         (id, "tenantId", type, name, "perHourRate", "isDefault", "isArchived")
        values ($1,$2,$3,$4,$5,$6,$7)`,
       [row.id, TENANT_ID, row.type, row.name, row.perHourRate, row.isDefault, row.isArchived],
     );
   }
-  for (const row of payload.voluntime.emailTemplates) {
+  for (const row of payload.timetrack.emailTemplates) {
     await client.query(
-      `insert into voluntime.email_template
+      `insert into timetrack.email_template
         (id, "tenantId", purpose, name, subject, heading, preview, template, "isEnabled", version, "createdAt", "updatedAt")
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11)`,
       [randomUUID(), TENANT_ID, row.purpose, row.name, row.subject, row.heading, row.preview, row.template, row.isEnabled, row.version, stamp],
     );
   }
-  for (const row of payload.voluntime.taskCategories ?? []) {
-    await client.query(`insert into voluntime.task_category (id, "tenantId", name) values ($1,$2,$3)`, [row.id, TENANT_ID, row.name]);
+  for (const row of payload.timetrack.taskCategories ?? []) {
+    await client.query(`insert into timetrack.task_category (id, "tenantId", name) values ($1,$2,$3)`, [row.id, TENANT_ID, row.name]);
   }
-  for (const row of payload.voluntime.tags ?? []) {
-    await client.query(`insert into voluntime.tag (id, "tenantId", name, "isArchived") values ($1,$2,$3,false)`, [row.id, TENANT_ID, row.name]);
+  for (const row of payload.timetrack.tags ?? []) {
+    await client.query(`insert into timetrack.tag (id, "tenantId", name, "isArchived") values ($1,$2,$3,false)`, [row.id, TENANT_ID, row.name]);
   }
-  for (const row of payload.voluntime.projects ?? []) {
+  for (const row of payload.timetrack.projects ?? []) {
     await client.query(
-      `insert into voluntime.project
+      `insert into timetrack.project
         (id, "tenantId", title, "projectType", "startDate", "endDate", "isActive", "accessType", "ownerUserId", "organizationId")
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [
@@ -478,9 +478,9 @@ async function seedAll(client, payload) {
       ],
     );
   }
-  for (const row of payload.voluntime.timeEntries ?? []) {
+  for (const row of payload.timetrack.timeEntries ?? []) {
     await client.query(
-      `insert into voluntime.user_time_entry
+      `insert into timetrack.user_time_entry
         (id, "tenantId", "userId", "enteredByUserId", "organizationId", "projectId", "taskCategoryId", "hourlyRateId",
          mode, "startedAt", "endedAt", "durationMinutes", "occurredOn", description, "hourlyRate", "inKindValue", "sourceRef", "createdAt")
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
@@ -506,9 +506,9 @@ async function seedAll(client, payload) {
       ],
     );
   }
-  for (const row of payload.voluntime.timeEntryTags ?? []) {
+  for (const row of payload.timetrack.timeEntryTags ?? []) {
     await client.query(
-      `insert into voluntime.user_time_entry_tag ("userTimeEntryId", "tagId") values ($1,$2)`,
+      `insert into timetrack.user_time_entry_tag ("userTimeEntryId", "tagId") values ($1,$2)`,
       [row.userTimeEntryId, row.tagId],
     );
   }

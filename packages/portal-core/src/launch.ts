@@ -113,11 +113,11 @@ export const SECTIONS: Section[] = [
         },
       },
       {
-        key: "volunteers", label: "Volunteer hours logged in Voluntime for this year", href: "/volunteers", kind: "auto",
+        key: "volunteers", label: "Volunteer hours logged in Time Track for this year", href: "/volunteers", kind: "auto",
         check: (f) => {
           if (!f.calendar_year) return notDone("Add this calendar year on Reporting periods first.");
           const withHours = f.aos.filter((a) => a.volunteer_hours);
-          return done(`Logged in Voluntime. Organizations with hours: ${withHours.length ? names(withHours) : "none yet"}.`);
+          return done(`Logged in Time Track. Organizations with hours: ${withHours.length ? names(withHours) : "none yet"}.`);
         },
       },
       {

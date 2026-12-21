@@ -413,7 +413,7 @@ for (const row of version2) {
 }
 
 const { emailTemplateDefaults } = await import(
-  pathToFileURL("/Users/jasonbaddley/code/master-community/apps/voluntime/emails/defaults.ts").href
+  pathToFileURL("/Users/jasonbaddley/code/master-community/apps/timetrack/emails/defaults.ts").href
 );
 const emailTemplates = emailTemplateDefaults.map((row) => ({
   purpose: row.for,
@@ -467,15 +467,15 @@ const payload = {
       },
       {
         path: "/Users/jasonbaddley/code/clocked-in/scripts/caswj-workbook.ts and seed-caswj.ts",
-        usedFor: "Original Voluntime CASWJ tenant name, theme, labels, volunteer rate, and founding Voluntime users.",
+        usedFor: "Original Time Track CASWJ tenant name, theme, labels, volunteer rate, and founding Time Track users.",
       },
       {
         path: WORKBOOK_PATH,
         usedFor: "Named 2026 volunteer workbook: groups, projects, categories, people, tags, and hour rows.",
       },
       {
-        path: "/Users/jasonbaddley/code/master-community/apps/voluntime/emails/defaults.ts",
-        usedFor: "Default Voluntime email templates created when a tenant is first opened.",
+        path: "/Users/jasonbaddley/code/master-community/apps/timetrack/emails/defaults.ts",
+        usedFor: "Default Time Track email templates created when a tenant is first opened.",
       },
       {
         path: "local database platform.tenant slug=caswj",
@@ -494,7 +494,7 @@ const payload = {
       "Participants expected at a rehearsal was renamed Participants called to a rehearsal; version 2 is the current meaning.",
       "The original 2026 question list starts financial_planning at p02. There is no p01 in the original seed.",
       "Finance form links were never seeded; administrators added the five production forms on screen. Names and icons are listed as proposedOptional.",
-      "Passwords are omitted. Voluntime seed required SEED_SUPERADMIN_PASSWORD and printed a one-time dworkman password.",
+      "Passwords are omitted. Time Track seed required SEED_SUPERADMIN_PASSWORD and printed a one-time dworkman password.",
     ],
     openDecisions: [],
     excludedFromInitialSeed: [
@@ -600,7 +600,7 @@ const payload = {
         id: ADMIN_ROLE_ID,
         code: "ADMIN",
         name: "Admin",
-        description: "Tenant administrator for Voluntime and tenant membership.",
+        description: "Tenant administrator for Time Track and tenant membership.",
         scope: "tenant",
         isSystem: true,
         active: true,
@@ -611,7 +611,7 @@ const payload = {
         id: VOLUNTEER_ROLE_ID,
         code: "VOLUNTEER",
         name: "Volunteer",
-        description: "Default Voluntime member role.",
+        description: "Default Time Track member role.",
         scope: "tenant",
         isSystem: true,
         active: true,
@@ -756,7 +756,7 @@ const payload = {
     ],
     financePositions: [{ positionId: "00000000-0000-4000-8500-000000000004" }],
     onboardingItems: [
-      { id: "00000000-0000-4000-8600-000000000001", name: "VolunTime access", everyYear: false, automatic: null, active: true },
+      { id: "00000000-0000-4000-8600-000000000001", name: "Time Track access", everyYear: false, automatic: null, active: true },
       { id: "00000000-0000-4000-8600-000000000002", name: "wjarts.org email", everyYear: false, automatic: null, active: true },
       { id: "00000000-0000-4000-8600-000000000003", name: "Added to ops chat", everyYear: false, automatic: null, active: true },
       { id: "00000000-0000-4000-8600-000000000004", name: "Added to announcements chat", everyYear: false, automatic: null, active: true },
@@ -872,7 +872,7 @@ const payload = {
       ],
     },
   },
-  voluntime: {
+  timetrack: {
     hourlyRates: [{ id: DEFAULT_RATE_ID, type: "Volunteer", name: "Volunteer", perHourRate: "35.47", isDefault: true, isArchived: false }],
     emailTemplates,
     taskCategories: [],
@@ -887,7 +887,7 @@ const payload = {
 };
 
 const { loadCaswjWorkbook, cell, text } = await import(pathToFileURL("/Users/jasonbaddley/code/clocked-in/scripts/caswj-workbook.ts").href);
-const ExcelJS = (await import(pathToFileURL("/Users/jasonbaddley/code/master-community/apps/voluntime/node_modules/exceljs/excel.js").href)).default;
+const ExcelJS = (await import(pathToFileURL("/Users/jasonbaddley/code/master-community/apps/timetrack/node_modules/exceljs/excel.js").href)).default;
 const workbook = await loadCaswjWorkbook(WORKBOOK_PATH);
 const excel = new ExcelJS.Workbook();
 await excel.xlsx.readFile(WORKBOOK_PATH);
@@ -914,18 +914,18 @@ function portalOrgName(group) {
 const reservedEmails = new Set(["executivedirector@wjarts.org", "jasonbaddley@gmail.com"]);
 const reservedUsernames = new Set(["dworkman", "jbaddley"]);
 
-payload.voluntime.taskCategories = [...workbook.categories].sort((a, b) => a.localeCompare(b)).map((name) => ({
+payload.timetrack.taskCategories = [...workbook.categories].sort((a, b) => a.localeCompare(b)).map((name) => ({
   id: uuidFrom(`category:${name.toLowerCase()}`),
   name,
 }));
-payload.voluntime.tags = [...new Set(workbook.logRows.flatMap((row) => row.tags))]
+payload.timetrack.tags = [...new Set(workbook.logRows.flatMap((row) => row.tags))]
   .sort((a, b) => a.localeCompare(b))
   .map((name) => ({
     id: uuidFrom(`tag:${name.toLowerCase()}`),
     name,
   }));
 
-payload.voluntime.projects = workbook.projects.map((project) => {
+payload.timetrack.projects = workbook.projects.map((project) => {
   const group = groupByProject.get(project.title.toLowerCase()) ?? "";
   const org = portalOrgName(group);
   return {
@@ -1007,7 +1007,7 @@ people.push({
   isSample: false,
   isSuperAdmin: false,
   mustChangePassword: true,
-  source: "original Voluntime seed unnamed volunteer",
+  source: "original Time Track seed unnamed volunteer",
   profile: {
     firstName: "",
     lastName: "",
@@ -1027,14 +1027,14 @@ people.push({
   organizationMembership: null,
 });
 
-payload.voluntime.people = people.map(({ tenantMembership, organizationMembership, ...user }) => user);
-payload.voluntime.tenantMemberships = people.map((person) => person.tenantMembership);
-payload.voluntime.organizationMemberships = people.map((person) => person.organizationMembership).filter(Boolean);
+payload.timetrack.people = people.map(({ tenantMembership: _tenantMembership, organizationMembership: _organizationMembership, ...user }) => user);
+payload.timetrack.tenantMemberships = people.map((person) => person.tenantMembership);
+payload.timetrack.organizationMemberships = people.map((person) => person.organizationMembership).filter(Boolean);
 
 const peopleByName = new Map(people.map((person) => [person.name.toLowerCase(), person]));
-const projectsByTitle = new Map(payload.voluntime.projects.map((project) => [project.title.toLowerCase(), project]));
-const categoriesByName = new Map(payload.voluntime.taskCategories.map((row) => [row.name.toLowerCase(), row]));
-const tagsByName = new Map(payload.voluntime.tags.map((row) => [row.name.toLowerCase(), row]));
+const projectsByTitle = new Map(payload.timetrack.projects.map((project) => [project.title.toLowerCase(), project]));
+const categoriesByName = new Map(payload.timetrack.taskCategories.map((row) => [row.name.toLowerCase(), row]));
+const tagsByName = new Map(payload.timetrack.tags.map((row) => [row.name.toLowerCase(), row]));
 const professionalRates = new Map();
 
 for (const row of workbook.logRows) {
@@ -1050,11 +1050,11 @@ for (const row of workbook.logRows) {
       isArchived: false,
     };
     professionalRates.set(String(amount), rate);
-    payload.voluntime.hourlyRates.push(rate);
+    payload.timetrack.hourlyRates.push(rate);
   }
 }
 
-payload.voluntime.timeEntries = workbook.logRows.map((row) => {
+payload.timetrack.timeEntries = workbook.logRows.map((row) => {
   const project = projectsByTitle.get(row.project.toLowerCase());
   const category = categoriesByName.get(row.category.toLowerCase());
   if (!project || !category) {
@@ -1071,7 +1071,7 @@ payload.voluntime.timeEntries = workbook.logRows.map((row) => {
   }
   const hourlyRate = money(row.hourlyRate);
   const professional = row.rateType.trim().toLowerCase() === "professional" || (hourlyRate !== 0 && hourlyRate !== 35.47);
-  const catalogRate = hourlyRate === 0 ? null : professional ? professionalRates.get(String(hourlyRate)) : payload.voluntime.hourlyRates[0];
+  const catalogRate = hourlyRate === 0 ? null : professional ? professionalRates.get(String(hourlyRate)) : payload.timetrack.hourlyRates[0];
   const enteredBy =
     row.enteredBy.toLowerCase() === "clockify import" ? peopleByName.get("clockify import") ?? { id: JASON_ID } : { id: JASON_ID };
   return {
@@ -1096,20 +1096,20 @@ payload.voluntime.timeEntries = workbook.logRows.map((row) => {
   };
 });
 
-payload.voluntime.timeEntryTags = payload.voluntime.timeEntries.flatMap((entry) =>
+payload.timetrack.timeEntryTags = payload.timetrack.timeEntries.flatMap((entry) =>
   entry.tags.map((name) => ({
     userTimeEntryId: entry.id,
     tagId: tagsByName.get(name.toLowerCase()).id,
   })),
 );
-for (const entry of payload.voluntime.timeEntries) delete entry.tags;
+for (const entry of payload.timetrack.timeEntries) delete entry.tags;
 
-const hours = payload.voluntime.timeEntries.reduce((sum, row) => sum + row.durationMinutes, 0) / 60;
-const inKind = payload.voluntime.timeEntries.reduce((sum, row) => sum + Number(row.inKindValue), 0);
-payload.voluntime.workbookTotals = {
-  entries: payload.voluntime.timeEntries.length,
+const hours = payload.timetrack.timeEntries.reduce((sum, row) => sum + row.durationMinutes, 0) / 60;
+const inKind = payload.timetrack.timeEntries.reduce((sum, row) => sum + Number(row.inKindValue), 0);
+payload.timetrack.workbookTotals = {
+  entries: payload.timetrack.timeEntries.length,
   hours: Number(hours.toFixed(5)),
-  volunteers: new Set(payload.voluntime.timeEntries.map((row) => row.userId)).size,
+  volunteers: new Set(payload.timetrack.timeEntries.map((row) => row.userId)).size,
   inKind: Number(inKind.toFixed(2)),
 };
 
@@ -1129,18 +1129,18 @@ payload.review.counts = {
   volunteerTaskCategories: payload.portal.volunteerTaskCategories.length,
   reportQuestions: payload.portal.reportQuestions.length,
   rubricCriteria: payload.portal.rubricCriteria.length,
-  emailTemplates: payload.voluntime.emailTemplates.length,
-  hourlyRates: payload.voluntime.hourlyRates.length,
-  voluntimeTaskCategories: payload.voluntime.taskCategories.length,
-  tags: payload.voluntime.tags.length,
-  projects: payload.voluntime.projects.length,
-  workbookPeople: payload.voluntime.people.length,
-  workbookTenantMemberships: payload.voluntime.tenantMemberships.length,
-  workbookOrganizationMemberships: payload.voluntime.organizationMemberships.length,
-  timeEntries: payload.voluntime.timeEntries.length,
-  timeEntryTags: payload.voluntime.timeEntryTags.length,
-  workbookHours: payload.voluntime.workbookTotals.hours,
-  workbookInKind: payload.voluntime.workbookTotals.inKind,
+  emailTemplates: payload.timetrack.emailTemplates.length,
+  hourlyRates: payload.timetrack.hourlyRates.length,
+  timetrackTaskCategories: payload.timetrack.taskCategories.length,
+  tags: payload.timetrack.tags.length,
+  projects: payload.timetrack.projects.length,
+  workbookPeople: payload.timetrack.people.length,
+  workbookTenantMemberships: payload.timetrack.tenantMemberships.length,
+  workbookOrganizationMemberships: payload.timetrack.organizationMemberships.length,
+  timeEntries: payload.timetrack.timeEntries.length,
+  timeEntryTags: payload.timetrack.timeEntryTags.length,
+  workbookHours: payload.timetrack.workbookTotals.hours,
+  workbookInKind: payload.timetrack.workbookTotals.inKind,
 };
 
 if (payload.portal.reportQuestions.length !== 28) {
@@ -1152,8 +1152,8 @@ if (payload.portal.rubricCriteria.length !== 18) {
 if (payload.portal.budgetLines.length !== 59) {
   throw new Error(`Expected 59 budget lines, got ${payload.portal.budgetLines.length}`);
 }
-if (payload.voluntime.emailTemplates.length !== 13) {
-  throw new Error(`Expected 13 email templates, got ${payload.voluntime.emailTemplates.length}`);
+if (payload.timetrack.emailTemplates.length !== 13) {
+  throw new Error(`Expected 13 email templates, got ${payload.timetrack.emailTemplates.length}`);
 }
 
 writeFileSync(outPath, `${JSON.stringify(payload, null, 2)}\n`);

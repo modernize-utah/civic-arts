@@ -3,7 +3,7 @@
 // Prisma 8 has no @@unique where clause.
 
 namespace platform {
-/// Merged Voluntime profile and portal person profile, contact details, and preferences.
+/// Merged Time Track profile and portal person profile, contact details, and preferences.
 /// The auth User holds the email, name, city, and sample flag.
 model UserProfile {
   id               Uuid     @id @onCreate(uuid())

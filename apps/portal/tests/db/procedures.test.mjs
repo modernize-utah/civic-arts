@@ -296,7 +296,7 @@ test("check-ins, services, reminders, and fishbone boards follow the shared-sche
   }
 });
 
-test("volunteer totals read Voluntime time entries and refuse a file import", async () => {
+test("volunteer totals read Time Track time entries and refuse a file import", async () => {
   const actor = await adminFixture();
   const tenant = await db.orm.platform.Tenant.where((row) => row.slug.eq("civic-check")).first();
   const organization = await db.orm.platform.Organization.create({
@@ -305,21 +305,21 @@ test("volunteer totals read Voluntime time entries and refuse a file import", as
     shortName: `vh${actor.id.slice(0, 6)}`,
     kind: "ao",
   });
-  const category = await db.orm.voluntime.TaskCategory.create({ tenantId: tenant.id, name: `Rehearsal ${actor.id.slice(0, 8)}` });
-  const project = await db.orm.voluntime.Project.create({
+  const category = await db.orm.timetrack.TaskCategory.create({ tenantId: tenant.id, name: `Rehearsal ${actor.id.slice(0, 8)}` });
+  const project = await db.orm.timetrack.Project.create({
     tenantId: tenant.id,
     organizationId: organization.id,
     ownerUserId: actor.id,
     title: `Show ${actor.id.slice(0, 8)}`,
     accessType: "Organization",
   });
-  const paid = await db.orm.voluntime.HourlyRate.create({
+  const paid = await db.orm.timetrack.HourlyRate.create({
     tenantId: tenant.id,
     type: "Professional",
     name: `Staff ${actor.id.slice(0, 8)}`,
     perHourRate: 20,
   });
-  const volunteer = await db.orm.voluntime.UserTimeEntry.create({
+  const volunteer = await db.orm.timetrack.UserTimeEntry.create({
     tenantId: tenant.id,
     userId: actor.id,
     enteredByUserId: actor.id,
@@ -330,7 +330,7 @@ test("volunteer totals read Voluntime time entries and refuse a file import", as
     projectId: project.id,
     taskCategoryId: category.id,
   });
-  const staff = await db.orm.voluntime.UserTimeEntry.create({
+  const staff = await db.orm.timetrack.UserTimeEntry.create({
     tenantId: tenant.id,
     userId: actor.id,
     enteredByUserId: actor.id,
@@ -341,7 +341,7 @@ test("volunteer totals read Voluntime time entries and refuse a file import", as
     hourlyRateId: paid.id,
     hourlyRate: 20,
   });
-  const group = await db.orm.voluntime.CollectiveTimeEntry.create({
+  const group = await db.orm.timetrack.CollectiveTimeEntry.create({
     tenantId: tenant.id,
     recordedByUserId: actor.id,
     organizationId: organization.id,
@@ -368,14 +368,14 @@ test("volunteer totals read Voluntime time entries and refuse a file import", as
       p_to: "2026-12-31",
     });
     assert.equal(entries.length, 2);
-    await assert.rejects(callProcedure(actor.id, "import_volunteer_hours", {}), (error) => error.message === "recorded_in_voluntime");
+    await assert.rejects(callProcedure(actor.id, "import_volunteer_hours", {}), (error) => error.message === "recorded_in_timetrack");
   } finally {
-    await db.orm.voluntime.UserTimeEntry.where((row) => row.id.eq(volunteer.id)).delete();
-    await db.orm.voluntime.UserTimeEntry.where((row) => row.id.eq(staff.id)).delete();
-    await db.orm.voluntime.CollectiveTimeEntry.where((row) => row.id.eq(group.id)).delete();
-    await db.orm.voluntime.Project.where((row) => row.id.eq(project.id)).delete();
-    await db.orm.voluntime.TaskCategory.where((row) => row.id.eq(category.id)).delete();
-    await db.orm.voluntime.HourlyRate.where((row) => row.id.eq(paid.id)).delete();
+    await db.orm.timetrack.UserTimeEntry.where((row) => row.id.eq(volunteer.id)).delete();
+    await db.orm.timetrack.UserTimeEntry.where((row) => row.id.eq(staff.id)).delete();
+    await db.orm.timetrack.CollectiveTimeEntry.where((row) => row.id.eq(group.id)).delete();
+    await db.orm.timetrack.Project.where((row) => row.id.eq(project.id)).delete();
+    await db.orm.timetrack.TaskCategory.where((row) => row.id.eq(category.id)).delete();
+    await db.orm.timetrack.HourlyRate.where((row) => row.id.eq(paid.id)).delete();
     await db.orm.platform.Organization.where((row) => row.id.eq(organization.id)).delete();
     await actor.cleanup();
   }

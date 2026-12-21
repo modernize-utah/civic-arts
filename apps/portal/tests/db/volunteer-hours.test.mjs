@@ -1,4 +1,4 @@
-// Volunteer hours (aggregates.ts): hours are recorded in VolunTime; the portal reads totals for an organization.
+// Volunteer hours (aggregates.ts): hours are recorded in Time Track; the portal reads totals for an organization.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { call, describeAccess } from "./support/access.mjs";
@@ -14,5 +14,5 @@ describeAccess("volunteer hours", {
 });
 
 test("volunteer hours: importing in the portal is retired", async () => {
-  await assert.rejects(call(null, "import_volunteer_hours", {}), (error) => error.message === "recorded_in_voluntime");
+  await assert.rejects(call(null, "import_volunteer_hours", {}), (error) => error.message === "recorded_in_timetrack");
 });

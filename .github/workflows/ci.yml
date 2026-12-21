@@ -64,11 +64,11 @@ jobs:
 
       - run: pnpm build
 
-      - name: Voluntime OpenAPI contract
-        run: pnpm --filter voluntime openapi
+      - name: Time Track OpenAPI contract
+        run: pnpm --filter timetrack openapi
 
-  voluntime-http:
-    name: Voluntime HTTP contract tests
+  timetrack-http:
+    name: Time Track HTTP contract tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -96,7 +96,7 @@ jobs:
       JWT_AUDIENCE: clocked-in
       API_KEY_PEPPER: ci-only-api-key-pepper-0123456789
       RESEND_API_KEY: ci
-      FROM_EMAIL: VolunTime CI <noreply@voluntime.app>
+      FROM_EMAIL: Time Track CI <noreply@artsis.org>
       RESEND_API_URL: http://127.0.0.1:5399/emails
       LINEAR_API_URL: http://127.0.0.1:5400
       LINEAR_API_KEY: ci
@@ -121,7 +121,7 @@ jobs:
         run: pnpm exec prisma db migrate --db "$DATABASE_URL" --no-advance-ref
 
       - name: Start mail and Linear sinks and the app
-        working-directory: apps/voluntime
+        working-directory: apps/timetrack
         run: |
           node tests/http/mail-sink.mjs > mail-sink.log 2>&1 &
           node tests/http/linear-sink.mjs > linear-sink.log 2>&1 &
@@ -135,11 +135,11 @@ jobs:
           exit 1
 
       - run: pnpm run test:http
-        working-directory: apps/voluntime
+        working-directory: apps/timetrack
 
       - name: Server log
         if: failure()
-        working-directory: apps/voluntime
+        working-directory: apps/timetrack
         run: tail -n 300 next.log
 
   smoke:

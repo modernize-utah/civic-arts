@@ -19,7 +19,7 @@ Accounts: GitHub and Vercel are owned by the organization account admin@wjarts.o
 
 - Approved phases: Phase 0 (Inspect and define), Phase 1 (Live foundation), Phase 2 (Pilot reporting, approved 2026-11-05; tasks in docs/phases/phase-2-plan.md), Phase 4 (Annual review and monthly reporting, approved 2026-11-10; tasks in docs/phases/phase-4-plan.md, design in docs/annual-report-design-proposal.html), Phase 3 (Event operations, approved 2026-11-10 after Phase 4 in priority; docs/phases/phase-3-plan.md), Phase 5 (Operational expansion, approved 2026-11-10 after Phase 3; docs/phases/phase-5-plan.md), and Phase 6 (Connected marketing and festivals, approved 2026-11-10 after Phase 5; docs/phases/phase-6-plan.md). Phase 7 (ticketing and payments, docs/phases/phase-7-plan.md) is not approved. Put ideas for them in the backlog (GitHub Issues).
 - Work one bounded task at a time. Define acceptance criteria before writing code.
-- Inspect existing prototypes (VolunTime, board agenda builder, marketing timeline) before rebuilding or merging anything.
+- Inspect existing prototypes (Time Track, board agenda builder, marketing timeline) before rebuilding or merging anything.
 
 ## One step at a time (Dillon, 2026-11-12)
 

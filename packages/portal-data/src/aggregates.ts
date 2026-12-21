@@ -122,7 +122,7 @@ function inRange(value: unknown, from: string, to: string) {
 }
 
 async function volunteerRateIds(actor: Actor, tenantId: string) {
-  const rates = await actor.db.orm.voluntime.HourlyRate.where((row) => row.tenantId.eq(tenantId)).all();
+  const rates = await actor.db.orm.timetrack.HourlyRate.where((row) => row.tenantId.eq(tenantId)).all();
   return new Set(rates.filter((rate) => rate.type === "Volunteer").map((rate) => rate.id));
 }
 
@@ -133,10 +133,10 @@ function countsAsVolunteer(rateId: string | null, volunteerRates: Set<string>) {
 async function volunteerRows(actor: Actor, organizationId: string, from: string, to: string) {
   const tenantId = requireTenant(actor);
   const volunteerRates = await volunteerRateIds(actor, tenantId);
-  const userEntries = await actor.db.orm.voluntime.UserTimeEntry.where((row) =>
+  const userEntries = await actor.db.orm.timetrack.UserTimeEntry.where((row) =>
     and(row.tenantId.eq(tenantId), row.organizationId.eq(organizationId)),
   ).all();
-  const collectiveEntries = await actor.db.orm.voluntime.CollectiveTimeEntry.where((row) =>
+  const collectiveEntries = await actor.db.orm.timetrack.CollectiveTimeEntry.where((row) =>
     and(row.tenantId.eq(tenantId), row.organizationId.eq(organizationId)),
   ).all();
   const rows: VolunteerRow[] = [];
@@ -185,8 +185,8 @@ async function volunteerTotals(actorId: string | null, args: Row) {
   const { from, to } = dates(args);
   await requireReports(actor, organizationId, "see");
   const rows = await volunteerRows(actor, organizationId, from, to);
-  const categories = await actor.db.orm.voluntime.TaskCategory.where((row) => row.tenantId.eq(requireTenant(actor))).all();
-  const projects = await actor.db.orm.voluntime.Project.where((row) => row.tenantId.eq(requireTenant(actor))).all();
+  const categories = await actor.db.orm.timetrack.TaskCategory.where((row) => row.tenantId.eq(requireTenant(actor))).all();
+  const projects = await actor.db.orm.timetrack.Project.where((row) => row.tenantId.eq(requireTenant(actor))).all();
   const categoryName = new Map(categories.map((row) => [row.id, String(row.name)]));
   const projectName = new Map(projects.map((row) => [row.id, String(row.title)]));
   const people = new Set<string>();
@@ -230,8 +230,8 @@ async function volunteerEntryList(actorId: string | null, args: Row) {
   await requireReports(actor, organizationId, "see");
   if (!(await canSeeVolunteerNames(actor, organizationId))) return [];
   const rows = await volunteerRows(actor, organizationId, from, to);
-  const categories = await actor.db.orm.voluntime.TaskCategory.where((row) => row.tenantId.eq(requireTenant(actor))).all();
-  const projects = await actor.db.orm.voluntime.Project.where((row) => row.tenantId.eq(requireTenant(actor))).all();
+  const categories = await actor.db.orm.timetrack.TaskCategory.where((row) => row.tenantId.eq(requireTenant(actor))).all();
+  const projects = await actor.db.orm.timetrack.Project.where((row) => row.tenantId.eq(requireTenant(actor))).all();
   const categoryName = new Map(categories.map((row) => [row.id, String(row.name)]));
   const projectName = new Map(projects.map((row) => [row.id, String(row.title)]));
   const listed: {

@@ -12,20 +12,20 @@ export function clientsFor(env: string): Client[] {
     return [
       { clientId: "portal", name: "Portal", redirectUris: ["https://portal.artsis.org/auth/callback", "https://portal.civic-arts.org/auth/callback"] },
       { clientId: "admin", name: "Admin", redirectUris: ["https://admin.artsis.org/auth/callback", "https://admin.civic-arts.org/auth/callback"] },
-      { clientId: "voluntime", name: "Voluntime", redirectUris: ["https://voluntime.artsis.org/auth/callback", "https://voluntime.civic-arts.org/auth/callback"] },
+      { clientId: "timetrack", name: "Time Track", redirectUris: ["https://timetrack.artsis.org/auth/callback", "https://timetrack.civic-arts.org/auth/callback", "https://voluntime.artsis.org/auth/callback", "https://voluntime.civic-arts.org/auth/callback"] },
     ];
   }
   if (env === "staging") {
     return [
       { clientId: "portal", name: "Portal", redirectUris: ["https://portal.civic-arts.dev/auth/callback"] },
       { clientId: "admin", name: "Admin", redirectUris: ["https://admin.civic-arts.dev/auth/callback"] },
-      { clientId: "voluntime", name: "Voluntime", redirectUris: ["https://voluntime.civic-arts.dev/auth/callback"] },
+      { clientId: "timetrack", name: "Time Track", redirectUris: ["https://timetrack.civic-arts.dev/auth/callback", "https://voluntime.civic-arts.dev/auth/callback"] },
     ];
   }
   return [
     { clientId: "portal", name: "Portal", redirectUris: ["http://localhost:3000/auth/callback"] },
     { clientId: "admin", name: "Admin", redirectUris: ["http://localhost:3005/auth/callback"] },
-    { clientId: "voluntime", name: "Voluntime", redirectUris: ["http://localhost:3025/auth/callback"] },
+    { clientId: "timetrack", name: "Time Track", redirectUris: ["http://localhost:3025/auth/callback"] },
   ];
 }
 

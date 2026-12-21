@@ -173,7 +173,7 @@ async function requireMembership(userId: string, tenantId: string) {
   return row;
 }
 
-export async function ensureVoluntimeUser(input: { subject: string; email: string; name: string }) {
+export async function ensureTimetrackUser(input: { subject: string; email: string; name: string }) {
   const byId = await getDb()
     .orm.auth.User.where((row) => row.id.eq(input.subject))
     .first();
@@ -229,7 +229,7 @@ export async function createMyTenant(userId: string, input: TenantInput) {
       rateType: "Volunteer",
       isActive: true,
     });
-    await tx.orm.voluntime.HourlyRate.create({
+    await tx.orm.timetrack.HourlyRate.create({
       tenantId: tenant.id,
       type: "Volunteer",
       name: "Volunteer",

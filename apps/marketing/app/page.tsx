@@ -15,7 +15,7 @@ export default function HomePage() {
         <li>A name, a public description, and a website.</li>
         <li>A mark and wordmarks for dark and light surfaces.</li>
         <li>Colors and fonts from the shared design system.</li>
-        <li>An address at your-name.voluntime.artsis.org.</li>
+        <li>An address at your-name.timetrack.artsis.org.</li>
       </ul>
       <div className="flex flex-wrap gap-3">
         <a className={buttonVariants()} href={`${admin}/auth/start?intent=signup`}>Get started</a>

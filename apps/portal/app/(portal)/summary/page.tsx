@@ -246,7 +246,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
         <Table
           caption="Volunteer hours, totals only"
           rows={[
-            { label: "Volunteer hours", value: hoursText(vol.hours ?? 0), note: "Logged in Voluntime." },
+            { label: "Volunteer hours", value: hoursText(vol.hours ?? 0), note: "Logged in Time Track." },
             { label: "Different volunteers", value: String(vol.unique_volunteers) },
             { label: "Entries", value: String(vol.entries) },
             ...vol.by_month.map((m) => ({ label: monthLabel(m.month), value: hoursText(m.hours) })),

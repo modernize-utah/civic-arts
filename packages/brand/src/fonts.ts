@@ -39,5 +39,5 @@ export const fontSourceSans = Source_Sans_3({
 /** Arimo + Nunito Sans — portal, auth, marketing, design-system. */
 export const brandFontVariables = `${fontArimo.variable} ${fontNunito.variable}`;
 
-/** Full brand + Geist set — voluntime. */
-export const voluntimeFontVariables = `${fontArimo.variable} ${fontNunito.variable} ${fontGeist.variable} ${fontGeistMono.variable} ${fontSourceSans.variable}`;
+/** Full brand + Geist set — timetrack. */
+export const timetrackFontVariables = `${fontArimo.variable} ${fontNunito.variable} ${fontGeist.variable} ${fontGeistMono.variable} ${fontSourceSans.variable}`;

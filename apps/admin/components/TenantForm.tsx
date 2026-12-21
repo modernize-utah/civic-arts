@@ -71,7 +71,7 @@ export function TenantForm({
     <form action={action} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="grid gap-4">
         <Field name="name" label="Name" defaultValue={values.name} required />
-        <Field name="slug" label="Address slug" defaultValue={values.slug} hint="Becomes slug.voluntime.artsis.org" />
+        <Field name="slug" label="Address slug" defaultValue={values.slug} hint="Becomes slug.timetrack.artsis.org" />
         <Field name="description" label="Description" defaultValue={values.description} />
         <Field name="websiteUrl" label="Website" defaultValue={values.websiteUrl} />
         <div className="grid gap-3 sm:grid-cols-2">
@@ -98,7 +98,7 @@ export function TenantForm({
       <aside className="rounded-lg border p-4" style={brandStyle(preview)}>
         <p className="font-heading text-2xl">{values.name || "Tenant name"}</p>
         <p className="mt-2 text-sm">{values.description || "Description"}</p>
-        <p className="mt-4 text-sm">{values.slug ? `${values.slug}.voluntime.artsis.org` : "Address"}</p>
+        <p className="mt-4 text-sm">{values.slug ? `${values.slug}.timetrack.artsis.org` : "Address"}</p>
       </aside>
     </form>
   );

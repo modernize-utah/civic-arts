@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { brandFontVariables } from "@mc/brand";
+import { brandFontVariables } from "@mc/brand/fonts";
 import { brandForCookie } from "@mc/brand/server";
 import { cookies } from "next/headers";
 import { THEME_COOKIE, parseTheme, themeAttribute } from "@mc/portal-core/theme";

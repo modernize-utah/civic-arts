@@ -1,0 +1,289 @@
+[
+  {
+    "id": "renameSchema.voluntime",
+    "label": "Rename schema \"voluntime\" to \"timetrack\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "ensure schema \"voluntime\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_namespace\" WHERE \"nspname\" = $1) AS \"result\"",
+        "params": [
+          "voluntime"
+        ]
+      },
+      {
+        "description": "ensure schema \"timetrack\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_namespace\" WHERE \"nspname\" = $1) AS \"result\"",
+        "params": [
+          "timetrack"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename schema \"voluntime\" to \"timetrack\"",
+        "sql": "ALTER SCHEMA \"voluntime\" RENAME TO \"timetrack\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify schema \"timetrack\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_namespace\" WHERE \"nspname\" = $1) AS \"result\"",
+        "params": [
+          "timetrack"
+        ]
+      },
+      {
+        "description": "verify schema \"voluntime\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_namespace\" WHERE \"nspname\" = $1) AS \"result\"",
+        "params": [
+          "voluntime"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.rename-oauth-client-id",
+    "label": "Data transform: rename-oauth-client-id",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check rename-oauth-client-id has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"auth\".\"oauthClient\" WHERE \"oauthClient\".\"clientId\" = $1 LIMIT 1) AS ok",
+        "params": [
+          "voluntime"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run rename-oauth-client-id",
+        "sql": "UPDATE \"auth\".\"oauthClient\" SET \"clientId\" = $1, \"name\" = $2, \"updatedAt\" = $3 WHERE \"oauthClient\".\"clientId\" = $4",
+        "params": [
+          "timetrack",
+          "Time Track",
+          "2026-12-18T23:00:23.273Z",
+          "voluntime"
+        ]
+      },
+      {
+        "description": "Run rename-oauth-client-id",
+        "sql": "UPDATE \"auth\".\"oauthClientResource\" SET \"clientId\" = $1 WHERE \"oauthClientResource\".\"clientId\" = $2",
+        "params": [
+          "timetrack",
+          "voluntime"
+        ]
+      },
+      {
+        "description": "Run rename-oauth-client-id",
+        "sql": "UPDATE \"auth\".\"oauthRefreshToken\" SET \"clientId\" = $1 WHERE \"oauthRefreshToken\".\"clientId\" = $2",
+        "params": [
+          "timetrack",
+          "voluntime"
+        ]
+      },
+      {
+        "description": "Run rename-oauth-client-id",
+        "sql": "UPDATE \"auth\".\"oauthAccessToken\" SET \"clientId\" = $1 WHERE \"oauthAccessToken\".\"clientId\" = $2",
+        "params": [
+          "timetrack",
+          "voluntime"
+        ]
+      },
+      {
+        "description": "Run rename-oauth-client-id",
+        "sql": "UPDATE \"auth\".\"oauthConsent\" SET \"clientId\" = $1, \"updatedAt\" = $2 WHERE \"oauthConsent\".\"clientId\" = $3",
+        "params": [
+          "timetrack",
+          "2026-12-18T23:00:23.306Z",
+          "voluntime"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify rename-oauth-client-id resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"auth\".\"oauthClient\" WHERE \"oauthClient\".\"clientId\" = $1 LIMIT 1) AS ok",
+        "params": [
+          "voluntime"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.rename-onboarding-item",
+    "label": "Data transform: rename-onboarding-item",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check rename-onboarding-item has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"portal\".\"onboarding_item\" WHERE \"onboarding_item\".\"name\" = $1 LIMIT 1) AS ok",
+        "params": [
+          "VolunTime access"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run rename-onboarding-item",
+        "sql": "UPDATE \"portal\".\"onboarding_item\" SET \"name\" = $1, \"updatedAt\" = $2 WHERE \"onboarding_item\".\"name\" = $3",
+        "params": [
+          "Time Track access",
+          "2026-12-18T23:00:23.306Z",
+          "VolunTime access"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify rename-onboarding-item resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"portal\".\"onboarding_item\" WHERE \"onboarding_item\".\"name\" = $1 LIMIT 1) AS ok",
+        "params": [
+          "VolunTime access"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.rename-email-template-copy",
+    "label": "Data transform: rename-email-template-copy",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check rename-email-template-copy has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"timetrack\".\"email_template\" WHERE (\"email_template\".\"subject\" ILIKE $1 OR \"email_template\".\"subject\" ILIKE $2 OR \"email_template\".\"heading\" ILIKE $3 OR \"email_template\".\"heading\" ILIKE $4 OR \"email_template\".\"preview\" ILIKE $5 OR \"email_template\".\"preview\" ILIKE $6 OR \"email_template\".\"template\" ILIKE $7 OR \"email_template\".\"template\" ILIKE $8) LIMIT 1) AS ok",
+        "params": [
+          "%VolunTime%",
+          "%Voluntime%",
+          "%VolunTime%",
+          "%Voluntime%",
+          "%VolunTime%",
+          "%Voluntime%",
+          "%VolunTime%",
+          "%Voluntime%"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"subject\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"subject\" = $3",
+        "params": [
+          "{{tenant.name}} invited you to join Time Track",
+          "2026-12-18T23:00:23.306Z",
+          "{{tenant.name}} invited you to join VolunTime"
+        ]
+      },
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"subject\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"subject\" = $3",
+        "params": [
+          "{{tenant.name}} invited you to join Time Track",
+          "2026-12-18T23:00:23.307Z",
+          "{{tenant.name}} invited you to join Voluntime"
+        ]
+      },
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"subject\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"subject\" = $3",
+        "params": [
+          "Your Time Track password reset code",
+          "2026-12-18T23:00:23.307Z",
+          "Your VolunTime password reset code"
+        ]
+      },
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"subject\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"subject\" = $3",
+        "params": [
+          "Your Time Track password reset code",
+          "2026-12-18T23:00:23.307Z",
+          "Your Voluntime password reset code"
+        ]
+      },
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"preview\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"preview\" = $3",
+        "params": [
+          "Your Time Track password reset code is inside.",
+          "2026-12-18T23:00:23.307Z",
+          "Your VolunTime password reset code is inside."
+        ]
+      },
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"preview\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"preview\" = $3",
+        "params": [
+          "Your Time Track password reset code is inside.",
+          "2026-12-18T23:00:23.307Z",
+          "Your Voluntime password reset code is inside."
+        ]
+      },
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"template\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"template\" = $3",
+        "params": [
+          "<p>An administrator created a Time Track account for you at {{tenant.name}}.</p><p>Username: {{user.username}}</p><p>Temporary password: {{user.password}}</p><p><em>You will choose a new password the first time you sign in.</em></p><p>Sign in at <a href=\"{{account.url}}\">{{account.url}}</a></p>",
+          "2026-12-18T23:00:23.307Z",
+          "<p>An administrator created a VolunTime account for you at {{tenant.name}}.</p><p>Username: {{user.username}}</p><p>Temporary password: {{user.password}}</p><p><em>You will choose a new password the first time you sign in.</em></p><p>Sign in at <a href=\"{{account.url}}\">{{account.url}}</a></p>"
+        ]
+      },
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"template\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"template\" = $3",
+        "params": [
+          "<p>Use this code to reset your Time Track password:</p><p>{{reset.code}}</p><p><em>The code expires in 15 minutes. If you did not ask for this, you can ignore this email.</em></p><p>Enter the code at <a href=\"{{reset.url}}\">{{reset.url}}</a></p>",
+          "2026-12-18T23:00:23.307Z",
+          "<p>Use this code to reset your VolunTime password:</p><p>{{reset.code}}</p><p><em>The code expires in 15 minutes. If you did not ask for this, you can ignore this email.</em></p><p>Enter the code at <a href=\"{{reset.url}}\">{{reset.url}}</a></p>"
+        ]
+      },
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"template\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"template\" = $3",
+        "params": [
+          "<p>Hi {{user.firstName}},</p><p>Thank you for sending this {{feedback.typeLabel}}: {{feedback.title}}. We read every report and use it to make Time Track better.</p><p><em>We will email you again if this is completed.</em></p>",
+          "2026-12-18T23:00:23.307Z",
+          "<p>Hi {{user.firstName}},</p><p>Thank you for sending this {{feedback.typeLabel}}: {{feedback.title}}. We read every report and use it to make VolunTime better.</p><p><em>We will email you again if this is completed.</em></p>"
+        ]
+      },
+      {
+        "description": "Run rename-email-template-copy",
+        "sql": "UPDATE \"timetrack\".\"email_template\" SET \"template\" = $1, \"updatedAt\" = $2 WHERE \"email_template\".\"template\" = $3",
+        "params": [
+          "<p>Hi {{user.firstName}},</p><p>About your {{feedback.typeLabel}} \"{{feedback.title}}\": {{feedback.outcome}}.</p><p>{{feedback.note}}</p><p><em>Thank you for helping us improve Time Track.</em></p>",
+          "2026-12-18T23:00:23.307Z",
+          "<p>Hi {{user.firstName}},</p><p>About your {{feedback.typeLabel}} \"{{feedback.title}}\": {{feedback.outcome}}.</p><p>{{feedback.note}}</p><p><em>Thank you for helping us improve VolunTime.</em></p>"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify rename-email-template-copy resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"timetrack\".\"email_template\" WHERE (\"email_template\".\"subject\" ILIKE $1 OR \"email_template\".\"subject\" ILIKE $2 OR \"email_template\".\"heading\" ILIKE $3 OR \"email_template\".\"heading\" ILIKE $4 OR \"email_template\".\"preview\" ILIKE $5 OR \"email_template\".\"preview\" ILIKE $6 OR \"email_template\".\"template\" ILIKE $7 OR \"email_template\".\"template\" ILIKE $8) LIMIT 1) AS ok",
+        "params": [
+          "%VolunTime%",
+          "%Voluntime%",
+          "%VolunTime%",
+          "%Voluntime%",
+          "%VolunTime%",
+          "%Voluntime%",
+          "%VolunTime%",
+          "%Voluntime%"
+        ]
+      }
+    ]
+  }
+]

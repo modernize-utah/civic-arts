@@ -579,7 +579,7 @@ export const catalogHandlers: Record<string, Handler> = {
   },
   org_budget_summary: aggregateHandlers.org_budget_summary,
   import_volunteer_hours: async () => {
-    throw new ProcedureError("recorded_in_voluntime");
+    throw new ProcedureError("recorded_in_timetrack");
   },
   volunteer_totals: aggregateHandlers.volunteer_totals,
   volunteer_entries: aggregateHandlers.volunteer_entries,

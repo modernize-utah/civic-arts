@@ -666,7 +666,7 @@ model FinanceFormLink {
   @@map("finance_form_link")
 }
 
-/// Imported volunteer-hour catalog. Separate from Voluntime time entries.
+/// Imported volunteer-hour catalog. Separate from Time Track time entries.
 model VolunteerTaskCategory {
   id      Uuid    @id @onCreate(uuid())
   name    String  @unique
@@ -1163,7 +1163,7 @@ model Release {
   @@map("release")
 }
 
-/// Portal page feedback. Separate from Voluntime Feedback.
+/// Portal page feedback. Separate from Time Track Feedback.
 model PortalFeedback {
   id             Uuid     @id @onCreate(uuid())
   tenantId       Uuid

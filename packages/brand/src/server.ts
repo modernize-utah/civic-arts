@@ -2,11 +2,11 @@ import "server-only";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { readSession } from "@mc/auth";
-import { readSelectedTenantId, selectedTenantCookie, selectedTenantCookieOptions, voluntimeTenantCookie } from "./cookie";
+import { readSelectedTenantId, selectedTenantCookie, selectedTenantCookieOptions, timetrackTenantCookie } from "./cookie";
 import { brandForSubject, listMyTenants } from "./data";
 import { brandCss, defaultTheme } from "./theme";
 
-export { brandForSubject, createMyTenant, deleteMyTenant, ensureVoluntimeUser, getMyTenant, listMyTenants, updateMyTenant, uploadMyLogo } from "./data";
+export { brandForSubject, createMyTenant, deleteMyTenant, ensureTimetrackUser, getMyTenant, listMyTenants, updateMyTenant, uploadMyLogo } from "./data";
 export type { BrandChoice, TenantInput, TenantRecord } from "./data";
 
 const civicBrand = {
@@ -45,6 +45,6 @@ export async function writeSelectedTenant(tenantId: string) {
   if (!tenants.some((tenant) => tenant.id === tenantId)) return;
   const options = selectedTenantCookieOptions();
   jar.set(selectedTenantCookie, tenantId, options);
-  jar.set(voluntimeTenantCookie, tenantId, options);
+  jar.set(timetrackTenantCookie, tenantId, options);
   refresh();
 }

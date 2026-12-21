@@ -1,5 +1,5 @@
 export const selectedTenantCookie = "mc-tenant";
-export const voluntimeTenantCookie = "clocked-in-org";
+export const timetrackTenantCookie = "clocked-in-org";
 
 type CookieReader = {
   get(name: string): { value: string } | undefined;
@@ -7,7 +7,7 @@ type CookieReader = {
 
 export function readSelectedTenantId(jar: CookieReader | null | undefined) {
   if (!jar) return null;
-  return jar.get(selectedTenantCookie)?.value || jar.get(voluntimeTenantCookie)?.value || null;
+  return jar.get(selectedTenantCookie)?.value || jar.get(timetrackTenantCookie)?.value || null;
 }
 
 export function selectedTenantCookieOptions() {

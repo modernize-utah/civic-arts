@@ -69,7 +69,7 @@ function Cover() {
       <Marks large />
       <p className="mt-10 font-heading text-xs font-bold tracking-[0.16em] text-gold uppercase">Executive decision story · CASWJ and Modernize Utah</p>
       <h1 className="mt-4 max-w-3xl font-heading text-5xl leading-[1.05] font-bold tracking-tight text-primary-foreground md:text-6xl">One Foundation, Three Paths Forward</h1>
-      <p className="mt-5 max-w-xl text-lg text-primary-foreground/75">Aligning on how Portal and Voluntime work together, and who owns, hosts, and maintains the system.</p>
+      <p className="mt-5 max-w-xl text-lg text-primary-foreground/75">Aligning on how Portal and Time Track work together, and who owns, hosts, and maintains the system.</p>
       <span className="mt-8 h-1 w-12 rounded-full bg-gold" />
     </div>
   );
@@ -118,7 +118,7 @@ function History() {
         <p className="text-center font-heading text-xs font-bold tracking-[0.12em] text-muted-foreground">AND</p>
         <article className="rounded-2xl border border-border bg-muted p-5">
           <h2 className="flex items-center gap-2 font-heading text-lg font-bold">
-            <img src="/brand/ca-logo.png" alt="" className="size-7" /> Voluntime
+            <img src="/brand/ca-logo.png" alt="" className="size-7" /> Time Track
           </h2>
           <p className="mt-2 text-ink-soft">Volunteer time, projects, and hours.</p>
         </article>
@@ -163,7 +163,7 @@ function Learned() {
         <p className="flex items-center gap-2 text-sm">
           <span className="rounded-lg bg-primary-foreground/10 px-3 py-2">Portal copy</span>
           <ArrowLeftRight className="size-4 text-pink" aria-hidden />
-          <span className="rounded-lg bg-primary-foreground/10 px-3 py-2">Voluntime copy</span>
+          <span className="rounded-lg bg-primary-foreground/10 px-3 py-2">Time Track copy</span>
         </p>
       </div>
     </div>
@@ -174,7 +174,7 @@ function Design() {
   const gains = [
     { icon: LogIn, title: "One sign-in", body: "Single account access." },
     { icon: IdCard, title: "One directory", body: "Entered once only." },
-    { icon: Copy, title: "Two apps", body: "Portal and Voluntime." },
+    { icon: Copy, title: "Two apps", body: "Portal and Time Track." },
     { icon: Palette, title: "One look", body: "Shared design system." },
     { icon: Database, title: "One database", body: "Zero syncing needed." },
   ];
@@ -211,7 +211,7 @@ function Stack() {
       <Row label="Apps">
         <div className="grid gap-2 md:grid-cols-3">
           <App name="Portal" detail="Operations and reporting" className="border-primary" />
-          <App name="Voluntime" detail="Volunteer time and projects" className="border-pink" />
+          <App name="Time Track" detail="Volunteer time and projects" className="border-pink" />
           <App name="Admin" detail="People and access" className="border-status-good-line" />
         </div>
       </Row>
@@ -229,7 +229,7 @@ function Stack() {
       </Row>
       <div className="mt-2 grid gap-2 md:grid-cols-3">
         <Note>Portal writes: reports, budgets, board work.</Note>
-        <Note>Voluntime writes: projects, hours, rates.</Note>
+        <Note>Time Track writes: projects, hours, rates.</Note>
         <Note>Admin writes: people, orgs, roles.</Note>
       </div>
     </div>
@@ -269,7 +269,7 @@ function Language() {
 
 function Paths() {
   const options = [
-    { title: "Fold into Portal", body: "One combined app owned by CASWJ.", tradeoff: "Voluntime workflow absorbed; shared work set aside.", mark: "/brand/caswj-flame.png" },
+    { title: "Fold into Portal", body: "One combined app owned by CASWJ.", tradeoff: "Time Track workflow absorbed; shared work set aside.", mark: "/brand/caswj-flame.png" },
     { title: "CASWJ owns platform", body: "Shared apps handed off for CASWJ only.", tradeoff: "CASWJ hosts, pays, and finds maintainers.", mark: "/brand/caswj-flame.png" },
     { title: "Modernize Utah stewards", body: "Shared platform hosted free; CASWJ is first org.", tradeoff: "Depends on Modernize Utah; shared with other orgs.", mark: "/brand/ca-logo.png", featured: true },
   ];
@@ -295,7 +295,7 @@ function Paths() {
 
 function Comparison() {
   const rows = [
-    ["What CASWJ uses", "One combined app", "Portal and Voluntime (CASWJ only)", "Portal and Voluntime (first org)"],
+    ["What CASWJ uses", "One combined app", "Portal and Time Track (CASWJ only)", "Portal and Time Track (first org)"],
     ["Sign-in and people", "Rebuilt inside Portal", "One shared system", "One shared system"],
     ["Who owns code", "CASWJ", "CASWJ (after handoff)", "Modernize Utah"],
     ["Who hosts and pays", "CASWJ", "CASWJ", "Modernize Utah"],

@@ -1,5 +1,5 @@
 import type { Preview } from "@storybook/nextjs-vite";
-import { brandFontVariables } from "@mc/brand";
+import { brandFontVariables } from "@mc/brand/fonts";
 import "../app/globals.css";
 
 const preview: Preview = {

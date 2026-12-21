@@ -1,6 +1,6 @@
 # Email
 
-Auth, portal, admin, and VolunTime send mail through Resend. Each app keeps its own templates and calls the shared `@mc/mail` package.
+Auth, portal, admin, and Time Track send mail through Resend. Each app keeps its own templates and calls the shared `@mc/mail` package.
 
 ## Sender
 
@@ -9,7 +9,7 @@ Auth, portal, admin, and VolunTime send mail through Resend. Each app keeps its 
 | Auth | `civic-arts-auth` | `Auth <noreply@artsis.org>` |
 | Portal | `civic-arts-portal` | `Portal <noreply@artsis.org>` |
 | Admin | `civic-arts-admin` | `Admin <noreply@artsis.org>` |
-| VolunTime | `civic-arts-voluntime` | `VolunTime <noreply@artsis.org>` |
+| Time Track | `civic-arts-timetrack` | `Time Track <noreply@artsis.org>` |
 
 `artsis.org` is the verified Resend domain. `portal@wjarts.org` remains a contact address, not the sending identity.
 
@@ -28,7 +28,7 @@ Do not commit `.env` files or print the API key.
 
 ## Local mail sink
 
-VolunTime HTTP and e2e tests start `apps/voluntime/tests/http/mail-sink.mjs` and set:
+Time Track HTTP and e2e tests start `apps/timetrack/tests/http/mail-sink.mjs` and set:
 
 ```
 RESEND_API_URL=http://127.0.0.1:5399/emails
@@ -40,7 +40,7 @@ RESEND_API_URL=http://127.0.0.1:5399/emails
 - Env reader: `packages/config/src/env.ts` (`mailEnv`, `mailFrom`)
 - Auth codes: `apps/auth/lib/mail.ts`
 - Portal and admin reminders: `packages/portal-core/src/reminders/send.ts`
-- VolunTime: `apps/voluntime/src/lib/api/mail.ts`
+- Time Track: `apps/timetrack/src/lib/api/mail.ts`
 
 ## Production
 

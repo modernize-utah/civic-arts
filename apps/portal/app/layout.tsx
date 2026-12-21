@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { brandFontVariables } from "@mc/brand";
+import { brandFontVariables } from "@mc/brand/fonts";
 import { brandForCookie } from "@mc/brand/server";
 import { Analytics } from "@vercel/analytics/next";
 import { cookies } from "next/headers";

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { brandCss, brandFontVariables, defaultTheme } from "@mc/brand";
+import { brandCss, defaultTheme } from "@mc/brand";
+import { brandFontVariables } from "@mc/brand/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {

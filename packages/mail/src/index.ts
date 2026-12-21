@@ -1,6 +1,6 @@
 import { isLocalEnvironment, mailEnv, mailFrom } from "@mc/config/env";
 
-// Shared Resend sender. Auth, portal reminders, admin reminders, and VolunTime all call sendMail.
+// Shared Resend sender. Auth, portal reminders, admin reminders, and Time Track all call sendMail.
 
 export class MailError extends Error {
   constructor(message: string) {

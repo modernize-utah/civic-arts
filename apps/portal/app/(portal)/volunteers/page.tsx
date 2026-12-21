@@ -26,7 +26,7 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
       <Breadcrumb items={[{ label: "Volunteer hours" }]} />
       <h1>Volunteer hours</h1>
       <p data-ui="hint" className={hintClass}>
-        Volunteer hours recorded in Voluntime for each organization and calendar year. Paid and professional time is not included.
+        Volunteer hours recorded in Time Track for each organization and calendar year. Paid and professional time is not included.
       </p>
       <Notice msg={s.msg} />
       {orgs.length === 0 ? (
@@ -89,7 +89,7 @@ async function Volunteers({
         </ProblemMessage>
       ) : (
         <>
-          <p data-ui="hint" className={hintClass}>From Voluntime.</p>
+          <p data-ui="hint" className={hintClass}>From Time Track.</p>
           <dl className={itemFactsClass}>
             <dt>Volunteer hours</dt>
             <dd>{hoursText(t.hours ?? 0)}</dd>

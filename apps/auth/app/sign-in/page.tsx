@@ -84,7 +84,7 @@ function SignInForm() {
         <Wordmark />
         <h1 className="font-heading leading-tight text-h1-sm md:text-h1">{screen === "sign-up" ? "Create an account" : "Sign in"}</h1>
         <p className="text-sm text-muted-foreground">
-          One account for Voluntime and Portal.
+          One account for Time Track and Portal.
           {LOCAL && screen === "code" ? " In local development, email codes are printed in the auth server log." : null}
         </p>
 

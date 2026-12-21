@@ -4,25 +4,25 @@ One PostgreSQL database, four namespaces, one writer per entity. Other apps may 
 
 Marketing and the design system manage no entities.
 
-The generated contract in `packages/db` includes the `auth`, `platform`, `portal`, and `voluntime` namespaces. A new database starts from `migrations/app/20261208T2151_init`, planned from an empty database with Prisma 8.0.0-rc.42. It is applied to the local database `postgresql://postgres@127.0.0.1:5438/master_community`. That database started empty. Live Voluntime and portal rows were not copied. Admin tenant writes and brand reads go through `@mc/db`: tenant identity and theme in `platform`, the founding membership on `auth.User`, and the default volunteer hourly rate in `voluntime`. Admin directory screens for organizations, people, roles, memberships, permissions, and allowed emails go through `@mc/db` platform models. Portal operation screens go through `@mc/db` portal models, and the platform records those screens already edit, such as venues and reporting periods. Voluntime reads and writes through `@mc/db`: the voluntime namespace, plus later `TenantMembership`, `Invitation`, and `HourlyRate` changes, and `Tenant.preferences` and `Tenant.defaultRateType`. Passwords stay with the auth app.
+The generated contract in `packages/db` includes the `auth`, `platform`, `portal`, and `timetrack` namespaces. A new database starts from `migrations/app/20261208T2151_init`, planned from an empty database with Prisma 8.0.0-rc.42. It is applied to the local database `postgresql://postgres@127.0.0.1:5438/master_community`. That database started empty. Live Time Track and portal rows were not copied. Admin tenant writes and brand reads go through `@mc/db`: tenant identity and theme in `platform`, the founding membership on `auth.User`, and the default volunteer hourly rate in `timetrack`. Admin directory screens for organizations, people, roles, memberships, permissions, and allowed emails go through `@mc/db` platform models. Portal operation screens go through `@mc/db` portal models, and the platform records those screens already edit, such as venues and reporting periods. Time Track reads and writes through `@mc/db`: the timetrack namespace, plus later `TenantMembership`, `Invitation`, and `HourlyRate` changes, and `Tenant.preferences` and `Tenant.defaultRateType`. Passwords stay with the auth app.
 
-`Tenant.preferences` and `Tenant.defaultRateType` are the remaining Voluntime writes on an otherwise admin-owned tenant row. `AuditEvent` is append-only from any app.
+`Tenant.preferences` and `Tenant.defaultRateType` are the remaining Time Track writes on an otherwise admin-owned tenant row. `AuditEvent` is append-only from any app.
 
 ```mermaid
 flowchart LR
   authApp[auth]
   adminApp[admin]
   portalApp[portal]
-  voluntimeApp[voluntime]
+  timetrackApp[timetrack]
   authNs[auth namespace]
   platformNs[platform namespace]
   portalNs[portal namespace]
-  voluntimeNs[voluntime namespace]
+  timetrackNs[timetrack namespace]
   authApp --> authNs
   adminApp --> platformNs
   portalApp --> portalNs
-  voluntimeApp --> voluntimeNs
-  voluntimeApp -->|"membership, invitation, preferences, default rate type"| platformNs
+  timetrackApp --> timetrackNs
+  timetrackApp -->|"membership, invitation, preferences, default rate type"| platformNs
 ```
 
 ## Auth app
@@ -49,11 +49,11 @@ Namespace: `auth`. The auth app is the only writer. `User` is the one global per
 
 These `oauth*` models are Better Auth. Portal service clients, their OAuth codes and tokens, and webhooks are platform records written by admin.
 
-`ensureVoluntimeUser` loads the existing `auth.User` by the session subject, then by email. It does not create a `User` or a `UserProfile`. Membership `userId` is that auth user id.
+`ensureTimetrackUser` loads the existing `auth.User` by the session subject, then by email. It does not create a `User` or a `UserProfile`. Membership `userId` is that auth user id.
 
 ## Admin app
 
-Namespace: `platform`. Admin is the only app that writes this namespace, except the Voluntime exceptions below.
+Namespace: `platform`. Admin is the only app that writes this namespace, except the Time Track exceptions below.
 
 Tenant screens live in the admin app, outside the staff layout. A signed-in person lists, creates, edits, and deletes their own tenants, and uploads the mark and wordmarks. Directory routes stay behind `access.is_admin`.
 
@@ -62,7 +62,7 @@ Tenant screens live in the admin app, outside the staff layout. A signed-in pers
 | Tenant | Name, slug, public slug, description, website, and logos |
 | Theme | Design-system color and font tokens for that tenant |
 
-Creating a tenant also inserts that person's founding `TenantMembership` and the default volunteer `HourlyRate` (35.47). Voluntime manages later changes to both.
+Creating a tenant also inserts that person's founding `TenantMembership` and the default volunteer `HourlyRate` (35.47). Time Track manages later changes to both.
 
 | Entity | Current table |
 | --- | --- |
@@ -109,7 +109,7 @@ Some admin directory screens still call portal operation actions, and some porta
 
 Namespace: `portal`. Operations and reporting.
 
-Portal volunteer hours are imported totals. They are separate from Voluntime `UserTimeEntry` and `CollectiveTimeEntry`. Portal `Feedback` is separate from Voluntime `Feedback`.
+Portal volunteer hours are imported totals. They are separate from Time Track `UserTimeEntry` and `CollectiveTimeEntry`. Portal `Feedback` is separate from Time Track `Feedback`.
 
 ### Calendar
 
@@ -157,35 +157,35 @@ These live in the `app` schema and support the portal screens above.
 
 `app.enrollment_metrics`, `app.item_metrics`, `app.total_metrics`, `app.finance_positions`, `app.settings`
 
-## Voluntime app
+## Time Track app
 
-Namespace: `voluntime`, plus the platform exceptions in this section. The app uses `@mc/db` for those tables. It does not keep a separate Prisma schema or generated client.
+Namespace: `timetrack`, plus the platform exceptions in this section. The app uses `@mc/db` for those tables. It does not keep a separate Prisma schema or generated client.
 
-Voluntime does not create or delete a tenant, and it does not write tenant name, slug, public slug, description, website, logos, or theme. When a tenant has no email templates, Voluntime inserts the defaults the first time that tenant is opened.
+Time Track does not create or delete a tenant, and it does not write tenant name, slug, public slug, description, website, logos, or theme. When a tenant has no email templates, Time Track inserts the defaults the first time that tenant is opened.
 
 | Entity | Namespace |
 | --- | --- |
-| Tag | voluntime |
-| TaskCategory | voluntime |
-| Project | voluntime |
-| ProjectEditor | voluntime |
-| UserTimeEntry | voluntime |
-| UserTimeEntryTag | voluntime |
-| CollectiveTimeEntry | voluntime |
-| CollectiveTimeEntryTag | voluntime |
-| HourlyRate | voluntime |
-| Feedback | voluntime |
-| FeedbackAction | voluntime |
-| TenantApiKey | voluntime |
-| PlatformApiKey | voluntime |
-| MemberConnection | voluntime |
-| Report | voluntime |
-| EmailTemplate | voluntime |
-| ReportTemplate | voluntime |
-| Guest | voluntime |
-| AccessRequest | voluntime |
-| VolunteerNeed | voluntime |
-| VolunteerSignup | voluntime |
+| Tag | timetrack |
+| TaskCategory | timetrack |
+| Project | timetrack |
+| ProjectEditor | timetrack |
+| UserTimeEntry | timetrack |
+| UserTimeEntryTag | timetrack |
+| CollectiveTimeEntry | timetrack |
+| CollectiveTimeEntryTag | timetrack |
+| HourlyRate | timetrack |
+| Feedback | timetrack |
+| FeedbackAction | timetrack |
+| TenantApiKey | timetrack |
+| PlatformApiKey | timetrack |
+| MemberConnection | timetrack |
+| Report | timetrack |
+| EmailTemplate | timetrack |
+| ReportTemplate | timetrack |
+| Guest | timetrack |
+| AccessRequest | timetrack |
+| VolunteerNeed | timetrack |
+| VolunteerSignup | timetrack |
 | Invitation | platform |
 | TenantMembership | platform |
 
@@ -193,9 +193,9 @@ Voluntime does not create or delete a tenant, and it does not write tenant name,
 
 `TenantMembership` includes later membership changes. Admin inserts the founding row when it creates the tenant.
 
-`Invitation` changes stay with Voluntime.
+`Invitation` changes stay with Time Track.
 
-Voluntime also writes `Tenant.preferences` and `Tenant.defaultRateType`. When it grants a permission the catalog does not have yet, it inserts that `Permission` key.
+Time Track also writes `Tenant.preferences` and `Tenant.defaultRateType`. When it grants a permission the catalog does not have yet, it inserts that `Permission` key.
 
 ## AuditEvent
 

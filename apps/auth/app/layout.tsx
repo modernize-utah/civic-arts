@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { brandCss, brandFontVariables, defaultTheme, readSelectedTenantId } from "@mc/brand";
+import { brandCss, defaultTheme, readSelectedTenantId } from "@mc/brand";
+import { brandFontVariables } from "@mc/brand/fonts";
 import { brandForSubject } from "@mc/brand/server";
 import { cookies, headers } from "next/headers";
 import { auth } from "@/lib/auth";

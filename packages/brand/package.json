@@ -4,6 +4,7 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
+    "./fonts": "./src/fonts.ts",
     "./server": "./src/server.ts",
     "./cookie": "./src/cookie.ts"
   },

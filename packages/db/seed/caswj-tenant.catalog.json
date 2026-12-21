@@ -25,15 +25,15 @@
       },
       {
         "path": "/Users/jasonbaddley/code/clocked-in/scripts/caswj-workbook.ts and seed-caswj.ts",
-        "usedFor": "Original Voluntime CASWJ tenant name, theme, labels, volunteer rate, and founding Voluntime users."
+        "usedFor": "Original Time Track CASWJ tenant name, theme, labels, volunteer rate, and founding Time Track users."
       },
       {
         "path": "/Users/jasonbaddley/code/clocked-in-private/2026 Volunteer Hours.xlsx",
         "usedFor": "Named 2026 volunteer workbook: groups, projects, categories, people, tags, and hour rows."
       },
       {
-        "path": "/Users/jasonbaddley/code/master-community/apps/voluntime/emails/defaults.ts",
-        "usedFor": "Default Voluntime email templates created when a tenant is first opened."
+        "path": "/Users/jasonbaddley/code/master-community/apps/timetrack/emails/defaults.ts",
+        "usedFor": "Default Time Track email templates created when a tenant is first opened."
       },
       {
         "path": "local database platform.tenant slug=caswj",
@@ -51,7 +51,7 @@
       "Participants expected at a rehearsal was renamed Participants called to a rehearsal; version 2 is the current meaning.",
       "The original 2026 question list starts financial_planning at p02. There is no p01 in the original seed.",
       "Finance form links were never seeded; administrators added the five production forms on screen. Names and icons are listed as proposedOptional.",
-      "Passwords are omitted. Voluntime seed required SEED_SUPERADMIN_PASSWORD and printed a one-time dworkman password.",
+      "Passwords are omitted. Time Track seed required SEED_SUPERADMIN_PASSWORD and printed a one-time dworkman password.",
       "Named workbook people, memberships, and hour rows are omitted from this catalog file."
     ],
     "openDecisions": [],
@@ -86,7 +86,7 @@
       "rubricCriteria": 18,
       "emailTemplates": 13,
       "hourlyRates": 1,
-      "voluntimeTaskCategories": 4,
+      "timetrackTaskCategories": 4,
       "tags": 10,
       "projects": 35,
       "workbookPeople": 19,
@@ -252,7 +252,7 @@
         "id": "22222222-2222-4222-8222-222222222222",
         "code": "ADMIN",
         "name": "Admin",
-        "description": "Tenant administrator for Voluntime and tenant membership.",
+        "description": "Tenant administrator for Time Track and tenant membership.",
         "scope": "tenant",
         "isSystem": true,
         "active": true,
@@ -263,7 +263,7 @@
         "id": "22222222-2222-4222-8222-222222222224",
         "code": "VOLUNTEER",
         "name": "Volunteer",
-        "description": "Default Voluntime member role.",
+        "description": "Default Time Track member role.",
         "scope": "tenant",
         "isSystem": true,
         "active": true,
@@ -758,7 +758,7 @@
     "onboardingItems": [
       {
         "id": "00000000-0000-4000-8600-000000000001",
-        "name": "VolunTime access",
+        "name": "Time Track access",
         "everyYear": false,
         "automatic": null,
         "active": true
@@ -3934,7 +3934,7 @@
       ]
     }
   },
-  "voluntime": {
+  "timetrack": {
     "hourlyRates": [
       {
         "id": "c5a10000-ca5a-4000-8000-000000000020",
@@ -3949,7 +3949,7 @@
       {
         "purpose": "Invite",
         "name": "Invitation",
-        "subject": "{{tenant.name}} invited you to join VolunTime",
+        "subject": "{{tenant.name}} invited you to join Time Track",
         "heading": "You have an invite",
         "preview": "Log your volunteer hours with {{tenant.name}}.",
         "template": "<p>{{tenant.name}} invited you to join the {{invite.targetKind}} {{invite.targetName}} as {{invite.roleName}}.</p><p>Your username will be {{user.username}}.</p><p>Use this code to accept the invite:</p><p>{{invite.code}}</p><p><em>The code expires in 7 days.</em></p><p>Enter the code at <a href=\"{{invite.url}}\">{{invite.url}}</a></p>",
@@ -3962,17 +3962,17 @@
         "subject": "Your account for {{tenant.name}}",
         "heading": "Your account is ready",
         "preview": "Your temporary password for {{tenant.name}} is inside.",
-        "template": "<p>An administrator created a VolunTime account for you at {{tenant.name}}.</p><p>Username: {{user.username}}</p><p>Temporary password: {{user.password}}</p><p><em>You will choose a new password the first time you sign in.</em></p><p>Sign in at <a href=\"{{account.url}}\">{{account.url}}</a></p>",
+        "template": "<p>An administrator created a Time Track account for you at {{tenant.name}}.</p><p>Username: {{user.username}}</p><p>Temporary password: {{user.password}}</p><p><em>You will choose a new password the first time you sign in.</em></p><p>Sign in at <a href=\"{{account.url}}\">{{account.url}}</a></p>",
         "isEnabled": true,
         "version": 1
       },
       {
         "purpose": "PasswordReset",
         "name": "Password reset",
-        "subject": "Your VolunTime password reset code",
+        "subject": "Your Time Track password reset code",
         "heading": "Reset your password",
-        "preview": "Your VolunTime password reset code is inside.",
-        "template": "<p>Use this code to reset your VolunTime password:</p><p>{{reset.code}}</p><p><em>The code expires in 15 minutes. If you did not ask for this, you can ignore this email.</em></p><p>Enter the code at <a href=\"{{reset.url}}\">{{reset.url}}</a></p>",
+        "preview": "Your Time Track password reset code is inside.",
+        "template": "<p>Use this code to reset your Time Track password:</p><p>{{reset.code}}</p><p><em>The code expires in 15 minutes. If you did not ask for this, you can ignore this email.</em></p><p>Enter the code at <a href=\"{{reset.url}}\">{{reset.url}}</a></p>",
         "isEnabled": true,
         "version": 1
       },
@@ -4002,7 +4002,7 @@
         "subject": "Thanks for your {{feedback.typeLabel}}",
         "heading": "We got your feedback",
         "preview": "Thanks for telling us about {{feedback.title}}.",
-        "template": "<p>Hi {{user.firstName}},</p><p>Thank you for sending this {{feedback.typeLabel}}: {{feedback.title}}. We read every report and use it to make VolunTime better.</p><p><em>We will email you again if this is completed.</em></p>",
+        "template": "<p>Hi {{user.firstName}},</p><p>Thank you for sending this {{feedback.typeLabel}}: {{feedback.title}}. We read every report and use it to make Time Track better.</p><p><em>We will email you again if this is completed.</em></p>",
         "isEnabled": true,
         "version": 1
       },
@@ -4022,7 +4022,7 @@
         "subject": "Update on your {{feedback.typeLabel}}",
         "heading": "Your feedback is complete",
         "preview": "An update on {{feedback.title}}.",
-        "template": "<p>Hi {{user.firstName}},</p><p>About your {{feedback.typeLabel}} \"{{feedback.title}}\": {{feedback.outcome}}.</p><p>{{feedback.note}}</p><p><em>Thank you for helping us improve VolunTime.</em></p>",
+        "template": "<p>Hi {{user.firstName}},</p><p>About your {{feedback.typeLabel}} \"{{feedback.title}}\": {{feedback.outcome}}.</p><p>{{feedback.note}}</p><p><em>Thank you for helping us improve Time Track.</em></p>",
         "isEnabled": true,
         "version": 1
       },

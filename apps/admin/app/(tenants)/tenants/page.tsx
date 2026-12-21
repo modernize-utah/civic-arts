@@ -21,7 +21,7 @@ export default async function TenantListPage() {
           <li key={tenant.id}>
             <Link href={`/tenants/${tenant.id}`} className="block rounded-lg border px-4 py-3">
               <span className="font-heading text-xl">{tenant.name}</span>
-              {tenant.slug ? <span className="mt-1 block text-sm text-muted-foreground">{tenant.slug}.voluntime.artsis.org</span> : null}
+              {tenant.slug ? <span className="mt-1 block text-sm text-muted-foreground">{tenant.slug}.timetrack.artsis.org</span> : null}
             </Link>
           </li>
         ))}

@@ -1,5 +1,5 @@
 import { readSession } from "@mc/auth";
-import { ensureVoluntimeUser } from "@mc/brand/server";
+import { ensureTimetrackUser } from "@mc/brand/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -11,5 +11,5 @@ export async function currentTenantUser() {
     cookieHeader: jar.getAll().map((cookie) => `${cookie.name}=${cookie.value}`).join("; "),
   });
   if (!session) redirect("/auth/start");
-  return ensureVoluntimeUser({ subject: session.sub, email: session.email, name: session.name });
+  return ensureTimetrackUser({ subject: session.sub, email: session.email, name: session.name });
 }

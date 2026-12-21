@@ -17,7 +17,7 @@ import { ReviewFrame } from "../frame";
 import { PrintButton } from "../print-button";
 
 const comparison = [
-  ["What CASWJ uses", "One combined app", "Portal and Voluntime (CASWJ only)", "Portal and Voluntime (first org)"],
+  ["What CASWJ uses", "One combined app", "Portal and Time Track (CASWJ only)", "Portal and Time Track (first org)"],
   ["Sign-in and people", "Rebuilt inside Portal", "One shared system", "One shared system"],
   ["Who owns code", "CASWJ", "CASWJ (after handoff)", "Modernize Utah"],
   ["Who hosts and pays", "CASWJ", "CASWJ", "Modernize Utah"],
@@ -28,19 +28,19 @@ const comparison = [
 
 const writers = [
   ["Portal", "Operations, reporting, board, imported hour totals", "Shared people and organizations"],
-  ["Voluntime", "Projects, time entries, rates, invitations", "Shared people and organizations"],
+  ["Time Track", "Projects, time entries, rates, invitations", "Shared people and organizations"],
   ["Admin", "People, organizations, roles, access", "The same shared directory"],
 ];
 
 const story = [
-  ["1. Started", "Dillon was building the Portal. I built Voluntime. Separate apps kept each tool focused."],
+  ["1. Started", "Dillon was building the Portal. I built Time Track. Separate apps kept each tool focused."],
   ["2. Problem", "Two logins, double entry, and two looks. A Portal-master sync could drift and was more work than it was worth."],
-  ["3. Design", "One sign-in, one directory, one look, one database. Portal and Voluntime stay separate apps."],
+  ["3. Design", "One sign-in, one directory, one look, one database. Portal and Time Track stay separate apps."],
   ["4. Decision", "First choose the software shape. Then choose who owns, hosts, and maintains it."],
 ];
 
 const costs = [
-  ["Option 1 tradeoff", "Voluntime’s workflow is absorbed into one Portal, and the shared-platform work is set aside. CASWJ owns, hosts, and maintains it, with a consultant."],
+  ["Option 1 tradeoff", "Time Track’s workflow is absorbed into one Portal, and the shared-platform work is set aside. CASWJ owns, hosts, and maintains it, with a consultant."],
   ["Option 2 tradeoff", "CASWJ keeps the shared apps and full control. CASWJ also hosts, pays, and finds people to maintain the system."],
   ["Option 3 tradeoff", "Modernize Utah hosts the platform at no cost to CASWJ, and Dillon can still contribute. CASWJ depends on Modernize Utah, and other arts organizations can use it later."],
 ];
@@ -84,7 +84,7 @@ export default function LeaveBehindPage() {
             </Layer>
             <Layer label="Apps">
               <span className="grid grid-cols-3 gap-2">
-                {["Portal", "Voluntime", "Admin"].map((name) => (
+                {["Portal", "Time Track", "Admin"].map((name) => (
                   <span key={name} className="rounded-lg border border-border bg-card px-2 py-2 text-center font-heading text-sm font-bold">
                     {name}
                   </span>

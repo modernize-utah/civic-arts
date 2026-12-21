@@ -193,7 +193,7 @@
   --caswj-gradient-band: linear-gradient(90deg, #202848, #e85838, #e8a030);
 }
 
-/* THM-01 dark (CASWJ approved). Same values for .dark (voluntime/auth) and data-theme=dark (portal/admin). */
+/* THM-01 dark (CASWJ approved). Same values for .dark (timetrack/auth) and data-theme=dark (portal/admin). */
 .dark,
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -266,7 +266,7 @@
   --caswj-chart-missing: #6b798a;
 }
 
-/* Shared base typography / focus for every app (portal, admin, voluntime, auth). */
+/* Shared base typography / focus for every app (portal, admin, timetrack, auth). */
 @layer base {
   :root {
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

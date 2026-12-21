@@ -9,7 +9,7 @@ const names = {
   orgs: { o1: "WJS", o2: "CASWJ" },
   positions: { p1: "Treasurer" },
   groups: { g1: "Volunteer" },
-  items: { i1: "VolunTime access" },
+  items: { i1: "Time Track access" },
 };
 const row = (p: Partial<HistoryRow>): HistoryRow => ({
   id: 1,
@@ -41,10 +41,10 @@ test("positions and onboarding changes read as sentences", () => {
     "Onboarding group added: Volunteer, WJS",
   ]);
   assert.deepEqual(describe(row({ table_name: "person_onboarding_items", action: "delete", before: { item_id: "i1" } }), names), [
-    "Taken off onboarding checklist: VolunTime access",
+    "Taken off onboarding checklist: Time Track access",
   ]);
   assert.deepEqual(describe(row({ table_name: "onboarding_completions", after: { item_id: "i1", done_on: "2026-11-01" } }), names), [
-    "Onboarding: VolunTime access done on Nov 1, 2026",
+    "Onboarding: Time Track access done on Nov 1, 2026",
   ]);
   assert.deepEqual(
     describe(
@@ -56,7 +56,7 @@ test("positions and onboarding changes read as sentences", () => {
       }),
       names,
     ),
-    ["Onboarding check undone: VolunTime access (was Nov 1, 2026)"],
+    ["Onboarding check undone: Time Track access (was Nov 1, 2026)"],
   );
 });
 
@@ -106,6 +106,6 @@ test("items added in one save show as one history line", async () => {
   rows.push(row({ id: 4, table_name: "person_onboarding_items", occurred_at: "2026-11-05T18:00:00Z", after: { item_id: "i1" } }));
   assert.deepEqual(
     historyEntries(rows, names).map((x) => x.text),
-    ["Added to onboarding checklist: 3 items", "Added to onboarding checklist: VolunTime access"],
+    ["Added to onboarding checklist: 3 items", "Added to onboarding checklist: Time Track access"],
   );
 });

@@ -1,15 +1,15 @@
 // Tests for the selected-tenant cookie and the logo and Blob helpers in src/cookie.ts and src/theme.ts.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { readSelectedTenantId, selectedTenantCookie, selectedTenantCookieOptions, voluntimeTenantCookie } from "../src/cookie";
+import { readSelectedTenantId, selectedTenantCookie, selectedTenantCookieOptions, timetrackTenantCookie } from "../src/cookie";
 import { brandAssetSrc, brandCss, defaultTheme, isOwnedAvatarBlob, isOwnedBrandBlob, isVercelBlobUrl, publicLogoSrc, wordmarkSrc } from "../src/theme";
 
 const jar = (values: Record<string, string>) => ({ get: (name: string) => (name in values ? { value: values[name] } : undefined) });
 
 describe("readSelectedTenantId", () => {
-  test("prefers the shared cookie, then VolunTime's, then none", () => {
-    assert.equal(readSelectedTenantId(jar({ [selectedTenantCookie]: "a", [voluntimeTenantCookie]: "b" })), "a");
-    assert.equal(readSelectedTenantId(jar({ [voluntimeTenantCookie]: "b" })), "b");
+  test("prefers the shared cookie, then Time Track's, then none", () => {
+    assert.equal(readSelectedTenantId(jar({ [selectedTenantCookie]: "a", [timetrackTenantCookie]: "b" })), "a");
+    assert.equal(readSelectedTenantId(jar({ [timetrackTenantCookie]: "b" })), "b");
     assert.equal(readSelectedTenantId(jar({ [selectedTenantCookie]: "" })), null);
     assert.equal(readSelectedTenantId(null), null);
   });

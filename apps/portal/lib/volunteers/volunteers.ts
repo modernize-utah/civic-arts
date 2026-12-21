@@ -48,7 +48,7 @@ export type VolunteerEntry = {
   task: { name: string } | null;
 };
 
-// Named entries from Voluntime. Empty for people who may not see names.
+// Named entries from Time Track. Empty for people who may not see names.
 export async function volunteerEntries(org: string, from: string, to: string): Promise<VolunteerEntry[]> {
   try {
     const data = await callProcedure(await currentActorId(), "volunteer_entries", { p_org: org, p_from: from, p_to: to });

@@ -65,7 +65,7 @@ test("5. an import with problem rows shows Needs attention with its error", () =
   assert.match(b.detail!, /Symphony: 3 rows with problems in wjs\.csv/);
   const v = state("volunteers", facts());
   assert.equal(v.status, "auto_done");
-  assert.match(v.detail!, /Logged in Voluntime/);
+  assert.match(v.detail!, /Logged in Time Track/);
   assert.equal(state("volunteers", facts({ calendar_year: null })).status, "not_done");
   assert.equal(state("venues", facts({ venues: 0 })).status, "not_done");
   assert.equal(state("onboarding", facts({ onboarding_groups: 0 })).status, "not_done");

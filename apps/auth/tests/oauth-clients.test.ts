@@ -5,15 +5,15 @@ import { clientsFor } from "../lib/oauth-clients";
 
 const callbacks = (env: string) => clientsFor(env).flatMap((client) => client.redirectUris);
 
-test("every environment registers portal, admin and voluntime once", () => {
+test("every environment registers portal, admin and timetrack once", () => {
   for (const env of ["production", "staging", "local"]) {
-    assert.deepEqual(clientsFor(env).map((client) => client.clientId), ["portal", "admin", "voluntime"], env);
+    assert.deepEqual(clientsFor(env).map((client) => client.clientId), ["portal", "admin", "timetrack"], env);
   }
 });
 
 test("production sends sign-ins back only to the live HTTPS sites", () => {
   for (const uri of callbacks("production")) {
-    assert.match(uri, /^https:\/\/(portal|admin|voluntime)\.(artsis|civic-arts)\.org\/auth\/callback$/, uri);
+    assert.match(uri, /^https:\/\/(portal|admin|timetrack|voluntime)\.(artsis|civic-arts)\.org\/auth\/callback$/, uri);
   }
 });
 
