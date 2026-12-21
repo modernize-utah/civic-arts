@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <a
           href="#main"
-          className="absolute -left-[9999px] focus:left-4 focus:top-4 focus:z-10 focus:bg-paper focus:px-4 focus:py-3"
+          className="absolute -left-[9999px] focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3"
         >
           Skip to main content
         </a>

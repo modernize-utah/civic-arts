@@ -42,7 +42,13 @@ export const scoreTableClass =
 export const profileRowBodyClass = "min-w-0 flex-1";
 export const profileNameClass = "font-heading font-bold";
 export const profileHeadClass =
-  "mb-4 mt-2 flex flex-wrap items-center gap-6 [&>div]:min-w-0 [&>div]:flex-[1_1_16rem] [&_h1]:mb-2 [&_h1]:mt-0";
+  "mb-2 mt-2 flex flex-wrap items-start gap-6 [&_h1]:mb-2 [&_h1]:mt-0";
+export const profileSectionClass =
+  "mt-8 max-w-[40rem] border-t-2 border-navy pt-4 [&_h2]:mb-3 [&_h2]:mt-0 [&_h2]:text-xl";
+export const profilePortraitClass =
+  "inline-grid aspect-square w-40 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand font-heading text-5xl font-bold text-on-brand max-[560px]:w-28 max-[560px]:text-[2.25rem]";
+export const profileThumbClass =
+  "aspect-square w-14 shrink-0 rounded-xl bg-brand object-cover";
 export const profileAnswersClass =
   "m-0 [&>div]:border-b [&>div]:border-border [&>div]:py-3 [&>div:first-child]:pt-0 [&>div:last-child]:border-b-0 [&>div:last-child]:pb-0 [&_dd]:m-0 [&_dd]:whitespace-pre-line [&_dt]:mb-1 [&_dt]:font-heading [&_dt]:font-bold";
 export const profilePendingClass = "mb-4 flex items-center gap-4 [&_p]:m-0";

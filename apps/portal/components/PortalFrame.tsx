@@ -7,7 +7,7 @@ import { useState, useSyncExternalStore } from "react";
 import {
   BarChart3, CalendarCheck, CalendarDays, CircleHelp, CircleUserRound, ClipboardCheck,
   ClipboardList, Clock, FileText, Gauge, Gavel, HandCoins, History, Home, Landmark, LayoutDashboard, ListChecks, LogOut,
-  MessageSquare, MessageSquarePlus, Receipt, Scale,
+  MessageSquare, Receipt, Scale,
   type LucideIcon,
 } from "lucide-react";
 import { signOut } from "@/app/(public)/sign-in/actions";
@@ -191,21 +191,15 @@ export function PortalFrame({
                 <span className="group-data-[collapsed=true]/nav:md:sr-only">Sign out</span>
               </Button>
             </form>
-            <Button
-              type="button"
-              variant="gold"
-              className="w-full group-data-[collapsed=true]/nav:md:size-11 group-data-[collapsed=true]/nav:md:px-0"
-              aria-label="Comment on this page"
-              onClick={() => window.dispatchEvent(new Event(START_COMMENT_EVENT))}
-            >
-              <MessageSquarePlus className="size-4" aria-hidden />
-              <span className="group-data-[collapsed=true]/nav:md:sr-only">Comment on this page</span>
-            </Button>
             <div className="grid gap-2 text-sm group-data-[collapsed=true]/nav:md:hidden">
               {!pathname.startsWith("/feedback") ? (
-                <Link href={`/feedback?from=${encodeURIComponent(pathname)}`} className="text-sidebar-foreground underline-offset-2 hover:underline">
-                  Send feedback about this page
-                </Link>
+                <button
+                  type="button"
+                  className="text-left text-sidebar-foreground underline-offset-2 hover:underline"
+                  onClick={() => window.dispatchEvent(new Event(START_COMMENT_EVENT))}
+                >
+                  Comment on this page
+                </button>
               ) : null}
               {!pathname.startsWith("/help") ? (
                 <Link href={`/help/for?page=${encodeURIComponent(pathname)}`} className="text-sidebar-foreground underline-offset-2 hover:underline">

@@ -8,10 +8,10 @@ export const PROFILE_PHOTO_TYPES: Record<string, string> = {
 export const PROFILE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
 export const PROFILE_FIELDS = [
-  { key: "bio", label: "Bio", max: 1000, long: true },
-  { key: "day_job", label: "Day job", max: 120, long: false },
-  { key: "why_arts", label: "Why I support the arts", max: 1000, long: true },
-  { key: "fun_fact", label: "Fun fact", max: 300, long: false },
+  { key: "bio", label: "Bio", prompt: "A few sentences about you.", max: 1000, long: true, rows: 4 },
+  { key: "day_job", label: "Day job", prompt: "What you do outside this organization.", max: 120, long: false, rows: 1 },
+  { key: "why_arts", label: "Why I support the arts", prompt: "What draws you to the arts.", max: 1000, long: true, rows: 4 },
+  { key: "fun_fact", label: "Fun fact", prompt: "Something people would not guess.", max: 300, long: true, rows: 3 },
 ] as const;
 export type ProfileFieldKey = (typeof PROFILE_FIELDS)[number]["key"];
 
