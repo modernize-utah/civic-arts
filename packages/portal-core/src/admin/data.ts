@@ -1,6 +1,11 @@
 import "server-only";
 import { getDb } from "@mc/db";
+import { currentActorId, resolveTenantId } from "@mc/portal-data";
 import type { HistoryRow, Names } from "./history";
+
+async function currentTenantId() {
+  return resolveTenantId(await currentActorId());
+}
 
 export type MembershipView = {
   membership_id: string;
@@ -74,11 +79,13 @@ function portalAccess(
 
 async function loadPeopleOverview(): Promise<PersonView[]> {
   const db = getDb();
+  const tenantId = await currentTenantId();
+  if (!tenantId) return [];
   const [memberships, allowedRows, roles, orgs] = await Promise.all([
-    db.orm.platform.OrganizationMembership.all(),
-    db.orm.platform.AllowedEmail.all(),
+    db.orm.platform.OrganizationMembership.where((row) => row.tenantId.eq(tenantId)).all(),
+    db.orm.platform.AllowedEmail.where((row) => row.tenantId.eq(tenantId)).all(),
     db.orm.platform.Role.all(),
-    db.orm.platform.Organization.all(),
+    db.orm.platform.Organization.where((row) => row.tenantId.eq(tenantId)).all(),
   ]);
 
   const personIds = [...new Set(memberships.map((row) => String(row.userId)))];
@@ -163,7 +170,11 @@ export async function getContactDetails(personId: string): Promise<ContactDetail
 }
 
 export async function listOrgs(): Promise<Org[]> {
-  const rows = await getDb().orm.platform.Organization.all();
+  const tenantId = await currentTenantId();
+  if (!tenantId) return [];
+  const rows = await getDb()
+    .orm.platform.Organization.where((row) => row.tenantId.eq(tenantId))
+    .all();
   return rows
     .map((row) => ({
       id: row.id,
@@ -177,10 +188,13 @@ export async function listOrgs(): Promise<Org[]> {
 
 export async function listRoles(): Promise<Role[]> {
   const db = getDb();
-  const [roles, permissions] = await Promise.all([
-    db.orm.platform.Role.all(),
+  const tenantId = await currentTenantId();
+  const [tenantRoles, systemRoles, permissions] = await Promise.all([
+    tenantId ? db.orm.platform.Role.where((row) => row.tenantId.eq(tenantId)).all() : Promise.resolve([]),
+    db.orm.platform.Role.where((row) => row.tenantId.isNull()).all(),
     db.orm.platform.RolePermission.all(),
   ]);
+  const roles = [...tenantRoles, ...systemRoles];
   return roles
     .map((row) => ({
       id: row.id,

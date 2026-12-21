@@ -1,9 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getAccess, ProcedureError } from "@/lib/data/client";
+import { getAccess, ProcedureError, resolveTenantId } from "@/lib/data/client";
 import { getDb } from "@mc/db";
-import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
 import { yearPeriod } from "@mc/portal-core/admin/periods-format";
 import { UUID } from "@mc/portal-core/validation";
@@ -32,10 +31,7 @@ function back(msg: string, anchor = "periods"): never {
 async function actorTenantId() {
   const access = await getAccess();
   if (!access?.person_id) return null;
-  const membership = await getDb()
-    .orm.platform.TenantMembership.where((row) => and(row.userId.eq(access.person_id), row.isActive.eq(true)))
-    .first();
-  return membership?.tenantId ?? null;
+  return resolveTenantId(access.person_id);
 }
 
 export async function addYear(formData: FormData) {

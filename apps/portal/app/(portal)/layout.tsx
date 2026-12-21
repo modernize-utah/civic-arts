@@ -17,7 +17,7 @@ import { seesFinanceForms } from "@/lib/finance/forms";
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const access = await getAccess();
   const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "collapsed";
-  if (!access || access.memberships.length === 0) redirect("/access-ended");
+  if (!access || (!access.is_admin && access.memberships.length === 0)) redirect("/access-ended");
   // Task 5.1 criterion 27: "Board meetings" in the menu for board seat holders, managers, and administrators.
   const [meetings, calendar, financeForms] = await Promise.all([meetingAccess(), calendarSettings(), seesFinanceForms()]);
   // Administrators only: unresolved feedback directed to them, counted under the same database rules as the

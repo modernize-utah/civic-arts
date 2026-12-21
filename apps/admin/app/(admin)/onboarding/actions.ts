@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, getAccess, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, getAccess, ProcedureError, resolveTenantId } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
@@ -44,10 +44,7 @@ function toSetup(msg: string, section: string): never {
 async function actorTenantId() {
   const access = await getAccess();
   if (!access?.person_id) return null;
-  const membership = await getDb()
-    .orm.platform.TenantMembership.where((row) => and(row.userId.eq(access.person_id), row.isActive.eq(true)))
-    .first();
-  return membership?.tenantId ?? null;
+  return resolveTenantId(access.person_id);
 }
 
 type GuardTable = "person_positions" | "onboarding_items" | "positions";

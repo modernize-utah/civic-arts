@@ -66,7 +66,9 @@ async function hasPortalAccess(actor: Actor, userId: string) {
   const memberships = await actor.db.orm.platform.OrganizationMembership.where((row) => row.userId.eq(userId)).all();
   if (memberships.some((row) => !row.suspendedAt && openOn(row.startsOn, row.endsOn, today()))) return true;
   const tenant = await actor.db.orm.platform.TenantMembership.where((row) => and(row.userId.eq(userId), row.isActive.eq(true))).first();
-  return Boolean(tenant);
+  if (tenant) return true;
+  const user = await actor.db.orm.auth.User.where((row) => row.id.eq(userId)).first();
+  return Boolean(user?.isSuperAdmin);
 }
 
 async function canManageMeetings(actor: Actor) {

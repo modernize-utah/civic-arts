@@ -1,4 +1,4 @@
-import { getDb } from "@mc/db";
+import { ensureSuperAdmin, getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { ProcedureError, day, today } from "./procedure-context";
 import { resolveTenantId } from "./tenant";
@@ -25,7 +25,7 @@ export async function personIsAdmin(userId: string) {
   const db = getDb();
   const user = await db.orm.auth.User.where((row) => row.id.eq(userId)).first();
   if (!user || user.standInForId) return false;
-  if (user.isSuperAdmin) return true;
+  if (await ensureSuperAdmin(user)) return true;
   const tenantId = await resolveTenantId(userId);
   const tenantMemberships = await db.orm.platform.TenantMembership.where((row) => and(row.userId.eq(userId), row.isActive.eq(true))).all();
   for (const membership of tenantMemberships.filter((row) => String(row.tenantId) === tenantId)) {

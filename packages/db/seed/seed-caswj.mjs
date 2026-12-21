@@ -66,6 +66,7 @@ async function main() {
     const existing = await client.query("select id from platform.tenant where id = $1", [TENANT_ID]);
     if (existing.rowCount) {
       console.log(`CASWJ tenant ${TENANT_ID} is already seeded.`);
+      await promoteSeedSuperAdmins(client, payload);
       if (ifMissing) return;
       throw new Error(`CASWJ tenant ${TENANT_ID} already exists.`);
     }
@@ -582,11 +583,30 @@ async function insertTenant(client, platform, stamp) {
   );
 }
 
+async function promoteSeedSuperAdmins(client, payload) {
+  const stamp = now();
+  const users = [...(payload.platform?.users ?? []), ...(payload.timetrack?.people ?? [])];
+  for (const user of users) {
+    if (!user.isSuperAdmin || !user.email) continue;
+    await client.query(`update auth."user" set "isSuperAdmin" = true, "updatedAt" = $2 where email = $1`, [user.email, stamp]);
+  }
+}
+
 async function upsertUser(client, user, stamp) {
   const byEmail = await client.query(`select id from auth."user" where email = $1`, [user.email]);
-  if (byEmail.rowCount) return byEmail.rows[0].id;
+  if (byEmail.rowCount) {
+    if (user.isSuperAdmin) {
+      await client.query(`update auth."user" set "isSuperAdmin" = true, "updatedAt" = $2 where id = $1`, [byEmail.rows[0].id, stamp]);
+    }
+    return byEmail.rows[0].id;
+  }
   const byId = await client.query(`select id from auth."user" where id = $1`, [user.id]);
-  if (byId.rowCount) return byId.rows[0].id;
+  if (byId.rowCount) {
+    if (user.isSuperAdmin) {
+      await client.query(`update auth."user" set "isSuperAdmin" = true, "updatedAt" = $2 where id = $1`, [byId.rows[0].id, stamp]);
+    }
+    return byId.rows[0].id;
+  }
   await client.query(
     `insert into auth."user"
       (id, name, email, username, "emailVerified", "isSample", "isSuperAdmin", "mustChangePassword", "createdAt", "updatedAt")

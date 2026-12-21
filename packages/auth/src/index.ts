@@ -3,6 +3,17 @@ import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 
 export { readCookie, safeRedirectPath } from "./redirect";
 
+/** OAuth client id for the running app. AUTH_CLIENT_ID wins; otherwise the redirect URI names the app. */
+export function sessionClientId(fallback = "portal") {
+  const configured = process.env.AUTH_CLIENT_ID?.trim();
+  if (configured) return configured;
+  const redirect = process.env.AUTH_REDIRECT_URI ?? "";
+  if (/admin\.artsis\.org|:3005\b/.test(redirect)) return "admin";
+  if (/timetrack\.artsis\.org|:3025\b|:3004\b|:3001\b/.test(redirect)) return "timetrack";
+  if (/portal\.artsis\.org|:3000\b/.test(redirect)) return "portal";
+  return fallback;
+}
+
 export type AuthSession = {
   sub: string;
   email: string;

@@ -38,3 +38,4 @@ export function ormByName<Shape>(): Shape {
 }
 
 export { contract };
+export { ensureSuperAdmin, isDesignatedSuperAdmin } from "./superadmin";

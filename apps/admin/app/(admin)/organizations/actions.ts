@@ -2,7 +2,8 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { callProcedure, currentActorId, serverStorage } from "@/lib/data/client";
+import { redirect } from "next/navigation";
+import { callProcedure, currentActorId, insertOrganization, requireDirectoryAdmin, serverStorage } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { answerProblem, type AnswerValue } from "@mc/portal-core/annual/format";
@@ -171,6 +172,31 @@ export async function recordDocument(input: { org: string; path: string; name: s
   } catch (error) {
     return { ok: false, problem: docProblem(error instanceof Error ? error.message : undefined) };
   }
+}
+
+export async function createOrganizationAction(formData: FormData) {
+  const actorId = await currentActorId();
+  const name = String(formData.get("name") ?? "").trim();
+  const shortName = String(formData.get("short_name") ?? "").trim();
+  const kind = String(formData.get("kind") ?? "ao");
+  try {
+    const tenantId = await requireDirectoryAdmin(actorId);
+    if (!actorId) throw new Error("Sign in again.");
+    await insertOrganization(actorId, tenantId, { name, short_name: shortName, kind });
+  } catch (error) {
+    const raw = error instanceof Error ? error.message : "Could not create the organization.";
+    const message =
+      raw === "duplicate"
+        ? "That name or short name is already used in this tenant."
+        : raw === "invalid"
+          ? "Enter a name, a short name, and a type."
+          : raw === "not_allowed"
+            ? "You cannot create an organization."
+            : raw;
+    redirect(`/organizations?error=${encodeURIComponent(message)}`);
+  }
+  revalidatePath("/organizations");
+  redirect("/organizations");
 }
 
 export async function removeDocument(input: { org: string; id: string }): Promise<ActionResult> {

@@ -1,4 +1,4 @@
-import { getDb } from "@mc/db";
+import { ensureSuperAdmin, getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { activeView } from "../view-as";
 import { DirectoryError, type DirectoryRequest, type Row, names, personRow, tenantFor } from "./shared";
@@ -26,6 +26,7 @@ export async function accessFor(actorId: string) {
   const db = getDb();
   const user = await db.orm.auth.User.where((row) => row.id.eq(actorId)).first();
   if (!user) return null;
+  const superAdmin = await ensureSuperAdmin(user);
   const profile = await db.orm.platform.UserProfile.where((row) => row.userId.eq(actorId)).first();
   const tenantId = await tenantFor(actorId);
   const memberships = await loadMemberships(tenantId);
@@ -39,7 +40,7 @@ export async function accessFor(actorId: string) {
     if (role) tenantRoles.push(role);
   }
   const isAdmin =
-    Boolean(user.isSuperAdmin) ||
+    superAdmin ||
     tenantRoles.some((role) => role.code === "ADMIN" || role.name === "Admin" || role.name === "Administrator");
   return {
     person_id: user.id,
@@ -159,5 +160,6 @@ export async function ensureDirectoryPerson(input: { subject: string; email: str
       displayName: String(user.name || input.name || email),
     });
   }
+  await ensureSuperAdmin(user);
   return { id: user.id as string };
 }

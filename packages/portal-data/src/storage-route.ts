@@ -1,4 +1,4 @@
-import { readSession } from "@mc/auth";
+import { readSession, sessionClientId } from "@mc/auth";
 import { NextResponse } from "next/server";
 import { localBlobRead } from "./local-blob";
 import { isSafeStoragePath, serverStorage, verifyUploadToken } from "./storage";
@@ -11,7 +11,7 @@ const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 export async function handleStorageUpload(request: Request) {
   const session = await readSession({
     issuer: process.env.AUTH_ISSUER ?? "http://localhost:3002",
-    clientId: process.env.AUTH_CLIENT_ID ?? "portal",
+    clientId: sessionClientId(),
     cookieHeader: request.headers.get("cookie"),
   });
   if (!session) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });

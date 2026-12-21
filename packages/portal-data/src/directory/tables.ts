@@ -14,14 +14,23 @@ export function finish(rows: Row[], request: DirectoryRequest) {
 export async function insertOrganization(actorId: string, tenantId: string, payload: Row) {
   const name = String(payload.name ?? "").trim();
   const shortName = String(payload.short_name ?? "").trim();
+  const kind = String(payload.kind ?? "ao");
   if (!name || !shortName) throw new DirectoryError("invalid", "23502");
-  const created = await getDb().orm.platform.Organization.create({
-    tenantId,
-    name,
-    shortName,
-    kind: String(payload.kind ?? "ao"),
-    active: payload.active !== false,
-  });
+  if (kind !== "society" && kind !== "ao") throw new DirectoryError("invalid", "23514");
+  let created;
+  try {
+    created = await getDb().orm.platform.Organization.create({
+      tenantId,
+      name,
+      shortName,
+      kind,
+      active: payload.active !== false,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "duplicate";
+    if (/unique|duplicate/i.test(message)) throw new DirectoryError("duplicate", "23505");
+    throw error;
+  }
   await audit({
     tenantId,
     actorId,

@@ -1,18 +1,41 @@
 import Link from "next/link";
-import { hintClass, tableWrapClass, tableClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formGridClass, hintClass, inputClass, selectClass, tableWrapClass, tableClass } from "@mc/portal-core/ui-classes";
 import { listOrgs } from "@mc/portal-core/admin/data";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge } from "@mc/portal-core/components/Notice";
+import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { createOrganizationAction } from "./actions";
 
 export const metadata = { title: "Organizations" };
 
-export default async function OrganizationsPage() {
-  const orgs = await listOrgs();
+export default async function OrganizationsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const [{ error }, orgs] = await Promise.all([searchParams, listOrgs()]);
   return (
     <>
       <Breadcrumb items={[{ label: "Organizations" }]} />
       <h1>Organizations</h1>
-      <p data-ui="hint" className={hintClass}>The Cultural Arts Society of West Jordan and its artistic organizations.</p>
+      <p data-ui="hint" className={hintClass}>Organizations in the selected tenant.</p>
+      {error ? <p className="border-l-4 border-pink bg-pink/10 px-3 py-2">{error}</p> : null}
+      <form action={createOrganizationAction} data-ui="form form-grid" className={formGridClass}>
+        <div data-ui="field" className={fieldClass}>
+          <label htmlFor="name">Name</label>
+          <input id="name" name="name" required autoComplete="off" className={inputClass} />
+        </div>
+        <div data-ui="field" className={fieldClass}>
+          <label htmlFor="short_name">Short name</label>
+          <input id="short_name" name="short_name" required autoComplete="off" className={inputClass} />
+        </div>
+        <div data-ui="field" className={fieldClass}>
+          <label htmlFor="kind">Type</label>
+          <select id="kind" name="kind" defaultValue="ao" className={selectClass}>
+            <option value="ao">Artistic organization</option>
+            <option value="society">Society</option>
+          </select>
+        </div>
+        <div data-ui="form-actions">
+          <SubmitButton label="Create organization" pendingLabel="Creating…" />
+        </div>
+      </form>
       <div data-ui="table-wrap" className={tableWrapClass}>
         <table className={tableClass} data-ui="table">
           <thead>

@@ -10,12 +10,12 @@ export default async function TenantListPage() {
   return (
     <main className="mx-auto grid max-w-3xl gap-6 px-6 py-12">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-heading text-h1-sm md:text-h1">Your tenants</h1>
+        <h1 className="font-heading text-h1-sm md:text-h1">Tenants</h1>
         <form action={signOut}>
           <Button type="submit" variant="outline">Sign out</Button>
         </form>
       </div>
-      {tenants.length === 0 ? <p>You have not created a tenant yet.</p> : null}
+      {tenants.length === 0 ? <p>No tenants yet.</p> : null}
       <ul className="grid gap-3">
         {tenants.map((tenant) => (
           <li key={tenant.id}>

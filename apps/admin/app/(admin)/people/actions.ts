@@ -1,9 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, getAccess, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, getAccess, ProcedureError, resolveTenantId } from "@/lib/data/client";
 import { getDb } from "@mc/db";
-import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
 import { normalizeEmail } from "@mc/portal-core/auth/session";
 import { UUID } from "@mc/portal-core/validation";
@@ -33,10 +32,7 @@ function back(personId: string, msg: string): never {
 async function actorTenantId() {
   const access = await getAccess();
   if (!access?.person_id) return null;
-  const membership = await getDb()
-    .orm.platform.TenantMembership.where((row) => and(row.userId.eq(access.person_id), row.isActive.eq(true)))
-    .first();
-  return membership?.tenantId ?? null;
+  return resolveTenantId(access.person_id);
 }
 
 // Updates one row only if it is still at the version the editor loaded. Zero rows changed is

@@ -1,7 +1,7 @@
 import "server-only";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
-import { readSession } from "@mc/auth";
+import { readSession, sessionClientId } from "@mc/auth";
 import { readSelectedTenantId, selectedTenantCookie, selectedTenantCookieOptions, timetrackTenantCookie } from "./cookie";
 import { brandForSubject, listMyTenants } from "./data";
 import { brandCss, defaultTheme } from "./theme";
@@ -18,7 +18,7 @@ const civicBrand = {
   selectedId: null,
 };
 
-export async function brandForCookie(clientId = process.env.AUTH_CLIENT_ID ?? "portal") {
+export async function brandForCookie(clientId = sessionClientId()) {
   try {
     const jar = await cookies();
     const session = await readSession({
@@ -37,7 +37,7 @@ export async function writeSelectedTenant(tenantId: string) {
   const jar = await cookies();
   const session = await readSession({
     issuer: process.env.AUTH_ISSUER ?? "http://localhost:3002",
-    clientId: process.env.AUTH_CLIENT_ID ?? "portal",
+    clientId: sessionClientId(),
     cookieHeader: jar.getAll().map((cookie) => `${cookie.name}=${cookie.value}`).join("; "),
   });
   if (!session) return;

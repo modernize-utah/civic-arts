@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { put } from "@vercel/blob";
-import { getDb } from "@mc/db";
+import { ensureSuperAdmin, getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { defaultTheme, defaultThemeId, paletteJson, publicLogoSrc, type BrandKind, type BrandTheme } from "./theme";
 
@@ -163,7 +163,19 @@ async function ensureAdminRole(db: Db) {
   });
 }
 
+async function userIsSuperAdmin(userId: string) {
+  const user = await getDb()
+    .orm.auth.User.where((row) => row.id.eq(userId))
+    .first();
+  return user ? ensureSuperAdmin(user) : false;
+}
+
 async function requireMembership(userId: string, tenantId: string) {
+  if (await userIsSuperAdmin(userId)) {
+    const tenant = await ownedTenant(tenantId);
+    if (!tenant) throw new Error("That tenant is not yours.");
+    return tenant;
+  }
   const row = await getDb()
     .orm.platform.TenantMembership.where((membership) =>
       and(membership.userId.eq(userId), membership.tenantId.eq(tenantId), membership.isActive.eq(true)),
@@ -177,7 +189,10 @@ export async function ensureTimetrackUser(input: { subject: string; email: strin
   const byId = await getDb()
     .orm.auth.User.where((row) => row.id.eq(input.subject))
     .first();
-  if (byId) return { id: byId.id };
+  if (byId) {
+    await ensureSuperAdmin(byId);
+    return { id: byId.id };
+  }
   const email = input.email.trim().toLowerCase();
   const byEmail = email
     ? await getDb()
@@ -185,10 +200,23 @@ export async function ensureTimetrackUser(input: { subject: string; email: strin
         .first()
     : null;
   if (!byEmail) throw new Error("This account is not linked. Accounts are created in the auth service.");
+  await ensureSuperAdmin(byEmail);
   return { id: byEmail.id };
 }
 
 export async function listMyTenants(userId: string): Promise<TenantRecord[]> {
+  if (await userIsSuperAdmin(userId)) {
+    const rows = await getDb()
+      .orm.platform.Tenant.where((row) => row.id.isNotNull())
+      .orderBy((row) => row.createdAt.asc())
+      .all();
+    const tenants: TenantRecord[] = [];
+    for (const row of rows) {
+      const tenant = await ownedTenant(row.id);
+      if (tenant?.theme) tenants.push(toRecord(tenant));
+    }
+    return tenants;
+  }
   const memberships = await getDb()
     .orm.platform.TenantMembership.where((row) => and(row.userId.eq(userId), row.isActive.eq(true)))
     .orderBy((row) => row.joinedAt.asc())
@@ -368,14 +396,25 @@ function choice(tenant: { id: string; name: string; markUrl: string | null; word
 }
 
 export async function brandForSubject(subject: string, selectedTenantId?: string | null) {
-  const memberships = await getDb()
-    .orm.platform.TenantMembership.where((row) => and(row.userId.eq(subject), row.isActive.eq(true)))
-    .orderBy((row) => row.joinedAt.asc())
-    .all();
   const tenants: NonNullable<Awaited<ReturnType<typeof ownedTenant>>>[] = [];
-  for (const membership of memberships) {
-    const tenant = await ownedTenant(membership.tenantId);
-    if (tenant?.theme) tenants.push(tenant);
+  if (await userIsSuperAdmin(subject)) {
+    const rows = await getDb()
+      .orm.platform.Tenant.where((row) => row.id.isNotNull())
+      .orderBy((row) => row.createdAt.asc())
+      .all();
+    for (const row of rows) {
+      const tenant = await ownedTenant(row.id);
+      if (tenant?.theme) tenants.push(tenant);
+    }
+  } else {
+    const memberships = await getDb()
+      .orm.platform.TenantMembership.where((row) => and(row.userId.eq(subject), row.isActive.eq(true)))
+      .orderBy((row) => row.joinedAt.asc())
+      .all();
+    for (const membership of memberships) {
+      const tenant = await ownedTenant(membership.tenantId);
+      if (tenant?.theme) tenants.push(tenant);
+    }
   }
   if (tenants.length === 0) return emptyBrand();
   const matched = selectedTenantId ? tenants.find((tenant) => tenant.id === selectedTenantId) : undefined;

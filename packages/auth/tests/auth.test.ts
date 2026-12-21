@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { after, before, describe, test } from "node:test";
-import { authorizeUrl, clearSessionCookie, createPkce, readCookie, readSession, safeRedirectPath, sessionCookie, sessionCookieName } from "../src/index";
+import { authorizeUrl, clearSessionCookie, createPkce, readCookie, readSession, safeRedirectPath, sessionClientId, sessionCookie, sessionCookieName } from "../src/index";
 import { startIssuer, type Issuer } from "./issuer";
 
 describe("PKCE", () => {
@@ -96,5 +96,29 @@ describe("readSession", () => {
   test("is signed out with no cookie or an empty one", async () => {
     assert.equal(await read(null), null);
     assert.equal(await readSession({ issuer: issuer.origin, clientId: "portal", cookieHeader: "other=1" }), null);
+  });
+});
+
+describe("sessionClientId", () => {
+  const env = process.env as Record<string, string | undefined>;
+
+  test("prefers AUTH_CLIENT_ID, then the redirect URI, then the fallback", () => {
+    const before = { id: env.AUTH_CLIENT_ID, redirect: env.AUTH_REDIRECT_URI };
+    try {
+      env.AUTH_CLIENT_ID = "admin";
+      env.AUTH_REDIRECT_URI = "https://portal.artsis.org/auth/callback";
+      assert.equal(sessionClientId(), "admin");
+      delete env.AUTH_CLIENT_ID;
+      env.AUTH_REDIRECT_URI = "https://admin.artsis.org/auth/callback";
+      assert.equal(sessionClientId(), "admin");
+      env.AUTH_REDIRECT_URI = "https://portal.artsis.org/auth/callback";
+      assert.equal(sessionClientId(), "portal");
+      delete env.AUTH_REDIRECT_URI;
+      assert.equal(sessionClientId(), "portal");
+      assert.equal(sessionClientId("admin"), "admin");
+    } finally {
+      env.AUTH_CLIENT_ID = before.id;
+      env.AUTH_REDIRECT_URI = before.redirect;
+    }
   });
 });

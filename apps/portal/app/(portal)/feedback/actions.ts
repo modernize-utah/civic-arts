@@ -1,9 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, getAccess, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, getAccess, ProcedureError, resolveTenantId } from "@/lib/data/client";
 import { getDb } from "@mc/db";
-import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
 import { checkFeedback, checkIssueNumber, checkPageComment, checkReply, cleanPagePath, isFeedbackStatus } from "@mc/portal-core/feedback";
 import { release } from "@/lib/release";
@@ -20,10 +19,7 @@ function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
 }
 
 async function actorTenantId(personId: string) {
-  const membership = await getDb()
-    .orm.platform.TenantMembership.where((row) => and(row.userId.eq(personId), row.isActive.eq(true)))
-    .first();
-  return membership?.tenantId ?? null;
+  return resolveTenantId(personId);
 }
 
 export async function sendFeedback(_prev: FeedbackState, formData: FormData): Promise<FeedbackState> {

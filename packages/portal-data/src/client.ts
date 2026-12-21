@@ -1,4 +1,4 @@
-import { readSession } from "@mc/auth";
+import { readSession, sessionClientId } from "@mc/auth";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { ensureDirectoryPerson, loadAccess } from "./directory";
@@ -12,7 +12,7 @@ async function currentSession() {
   const jar = await cookies();
   return readSession({
     issuer: process.env.AUTH_ISSUER ?? "http://localhost:3002",
-    clientId: process.env.AUTH_CLIENT_ID ?? "portal",
+    clientId: sessionClientId(),
     cookieHeader: jar
       .getAll()
       .map((cookie) => `${cookie.name}=${cookie.value}`)
