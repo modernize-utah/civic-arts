@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, GradientBand, Input, Label, Wordmark } from "@mc/ui";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 
 const LOCAL = process.env.NODE_ENV === "development";
@@ -17,8 +17,8 @@ export default function SignInPage() {
 type Screen = "sign-in" | "sign-up" | "code";
 
 function SignInForm() {
-  const router = useRouter();
   const [screen, setScreen] = useState<Screen>(useSearchParams().get("screen") === "signup" ? "sign-up" : "sign-in");
+  const [signedIn, setSignedIn] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -55,8 +55,10 @@ function SignInForm() {
         window.location.assign(next.url);
         return;
       }
+      setMessage("Sign-in could not continue. Try again.");
+      return;
     }
-    router.push("/consent");
+    setSignedIn(true);
   }
 
   const submit = (run: () => Promise<boolean>, then?: () => void) => async (event: FormEvent) => {
@@ -82,13 +84,13 @@ function SignInForm() {
       <GradientBand />
       <main className="mx-auto grid max-w-md gap-4 px-6 py-10">
         <Wordmark />
-        <h1 className="font-heading leading-tight text-h1-sm md:text-h1">{screen === "sign-up" ? "Create an account" : "Sign in"}</h1>
+        <h1 className="font-heading leading-tight text-h1-sm md:text-h1">{signedIn ? "Signed in" : screen === "sign-up" ? "Create an account" : "Sign in"}</h1>
         <p className="text-sm text-muted-foreground">
-          One account for Time Track and Portal.
-          {LOCAL && screen === "code" ? " In local development, email codes are printed in the auth server log." : null}
+          {signedIn ? "You can close this window and return to the app you were using." : "One account for Time Track and Portal."}
+          {!signedIn && LOCAL && screen === "code" ? " In local development, email codes are printed in the auth server log." : null}
         </p>
 
-        {screen === "sign-in" ? (
+        {!signedIn && screen === "sign-in" ? (
           <form className="grid gap-4" onSubmit={submit(() => post("/api/auth/sign-in/email", { email, password }))}>
             {emailField}
             <div className="grid gap-2">
@@ -101,7 +103,7 @@ function SignInForm() {
           </form>
         ) : null}
 
-        {screen === "sign-up" ? (
+        {!signedIn && screen === "sign-up" ? (
           <form className="grid gap-4" onSubmit={submit(() => post("/api/auth/sign-up/email", { email, password, name: name || email }))}>
             <div className="grid gap-2">
               <Label htmlFor="name">Name</Label>
@@ -118,7 +120,7 @@ function SignInForm() {
           </form>
         ) : null}
 
-        {screen === "code" ? (
+        {!signedIn && screen === "code" ? (
           <>
             <form className="grid gap-4" onSubmit={submit(() => post("/api/auth/email-otp/send-verification-otp", { email, type: "sign-in" }), () => setCodeSent(true))}>
               {emailField}
@@ -149,23 +151,25 @@ function SignInForm() {
           </p>
         ) : null}
 
-        <div className="flex flex-wrap gap-x-4">
-          {screen !== "sign-in" ? (
-            <Button variant="link" className="h-auto px-0" onClick={() => switchTo("sign-in")}>
-              Sign in with a password
-            </Button>
-          ) : null}
-          {screen !== "code" ? (
-            <Button variant="link" className="h-auto px-0" onClick={() => switchTo("code")}>
-              Use an email code
-            </Button>
-          ) : null}
-          {screen !== "sign-up" ? (
-            <Button variant="link" className="h-auto px-0" onClick={() => switchTo("sign-up")}>
-              Create an account
-            </Button>
-          ) : null}
-        </div>
+        {!signedIn ? (
+          <div className="flex flex-wrap gap-x-4">
+            {screen !== "sign-in" ? (
+              <Button variant="link" className="h-auto px-0" onClick={() => switchTo("sign-in")}>
+                Sign in with a password
+              </Button>
+            ) : null}
+            {screen !== "code" ? (
+              <Button variant="link" className="h-auto px-0" onClick={() => switchTo("code")}>
+                Use an email code
+              </Button>
+            ) : null}
+            {screen !== "sign-up" ? (
+              <Button variant="link" className="h-auto px-0" onClick={() => switchTo("sign-up")}>
+                Create an account
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </main>
     </>
   );
