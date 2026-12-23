@@ -11,7 +11,7 @@ export default function PersonLoading() {
         Loading this person&apos;s record
       </p>
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
-        <Link href="/">Portal</Link> / <Link href="/people">People</Link>
+        <Link href="/">Admin</Link> / <Link href="/people">People</Link>
       </nav>
       <div className="mb-6" aria-hidden="true">
         <Skeleton className="h-11 max-w-full" style={{ width: "min(360px, 70%)" }} />

@@ -74,6 +74,23 @@ export async function recordProfilePhoto(input: { person: string; path: string }
   }
 }
 
+export async function saveContactDetails(formData: FormData) {
+  const id = str(formData, "person_id");
+  if (!UUID.test(id)) redirect("/profiles");
+  try {
+    await callProcedure(await currentActorId(), "set_contact_details", {
+      p_person: id,
+      p_phone: str(formData, "phone"),
+      p_mailing_address: str(formData, "mailing_address"),
+      p_other_email: str(formData, "other_email"),
+      p_expected: str(formData, "expected") || null,
+    });
+    redirect(`/profiles/${id}?msg=contact-saved#contact`);
+  } catch (error) {
+    redirect(`/profiles/${id}?msg=${errorCode(asPgError(error))}#contact`);
+  }
+}
+
 export async function removeProfilePhoto(formData: FormData) {
   const id = str(formData, "person_id");
   if (!UUID.test(id)) redirect("/profiles");

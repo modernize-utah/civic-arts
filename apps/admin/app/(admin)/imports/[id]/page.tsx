@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formActionsClass, hintClass, sectionClass, tableWrapClass, detailsClass, tableClass, cellSubClass, importCountsClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { notFound, redirect } from "next/navigation";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";

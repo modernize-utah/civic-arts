@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { cardClass, hintClass, messageClass, reqClass } from "@mc/portal-core/ui-classes";
+import { portalPath } from "@/lib/origins";
 import { notFound } from "next/navigation";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { AnswerField, type AnswerHistory } from "@/components/AnswerField";
 import { ChannelsField } from "@/components/ChannelsField";
 import { DocumentsPanel, type PanelDocument } from "@/components/DocumentsPanel";
@@ -85,7 +85,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
       </p>
       {r.can_edit && r.locked && (
         <div className={messageClass} role="status" data-ui="message">
-          <p>The Organization section of an open <Link href={`/annual?org=${org.id}`}>annual report</Link> is approved and locked, so the profile is read-only until the report is submitted or the section is unlocked.</p>
+          <p>The Organization section of an open <a href={portalPath(`/annual?org=${org.id}`)}>annual report in Portal</a> is approved and locked, so the profile is read-only until the report is submitted or the section is unlocked.</p>
         </div>
       )}
 

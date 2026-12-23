@@ -1,4 +1,4 @@
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { redirect } from "next/navigation";
 import { getAccess } from "@/lib/data/client";
 import { listOrgs, listRoles } from "@mc/portal-core/admin/data";

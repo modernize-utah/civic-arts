@@ -61,7 +61,6 @@ import { FOLLOW_UP, needsFollowUp, type ProfileSnap } from "@mc/portal-core/annu
 import { callProcedure, currentActorId, getAccess, serverStorage } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and, or } from "@prisma/orm-postgres/orm-client";
-import { adminPath } from "@/lib/origins";
 import { daysLeft, daysLeftText } from "@/lib/annual/review";
 import { budgetSummary } from "@/lib/finance/budgets";
 import {
@@ -597,7 +596,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
             : " It is shown here as it is now, and a copy is kept when the report is submitted."}
         </p>
         {!locked && org.can_approve && (
-          <p><Link className={buttonVariants({ variant: "outline" })} href={adminPath(`/organizations/${encodeURIComponent(org.short_name)}/profile`)}>Edit on the Profile page</Link></p>
+          <p><Link className={buttonVariants({ variant: "outline" })} href={`/organizations/${encodeURIComponent(org.short_name)}/profile`}>Edit on the Profile page</Link></p>
         )}
         {needsFollowUp(profile.channels, profile.other_channel) && <ProblemMessage as="p">{FOLLOW_UP}</ProblemMessage>}
         <ProfileView profile={profile} />
@@ -611,7 +610,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
           <ul className={trackingClass}>
             <li><strong>Volunteer hours:</strong> Logged in Time Track{numbers?.volunteer_hours != null ? ` (${fact(numbers.volunteer_hours, " hours")}${numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""})` : ""}. <Link href="/volunteers">Volunteer hours</Link></li>
             <li><strong>Event attendance</strong> <span className={factorImpactClass}>Impact factor</span>: {tracking.events_with_attendance} of {tracking.events} events have attendance entered. <Link href={`/reporting?org=${org.id}`}>Reporting</Link></li>
-            <li><strong>Committee roles</strong> as of January 31, {y + 1}: {tracking.committee_roles} positions recorded. <Link href={adminPath("/people")}>People</Link></li>
+            <li><strong>Committee roles</strong> as of January 31, {y + 1}: {tracking.committee_roles} positions recorded.</li>
             <li><strong>Event locations:</strong> {tracking.events_with_location} of {tracking.events} events have a venue.</li>
             <li><strong>{y + 1} events:</strong> {tracking.next_year_events} entered so far.</li>
             <li><strong>CASWJ Corner building requests:</strong> confirm every building use request was submitted. <a href="https://wjarts.org/portal#building-use-request-form" target="_blank" rel="noopener noreferrer">Building use request form (wjarts.org, opens in a new tab)</a></li>

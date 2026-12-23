@@ -10,6 +10,30 @@ import { isProduction, release } from "@/lib/release";
 import { SECTIONS, summarize, type LaunchFacts, type StepState, type Tick } from "@mc/portal-core/launch";
 import { tickStep, untickStep } from "./actions";
 import { stackFormClass } from "@mc/portal-core/ui-annual";
+import { portalPath } from "@/lib/origins";
+
+const PORTAL_STEPS = new Set([
+  "/annual/years",
+  "/budgets",
+  "/volunteers",
+  "/reporting",
+  "/onboarding/setup",
+  "/checkins",
+  "/annual",
+  "/help",
+  "/",
+]);
+
+function StepLink({ href, label }: { href: string; label: string }) {
+  if (PORTAL_STEPS.has(href)) {
+    return (
+      <a href={portalPath(href)}>
+        {label} (in Portal)
+      </a>
+    );
+  }
+  return <Link href={href}>{label}</Link>;
+}
 
 export const metadata = { title: "Launch" };
 
@@ -107,7 +131,7 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
                   return (
                     <tr key={step.key} id={`step-${step.key}`}>
                       <td>
-                        <Link href={step.href}>{step.label}</Link>
+                        <StepLink href={step.href} label={step.label} />
                         {"detail" in st && st.detail && <div className={cellSubClass}>{st.detail}</div>}
                         {step.kind === "hand" && step.hint && <div className={cellSubClass}>{step.hint}</div>}
                       </td>

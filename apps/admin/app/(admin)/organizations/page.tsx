@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { fieldClass, formGridClass, hintClass, inputClass, selectClass, tableWrapClass, tableClass } from "@mc/portal-core/ui-classes";
 import { listOrgs } from "@mc/portal-core/admin/data";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { Badge } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { createOrganizationAction } from "./actions";

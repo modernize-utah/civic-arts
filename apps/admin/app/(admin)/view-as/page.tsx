@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { cardClass, fieldClass, hintClass, tableWrapClass, selectClass, tableClass } from "@mc/portal-core/ui-classes";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { ViewAsRoleForm } from "@/components/ViewAsRoleForm";

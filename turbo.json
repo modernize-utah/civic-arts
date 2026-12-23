@@ -19,6 +19,8 @@
         "APP_ENV",
         "APP_URL",
         "APP_HOST",
+        "NEXT_PUBLIC_PORTAL_ORIGIN",
+        "NEXT_PUBLIC_ADMIN_ORIGIN",
         "BLOB_READ_WRITE_TOKEN",
         "REGISTER_OAUTH_CLIENTS",
         "RESEND_API_KEY",

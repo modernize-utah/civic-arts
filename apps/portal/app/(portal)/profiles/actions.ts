@@ -8,7 +8,6 @@ import { callProcedure, currentActorId, ProcedureError, serverStorage } from "@/
 import { errorCode } from "@mc/portal-core/admin/messages";
 import { THEMES, THEME_COOKIE, THEME_COOKIE_OPTIONS, parseTheme, type Theme } from "@mc/portal-core/theme";
 import { PROFILE_FIELDS, PROFILE_PHOTO_MAX_BYTES, PROFILE_PHOTO_TYPES, photoProblem } from "@mc/portal-core/profiles-format";
-import { adminPath } from "@/lib/origins";
 import { UUID, type ActionResult } from "@mc/portal-core/validation";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -87,9 +86,26 @@ export async function removeProfilePhoto(formData: FormData) {
   }
 }
 
+export async function saveContactDetails(formData: FormData) {
+  const id = str(formData, "person_id");
+  if (!UUID.test(id)) redirect("/");
+  try {
+    await callProcedure(await currentActorId(), "set_contact_details", {
+      p_person: id,
+      p_phone: str(formData, "phone"),
+      p_mailing_address: str(formData, "mailing_address"),
+      p_other_email: str(formData, "other_email"),
+      p_expected: str(formData, "expected") || null,
+    });
+    redirect(`/profiles/${id}?msg=contact-saved#contact`);
+  } catch (error) {
+    redirect(`/profiles/${id}?msg=${errorCode(asPgError(error))}#contact`);
+  }
+}
+
 export async function reviewProfilePhoto(formData: FormData) {
   const id = str(formData, "person_id");
-  if (!UUID.test(id)) redirect(adminPath("/profiles"));
+  if (!UUID.test(id)) redirect("/");
   const approve = str(formData, "decision") === "approve";
   try {
     const data = await callProcedure(await currentActorId(), "review_profile_photo", {
@@ -98,19 +114,18 @@ export async function reviewProfilePhoto(formData: FormData) {
       p_reason: str(formData, "reason") || null,
     });
     await deleteFiles(data);
-    redirect(adminPath(`/profiles?msg=${approve ? "photo-approved" : "photo-declined"}#waiting`));
+    redirect(`/profiles/${id}?msg=${approve ? "photo-approved" : "photo-declined"}`);
   } catch (error) {
-    redirect(adminPath(`/profiles?msg=${errorCode(asPgError(error))}#waiting`));
+    redirect(`/profiles/${id}?msg=${errorCode(asPgError(error))}`);
   }
 }
 
 export async function removeDepartedProfiles() {
   try {
-    const data = await callProcedure(await currentActorId(), "remove_departed_profiles");
-    await deleteFiles(data);
-    redirect(adminPath(`/profiles?msg=profiles-cleared`));
+    await callProcedure(await currentActorId(), "remove_departed_profiles");
+    redirect("/?msg=profiles-cleared");
   } catch (error) {
-    redirect(adminPath(`/profiles?msg=${errorCode(asPgError(error))}`));
+    redirect(`/?msg=${errorCode(asPgError(error))}`);
   }
 }
 

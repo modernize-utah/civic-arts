@@ -6,7 +6,6 @@ import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
 import { Badge } from "@mc/portal-core/components/Notice";
 import { isProduction } from "@/lib/release";
 import { CHECKIN_STATUS, dayText, monthTitle, monthValue, type CheckinStatus } from "@mc/portal-core/annual/format";
-import { adminPath } from "@/lib/origins";
 import { reminderListClass } from "@mc/portal-core/ui-annual";
 
 type Reminder = { organization_id: string; short_name: string; year: number; month: number; due_on: string; status: CheckinStatus };
@@ -36,9 +35,9 @@ export default async function Home() {
       )}
       {access?.person_id && access.viewing?.mode !== "role" && (
         <p>
-          <Link href={adminPath(`/profiles/${access.person_id}`)}>Your profile</Link>
+          <Link href={`/profiles/${access.person_id}`}>Your profile</Link>
           {" · "}
-          <Link href={adminPath(`/people/${access.person_id}#contact`)}>Your contact details</Link>
+          <Link href={`/profiles/${access.person_id}#contact`}>Your contact details</Link>
         </p>
       )}
 

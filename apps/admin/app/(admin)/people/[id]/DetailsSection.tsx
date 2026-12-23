@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { fieldClass, formGridClass, inputClass, textareaClass, detailsClass } from "@mc/portal-core/ui-classes";
+import { fieldClass, formGridClass, inputClass, detailsClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
+import { ContactDetailsForm } from "@mc/portal-core/components/ContactDetailsForm";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { grantAccess, saveContactDetails, updateDetails } from "../actions";
 import { type PersonPageData } from "./person-data";
@@ -53,51 +54,16 @@ export function DetailsSection({ data }: { data: PersonPageData }) {
             Seen by administrators, CASWJ staff, the leaders of {isSelf ? "your" : "this person's"} artistic organizations, and{" "}
             {isSelf ? "you" : "the person"}. Not used for sign-in.
           </p>
-          {editsContact ? (
-            <form action={saveContactDetails} data-ui="form form-grid" className={formGridClass}>
-              <input type="hidden" name="person_id" value={person.id} />
-              <input type="hidden" name="expected" value={contact?.updated_at ?? ""} />
-              <div data-ui="field" className={fieldClass}>
-                <label htmlFor="phone">Phone</label>
-                <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={40} defaultValue={contact?.phone ?? ""} className={inputClass} />
-              </div>
-              <div data-ui="field" className={fieldClass}>
-                <label htmlFor="mailing_address">Mailing address</label>
-                <textarea
-                  id="mailing_address"
-                  name="mailing_address"
-                  rows={3}
-                  autoComplete="street-address"
-                  maxLength={300}
-                  defaultValue={contact?.mailing_address ?? ""} className={textareaClass} />
-              </div>
-              <div data-ui="field" className={fieldClass}>
-                <label htmlFor="other_email">Other email</label>
-                <input
-                  id="other_email"
-                  name="other_email"
-                  type="email"
-                  autoComplete="email"
-                  aria-describedby="other-email-hint"
-                  defaultValue={contact?.other_email ?? ""} className={inputClass} />
-                <p id="other-email-hint" className="m-0 text-[0.9375rem] text-muted-foreground">
-                  A second address, for example a personal one. Sign-in codes still go to {person.email}.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <SubmitButton label="Save contact details" pendingLabel="Saving…" />
-              </div>
-            </form>
-          ) : (
-            <dl className={detailsClass}>
-              <dt>Phone</dt>
-              <dd>{contact?.phone ?? "Not given"}</dd>
-              <dt>Mailing address</dt>
-              <dd style={{ whiteSpace: "pre-line" }}>{contact?.mailing_address ?? "Not given"}</dd>
-              <dt>Other email</dt>
-              <dd>{contact?.other_email ?? "Not given"}</dd>
-            </dl>
-          )}
+          <ContactDetailsForm
+            personId={person.id}
+            expected={contact?.updated_at ?? ""}
+            email={person.email}
+            phone={contact?.phone ?? ""}
+            mailingAddress={contact?.mailing_address ?? ""}
+            otherEmail={contact?.other_email ?? ""}
+            saveAction={editsContact ? saveContactDetails : undefined}
+            readOnly={!editsContact}
+          />
         </section>
       )}
 

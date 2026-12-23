@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { checkClass, fieldClass, fieldsetFieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, inputClass, selectClass, checkInputClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { notFound, redirect } from "next/navigation";
 import { getAccess } from "@/lib/data/client";
 import { getDb } from "@mc/db";
@@ -94,7 +94,7 @@ export default async function RolePage({
           <h2 id="reminders-h">Reminder emails</h2>
           <p data-ui="hint" className={hintClass}>
             People with this role get the ticked reminder emails for the organization where they hold it, while their membership
-            and sign-in email are active. Reminder emails can be paused for everyone in <Link href="/reminders/settings">Reminder settings</Link>.
+            and sign-in email are active. Reminder emails can be paused for everyone in Portal Reminder settings.
           </p>
           <form action={saveReminderTicks} data-ui="form" className={formClass}>
             <input type="hidden" name="role_id" value={role!.id} />

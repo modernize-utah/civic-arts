@@ -8,9 +8,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { RichText } from "@mc/portal-core/components/RichText";
 import { cleanDoc, docToText, textToDoc, wordCount, type RichDoc } from "@mc/portal-core/annual/rich-text";
-import { saveCheckinAnswer, type AnswerResult } from "@/app/(admin)/checkins/actions";
-import { saveAnnualAnswer } from "@/app/(admin)/annual/actions";
-import { saveProfileAnswer } from "@/app/(admin)/organizations/actions";
+import { saveProfileAnswer, type AnswerResult } from "@/app/(admin)/organizations/actions";
 import {
   ANSWER_LIMIT,
   ANSWER_PROBLEMS,
@@ -161,11 +159,7 @@ export function AnswerField({
     setProblem(undefined);
     let result: AnswerResult;
     try {
-      result = kind === "checkin"
-        ? await saveCheckinAnswer({ org, year, month, key: qkey, value: parsed.value, expected: ref.current.expected })
-        : kind === "profile"
-          ? await saveProfileAnswer({ org, key: qkey, value: parsed.value, expected: ref.current.expected })
-          : await saveAnnualAnswer({ org, year, key: qkey, value: parsed.value, expected: ref.current.expected });
+      result = await saveProfileAnswer({ org, key: qkey, value: parsed.value, expected: ref.current.expected });
     } catch {
       result = { status: "problem", problem: "failed" };
     }

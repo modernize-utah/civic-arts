@@ -1,6 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button, cn } from "@mc/ui";
+import { cn } from "@mc/ui";
 import type { ProfileCard } from "../profiles";
 import { PROFILE_FIELDS, initials } from "../profiles-format";
 import { plainListClass } from "../ui-classes";
@@ -13,7 +12,8 @@ import {
   profileThumbClass,
 } from "../ui-misc";
 import { Badge } from "./Notice";
-import { ProfileField } from "./ProfileField";
+import { ContactDetailsForm } from "./ContactDetailsForm";
+import { ProfileForm } from "./ProfileForm";
 import { SubmitButton } from "./SubmitButton";
 
 // The signed-in profile: identity and photo in the header, saved answers, then the form, then settings.
@@ -23,28 +23,32 @@ export function ProfileEditor({
   canEdit,
   photoUrl,
   pendingUrl,
-  contactHref,
   pendingWaitingText,
   saveAction,
   removeAction,
   photoControl,
   appearance,
+  contact,
 }: {
   profile: ProfileCard;
   isSelf: boolean;
   canEdit: boolean;
   photoUrl?: string;
   pendingUrl?: string;
-  contactHref: string | null;
   pendingWaitingText: string;
   saveAction: (formData: FormData) => void | Promise<void>;
   removeAction: (formData: FormData) => void | Promise<void>;
   photoControl: ReactNode;
   appearance: ReactNode;
+  contact?: ReactNode;
 }) {
   const answered = PROFILE_FIELDS.filter((field) => profile[field.key]);
   const subject = isSelf ? "you" : profile.display_name;
   const hasPhoto = Boolean(profile.photo_path || profile.pending_photo_path);
+  const values = Object.fromEntries(PROFILE_FIELDS.map((field) => [field.key, profile[field.key] ?? ""])) as Record<
+    (typeof PROFILE_FIELDS)[number]["key"],
+    string
+  >;
 
   return (
     <>
@@ -132,30 +136,20 @@ export function ProfileEditor({
           <section className={profileSectionClass} aria-labelledby="about-h">
             <h2 id="about-h">About {subject}</h2>
             <p className="m-0">All optional. Everyone signed in to the portal can read these.</p>
-            <form action={saveAction} className="my-4 grid gap-5" key={profile.updated_at ?? "new"}>
-              <input type="hidden" name="person_id" value={profile.person_id} />
-              <input type="hidden" name="expected" value={profile.updated_at ?? ""} />
-              {PROFILE_FIELDS.map((field) => (
-                <ProfileField key={field.key} field={field} defaultValue={profile[field.key] ?? ""} />
-              ))}
-              <div className="flex flex-wrap gap-3">
-                <SubmitButton label="Save profile" pendingLabel="Saving…" />
-                <Button type="reset" variant="outline">Discard changes</Button>
-              </div>
-            </form>
+            <ProfileForm
+              personId={profile.person_id}
+              expected={profile.updated_at ?? ""}
+              values={values}
+              saveAction={saveAction}
+            />
           </section>
         </>
       )}
 
-      {(contactHref || appearance) && (
-        <section className={profileSectionClass} aria-labelledby="settings-h">
+      {(contact || appearance) && (
+        <section className={profileSectionClass} aria-labelledby="settings-h" id="contact">
           <h2 id="settings-h">Settings</h2>
-          {contactHref && (
-            <p className="m-0">
-              <Link href={contactHref}>Your contact details</Link>
-            </p>
-          )}
-          {contactHref && <p className="mb-0 mt-1">Email, phone, and how people reach you.</p>}
+          {contact}
           {appearance ? <div className="mt-4">{appearance}</div> : null}
         </section>
       )}
@@ -181,3 +175,5 @@ function AnswerList({
     </dl>
   );
 }
+
+export { ContactDetailsForm };

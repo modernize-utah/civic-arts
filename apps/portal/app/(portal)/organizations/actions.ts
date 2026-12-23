@@ -1,13 +1,15 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { callProcedure, currentActorId } from "@/lib/data/client";
+import { callProcedure, currentActorId, serverStorage } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { answerProblem, type AnswerValue } from "@mc/portal-core/annual/format";
 import { cleanDoc, docTooBig, type RichDoc } from "@mc/portal-core/annual/rich-text";
+import { DOC_MAX_BYTES, DOC_NAME_LIMIT, DOC_TYPES, OTHER_LIMIT, docProblem, signatureMatches } from "@mc/portal-core/annual/org-profile";
 import type { AnswerResult } from "../checkins/actions";
-import { UUID } from "@mc/portal-core/validation";
+import { UUID, type ActionResult } from "@mc/portal-core/validation";
 
 // Step 13: the Organization profile. The database checks every rule again (who, lock, version, allow-lists).
 
@@ -79,5 +81,104 @@ export async function saveProfileAnswer(input: { org: string; key: string; value
     }
     if (/profile_locked/.test(message)) return { status: "problem", problem: "profile_locked" };
     return { status: "problem", problem: answerProblem(message) };
+  }
+}
+
+export type ChannelsResult =
+  | { status: "saved"; version: number; channels: string[]; other: string | null; updated_at: string }
+  | { status: "conflict"; version: number; channels: string[]; other: string | null; by: string }
+  | { status: "problem"; problem: string };
+
+export async function saveChannels(input: { org: string; channels: string[]; other: string; expected: number }): Promise<ChannelsResult> {
+  if (!UUID.test(input.org) || !Array.isArray(input.channels) || !okVersion(input.expected) || typeof input.other !== "string"
+      || input.other.trim().length > OTHER_LIMIT) {
+    return { status: "problem", problem: "failed" };
+  }
+  try {
+    const data = (await callProcedure(await currentActorId(), "save_org_profile", {
+      p_org: input.org, p_field: "channels", p_value: { channels: input.channels, other: input.other }, p_expected: input.expected,
+    })) as { version: number; channels?: string[]; other?: string | null; updated_at: string | Date } | null;
+    if (data) {
+      revalidatePath("/annual");
+      revalidatePath("/organizations", "layout");
+      return {
+        status: "saved",
+        version: data.version,
+        channels: data.channels ?? [],
+        other: data.other ?? null,
+        updated_at: asIso(data.updated_at),
+      };
+    }
+    return { status: "problem", problem: "failed" };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (/profile_conflict/.test(message)) {
+      const cur = await getDb().orm.platform.OrgProfile.where((row) => row.organizationId.eq(input.org)).first();
+      return {
+        status: "conflict",
+        version: cur?.channelsVersion ?? 0,
+        channels: [...(cur?.channels ?? [])],
+        other: cur?.otherChannel ?? null,
+        by: await whoChanged(input.org, "channels"),
+      };
+    }
+    if (/profile_locked/.test(message)) return { status: "problem", problem: "profile_locked" };
+    return { status: "problem", problem: answerProblem(message) };
+  }
+}
+
+export async function startDocumentUpload(input: { org: string; type: string; size: number }):
+  Promise<ActionResult<{ path: string; token: string }>> {
+  if (!UUID.test(input.org)) return { ok: false, problem: "failed" };
+  const ext = DOC_TYPES[(input.type || "").toLowerCase()];
+  if (!ext) return { ok: false, problem: "document_type" };
+  if (!Number.isFinite(input.size) || input.size <= 0 || input.size > DOC_MAX_BYTES) return { ok: false, problem: "document_size" };
+  const { data, error } = await serverStorage("org-documents").createSignedUploadUrl(`${input.org}/${randomUUID()}.${ext}`);
+  if (error || !data) return { ok: false, problem: docProblem(error?.message) };
+  return { ok: true, path: data.path, token: data.token };
+}
+
+export async function recordDocument(input: { org: string; path: string; name: string; replaces: string | null }):
+  Promise<ActionResult> {
+  const name = (input.name ?? "").trim();
+  if (!UUID.test(input.org) || typeof input.path !== "string" || !input.path.startsWith(`${input.org}/`)
+      || (input.replaces !== null && !UUID.test(input.replaces))) {
+    return { ok: false, problem: "failed" };
+  }
+  if (!name || name.length > DOC_NAME_LIMIT) return { ok: false, problem: "document_name" };
+  const ext = input.path.split(".").pop() ?? "";
+  const type = Object.keys(DOC_TYPES).find((t) => DOC_TYPES[t] === ext) ?? "";
+  const link = await serverStorage("org-documents").createSignedUrl(input.path, 60);
+  if (link.error || !link.data) return { ok: false, problem: "document_missing_file" };
+  let head: Uint8Array;
+  try {
+    const res = await fetch(link.data.signedUrl, { headers: { Range: "bytes=0-7" }, cache: "no-store" });
+    if (!res.ok) return { ok: false, problem: "document_missing_file" };
+    head = new Uint8Array(await res.arrayBuffer()).slice(0, 8);
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
+  if (!signatureMatches(type, head)) return { ok: false, problem: "document_type" };
+  try {
+    await callProcedure(await currentActorId(), "add_org_document", {
+      p_org: input.org, p_path: input.path, p_name: name, p_replaces: input.replaces,
+    });
+    revalidatePath("/organizations", "layout");
+    revalidatePath("/annual");
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, problem: docProblem(error instanceof Error ? error.message : undefined) };
+  }
+}
+
+export async function removeDocument(input: { org: string; id: string }): Promise<ActionResult> {
+  if (!UUID.test(input.org) || !UUID.test(input.id)) return { ok: false, problem: "failed" };
+  try {
+    await callProcedure(await currentActorId(), "remove_org_document", { p_org: input.org, p_id: input.id });
+    revalidatePath("/organizations", "layout");
+    revalidatePath("/annual");
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, problem: docProblem(error instanceof Error ? error.message : undefined) };
   }
 }

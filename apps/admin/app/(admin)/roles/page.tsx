@@ -3,7 +3,7 @@ import { hintClass, tableWrapClass, tableClass, cellSubClass } from "@mc/portal-
 import { rowEditTdClass, rowEditThClass } from "@mc/portal-core/ui-misc";
 import { buttonVariants, iconButtonClassName } from "@mc/ui";
 import { Pencil } from "lucide-react";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { getAccess } from "@/lib/data/client";
 import { listPermissions, listRoles } from "@mc/portal-core/admin/data";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";

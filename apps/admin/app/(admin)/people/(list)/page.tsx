@@ -5,7 +5,7 @@ import { buttonVariants, iconButtonClassName } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { getAccess } from "@/lib/data/client";
 import {
   listOrgs,

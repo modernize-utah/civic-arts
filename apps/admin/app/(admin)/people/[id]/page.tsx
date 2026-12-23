@@ -1,4 +1,4 @@
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { hintClass, inlineFormClass } from "@mc/portal-core/ui-classes";
 import { notFound } from "next/navigation";
 import { PORTAL_ACCESS_LABEL } from "@mc/portal-core/admin/data";

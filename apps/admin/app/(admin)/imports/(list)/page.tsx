@@ -3,7 +3,7 @@ import { fieldClass, filtersClass, sectionClass, tableWrapClass, selectClass, ta
 import { buttonVariants } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import Link from "next/link";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { getAccess } from "@/lib/data/client";
 import { listOrgs } from "@mc/portal-core/admin/data";

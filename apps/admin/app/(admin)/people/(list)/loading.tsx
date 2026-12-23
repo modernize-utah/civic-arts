@@ -1,4 +1,4 @@
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { filtersClass, tableWrapClass } from "@mc/portal-core/ui-classes";
 import { Skeleton } from "@mc/ui";
 

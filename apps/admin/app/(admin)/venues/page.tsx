@@ -1,4 +1,4 @@
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { checkClass, fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, inputClass, textareaClass, checkInputClass, cellSubClass, setupListClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { setupAddClass, setupSummaryClass, setupsClass, summaryCellSubClass } from "@mc/portal-core/ui-misc";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";

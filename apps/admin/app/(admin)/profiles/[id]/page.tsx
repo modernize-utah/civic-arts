@@ -1,6 +1,7 @@
+import { ContactDetailsForm } from "@mc/portal-core/components/ContactDetailsForm";
 import { ProfileEditor } from "@mc/portal-core/components/ProfileEditor";
 import { notFound } from "next/navigation";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { ProfilePhotoUpload } from "@/components/ProfilePhotoUpload";
 import { AppearanceSetting } from "@/components/AppearanceSetting";
@@ -8,7 +9,8 @@ import { getAccess } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { parseTheme } from "@mc/portal-core/theme";
 import { photoUrls, profileCards } from "@mc/portal-core/profiles";
-import { removeProfilePhoto, saveProfile } from "../actions";
+import { getContactDetails } from "@mc/portal-core/admin/data";
+import { removeProfilePhoto, saveContactDetails, saveProfile } from "../actions";
 import { UUID } from "@mc/portal-core/validation";
 
 export const metadata = { title: "Profile" };
@@ -38,6 +40,8 @@ export default async function ProfilePage({
   const theme = showAppearance
     ? parseTheme((await getDb().orm.platform.UserProfile.where((row) => row.userId.eq(id)).first())?.preferenceTheme)
     : "device";
+  const contact = isSelf || access?.is_admin ? await getContactDetails(profile.person_id) : null;
+  const person = await getDb().orm.auth.User.where((row) => row.id.eq(profile.person_id)).first();
 
   return (
     <>
@@ -49,7 +53,6 @@ export default async function ProfilePage({
         canEdit={canEdit}
         photoUrl={photo}
         pendingUrl={pending}
-        contactHref={isSelf ? `/people/${profile.person_id}#contact` : null}
         pendingWaitingText={
           access?.is_admin
             ? "Approve or decline it on the Profiles page."
@@ -64,6 +67,23 @@ export default async function ProfilePage({
           />
         }
         appearance={showAppearance ? <AppearanceSetting initial={theme} /> : null}
+        contact={
+          contact || isSelf || access?.is_admin ? (
+            <div className="grid gap-3">
+              <h3 className="m-0 text-lg">Contact details</h3>
+              <ContactDetailsForm
+                personId={profile.person_id}
+                expected={contact?.updated_at ?? ""}
+                email={person?.email ?? ""}
+                phone={contact?.phone ?? ""}
+                mailingAddress={contact?.mailing_address ?? ""}
+                otherEmail={contact?.other_email ?? ""}
+                saveAction={isSelf || access?.is_admin ? saveContactDetails : undefined}
+                readOnly={!(isSelf || access?.is_admin)}
+              />
+            </div>
+          ) : null
+        }
       />
     </>
   );

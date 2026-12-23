@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
 import { errorCode } from "@mc/portal-core/admin/messages";
+import { portalPath } from "@/lib/origins";
 import { UUID } from "@mc/portal-core/validation";
 
 // View as (issue #22). The database checks every rule again (administrators only, no administrator roles or
@@ -36,7 +37,7 @@ export async function startViewAsRole(formData: FormData) {
   }
   // The menu and every page change with the identity, so redraw everything.
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(portalPath("/"));
 }
 
 export async function startViewAsPerson(formData: FormData) {
@@ -50,7 +51,7 @@ export async function startViewAsPerson(formData: FormData) {
   }
   // The menu and every page change with the identity, so redraw everything.
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(portalPath("/"));
 }
 
 // Back to the administrator's own access, on the page they were on (it shows "not allowed" or redirects home

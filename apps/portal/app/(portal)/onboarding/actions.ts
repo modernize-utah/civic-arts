@@ -5,7 +5,6 @@ import { callProcedure, currentActorId, getAccess, ProcedureError, resolveTenant
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
-import { adminPath } from "@/lib/origins";
 import { UUID } from "@mc/portal-core/validation";
 
 // Task 5b actions. Every one is checked again by the database; the screens only hide what will be refused.
@@ -35,8 +34,8 @@ const code = (error: Parameters<typeof errorCode>[0]) => {
   return c === "duplicate" ? "already-there" : c;
 };
 
-function toPerson(personId: string, msg: string, section = "onboarding"): never {
-  redirect(adminPath(`/people/${personId}?msg=${msg}#${section}`));
+function toPerson(personId: string, msg: string, _section = "onboarding"): never {
+  redirect(`/onboarding?msg=${msg}`);
 }
 function toSetup(msg: string, section: string): never {
   redirect(`/onboarding/setup?msg=${msg}#${section}`);
@@ -90,7 +89,7 @@ export async function addPosition(formData: FormData) {
   const personId = uuid(formData, "person_id");
   const org = uuid(formData, "organization_id");
   const position = uuid(formData, "position_id");
-  if (!personId) redirect(adminPath("/people"));
+  if (!personId) redirect("/onboarding");
   if (!org || !position) toPerson(personId, "invalid", "positions");
   const access = await getAccess();
   const organization = await getDb().orm.platform.Organization.where((row) => row.id.eq(org)).first();
@@ -114,7 +113,7 @@ export async function endPosition(formData: FormData) {
   const personId = uuid(formData, "person_id");
   const id = uuid(formData, "id");
   const endsOn = day(formData, "ends_on");
-  if (!personId || !id) redirect(adminPath("/people"));
+  if (!personId || !id) redirect("/onboarding");
   if (!endsOn) toPerson(personId, "invalid", "positions");
   const r = await guardedUpdate("person_positions", id, str(formData, "expected"), { endsOn });
   toPerson(personId, r === "ok" ? "position-ended" : r, "positions");
@@ -126,7 +125,7 @@ export async function addGroup(formData: FormData) {
   const personId = uuid(formData, "person_id");
   const group = uuid(formData, "group_id");
   const org = uuid(formData, "organization_id");
-  if (!personId) redirect(adminPath("/people"));
+  if (!personId) redirect("/onboarding");
   if (!group || !org) toPerson(personId, "invalid");
   try {
     await callProcedure(await currentActorId(), "assign_onboarding_group", { p_person: personId, p_group: group, p_organization: org });
@@ -139,7 +138,7 @@ export async function addGroup(formData: FormData) {
 export async function removeGroup(formData: FormData) {
   const personId = uuid(formData, "person_id");
   const id = uuid(formData, "id");
-  if (!personId || !id) redirect(adminPath("/people"));
+  if (!personId || !id) redirect("/onboarding");
   try {
     await callProcedure(await currentActorId(), "remove_onboarding_group", { p_assignment: id });
     toPerson(personId, "group-removed");
@@ -151,7 +150,7 @@ export async function removeGroup(formData: FormData) {
 export async function markDone(formData: FormData) {
   const personId = uuid(formData, "person_id");
   const item = uuid(formData, "item_id");
-  if (!personId) redirect(adminPath("/people"));
+  if (!personId) redirect("/onboarding");
   if (!item) toPerson(personId, "invalid");
   const raw = str(formData, "done_on");
   if (raw && !DATE.test(raw)) toPerson(personId, "invalid");
@@ -166,7 +165,7 @@ export async function markDone(formData: FormData) {
 export async function undoDone(formData: FormData) {
   const personId = uuid(formData, "person_id");
   const id = uuid(formData, "completion_id");
-  if (!personId || !id) redirect(adminPath("/people"));
+  if (!personId || !id) redirect("/onboarding");
   try {
     await callProcedure(await currentActorId(), "undo_onboarding", { p_completion: id });
     toPerson(personId, "item-undone");
@@ -178,7 +177,7 @@ export async function undoDone(formData: FormData) {
 export async function addItem(formData: FormData) {
   const personId = uuid(formData, "person_id");
   const item = uuid(formData, "item_id");
-  if (!personId) redirect(adminPath("/people"));
+  if (!personId) redirect("/onboarding");
   if (!item) toPerson(personId, "invalid");
   const access = await getAccess();
   const tenantId = await actorTenantId();
@@ -199,7 +198,7 @@ export async function addItem(formData: FormData) {
 export async function removeItem(formData: FormData) {
   const personId = uuid(formData, "person_id");
   const item = uuid(formData, "item_id");
-  if (!personId || !item) redirect(adminPath("/people"));
+  if (!personId || !item) redirect("/onboarding");
   try {
     const rows = await getDb()
       .orm.portal.PersonOnboardingItem.where((row) => and(row.userId.eq(personId), row.itemId.eq(item)))

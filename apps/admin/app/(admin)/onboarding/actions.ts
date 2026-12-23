@@ -37,8 +37,8 @@ const code = (error: Parameters<typeof errorCode>[0]) => {
 function toPerson(personId: string, msg: string, section = "onboarding"): never {
   redirect(`/people/${personId}?msg=${msg}#${section}`);
 }
-function toSetup(msg: string, section: string): never {
-  redirect(`/onboarding/setup?msg=${msg}#${section}`);
+function toSetup(msg: string, _section: string): never {
+  redirect(`/people?msg=${msg}`);
 }
 
 async function actorTenantId() {

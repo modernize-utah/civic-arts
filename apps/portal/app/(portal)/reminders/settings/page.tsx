@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { checkClass, fieldClass, fieldsetFieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, checkInputClass, inputClass, selectClass, textareaClass, cellSubClass } from "@mc/portal-core/ui-classes";
 import { redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
@@ -11,7 +10,6 @@ import { isProduction } from "@/lib/release";
 import { RUN_TIME_TEXT, WEEKDAYS, historySentence, type AuditRow, type ReminderSettings } from "@/lib/reminders/settings";
 import { saveReminderSettings, saveReminderTicks, sendTestEmail } from "../actions";
 import { RunKey } from "./RunKey";
-import { adminPath } from "@/lib/origins";
 
 export const metadata = { title: "Reminder settings" };
 
@@ -110,7 +108,7 @@ export default async function ReminderSettingsPage({ searchParams }: { searchPar
       <Breadcrumb items={[{ href: "/reminders", label: "Reminders" }, { label: "Reminder settings" }]} />
       <h1>Reminder settings</h1>
       <p data-ui="hint" className={hintClass}>
-        Who gets which reminder is set on each role&apos;s page (<Link href={adminPath("/roles")}>Roles</Link>), and here for onboarding.
+        Who gets which reminder is set on each role in Admin, and here for onboarding.
         {s.updated_by && <> Last changed by {people[s.updated_by] ?? "an administrator"}, {utahDateTime(s.updated_at)}.</>}
       </p>
       <Notice msg={msg} />

@@ -9,8 +9,12 @@ import { and } from "@prisma/orm-postgres/orm-client";
 import { answerProblem, type AnswerValue } from "@mc/portal-core/annual/format";
 import { cleanDoc, docTooBig, type RichDoc } from "@mc/portal-core/annual/rich-text";
 import { DOC_MAX_BYTES, DOC_NAME_LIMIT, DOC_TYPES, OTHER_LIMIT, docProblem, signatureMatches } from "@mc/portal-core/annual/org-profile";
-import type { AnswerResult } from "../checkins/actions";
 import { UUID, type ActionResult } from "@mc/portal-core/validation";
+
+export type AnswerResult =
+  | { status: "saved"; row_version: number; updated_at: string; value: AnswerValue }
+  | { status: "conflict"; theirs: { row_version: number; value: AnswerValue; by: string; at: string } | null }
+  | { status: "problem"; problem: string };
 
 // Step 13: the Organization profile. The database checks every rule again (who, lock, version, allow-lists).
 
@@ -52,7 +56,7 @@ export async function saveProfileAnswer(input: { org: string; key: string; value
       p_org: input.org, p_field: input.key, p_value: payload, p_expected: input.expected,
     })) as { version: number; updated_at: string | Date; text: string | null; doc: RichDoc | null } | null;
     if (data) {
-      revalidatePath("/annual");
+      revalidatePath("/organizations", "layout");
       return {
         status: "saved",
         row_version: data.version,
@@ -101,7 +105,7 @@ export async function saveChannels(input: { org: string; channels: string[]; oth
       p_org: input.org, p_field: "channels", p_value: { channels: input.channels, other: input.other }, p_expected: input.expected,
     })) as { version: number; channels?: string[]; other?: string | null; updated_at: string | Date } | null;
     if (data) {
-      revalidatePath("/annual");
+      revalidatePath("/organizations", "layout");
       return {
         status: "saved",
         version: data.version,

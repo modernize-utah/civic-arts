@@ -17,6 +17,10 @@ export { ConfirmDialog, ConfirmSubmit } from "./components/confirm-dialog";
 export { buttonVariants, iconButtonClassName, type ButtonVariantProps } from "./components/button-variants";
 export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./components/card";
 export { Checkbox } from "./components/checkbox";
+export { CountedField } from "./components/counted-field";
+export { Field } from "./components/field";
+export { FormActions } from "./components/form-actions";
+export { FormMessage } from "./components/form-message";
 export { Input } from "./components/input";
 export { Label } from "./components/label";
 export {

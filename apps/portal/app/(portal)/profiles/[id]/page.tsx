@@ -1,3 +1,4 @@
+import { ContactDetailsForm } from "@mc/portal-core/components/ContactDetailsForm";
 import { ProfileEditor } from "@mc/portal-core/components/ProfileEditor";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
@@ -8,8 +9,8 @@ import { getAccess } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { parseTheme } from "@mc/portal-core/theme";
 import { photoUrls, profileCards } from "@mc/portal-core/profiles";
-import { adminPath } from "@/lib/origins";
-import { removeProfilePhoto, saveProfile } from "../actions";
+import { getContactDetails } from "@mc/portal-core/admin/data";
+import { removeProfilePhoto, saveContactDetails, saveProfile } from "../actions";
 import { UUID } from "@mc/portal-core/validation";
 
 export const metadata = { title: "Profile" };
@@ -41,6 +42,7 @@ export default async function ProfilePage({
         (await getDb().orm.platform.UserProfile.where((row) => row.userId.eq(id)).first())?.preferenceTheme,
       )
     : "device";
+  const contact = isSelf ? await getContactDetails(profile.person_id) : null;
 
   return (
     <>
@@ -52,7 +54,6 @@ export default async function ProfilePage({
         canEdit={canEdit}
         photoUrl={photo}
         pendingUrl={pending}
-        contactHref={isSelf ? adminPath(`/people/${profile.person_id}#contact`) : null}
         pendingWaitingText={
           access?.is_admin
             ? "Approve or decline it on the Profiles page in Admin."
@@ -67,6 +68,25 @@ export default async function ProfilePage({
           />
         }
         appearance={showAppearance ? <AppearanceSetting initial={theme} /> : null}
+        contact={
+          isSelf ? (
+            <div className="grid gap-3">
+              <h3 className="m-0 text-lg">Contact details</h3>
+              <p className="m-0 text-muted-foreground">
+                Email, phone, and how people reach you. Seen by administrators, CASWJ staff, and your AO&apos;s leaders.
+              </p>
+              <ContactDetailsForm
+                personId={profile.person_id}
+                expected={contact?.updated_at ?? ""}
+                email={access?.email ?? ""}
+                phone={contact?.phone ?? ""}
+                mailingAddress={contact?.mailing_address ?? ""}
+                otherEmail={contact?.other_email ?? ""}
+                saveAction={saveContactDetails}
+              />
+            </div>
+          ) : null
+        }
       />
     </>
   );

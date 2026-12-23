@@ -1,6 +1,6 @@
 import Form from "next/form";
 import { fieldClass, filtersClass, formActionsClass, formGridClass, hintClass, inlineFormClass, sectionClass, selectClass, inputClass, setupListClass, periodListClass, periodSummaryClass, setupNameClass } from "@mc/portal-core/ui-classes";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";

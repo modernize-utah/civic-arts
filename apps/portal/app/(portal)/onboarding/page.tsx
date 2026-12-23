@@ -7,7 +7,6 @@ import { redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { getAccess } from "@/lib/data/client";
-import { adminPath } from "@/lib/origins";
 import { listOrgs } from "@mc/portal-core/admin/data";
 import { formatDay } from "@mc/portal-core/admin/history";
 import {
@@ -122,7 +121,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
                 return (
                   <tr key={c.person_id}>
                     <th scope="row">
-                      {isAdmin ? <Link href={adminPath(`/people/${c.person_id}#onboarding`)}>{c.display_name}</Link> : c.display_name}
+                      <Link href={`/profiles/${c.person_id}`}>{c.display_name}</Link>
                       <div className={cellSubClass}>{c.groups.map((g) => `${g.group}, ${g.organization}`).join("; ")}</div>
                     </th>
                     <td>

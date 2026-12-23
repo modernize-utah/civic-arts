@@ -22,8 +22,12 @@ import {
   ChangeRows,
   Checkbox,
   Columns,
+  CountedField,
   Donut,
+  Field,
   FlameBadge,
+  FormActions,
+  FormMessage,
   GoalMeter,
   GradientBand,
   HeatMap,
@@ -288,10 +292,9 @@ export function Guide() {
 
         <section id="forms" className="grid max-w-xl gap-4">
           <h2 className="font-heading text-xl">Form fields</h2>
-          <div className="grid gap-2">
-            <Label htmlFor="email">Email address</Label>
+          <Field label="Email address" htmlFor="email">
             <Input id="email" type="email" defaultValue="jordan@example.com" />
-          </div>
+          </Field>
           <div className="grid gap-2">
             <Label>Organization</Label>
             <Select defaultValue="wjs" items={{ wjs: "West Jordan Symphony" }}>
@@ -303,10 +306,30 @@ export function Guide() {
               </SelectContent>
             </Select>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="season">What went well this season?</Label>
+          <Field label="What went well this season?" htmlFor="season">
             <Textarea id="season" defaultValue="Two sold-out concerts." />
-          </div>
+          </Field>
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+            }}
+          >
+            <p className="m-0 text-sm text-muted-foreground">
+              Profile form example. Sample values only. Submit stays on this page.
+            </p>
+            <CountedField id="bio" name="bio" label="Bio" prompt="A few sentences about you." defaultValue="" max={1000} long rows={4} />
+            <Field label="Mailing address" htmlFor="guide-mailing">
+              <Textarea id="guide-mailing" name="mailing" rows={3} defaultValue="" />
+            </Field>
+            <FormMessage result={{ ok: true, message: "Saved on this page. No navigation." }} />
+            <FormActions>
+              <Button type="submit">Save profile</Button>
+              <Button type="reset" variant="outline">
+                Discard changes
+              </Button>
+            </FormActions>
+          </form>
           <label className="flex min-h-11 items-center gap-3">
             <Checkbox defaultChecked />
             Send me a copy
@@ -329,11 +352,9 @@ export function Guide() {
               />
             ))}
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="attendance">Attendance</Label>
+          <Field label="Attendance" htmlFor="attendance" error="Enter a whole number, 0 or more.">
             <Input id="attendance" aria-invalid />
-            <p className="border-l-4 border-pink bg-pink/10 px-3 py-2 font-heading font-semibold">Enter a whole number, 0 or more.</p>
-          </div>
+          </Field>
         </section>
 
         <section id="messages" className="grid gap-3">

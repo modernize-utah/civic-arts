@@ -11,7 +11,6 @@ import { utahDateTime } from "@mc/portal-core/annual/format";
 import { buildReminderEmail, SKIP_REASONS, TYPE_LABELS, type ItemDetails, type ReminderType } from "@mc/portal-core/reminders/email";
 import { portalBase } from "@mc/portal-core/reminders/send";
 import { sendAdminReminder } from "../actions";
-import { adminPath } from "@/lib/origins";
 
 export const metadata = { title: "Send a reminder" };
 
@@ -61,7 +60,7 @@ export default async function SendReminderPage({ searchParams }: { searchParams:
       <section data-ui="section" className={sectionClass} aria-labelledby="to-h">
         <h2 id="to-h">Who it goes to</h2>
         {data.recipients.length === 0 ? (
-          <p>Nobody gets this reminder yet. Tick roles for it on the <Link href={adminPath("/roles")}>Roles</Link> page{type === "onboarding" ? <>, or positions in <Link href="/reminders/settings#reminders">Reminder settings</Link></> : null}.</p>
+          <p>Nobody gets this reminder yet. Tick roles for it on the Roles page in Admin{type === "onboarding" ? <>, or positions in <Link href="/reminders/settings#reminders">Reminder settings</Link></> : null}.</p>
         ) : (
           <div data-ui="table-wrap" className={tableWrapClass}>
             <table className={tableClass} data-ui="table">

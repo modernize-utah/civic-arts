@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { fieldClass, formClass, formGridClass, hintClass, sectionClass, inputClass, checkInputClass, selectClass } from "@mc/portal-core/ui-classes";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { ConfirmSubmit, buttonVariants } from "@mc/ui";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";

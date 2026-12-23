@@ -2,7 +2,7 @@ import Form from "next/form";
 import { fieldClass, formActionsClass, formGridClass, hintClass, sectionClass, selectClass, inputClass, plainListClass, cellSubClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import Link from "next/link";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { redirect } from "next/navigation";
 import { getAccess } from "@/lib/data/client";
 import { listOrgs, listPeople, listRoles } from "@mc/portal-core/admin/data";

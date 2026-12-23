@@ -14,6 +14,7 @@ export const PROFILE_FIELDS = [
   { key: "fun_fact", label: "Fun fact", prompt: "Something people would not guess.", max: 300, long: true, rows: 3 },
 ] as const;
 export type ProfileFieldKey = (typeof PROFILE_FIELDS)[number]["key"];
+export type ProfileFieldDef = (typeof PROFILE_FIELDS)[number];
 
 export const PROFILE_PHOTO_PROBLEMS: Record<string, string> = {
   photo_type: "Use a JPEG, PNG, or WebP photo.",

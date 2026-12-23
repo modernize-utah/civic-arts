@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
 import { errorCode } from "@mc/portal-core/admin/messages";
 import { sendReminder } from "@mc/portal-core/reminders/send";
-import { adminPath } from "@/lib/origins";
 import type { ReminderLine, ReminderType } from "@mc/portal-core/reminders/email";
 import { UUID } from "@mc/portal-core/validation";
 
@@ -74,7 +73,7 @@ export async function saveReminderSettings(formData: FormData) {
 // Ticks for one role (check-in, annual report, weekly summary) or for the onboarding positions.
 export async function saveReminderTicks(formData: FormData) {
   const role = str(formData, "role_id");
-  const back = role ? adminPath(`/roles/${role}`) : "/reminders/settings";
+  const back = "/reminders/settings";
   const go = (m: string): never => redirect(`${back}?msg=${m}#reminders`);
   const actorId = await currentActorId();
   if (role) {
