@@ -14,6 +14,8 @@
   --caswj-ink-soft: #3d4a66;
   --caswj-mist: #edf1f6;
   --caswj-panel: #f4f6f9;
+  --caswj-header: #ffffff;
+  --caswj-footer: #ffffff;
   --caswj-rule: #d6dde7;
   --caswj-teal-deep: #202848;
 
@@ -100,21 +102,24 @@
   --caswj-gradient-band: linear-gradient(90deg, #202848, #e85838, #e8a030);
 }
 
-/* THM-01 dark (approved by Dillon 2026-11-12). Built from the brand navy, darkened or mixed with a little white. */
+/* THM-01 dark. Layout surfaces are stepped so sidebar, header, main, footer, and cards stay distinct.
+   Text pairs stay 4.5:1 (WCAG 1.4.3). Region borders use --caswj-rule at 3:1 (WCAG 1.4.11). */
 @media screen {
   :root[data-theme="dark"] {
     /* dark-tokens:start */
     color-scheme: dark;
     --caswj-navy: #eef2f7;
-    --caswj-paper: #08192e;
+    --caswj-paper: #1a3358;
     --caswj-panel: #000d1e;
-    --caswj-mist: #0f2642;
-    --caswj-rule: #2b3f58;
+    --caswj-header: #163056;
+    --caswj-footer: #122844;
+    --caswj-mist: #243e66;
+    --caswj-rule: #8b97a8;
     --caswj-muted: #a3b3c6;
     --caswj-ink-soft: #c8d3e0;
     --caswj-teal-deep: #e8a030;
-    --caswj-fill-brand: #000d1e;
-    --caswj-edge-brand: #2b3f58;
+    --caswj-fill-brand: #202848;
+    --caswj-edge-brand: #8b97a8;
     --caswj-fill-strong: #eef2f7;
     --caswj-on-strong: #202848;
     --caswj-fill-action: #e8a030;
@@ -151,15 +156,17 @@
     /* dark-tokens:start */
     color-scheme: dark;
     --caswj-navy: #eef2f7;
-    --caswj-paper: #08192e;
+    --caswj-paper: #1a3358;
     --caswj-panel: #000d1e;
-    --caswj-mist: #0f2642;
-    --caswj-rule: #2b3f58;
+    --caswj-header: #163056;
+    --caswj-footer: #122844;
+    --caswj-mist: #243e66;
+    --caswj-rule: #8b97a8;
     --caswj-muted: #a3b3c6;
     --caswj-ink-soft: #c8d3e0;
     --caswj-teal-deep: #e8a030;
-    --caswj-fill-brand: #000d1e;
-    --caswj-edge-brand: #2b3f58;
+    --caswj-fill-brand: #202848;
+    --caswj-edge-brand: #8b97a8;
     --caswj-fill-strong: #eef2f7;
     --caswj-on-strong: #202848;
     --caswj-fill-action: #e8a030;
@@ -216,6 +223,8 @@
   --navy: var(--caswj-navy);
   --paper: var(--caswj-paper);
   --panel: var(--caswj-panel);
+  --header: var(--caswj-header);
+  --footer: var(--caswj-footer);
   --mist: var(--caswj-mist);
   --rule: var(--caswj-rule);
   --ink-soft: var(--caswj-ink-soft);

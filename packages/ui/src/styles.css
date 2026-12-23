@@ -24,6 +24,8 @@
   --color-navy: var(--navy);
   --color-paper: var(--paper);
   --color-panel: var(--panel);
+  --color-header: var(--header);
+  --color-footer: var(--footer);
   --color-mist: var(--mist);
   --color-rule: var(--rule);
   --color-ink-soft: var(--ink-soft);
@@ -90,6 +92,8 @@
   --navy: #202848;
   --paper: #ffffff;
   --panel: #f4f6f9;
+  --header: #ffffff;
+  --footer: #ffffff;
   --mist: #edf1f6;
   --rule: #d6dde7;
   --ink-soft: #3d4a66;
@@ -148,6 +152,8 @@
   --caswj-ink-soft: #3d4a66;
   --caswj-mist: #edf1f6;
   --caswj-panel: #f4f6f9;
+  --caswj-header: #ffffff;
+  --caswj-footer: #ffffff;
   --caswj-rule: #d6dde7;
   --caswj-teal-deep: #202848;
   --caswj-gold: #e8a030;
@@ -193,34 +199,37 @@
   --caswj-gradient-band: linear-gradient(90deg, #202848, #e85838, #e8a030);
 }
 
-/* THM-01 dark (CASWJ approved). Same values for .dark (timetrack/auth) and data-theme=dark (portal/admin). */
+/* THM-01 dark. Same values for .dark (timetrack/auth) and data-theme=dark (portal/admin).
+   Layout surfaces are stepped; --rule is 3:1 against those surfaces (WCAG 1.4.11). */
 .dark,
 :root[data-theme="dark"] {
   color-scheme: dark;
   --background: #000d1e;
   --foreground: #eef2f7;
-  --card: #08192e;
+  --card: #1a3358;
   --card-foreground: #eef2f7;
-  --popover: #08192e;
+  --popover: #1a3358;
   --popover-foreground: #eef2f7;
   --primary: #e8a030;
   --primary-foreground: #202848;
-  --secondary: #0f2642;
+  --secondary: #243e66;
   --secondary-foreground: #eef2f7;
-  --muted: #0f2642;
+  --muted: #243e66;
   --muted-foreground: #a3b3c6;
-  --accent: #0f2642;
+  --accent: #243e66;
   --accent-foreground: #eef2f7;
   --destructive: #e85838;
-  --border: #2b3f58;
+  --border: #8b97a8;
   --input: #a3b3c6;
   --ring: #eef2f7;
   --edge: #202848;
   --navy: #eef2f7;
-  --paper: #08192e;
+  --paper: #1a3358;
   --panel: #000d1e;
-  --mist: #0f2642;
-  --rule: #2b3f58;
+  --header: #163056;
+  --footer: #122844;
+  --mist: #243e66;
+  --rule: #8b97a8;
   --ink-soft: #c8d3e0;
   --teal-deep: #e8a030;
   --chart-track: #102a4c;
@@ -230,21 +239,23 @@
   --status-warn-line: #7d6630;
   --status-bad: #3f1626;
   --status-bad-line: #80344f;
-  --sidebar: #000d1e;
+  --sidebar: #202848;
   --sidebar-foreground: #ffffff;
   --sidebar-accent: rgb(255 255 255 / 0.12);
-  --sidebar-border: #2b3f58;
+  --sidebar-border: #8b97a8;
   --sidebar-ring: #ffffff;
   --caswj-navy: #eef2f7;
-  --caswj-paper: #08192e;
+  --caswj-paper: #1a3358;
   --caswj-panel: #000d1e;
-  --caswj-mist: #0f2642;
-  --caswj-rule: #2b3f58;
+  --caswj-header: #163056;
+  --caswj-footer: #122844;
+  --caswj-mist: #243e66;
+  --caswj-rule: #8b97a8;
   --caswj-muted: #a3b3c6;
   --caswj-ink-soft: #c8d3e0;
   --caswj-teal-deep: #e8a030;
-  --caswj-fill-brand: #000d1e;
-  --caswj-edge-brand: #2b3f58;
+  --caswj-fill-brand: #202848;
+  --caswj-edge-brand: #8b97a8;
   --caswj-fill-strong: #eef2f7;
   --caswj-on-strong: #202848;
   --caswj-fill-action: #e8a030;

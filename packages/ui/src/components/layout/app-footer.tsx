@@ -68,7 +68,7 @@ export function PageFrameFooter({
       <footer
         data-page-footer=""
         className={cn(
-          "z-20 flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-3 py-2 text-sm text-foreground shadow-[0_-1px_0_rgb(32_40_72/0.04)] sm:px-4 md:px-6 print:border-t",
+          "z-20 flex shrink-0 items-center justify-between gap-3 border-t border-border bg-footer px-3 py-2 text-sm text-foreground shadow-[0_-1px_0_rgb(32_40_72/0.04)] sm:px-4 md:px-6 print:border-t",
           className,
         )}
       >

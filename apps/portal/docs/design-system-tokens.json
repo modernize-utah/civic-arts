@@ -23,7 +23,7 @@
     "name": "caswj-paper",
     "value": "#ffffff",
     "usage": "COL-02 Brand. Page and card background; text and wordmark on caswj-navy (17.7:1). About 55% of any screen.",
-    "dark": "#08192e"
+    "dark": "#1a3358"
    },
    {
     "name": "caswj-panel",
@@ -35,13 +35,13 @@
     "name": "caswj-mist",
     "value": "#edf1f6",
     "usage": "COL-04 Shaded info areas (.fact), read-only and busy fields, open menu button, outline-button hover. caswj-navy text 15.6:1.",
-    "dark": "#0f2642"
+    "dark": "#243e66"
    },
    {
     "name": "caswj-rule",
     "value": "#d6dde7",
     "usage": "COL-05 1px dividers, card and table borders, icon-button borders. Decorative only (1.4:1 on white); never the only boundary of a control. Also the signed-in name on navy (13.0:1).",
-    "dark": "#2b3f58"
+    "dark": "#8b97a8"
    },
    {
     "name": "caswj-muted",
@@ -290,8 +290,8 @@
    {
     "name": "caswj-fill-brand",
     "value": "#001836",
-    "dark": "#000d1e",
-    "usage": "THM-01 role: navy surfaces (sidebar, cover, score cards, banners); hairline caswj-edge-brand in dark."
+    "dark": "#202848",
+    "usage": "THM-01 role: navy surfaces (sidebar, cover, score cards, banners); 3:1 caswj-edge-brand in dark."
    },
    {
     "name": "caswj-on-brand",
@@ -308,7 +308,7 @@
    {
     "name": "caswj-edge-brand",
     "value": "transparent",
-    "dark": "#2b3f58",
+    "dark": "#8b97a8",
     "usage": "THM-01 hairline around navy surfaces in dark."
    },
    {

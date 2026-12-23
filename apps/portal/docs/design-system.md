@@ -236,12 +236,14 @@ Approved by Dillon 2026-11-12; built in Style batch 5 (Step 11, 2026-11-17). Sho
 
 | Role (light token) | Light | Dark | Dark contrast |
 | --- | --- | --- | --- |
-| Text (`caswj-navy`) | #001836 | #eef2f7 | 15.7:1 on surface, 17.4:1 on page |
-| Surface: cards, sections, fields (`caswj-paper`) | #ffffff | #08192e (navy, slightly darkened) | |
-| Page background (`caswj-panel`) | #f4f6f9 | #000d1e (navy darkened 45%; the menu matches it in dark) | |
-| Shaded areas, hovers (`caswj-mist`) | #edf1f6 | #0f2642 (navy with 6% white) | text 13.6:1 |
-| Dividers and borders (`caswj-rule`) | #d6dde7 | #2b3f58 (navy with 17% white) | decorative |
-| Secondary text (`caswj-muted`) | #4a5a70 | #a3b3c6 | 8.3:1 |
+| Text (`caswj-navy`) | #001836 | #eef2f7 | 11.3:1 on cards, 17.4:1 on page |
+| Surface: cards, sections, fields (`caswj-paper`) | #ffffff | #1a3358 | text 11.3:1 |
+| Page background (`caswj-panel`) | #f4f6f9 | #000d1e (main canvas) | text 17.4:1 |
+| Header (`caswj-header`) | #ffffff | #163056 | text 11.7:1 |
+| Footer (`caswj-footer`) | #ffffff | #122844 | text 13.2:1 |
+| Shaded areas, hovers (`caswj-mist`) | #edf1f6 | #243e66 | text 9.6:1 |
+| Dividers and borders (`caswj-rule`) | #d6dde7 | #8b97a8 | 3:1 or more on every dark surface |
+| Secondary text (`caswj-muted`) | #4a5a70 | #a3b3c6 | 5.0:1 or more on every dark surface |
 | Supporting text (`caswj-ink-soft`) | #2b3b52 | #c8d3e0 | 11.7:1 |
 | Links (`caswj-teal-deep`) | #0e6e73 | #62d2c3 | 9.7:1 |
 | Problem tint | #fff0f6 | #3a1730 | text 13.9:1 |
@@ -249,8 +251,9 @@ Approved by Dillon 2026-11-12; built in Style batch 5 (Step 11, 2026-11-17). Sho
 | Chart series 1 to 6 (Brand, Style batch 3) | teal #4ebfae, gold #d4ac59, pink #ff5e9f, navy #001836, light blue #8ab8f5, orange #ff9a4d | teal, gold, pink, light blue #8ab8f5, lime #c6e05a, orange #ff9a4d; tracks navy-blue #102a4c | numbers also given as text |
 
 Rules in dark:
-- Every dark background is built from the brand navy (#001836), darkened or lightly mixed with white, so the page, cards and menu read as one color (Dillon 2026-11-11: the blue must match the menu, and dark mode should be darker). In dark, the menu, report cover and score cards use the page color (#000d1e) with a hairline border.
-- Navy stays the brand: the sidebar, report cover, score cards and on-navy areas keep their navy look with white text, outlined by a hairline.
+- Dark layout backgrounds are stepped so the sidebar, header, main canvas, footer, cards, and hover fills stay distinct. The main canvas stays the darkest (#000d1e).
+- Text on every dark surface is 4.5:1 or more (WCAG 1.4.3). Region borders use `--caswj-rule` at 3:1 or more against the surfaces they separate (WCAG 1.4.11).
+- Navy stays the brand: the sidebar, report cover, score cards and on-navy areas use `#202848` with white text, outlined by the 3:1 border.
 - Primary buttons (BTN-01) turn gold with navy text, the brand's own button for navy backgrounds (BTN-03), because a navy button disappears on navy.
 - Selected states (pressed filter chips, approved sections, pressed rich-text buttons) invert to near-white with navy text.
 - Gold, pink and teal accents keep their brand values; dark backgrounds allow them as text, as on navy.

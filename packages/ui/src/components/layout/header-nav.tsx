@@ -40,7 +40,7 @@ export function HeaderNav({
     <header
       data-page-header=""
       className={cn(
-        "z-20 flex shrink-0 items-start gap-2 border-b border-border bg-card px-3 py-3 shadow-[0_1px_0_rgb(32_40_72/0.04)] sm:items-center sm:px-4 md:px-6 print:hidden",
+        "z-20 flex shrink-0 items-start gap-2 border-b border-border bg-header px-3 py-3 shadow-[0_1px_0_rgb(32_40_72/0.04)] sm:items-center sm:px-4 md:px-6 print:hidden",
         className,
       )}
     >
