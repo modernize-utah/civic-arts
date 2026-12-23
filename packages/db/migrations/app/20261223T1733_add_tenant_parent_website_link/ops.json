@@ -1,0 +1,62 @@
+[
+  {
+    "id": "column.platform.tenant.parentWebsiteLink",
+    "label": "Add column \"parentWebsiteLink\" to \"tenant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "column",
+        "name": "parentWebsiteLink",
+        "table": "tenant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"parentWebsiteLink\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "platform",
+          "tenant",
+          "parentWebsiteLink"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"parentWebsiteLink\" on \"tenant\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"parentWebsiteLink\"",
+        "sql": "ALTER TABLE \"platform\".\"tenant\" ADD COLUMN \"parentWebsiteLink\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"parentWebsiteLink\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "platform",
+          "tenant",
+          "parentWebsiteLink"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"parentWebsiteLink\" on \"tenant\""
+        }
+      },
+      {
+        "description": "verify column \"parentWebsiteLink\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "platform",
+          "tenant",
+          "parentWebsiteLink",
+          "text"
+        ]
+      }
+    ]
+  }
+]

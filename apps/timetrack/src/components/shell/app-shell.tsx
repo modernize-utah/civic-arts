@@ -16,14 +16,18 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AppShell as Shell, GradientBand, type NavLinkProps, type SideNavEntry } from "@mc/ui";
+import { useState } from "react";
+import { AppShell as Shell, GradientBand, UserMenu, UserMenuSignOut, type AppChoice, type NavLinkProps, type SideNavEntry } from "@mc/ui";
 import { PageLoader } from "@/components/skeletons";
 import { FeedbackButton } from "@/components/shell/feedback-button";
 import { OrgFavicon } from "@/components/shell/org-favicon";
 import { OrgSwitcher } from "@/components/shell/org-switcher";
 import { TimerChip } from "@/components/shell/timer-chip";
-import { UserMenu } from "@/components/shell/user-menu";
-import { adminTenantHref } from "@/lib/admin-origin";
+import { avatarImageSrc } from "@/lib/avatar";
+import { useWorkspace } from "@/hooks/use-workspace";
+import { adminPath, adminTenantHref, portalPath } from "@/lib/admin-origin";
+import { signOut } from "@/lib/lookup-persistence";
+import { viewTitle } from "@/lib/view-title";
 import { brandCss } from "@/lib/brand";
 import { orgMarkIcon } from "@/lib/favicon";
 import type { Tenant } from "@/lib/types";
@@ -115,6 +119,8 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() ?? "";
+  const { viewer } = useWorkspace();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const wide = isDesigner(pathname);
   const locked = !wide && (pathname === "/log" || pathname.startsWith("/log/"));
   const css = brandCss(tenant?.theme ?? null);
@@ -159,6 +165,13 @@ export function AppShell({
 
   // Wide/locked views opt out of the shared 1140px MainContent frame.
   const frame = wide || locked ? "max-w-none gap-4 overflow-hidden p-4 sm:p-6" : undefined;
+  const title = viewTitle(pathname, viewer.name, tenant?.name) || "Time Track";
+  const apps: AppChoice[] = [
+    { id: "portal", label: "Portal", href: portalPath("/") },
+    { id: "timetrack", label: "Time Track", href: "/dashboard", current: true },
+    ...(isAdmin ? [{ id: "admin", label: "Admin", href: adminPath("/") }] : []),
+    ...(isAdmin ? [{ id: "tenants", label: "Tenants", href: adminPath("/tenants") }] : []),
+  ];
 
   return (
     <>
@@ -171,11 +184,18 @@ export function AppShell({
           navLabel="Main"
           brand={<OrgSwitcher />}
           items={items}
+          page={{
+            title,
+            breadcrumbs: [
+              { href: "/dashboard", label: "Time Track" },
+              { label: title },
+            ],
+          }}
+          apps={apps}
           actions={
             <>
               <TimerChip />
-              <FeedbackButton />
-              <UserMenu />
+              <FeedbackButton open={feedbackOpen} onOpenChange={setFeedbackOpen} />
             </>
           }
           defaultCollapsed={!sidebarOpen}
@@ -186,6 +206,21 @@ export function AppShell({
           wide={wide}
           scroll={!wide && !locked}
           contentClassName={frame}
+          frameFooter={{
+            copyright: tenant?.name || "Arts IS",
+            parentWebsiteLink: tenant?.parentWebsiteLink,
+            helpHref: isAdmin && !pathname.startsWith("/about-prototype") ? "/about-prototype" : undefined,
+            onComment: () => setFeedbackOpen(true),
+          }}
+          sideFooter={
+            <UserMenu
+              name={viewer.name}
+              imageUrl={avatarImageSrc(viewer.id, viewer.avatarUrl)}
+              profileHref="/profile"
+              renderLink={renderLink}
+              signOut={<UserMenuSignOut onSignOut={() => void signOut()} />}
+            />
+          }
         >
           {children}
         </Shell>

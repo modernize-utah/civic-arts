@@ -24,8 +24,8 @@ export default async function HelpPage() {
       <Breadcrumb items={[{ label: "Help" }]} />
       <h1>Help</h1>
       <p data-ui="hint" className={hintClass}>
-        Step-by-step guides for what you can do in the portal. Each page also has a <strong>Help for this page</strong> link at the bottom of
-        the menu. Each guide shows the portal version it was last revised for.
+        Step-by-step guides for what you can do in the portal. Each page also has a <strong>Help on this page</strong> icon in the footer.
+        Each guide shows the portal version it was last revised for.
       </p>
       <ul className={guideListClass}>
         {ordered.map((id) => {

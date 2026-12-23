@@ -1,12 +1,23 @@
 "use client";
 
-import { AppShell, Button, FlameBadge, GradientBand, TenantBrand, type NavLinkProps, type SideNavEntry, type TenantChoice } from "@mc/ui";
+import {
+  AppShell,
+  FlameBadge,
+  GradientBand,
+  TenantBrand,
+  UserMenu,
+  UserMenuSignOut,
+  type AppChoice,
+  type NavLinkProps,
+  type SideNavEntry,
+  type TenantChoice,
+} from "@mc/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import {
-  BarChart3, CalendarCheck, CalendarDays, CircleHelp, CircleUserRound, ClipboardCheck,
-  ClipboardList, Clock, FileText, Gauge, Gavel, HandCoins, History, Home, Landmark, LayoutDashboard, ListChecks, LogOut,
+  BarChart3, CalendarCheck, CalendarDays, CircleHelp, ClipboardCheck,
+  ClipboardList, Clock, FileText, Gauge, Gavel, HandCoins, History, Home, Landmark, LayoutDashboard, ListChecks,
   MessageSquare, Receipt, Scale,
   type LucideIcon,
 } from "lucide-react";
@@ -16,12 +27,13 @@ import { Wordmark } from "@mc/portal-core/components/Wordmark";
 import { START_COMMENT_EVENT } from "@/components/CommentTool";
 import { attentionText, countText, feedbackLabel, totalCount, type FeedbackCounts } from "@/lib/feedback-count";
 import { isCurrent, isGroup, navItems, SIDEBAR_COOKIE, type NavItem } from "@/lib/nav";
+import { adminPath, timetrackPath } from "@/lib/origins";
+import { portalPageChrome } from "@/lib/page-chrome";
 import { DRAFT_PREFIX } from "@mc/portal-core/reporting/reporting-format";
-import { Footer } from "./Footer";
 import { ViewAsBanner } from "./ViewAsBanner";
 
 const ICONS: Record<string, LucideIcon> = {
-  "/": Home, "/profiles": CircleUserRound, "/reporting": ClipboardList,
+  "/": Home, "/reporting": ClipboardList,
   "/budgets": HandCoins, "/volunteers": Clock, "/checkins": CalendarCheck, "/annual": FileText, "/review": ClipboardCheck, "/board": Scale, "/summary": BarChart3,
   "/metrics": Gauge, "/onboarding": ListChecks, "/feedback": MessageSquare, "/help": CircleHelp, "/releases": History,
   "/meetings": Gavel, "/calendar": CalendarDays, "/finance-forms": Receipt,
@@ -57,6 +69,9 @@ export function PortalFrame({
   selectedId = null,
   personName,
   personId,
+  photoUrl,
+  tenantName,
+  parentWebsiteLink,
   initialCollapsed,
   feedbackCounts,
   viewing,
@@ -72,6 +87,7 @@ export function PortalFrame({
   showMeetings = false,
   showCalendar = false,
   showFinanceForms = false,
+  showTimetrack = true,
   children,
 }: {
   wordmarkUrl?: string | null;
@@ -80,6 +96,9 @@ export function PortalFrame({
   selectedId?: string | null;
   personName: string;
   personId: string;
+  photoUrl?: string | null;
+  tenantName?: string;
+  parentWebsiteLink?: string | null;
   initialCollapsed: boolean;
   feedbackCounts: FeedbackCounts;
   viewing: { mode: "role" | "person"; label: string; writable: boolean; expires_at: string } | null;
@@ -95,6 +114,7 @@ export function PortalFrame({
   showMeetings?: boolean;
   showCalendar?: boolean;
   showFinanceForms?: boolean;
+  showTimetrack?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -109,13 +129,20 @@ export function PortalFrame({
   );
   const [override, setOverride] = useState<boolean | null>(null);
   const collapsed = override ?? autoCollapsed;
-  const myProfile = `/profiles/${personId}`;
   const pathOf = (href: string) => (href.startsWith("http") ? new URL(href).pathname : href);
   const shows: Record<NonNullable<NavItem["onlyIf"]>, boolean> = {
     onboarding: showOnboarding, admin: showAdmin, reports: showReports, finance: showFinance, finance_forms: showFinanceForms,
     summary: showSummary, checkins: showCheckins, annual: showAnnual, staff_review: showStaffReview, board: showBoard,
     meetings: showMeetings, calendar: showCalendar,
   };
+  const firstName = personName.split(" ")[0] || personName;
+  const homeTitle = viewing?.mode === "role" ? `Welcome, ${viewing.label}` : `Welcome, ${firstName}`;
+  const apps: AppChoice[] = [
+    { id: "portal", label: "Portal", href: "/", current: true },
+    ...(showTimetrack ? [{ id: "timetrack", label: "Time Track", href: timetrackPath("/dashboard") }] : []),
+    ...(showAdmin ? [{ id: "admin", label: "Admin", href: adminPath("/") }] : []),
+    ...(showAdmin ? [{ id: "tenants", label: "Tenants", href: adminPath("/tenants") }] : []),
+  ];
 
   function changeCollapsed(next: boolean) {
     setOverride(next);
@@ -124,14 +151,13 @@ export function PortalFrame({
 
   const allowed = (item: NavItem) => (item.onlyIf ? shows[item.onlyIf] : true);
   const toItem = (item: NavItem) => {
-    const href = item.label === "My profile" ? myProfile : item.href;
-    const itemPath = pathOf(href);
-    const current = href.startsWith("http") ? false : isCurrent(pathname, itemPath);
-    const Icon = item.label === "Admin" ? LayoutDashboard : item.label === "My profile" ? CircleUserRound : ICONS[itemPath] ?? FileText;
+    const itemPath = pathOf(item.href);
+    const current = item.href.startsWith("http") ? false : isCurrent(pathname, itemPath);
+    const Icon = item.label === "Admin" ? LayoutDashboard : ICONS[itemPath] ?? FileText;
     const count = item.href === "/feedback" ? totalCount(feedbackCounts) : 0;
     return {
-      id: href,
-      href,
+      id: item.href,
+      href: item.href,
       label: item.label,
       name: count > 0 ? feedbackLabel(feedbackCounts) : undefined,
       current,
@@ -160,6 +186,8 @@ export function PortalFrame({
         collapsed={collapsed}
         onCollapsedChange={changeCollapsed}
         renderLink={renderLink}
+        page={portalPageChrome(pathname, homeTitle)}
+        apps={apps}
         brand={
           tenants.length > 1 ? (
             <TenantBrand tenants={tenants} selectedId={selectedId} onSelect={selectTenantAction} />
@@ -181,36 +209,22 @@ export function PortalFrame({
         items={items}
         banner={viewing ? <ViewAsBanner view={viewing} /> : undefined}
         bannerTone="alert"
-        footer={<Footer band={false} landmark={false} />}
+        frameFooter={{
+          copyright: tenantName || "Arts IS",
+          parentWebsiteLink,
+          helpHref: pathname.startsWith("/help") ? undefined : `/help/for?page=${encodeURIComponent(pathname)}`,
+          onComment: pathname.startsWith("/feedback")
+            ? undefined
+            : () => window.dispatchEvent(new Event(START_COMMENT_EVENT)),
+        }}
         sideFooter={
-          <div className="grid gap-2">
-            <p className="truncate text-sm group-data-[collapsed=true]/nav:md:sr-only">Signed in as {personName}</p>
-            <form action={signOut} onSubmit={clearReportDrafts}>
-              <Button type="submit" variant="gold" className="w-full group-data-[collapsed=true]/nav:md:size-11 group-data-[collapsed=true]/nav:md:px-0" aria-label="Sign out">
-                <LogOut className="size-4" aria-hidden />
-                <span className="group-data-[collapsed=true]/nav:md:sr-only">Sign out</span>
-              </Button>
-            </form>
-            <div className="grid gap-2 text-sm group-data-[collapsed=true]/nav:md:hidden">
-              {!pathname.startsWith("/feedback") ? (
-                <button
-                  type="button"
-                  className="text-left text-sidebar-foreground underline-offset-2 hover:underline"
-                  onClick={() => window.dispatchEvent(new Event(START_COMMENT_EVENT))}
-                >
-                  Comment on this page
-                </button>
-              ) : null}
-              {!pathname.startsWith("/help") ? (
-                <Link href={`/help/for?page=${encodeURIComponent(pathname)}`} className="text-sidebar-foreground underline-offset-2 hover:underline">
-                  Help for this page
-                </Link>
-              ) : null}
-              <a href="https://wjarts.org" className="text-sidebar-foreground underline-offset-2 hover:underline">
-                Back to wjarts.org
-              </a>
-            </div>
-          </div>
+          <UserMenu
+            name={personName}
+            imageUrl={photoUrl}
+            profileHref={`/profiles/${personId}`}
+            renderLink={renderLink}
+            signOut={<UserMenuSignOut action={signOut} onSignOut={clearReportDrafts} />}
+          />
         }
       >
         {children}

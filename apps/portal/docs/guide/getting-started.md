@@ -46,12 +46,12 @@ Home shows **Your roles** (each organization and role you hold), **Your tasks** 
 2. Under **Photo**, select **Add a photo** and choose a photo of yourself only (JPEG, PNG, or WebP, up to 5 MB). An administrator checks each new photo before others see it; until then your profile shows **Waiting for approval**. If a photo is **Not approved**, the reason shows there; choose another. Select **Remove photo** to take it down at any time.
 3. On **Home**, select **Your contact details** to add your **Phone**, **Mailing address**, and **Other email**, then select **Save contact details**. Administrators, CASWJ staff, and your AO's leaders can see them. Sign-in codes always go to your sign-in email.
 4. **Profiles** in the menu lists everyone with portal access. Use **Search name** and **Organization**, then select a name to read that profile.
-5. **My profile** in the menu opens your own profile.
+5. At the bottom of the menu, your photo or initials open **Profile**, which shows your own profile.
 
 ## Light or dark appearance
 <!-- page: /profiles -->
 
-1. In the menu, select **My profile**.
+1. At the bottom of the menu, select your photo or initials, then **Profile**.
 2. Under **Appearance**, select **Match my device**, **Light**, or **Dark**. The page changes at once, and the portal shows **Saved** when your choice is kept.
 3. Your choice follows you to every device you sign in on. **Match my device** (the starting choice) follows your phone or computer's own light or dark setting. The sign-in page always follows your device, and printing is always light.
 
@@ -63,7 +63,7 @@ The navy menu on the left lists only the pages you can use. The current page is 
 2. On a phone or in a narrow window, the menu is at the top: select **Menu** to open it from the left. Select **Close**, press Escape, or select the dimmed page to close it.
 3. **Calendar** (administrators, CASWJ staff and AO leaders) shows every organization's season events.
 4. **Finance** is a group: select it to show **Budgets** and **Finance forms** below it, and select it again to fold them away. It starts closed on every page; on a Finance page it is highlighted while closed. In the strip of icons, selecting the Finance icon opens a small list beside it; press Escape or select elsewhere to close it.
-5. At the bottom of the menu: **Sign out**, **Comment on this page**, **Send feedback about this page**, **Help for this page**, and **Back to wjarts.org**.
+5. At the bottom of the menu, your photo or initials open **Profile** and **Sign out**. The page footer has the copyright, a link to the parent organization website, and icons for **Help on this page** and **Comment on this page**.
 
 ## Tables
 
@@ -83,7 +83,7 @@ Most answers and numbers save on their own. You never need a Save button for the
 <!-- page: /feedback -->
 
 1. To report a problem or ask for something, select **Send feedback** (Home or the **Feedback** page). Choose **Who is this for?**, type **Your message**, and select **Send feedback**.
-2. To point at one part of a page, select **Comment on this page** in the menu, then select the part of the page. Type your comment in the panel that opens. Press Esc to stop picking.
+2. To point at one part of a page, select the **Comment on this page** icon in the footer, then select the part of the page. Type your comment in the panel that opens. Press Esc to stop picking.
 3. On the **Feedback** page, **What you have sent** lists your messages and replies. Select **Add to this** to reply while it is open.
 
 ## Releases
@@ -106,7 +106,7 @@ Emails go out once a day, early in the morning. A reminder stops when the item i
 
 ## Sign out
 
-Select **Sign out** at the bottom of the menu. This also clears any unsaved typing kept in the browser and ends View as, if an administrator was using it.
+At the bottom of the menu, select your photo or initials, then **Sign out**. This also clears any unsaved typing kept in the browser and ends View as, if an administrator was using it.
 
 ## Troubleshooting
 

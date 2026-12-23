@@ -17,9 +17,9 @@ export default async function EditTenantPage({
   const user = await currentTenantUser();
   const tenant = await getMyTenant(user.id, id);
   return (
-    <main className="mx-auto grid max-w-5xl gap-6 px-6 py-12">
+    <div className="grid gap-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-heading text-h1-sm md:text-h1">{tenant.name}</h1>
+        <h1>{tenant.name}</h1>
         <Link href="/tenants" className="text-sm underline">All tenants</Link>
       </div>
       {query.saved ? <p>Saved.</p> : null}
@@ -35,6 +35,6 @@ export default async function EditTenantPage({
       <form action={deleteTenantAction.bind(null, tenant.id)}>
         <ConfirmSubmit label="Delete this tenant" pendingLabel="Deleting…" title={`Delete ${tenant.name}?`} description="People in this tenant lose access to it. This cannot be undone." />
       </form>
-    </main>
+    </div>
   );
 }

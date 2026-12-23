@@ -80,6 +80,8 @@ model Tenant {
   wordmarkOnLightUrl String?
   description        String?
   websiteUrl         String?
+  /// Parent organization website, shown in the signed-in footer.
+  parentWebsiteLink  String?
   publicSlug         String?  @unique
   slug               citext.Citext? @unique
   themeId            Uuid

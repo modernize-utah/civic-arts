@@ -1,11 +1,16 @@
 export { AppBanner } from "./app-banner";
-export { AppFooter } from "./app-footer";
+export { AppFooter, PageFrameFooter } from "./app-footer";
+export { AppPage } from "./app-page";
 export { AppShell } from "./app-shell";
+export { AppSwitcher, type AppChoice } from "./app-switcher";
 export { ContentSection } from "./content-section";
 export { HeaderNav } from "./header-nav";
 export { MainContent } from "./main-content";
+export { PageBody } from "./page-body";
+export { PageChromeProvider, useOptionalPageChrome, usePageChrome, type PageChrome } from "./page-chrome";
 export { PageHeader } from "./page-header";
 export { SideNav } from "./side-nav";
 export { SkipLink } from "./skip-link";
+export { UserMenu, UserMenuSignOut } from "./user-menu";
 export { isSideNavGroup } from "./types";
 export type { NavLinkProps, NavLinkRender, SideNavEntry, SideNavGroup, SideNavItem } from "./types";

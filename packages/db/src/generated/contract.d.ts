@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e9d558e765e66eb37391c1da47ebd4ae68c1b57b2b27a915ea5400d07acb4d10'>;
+  StorageHashBase<'3ee942adf32e75239e83b7b0fcf527e383cfc2c5093ad5c69a6cc0deff3ba3f2'>;
 export type ExecutionHash =
   ExecutionHashBase<'b40121747a39b4de546acdb9ed2de443d81b77c0120fbc79de5d62f137d9647c'>;
 export type ProfileHash =
@@ -1264,6 +1264,7 @@ export namespace Models {
     id: FieldOutputTypes['platform']['Tenant']['id'];
     markUrl: FieldOutputTypes['platform']['Tenant']['markUrl'];
     name: FieldOutputTypes['platform']['Tenant']['name'];
+    parentWebsiteLink: FieldOutputTypes['platform']['Tenant']['parentWebsiteLink'];
     preferences: FieldOutputTypes['platform']['Tenant']['preferences'];
     publicSlug: FieldOutputTypes['platform']['Tenant']['publicSlug'];
     slug: FieldOutputTypes['platform']['Tenant']['slug'];
@@ -7645,6 +7646,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly parentWebsiteLink: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly preferences: {
@@ -28506,6 +28513,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly parentWebsiteLink: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly preferences: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
@@ -28711,6 +28722,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly markUrl: { readonly column: 'markUrl' };
                 readonly name: { readonly column: 'name' };
+                readonly parentWebsiteLink: { readonly column: 'parentWebsiteLink' };
                 readonly preferences: { readonly column: 'preferences' };
                 readonly publicSlug: { readonly column: 'publicSlug' };
                 readonly slug: { readonly column: 'slug' };

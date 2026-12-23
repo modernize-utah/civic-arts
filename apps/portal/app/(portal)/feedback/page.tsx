@@ -195,7 +195,7 @@ export default async function FeedbackPage({
       <h1>Feedback</h1>
       <p>
         Send a request or a note to CASWJ administrators or to the board. The page you came from and the portal version are
-        attached for you. To comment on one part of a page, use <strong>Comment on this page</strong> in the sidebar.
+        attached for you. To comment on one part of a page, use the <strong>Comment on this page</strong> icon in the footer.
       </p>
       {!at && <Notice msg={s.msg} />}
 

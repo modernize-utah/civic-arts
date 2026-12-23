@@ -318,6 +318,29 @@
   }
 }
 
+/* The shell header is the page heading. Keep the original h1 in the document, then hide it. */
+[data-page-body] h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-page-body] nav[aria-label="breadcrumb"],
+[data-page-body] nav[aria-label="Breadcrumb"] {
+  display: none;
+}
+
+[data-page-header] [data-slot="breadcrumb-list"] {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
 /* People who turn off animation in their device settings get none. Required, not optional. */
 @media (prefers-reduced-motion: reduce) {
   *,

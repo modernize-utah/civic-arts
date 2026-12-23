@@ -561,9 +561,9 @@ async function insertTenant(client, platform, stamp) {
   const tenant = platform.tenant;
   await client.query(
     `insert into platform.tenant
-      (id, name, slug, "publicSlug", description, "websiteUrl", "defaultRateType", "markUrl", "wordmarkUrl",
+      (id, name, slug, "publicSlug", description, "websiteUrl", "parentWebsiteLink", "defaultRateType", "markUrl", "wordmarkUrl",
        "wordmarkOnLightUrl", "accentImageUrl", preferences, "themeId", "createdAt", "updatedAt")
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14)`,
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$15)`,
     [
       tenant.id,
       tenant.name,
@@ -571,6 +571,7 @@ async function insertTenant(client, platform, stamp) {
       tenant.publicSlug,
       tenant.description,
       tenant.websiteUrl,
+      tenant.parentWebsiteLink ?? tenant.websiteUrl ?? null,
       tenant.defaultRateType,
       tenant.markUrl,
       tenant.wordmarkUrl,

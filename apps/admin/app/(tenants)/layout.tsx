@@ -1,4 +1,8 @@
+import { brandForCookie } from "@mc/brand/server";
 import Link from "next/link";
+import { photoUrls, profileCards } from "@mc/portal-core/profiles";
+import { AdminFrame } from "@/components/AdminFrame";
+import { getAccess } from "@/lib/data/client";
 import { currentTenantUser } from "@/lib/tenant-session";
 
 function isNextRedirect(error: unknown) {
@@ -7,7 +11,29 @@ function isNextRedirect(error: unknown) {
 
 export default async function TenantLayout({ children }: { children: React.ReactNode }) {
   try {
-    await currentTenantUser();
+    const user = await currentTenantUser();
+    const [brand, access] = await Promise.all([brandForCookie("admin"), getAccess()]);
+    const personId = access?.person_id ?? user.id;
+    const personName = access?.display_name ?? "Account";
+    const cards = personId ? await profileCards(personId).catch(() => []) : [];
+    const photoPath = cards[0]?.photo_path;
+    const photoUrl = photoPath ? (await photoUrls([photoPath]))[photoPath] : undefined;
+    return (
+      <AdminFrame
+        personName={personName}
+        personId={personId}
+        photoUrl={photoUrl}
+        wordmarkUrl={brand.wordmark}
+        markUrl={brand.mark}
+        tenants={brand.tenants}
+        selectedId={brand.selectedId}
+        tenantName={brand.tenantName}
+        parentWebsiteLink={brand.parentWebsiteLink}
+        currentApp="tenants"
+      >
+        {children}
+      </AdminFrame>
+    );
   } catch (error) {
     if (isNextRedirect(error)) throw error;
     const message = error instanceof Error ? error.message : "This account is not linked.";
@@ -19,5 +45,4 @@ export default async function TenantLayout({ children }: { children: React.React
       </main>
     );
   }
-  return children;
 }

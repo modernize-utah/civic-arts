@@ -48,7 +48,7 @@ function portalOnlyHit(text: string, route: string): boolean {
 }
 
 test("Portal uses adminPath only for the Admin nav switch", () => {
-  const allowed = new Set(["lib/nav.ts", "lib/origins.ts"]);
+  const allowed = new Set(["lib/nav.ts", "lib/origins.ts", "components/PortalFrame.tsx"]);
   const hits: string[] = [];
   for (const file of walk(portalRoot)) {
     const rel = relative(portalRoot, file);

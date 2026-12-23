@@ -10,6 +10,7 @@ type TenantValues = {
   slug: string;
   description: string;
   websiteUrl: string;
+  parentWebsiteLink: string;
   primary: string;
   primaryForeground: string;
   highlight: string;
@@ -45,6 +46,7 @@ export function TenantForm({
     slug: "",
     description: "",
     websiteUrl: "",
+    parentWebsiteLink: "",
     primary: defaultTheme.primary,
     primaryForeground: defaultTheme.primaryForeground,
     highlight: defaultTheme.highlight,
@@ -74,6 +76,12 @@ export function TenantForm({
         <Field name="slug" label="Address slug" defaultValue={values.slug} hint="Becomes slug.timetrack.artsis.org" />
         <Field name="description" label="Description" defaultValue={values.description} />
         <Field name="websiteUrl" label="Website" defaultValue={values.websiteUrl} />
+        <Field
+          name="parentWebsiteLink"
+          label="Parent website"
+          defaultValue={values.parentWebsiteLink}
+          hint="Shown in the signed-in footer as a link to the parent organization."
+        />
         <div className="grid gap-3 sm:grid-cols-2">
           {colors.map(([name, label]) => (
             <Field key={name} name={name} label={label} defaultValue={values[name]} type="color" />

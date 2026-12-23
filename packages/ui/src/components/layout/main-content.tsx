@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../../cn";
+import { PageBody } from "./page-body";
 
 export function MainContent({
   children,
@@ -28,10 +29,10 @@ export function MainContent({
           "mx-auto flex w-full flex-col",
           scroll ? "min-h-full" : "min-h-0 flex-1 overflow-hidden",
           // Match portal-core MainContent: 1140px column, ~40/48px padding (space-40 / space-48).
-          className ?? cn("gap-6 px-4 py-10 sm:px-12 sm:py-10", wide ? "max-w-none" : "max-w-[1140px]"),
+          className ?? cn("gap-6 px-4 py-8 sm:px-12 sm:py-10", wide ? "max-w-none" : "max-w-[1140px]"),
         )}
       >
-        {children}
+        <PageBody>{children}</PageBody>
       </div>
     </main>
   );

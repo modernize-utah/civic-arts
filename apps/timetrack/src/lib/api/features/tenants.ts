@@ -326,6 +326,7 @@ export function tenantJson(
     accentImageUrl: string | null;
     description: string | null;
     websiteUrl: string | null;
+    parentWebsiteLink?: string | null;
     publicSlug?: string | null;
     portalClientId?: string | null;
     portalClientSecretEnc?: string | null;
@@ -350,6 +351,7 @@ export function tenantJson(
     accentImageUrl: tenant.accentImageUrl,
     description: tenant.description,
     websiteUrl: tenant.websiteUrl,
+    parentWebsiteLink: tenant.parentWebsiteLink ?? null,
     publicSlug: tenant.publicSlug ?? null,
     portal: {
       clientId: tenant.portalClientId ?? null,

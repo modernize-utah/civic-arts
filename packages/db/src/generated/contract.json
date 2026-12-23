@@ -9005,6 +9005,13 @@
                   "kind": "scalar"
                 }
               },
+              "parentWebsiteLink": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "preferences": {
                 "nullable": false,
                 "type": {
@@ -9300,6 +9307,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "parentWebsiteLink": {
+                  "column": "parentWebsiteLink"
                 },
                 "preferences": {
                   "column": "preferences"
@@ -34397,6 +34407,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "parentWebsiteLink": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "preferences": {
                   "codecId": "pg/jsonb@1",
                   "dataType": "pg/jsonb",
@@ -52480,7 +52495,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e9d558e765e66eb37391c1da47ebd4ae68c1b57b2b27a915ea5400d07acb4d10"
+    "storageHash": "3ee942adf32e75239e83b7b0fcf527e383cfc2c5093ad5c69a6cc0deff3ba3f2"
   },
   "execution": {
     "executionHash": "b40121747a39b4de546acdb9ed2de443d81b77c0120fbc79de5d62f137d9647c",

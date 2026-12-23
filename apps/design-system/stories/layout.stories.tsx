@@ -7,6 +7,8 @@ import {
   MainContent,
   PageHeader,
   SideNav,
+  UserMenu,
+  UserMenuSignOut,
   type SideNavEntry,
 } from "@mc/ui";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
@@ -28,6 +30,14 @@ const items: SideNavEntry[] = [
 
 const brand = <span className="font-heading text-sm font-bold tracking-wide">NORTHWIND</span>;
 
+const accountMenu = (
+  <UserMenu
+    name="Jordan Example"
+    profileHref="#profile"
+    signOut={<UserMenuSignOut onSignOut={() => undefined} />}
+  />
+);
+
 const meta = {
   title: "Layout/App shell",
   tags: ["autodocs"],
@@ -42,11 +52,19 @@ export const SignedIn: Story = {
   args: {
     brand,
     items,
-    title: "People",
-    actions: <button type="button" className="rounded-md px-3 py-2 text-sm font-semibold hover:bg-muted">Account</button>,
+    page: { title: "People", breadcrumbs: [{ href: "#home", label: "Northwind" }, { label: "People" }] },
+    apps: [
+      { id: "portal", label: "Portal", href: "#portal", current: true },
+      { id: "admin", label: "Admin", href: "#admin" },
+    ],
     banner: "You are viewing this workspace as a guest.",
-    sideFooter: <p className="truncate text-sm">Jordan Example</p>,
-    footer: "100 Main Street",
+    sideFooter: accountMenu,
+    frameFooter: {
+      copyright: "Northwind Traders",
+      parentWebsiteLink: "https://example.com",
+      helpHref: "#help",
+      commentHref: "#comment",
+    },
     children: (
       <>
         <PageHeader title="People" description="Everyone who can open this workspace." actions={<button type="button" className="rounded-md bg-primary px-4 py-2 font-heading text-sm font-bold text-primary-foreground">Add person</button>} />
@@ -61,7 +79,7 @@ export const SignedIn: Story = {
 export const WideCanvas: Story = {
   args: {
     ...SignedIn.args,
-    title: "Canvas",
+    page: { title: "Canvas", breadcrumbs: [{ href: "#home", label: "Northwind" }, { label: "Canvas" }] },
     wide: true,
     banner: undefined,
     children: <PageHeader title="Canvas" description="The main region can grow past the reading width." />,
@@ -71,7 +89,7 @@ export const WideCanvas: Story = {
 export const SideNavigation: StoryObj<typeof SideNav> = {
   render: () => (
     <div className="flex h-[32rem]">
-      <SideNav label="Main" brand={brand} items={items} footer={<p className="text-sm">Jordan Example</p>} onCollapsedChange={() => undefined} />
+      <SideNav label="Main" brand={brand} items={items} footer={accountMenu} onCollapsedChange={() => undefined} />
     </div>
   ),
 };

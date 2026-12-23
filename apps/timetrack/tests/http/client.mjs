@@ -295,6 +295,7 @@ export function assertTenant(org, name) {
     "accentImageUrl",
     "description",
     "websiteUrl",
+    "parentWebsiteLink",
     "publicSlug",
   ]);
   assertUuid(org.id);
@@ -311,6 +312,7 @@ export function assertTenant(org, name) {
   assert.equal(org.accentImageUrl, null);
   assert.equal(org.description, null);
   assert.equal(org.websiteUrl, null);
+  assert.equal(org.parentWebsiteLink, null);
   assert.equal(org.publicSlug, null);
 }
 

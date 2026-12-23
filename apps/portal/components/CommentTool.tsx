@@ -1,7 +1,7 @@
 "use client";
 
 // Page comment tool (Task 7 addition, draft criteria C1 to C8; prototype, not approved).
-// "Comment on this page" in the sidebar turns on pick mode. The part of the page under the pointer
+// "Comment on this page" in the footer turns on pick mode. The part of the page under the pointer
 // (or chosen with Tab) gets an outline; clicking or Enter picks it and opens a small comment panel.
 // While picking, nothing on the page reacts to clicks. Esc leaves pick mode.
 

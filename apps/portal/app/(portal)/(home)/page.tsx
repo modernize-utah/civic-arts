@@ -7,6 +7,7 @@ import { Badge } from "@mc/portal-core/components/Notice";
 import { isProduction } from "@/lib/release";
 import { CHECKIN_STATUS, dayText, monthTitle, monthValue, type CheckinStatus } from "@mc/portal-core/annual/format";
 import { reminderListClass } from "@mc/portal-core/ui-annual";
+import { AppPage } from "@mc/ui";
 
 type Reminder = { organization_id: string; short_name: string; year: number; month: number; due_on: string; status: CheckinStatus };
 
@@ -20,7 +21,10 @@ export default async function Home() {
     : [];
 
   return (
-    <>
+    <AppPage
+      title={`Welcome, ${firstName}`}
+      breadcrumbs={[{ href: "/", label: "Portal" }, { label: "Home" }]}
+    >
       {!isProduction && <p data-ui="label" className={labelClass}>Development prototype, sample data only</p>}
       <h1>Welcome, {firstName}</h1>
       {isProduction ? (
@@ -86,6 +90,6 @@ export default async function Home() {
           </p>
         </section>
       </div>
-    </>
+    </AppPage>
   );
 }

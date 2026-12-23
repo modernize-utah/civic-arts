@@ -20,7 +20,6 @@ export const navLinks = (entries: NavEntry[] = navItems): NavItem[] => entries.f
 // Phase 1 sections, plus approved Phase 2 pages. Later phases add items here once approved.
 export const navItems: NavEntry[] = [
   { href: "/", label: "Home" },
-  { href: "/profiles", label: "My profile" },
   // Step 14: the season calendar, for administrators, CASWJ staff and AO leaders.
   { href: "/calendar", label: "Calendar", onlyIf: "calendar" },
   { href: "/reporting", label: "Reporting", onlyIf: "reports" },

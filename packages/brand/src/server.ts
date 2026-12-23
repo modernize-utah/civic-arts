@@ -16,6 +16,8 @@ const civicBrand = {
   wordmarkOnLight: null,
   tenants: [],
   selectedId: null,
+  tenantName: "",
+  parentWebsiteLink: "",
 };
 
 export async function brandForCookie(clientId = sessionClientId()) {

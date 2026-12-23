@@ -11,6 +11,7 @@ function inputFrom(formData: FormData): TenantInput {
     slug: read("slug").toLowerCase(),
     description: read("description"),
     websiteUrl: read("websiteUrl"),
+    parentWebsiteLink: read("parentWebsiteLink"),
     primary: read("primary"),
     primaryForeground: read("primaryForeground"),
     highlight: read("highlight"),

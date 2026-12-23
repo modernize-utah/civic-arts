@@ -12,6 +12,7 @@ import { type UNRESOLVED_STATUSES, type FeedbackCounts } from "@/lib/feedback-co
 import { meetingAccess } from "@/lib/meetings/data";
 import { calendarSettings } from "@/lib/calendar/data";
 import { seesFinanceForms } from "@/lib/finance/forms";
+import { photoUrls, profileCards } from "@mc/portal-core/profiles";
 
 // Signed-in pages. proxy.ts has already checked sign-in and access; this is a second check.
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
@@ -35,6 +36,9 @@ export default async function PortalLayout({ children }: { children: React.React
   }
 
   const brand = await brandForCookie("portal");
+  const cards = access.person_id ? await profileCards(access.person_id).catch(() => []) : [];
+  const photoPath = cards[0]?.photo_path;
+  const photoUrl = photoPath ? (await photoUrls([photoPath]))[photoPath] : undefined;
   return (
     <PortalFrame
       wordmarkUrl={brand.wordmark}
@@ -43,6 +47,9 @@ export default async function PortalLayout({ children }: { children: React.React
       selectedId={brand.selectedId}
       personName={access.display_name}
       personId={access.person_id}
+      photoUrl={photoUrl}
+      tenantName={brand.tenantName}
+      parentWebsiteLink={brand.parentWebsiteLink}
       showOnboarding={Boolean(access.sees_onboarding)}
       showAdmin={access.is_admin}
       showReports={Boolean(access.sees_reports)}

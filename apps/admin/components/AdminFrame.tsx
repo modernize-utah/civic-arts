@@ -1,13 +1,26 @@
 "use client";
 
-import { AppShell, Button, FlameBadge, GradientBand, TenantBrand, type NavLinkProps, type SideNavEntry, type TenantChoice } from "@mc/ui";
-import { Building2, Contact, LogOut, MapPin, Palette, Plug, Rocket, Shield, Upload, UserRound, Users, Eye, CalendarRange, LayoutDashboard, type LucideIcon } from "lucide-react";
+import {
+  AppShell,
+  FlameBadge,
+  GradientBand,
+  TenantBrand,
+  UserMenu,
+  UserMenuSignOut,
+  type AppChoice,
+  type NavLinkProps,
+  type SideNavEntry,
+  type TenantChoice,
+} from "@mc/ui";
+import { Building2, Contact, MapPin, Palette, Plug, Rocket, Shield, Upload, UserRound, Users, Eye, CalendarRange, LayoutDashboard, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/(public)/sign-in/actions";
 import { selectTenantAction } from "@/app/(admin)/select-tenant";
 import { Wordmark } from "@mc/portal-core/components/Wordmark";
 import { isCurrent, isGroup, navItems, type NavItem } from "@/lib/nav";
+import { portalPath, timetrackPath } from "@/lib/origins";
+import { adminPageChrome } from "@/lib/page-chrome";
 
 const ICONS: Record<string, LucideIcon> = {
   "/tenants": Palette,
@@ -47,12 +60,36 @@ function toItem(item: NavItem, pathname: string) {
     id: item.href,
     href: item.href,
     label: item.label,
-    current: isCurrent(pathname, item.href),
+    current: item.href.startsWith("http") ? false : isCurrent(pathname, item.href) || (item.href === "/tenants" && pathname.startsWith("/tenants")),
     icon: <Icon className="size-5" aria-hidden />,
   };
 }
 
-export function AdminFrame({ personName, wordmarkUrl, markUrl, tenants = [], selectedId = null, children }: { personName: string; wordmarkUrl?: string | null; markUrl?: string | null; tenants?: TenantChoice[]; selectedId?: string | null; children: React.ReactNode }) {
+export function AdminFrame({
+  personName,
+  personId,
+  photoUrl,
+  wordmarkUrl,
+  markUrl,
+  tenants = [],
+  selectedId = null,
+  tenantName,
+  parentWebsiteLink,
+  currentApp = "admin",
+  children,
+}: {
+  personName: string;
+  personId?: string;
+  photoUrl?: string | null;
+  wordmarkUrl?: string | null;
+  markUrl?: string | null;
+  tenants?: TenantChoice[];
+  selectedId?: string | null;
+  tenantName?: string;
+  parentWebsiteLink?: string | null;
+  currentApp?: "admin" | "tenants";
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const items: SideNavEntry[] = navItems.map((entry) => {
     if (!isGroup(entry)) return toItem(entry, pathname);
@@ -64,6 +101,12 @@ export function AdminFrame({ personName, wordmarkUrl, markUrl, tenants = [], sel
       items: entry.items.map((item) => toItem(item, pathname)),
     };
   });
+  const apps: AppChoice[] = [
+    { id: "portal", label: "Portal", href: portalPath("/") },
+    { id: "timetrack", label: "Time Track", href: timetrackPath("/dashboard") },
+    { id: "admin", label: "Admin", href: "/", current: currentApp === "admin" },
+    { id: "tenants", label: "Tenants", href: "/tenants", current: currentApp === "tenants" },
+  ];
 
   return (
     <div className="flex h-svh min-h-0 flex-col bg-background">
@@ -74,6 +117,8 @@ export function AdminFrame({ personName, wordmarkUrl, markUrl, tenants = [], sel
         navLabel="Admin"
         renderLink={renderLink}
         items={items}
+        page={adminPageChrome(pathname)}
+        apps={apps}
         brand={
           tenants.length > 1 ? (
             <TenantBrand tenants={tenants} selectedId={selectedId} onSelect={selectTenantAction} />
@@ -92,16 +137,20 @@ export function AdminFrame({ personName, wordmarkUrl, markUrl, tenants = [], sel
             <FlameBadge />
           )
         }
+        frameFooter={{
+          copyright: tenantName || "Arts IS",
+          parentWebsiteLink,
+          helpHref: portalPath("/help"),
+          commentHref: portalPath("/feedback"),
+        }}
         sideFooter={
-          <div className="grid gap-2">
-            <p className="truncate text-sm">Signed in as {personName}</p>
-            <form action={signOut}>
-              <Button type="submit" variant="gold" className="w-full">
-                <LogOut className="size-4" aria-hidden />
-                Sign out
-              </Button>
-            </form>
-          </div>
+          <UserMenu
+            name={personName}
+            imageUrl={photoUrl}
+            profileHref={personId ? portalPath(`/profiles/${personId}`) : portalPath("/")}
+            renderLink={renderLink}
+            signOut={<UserMenuSignOut action={signOut} />}
+          />
         }
       >
         {children}

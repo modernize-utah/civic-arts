@@ -1,9 +1,15 @@
+"use client";
+
 import { Menu } from "lucide-react";
 import type { ReactNode } from "react";
+import { Breadcrumbs, type Crumb } from "../breadcrumb";
 import { cn } from "../../cn";
+import { useOptionalPageChrome } from "./page-chrome";
+import type { NavLinkRender } from "./types";
 
 export function HeaderNav({
   title,
+  breadcrumbs,
   children,
   start,
   menuExpanded = false,
@@ -11,9 +17,11 @@ export function HeaderNav({
   menuLabel = "Open menu",
   closeLabel = "Close menu",
   onMenuClick,
+  renderLink,
   className,
 }: {
   title?: ReactNode;
+  breadcrumbs?: Crumb[];
   children?: ReactNode;
   start?: ReactNode;
   menuExpanded?: boolean;
@@ -21,12 +29,21 @@ export function HeaderNav({
   menuLabel?: string;
   closeLabel?: string;
   onMenuClick?: () => void;
+  renderLink?: NavLinkRender;
   className?: string;
 }) {
-  // With no title or actions the bar only holds the phone menu button, so it hides on wider screens.
-  const empty = !title && !children && !start;
+  const chrome = useOptionalPageChrome();
+  const heading = title ?? chrome?.chrome.title;
+  const crumbs = breadcrumbs ?? chrome?.chrome.breadcrumbs ?? [];
+
   return (
-    <header className={cn("sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-3 sm:px-4 md:px-6 print:hidden", empty && "md:hidden", className)}>
+    <header
+      data-page-header=""
+      className={cn(
+        "z-20 flex shrink-0 items-start gap-2 border-b border-border bg-card px-3 py-3 shadow-[0_1px_0_rgb(32_40_72/0.04)] sm:items-center sm:px-4 md:px-6 print:hidden",
+        className,
+      )}
+    >
       {onMenuClick ? (
         <button
           type="button"
@@ -40,8 +57,28 @@ export function HeaderNav({
         </button>
       ) : null}
       {start ? <div className="min-w-0 shrink">{start}</div> : null}
-      {title ? <div className="min-w-0 flex-1 truncate font-heading text-lg font-semibold">{title}</div> : <div className="flex-1" />}
-      {children ? <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">{children}</div> : null}
+      <div className="min-w-0 flex-1">
+        {heading ? (
+          <h1 className="truncate font-heading text-lg leading-tight font-bold tracking-tight text-foreground sm:text-xl">
+            {heading}
+          </h1>
+        ) : (
+          <div className="h-7" />
+        )}
+        {crumbs.length > 0 ? (
+          <Breadcrumbs
+            className="mt-1"
+            items={crumbs}
+            renderLink={
+              renderLink
+                ? ({ href, className: linkClass, children: label }) =>
+                    renderLink({ href, className: linkClass, children: label })
+                : undefined
+            }
+          />
+        ) : null}
+      </div>
+      {children ? <div className="ml-auto flex shrink-0 items-center gap-1 self-center sm:gap-2">{children}</div> : null}
     </header>
   );
 }

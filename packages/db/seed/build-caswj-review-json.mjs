@@ -545,6 +545,7 @@ const payload = {
       publicSlug: null,
       description: "Artistic organizations of the Cultural Arts Society of West Jordan.",
       websiteUrl: "https://wjarts.org",
+      parentWebsiteLink: "https://wjarts.org",
       defaultRateType: "Volunteer",
       markUrl: "/brand/caswj_flame_badge_100.png",
       wordmarkUrl: "/brand/caswj_text_white_transparent.svg",

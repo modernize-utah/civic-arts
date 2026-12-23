@@ -19,6 +19,7 @@ export type TenantInput = {
   slug: string;
   description: string;
   websiteUrl: string;
+  parentWebsiteLink: string;
   primary: string;
   primaryForeground: string;
   highlight: string;
@@ -103,6 +104,9 @@ function colors(input: TenantInput) {
   if (input.slug && !slugPattern.test(input.slug)) throw new Error("Use a lowercase slug with letters, numbers, and hyphens.");
   if (!values.every((color) => hex.test(color))) throw new Error("Colors must be 6-digit hex values.");
   if (input.websiteUrl && !/^https?:\/\//i.test(input.websiteUrl)) throw new Error("Website must start with http:// or https://.");
+  if (input.parentWebsiteLink && !/^https?:\/\//i.test(input.parentWebsiteLink)) {
+    throw new Error("Parent website must start with http:// or https://.");
+  }
 }
 
 function themeData(
@@ -247,6 +251,7 @@ export async function createMyTenant(userId: string, input: TenantInput) {
       slug: input.slug || null,
       description: input.description || null,
       websiteUrl: input.websiteUrl || null,
+      parentWebsiteLink: input.parentWebsiteLink || null,
       defaultRateType: "Volunteer",
       themeId: defaultThemeId,
     });
@@ -283,6 +288,7 @@ export async function updateMyTenant(userId: string, tenantId: string, input: Te
       slug: input.slug || null,
       description: input.description || null,
       websiteUrl: input.websiteUrl || null,
+      parentWebsiteLink: input.parentWebsiteLink || null,
     });
   return saveTheme(tenantId, current.theme, input);
 }
@@ -351,6 +357,7 @@ function toRecord(tenant: {
   slug: string | null;
   description: string | null;
   websiteUrl: string | null;
+  parentWebsiteLink: string | null;
   markUrl: string | null;
   wordmarkUrl: string | null;
   wordmarkOnLightUrl: string | null;
@@ -363,6 +370,7 @@ function toRecord(tenant: {
     slug: tenant.slug ?? "",
     description: tenant.description ?? "",
     websiteUrl: tenant.websiteUrl ?? "",
+    parentWebsiteLink: tenant.parentWebsiteLink ?? "",
     primary: theme.primary,
     primaryForeground: theme.primaryForeground,
     highlight: theme.highlight,
@@ -428,6 +436,8 @@ export async function brandForSubject(subject: string, selectedTenantId?: string
     wordmarkOnLight: publicLogoSrc(chosen.wordmarkOnLightUrl),
     tenants: tenants.map(choice),
     selectedId: chosen.id,
+    tenantName: chosen.name,
+    parentWebsiteLink: chosen.parentWebsiteLink ?? "",
   };
 }
 
@@ -440,5 +450,7 @@ function emptyBrand() {
     wordmarkOnLight: null,
     tenants: [] as BrandChoice[],
     selectedId: null as string | null,
+    tenantName: "",
+    parentWebsiteLink: "",
   };
 }
