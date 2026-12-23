@@ -14,6 +14,7 @@ export {
 } from "./components/breadcrumb";
 export { Button } from "./components/button";
 export { ConfirmDialog, ConfirmSubmit } from "./components/confirm-dialog";
+export { FullPageModal } from "./components/full-page-modal";
 export { buttonVariants, iconButtonClassName, type ButtonVariantProps } from "./components/button-variants";
 export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./components/card";
 export { Checkbox } from "./components/checkbox";

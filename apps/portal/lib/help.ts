@@ -17,6 +17,13 @@ export type HelpAccess = {
   is_admin: boolean; reads_all_orgs?: boolean; sees_annual?: boolean; sees_onboarding?: boolean; sees_board?: boolean;
 };
 
+export type ContextualHelp = {
+  guideId: GuideId;
+  title: string;
+  sectionId: string;
+  blocks: Block[];
+};
+
 // The guides a person sees, most specific first, Getting started last (criteria 2; decision 4).
 export function guidesFor(a: HelpAccess): GuideId[] {
   if (a.is_admin) return ["administrators", "caswj-staff", "ao-chairs", "ao-members", "board-reviewers", "developers", "getting-started"];

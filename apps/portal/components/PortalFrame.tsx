@@ -14,7 +14,7 @@ import {
 } from "@mc/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   BarChart3, CalendarCheck, CalendarDays, CircleHelp, ClipboardCheck,
   ClipboardList, Clock, FileText, Gauge, Gavel, HandCoins, History, Home, Landmark, LayoutDashboard, ListChecks,
@@ -25,6 +25,7 @@ import { signOut } from "@/app/(public)/sign-in/actions";
 import { selectTenantAction } from "@/app/(portal)/select-tenant";
 import { Wordmark } from "@mc/portal-core/components/Wordmark";
 import { START_COMMENT_EVENT } from "@/components/CommentTool";
+import { HelpModal } from "@/components/HelpModal";
 import { attentionText, countText, feedbackLabel, totalCount, type FeedbackCounts } from "@/lib/feedback-count";
 import { isCurrent, isGroup, navItems, SIDEBAR_COOKIE, type NavItem } from "@/lib/nav";
 import { adminPath, timetrackPath } from "@/lib/origins";
@@ -128,6 +129,10 @@ export function PortalFrame({
     () => initialCollapsed,
   );
   const [override, setOverride] = useState<boolean | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  useEffect(() => {
+    setHelpOpen(false);
+  }, [pathname]);
   const collapsed = override ?? autoCollapsed;
   const pathOf = (href: string) => (href.startsWith("http") ? new URL(href).pathname : href);
   const shows: Record<NonNullable<NavItem["onlyIf"]>, boolean> = {
@@ -212,7 +217,7 @@ export function PortalFrame({
         frameFooter={{
           copyright: tenantName || "Arts IS",
           parentWebsiteLink,
-          helpHref: pathname.startsWith("/help") ? undefined : `/help/for?page=${encodeURIComponent(pathname)}`,
+          onHelp: pathname.startsWith("/help") ? undefined : () => setHelpOpen(true),
           onComment: pathname.startsWith("/feedback")
             ? undefined
             : () => window.dispatchEvent(new Event(START_COMMENT_EVENT)),
@@ -229,6 +234,7 @@ export function PortalFrame({
       >
         {children}
       </AppShell>
+      <HelpModal open={helpOpen} onOpenChange={setHelpOpen} page={pathname} />
     </div>
   );
 }
