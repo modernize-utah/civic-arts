@@ -136,7 +136,7 @@ async function removeProfilePhoto(actorId: string | null, args: Row) {
 
 async function cardOrganizations(actor: Awaited<ReturnType<typeof context>>, userId: string) {
   const memberships = await actor.db.orm.platform.OrganizationMembership.where((row) => row.userId.eq(userId)).all();
-  const organizations: { id: string; name: string; short_name: string; role: string }[] = [];
+  const organizations: { id: string; name: string; short_name: string; slug: string; role: string }[] = [];
   const on = new Date().toISOString().slice(0, 10);
   for (const membership of memberships) {
     if (membership.suspendedAt) continue;
@@ -146,7 +146,7 @@ async function cardOrganizations(actor: Awaited<ReturnType<typeof context>>, use
     const organization = await actor.db.orm.platform.Organization.where((row) => row.id.eq(membership.organizationId)).first();
     const role = await actor.db.orm.platform.Role.where((row) => row.id.eq(membership.roleId)).first();
     if (!organization?.active || !role) continue;
-    organizations.push({ id: organization.id, name: String(organization.name), short_name: organization.shortName, role: role.name });
+    organizations.push({ id: organization.id, name: String(organization.name), short_name: organization.shortName, slug: String(organization.slug), role: role.name });
   }
   return organizations;
 }
@@ -167,7 +167,7 @@ async function profileCards(actorId: string | null, args: Row) {
     person_id: string;
     display_name: string;
     is_sample: boolean;
-    organizations: { id: string; name: string; short_name: string; role: string }[];
+    organizations: { id: string; name: string; short_name: string; slug: string; role: string }[];
     photo_path: string | null;
     bio: string | null;
     day_job: string | null;

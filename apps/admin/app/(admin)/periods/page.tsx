@@ -5,6 +5,7 @@ import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { getAccess } from "@/lib/data/client";
 import { listOrgs } from "@mc/portal-core/admin/data";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { KIND_LABEL, KIND_ORDER, listPeriods, type Period } from "@mc/portal-core/admin/periods";
 import { addPeriod, addYear, savePeriod, setArchived } from "./actions";
@@ -27,9 +28,10 @@ export default async function PeriodsPage({ searchParams }: { searchParams: Prom
   const [periods, orgs] = await Promise.all([listPeriods(), listOrgs()]);
   const orgName = Object.fromEntries(orgs.map((o) => [o.id, o.short_name]));
   const activeOrgs = orgs.filter((o) => o.active);
-  const filter = s.org ?? "";
+  const chosen = findOrgByRoute(orgs, s.org);
+  const filter = s.org === "shared" ? "shared" : chosen ? orgRouteKey(chosen) : "";
   const shown = periods.filter((p) =>
-    filter === "" ? true : filter === "shared" ? p.organization_id === null : p.organization_id === filter,
+    filter === "" ? true : filter === "shared" ? p.organization_id === null : p.organization_id === chosen?.id,
   );
   const thisYear = new Date().getFullYear();
 
@@ -117,7 +119,7 @@ export default async function PeriodsPage({ searchParams }: { searchParams: Prom
               <option value="">All</option>
               <option value="shared">Shared (calendar and fiscal years)</option>
               {orgs.map((o) => (
-                <option key={o.id} value={o.id}>
+                <option key={o.id} value={orgRouteKey(o)}>
                   {o.short_name}
                 </option>
               ))}

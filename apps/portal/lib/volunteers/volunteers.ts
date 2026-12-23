@@ -103,9 +103,9 @@ export async function volunteerImports(period: string): Promise<VolunteerImport[
   }));
 }
 
-export async function activeOrgs(): Promise<{ id: string; name: string; short_name: string }[]> {
+export async function activeOrgs(): Promise<{ id: string; name: string; short_name: string; slug: string }[]> {
   const rows = await getDb().orm.platform.Organization.where((row) => row.active.eq(true)).all();
   return rows
-    .map((row) => ({ id: row.id, name: String(row.name), short_name: row.shortName }))
+    .map((row) => ({ id: row.id, name: String(row.name), short_name: row.shortName, slug: String(row.slug) }))
     .sort((left, right) => left.name.localeCompare(right.name));
 }

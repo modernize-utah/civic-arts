@@ -6,6 +6,7 @@ import { Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { getAccess } from "@/lib/data/client";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { myReportOrgs, periodsFor } from "@/lib/reporting/reporting";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { hoursText, monthLabel } from "@mc/portal-core/volunteers/volunteer-format";
 import { volunteerEntries, volunteerTotals } from "@/lib/volunteers/volunteers";
 
@@ -17,7 +18,7 @@ type Search = { org?: string; period?: string; msg?: string };
 export default async function VolunteersPage({ searchParams }: { searchParams: Promise<Search> }) {
   const s = await searchParams;
   const [access, orgs] = await Promise.all([getAccess(), myReportOrgs()]);
-  const org = orgs.find((o) => o.id === s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
+  const org = findOrgByRoute(orgs, s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
   const periods = org ? (await periodsFor(org.id)).filter((p) => p.kind === "calendar_year") : [];
   const period = periods.find((p) => p.id === s.period) ?? (periods.length === 1 ? periods[0] : undefined);
 
@@ -35,10 +36,10 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
         <Form prefetch={false} action="/volunteers" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose an organization and year">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="vol-org">Organization</label>
-            <select id="vol-org" name="org" defaultValue={org?.id ?? ""} required className={selectClass}>
+            <select id="vol-org" name="org" defaultValue={org ? orgRouteKey(org) : ""} required className={selectClass}>
               {!org && <option value="">Choose</option>}
               {orgs.map((o) => (
-                <option key={o.id} value={o.id}>
+                <option key={o.id} value={orgRouteKey(o)}>
                   {o.name}
                 </option>
               ))}

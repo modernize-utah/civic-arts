@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { getAccess } from "@/lib/data/client";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import {
   listOrgs,
   listPeople,
@@ -26,8 +27,8 @@ type Search = { org?: string; role?: string; status?: string; msg?: string; adde
 const accessTone = { active: "good", not_signed_in: "muted", none: "muted", revoked: "bad" } as const;
 const statusTone = { active: "good", suspended: "warn", upcoming: "muted", ended: "muted", none: "muted" } as const;
 
-function matches(p: PersonView, s: Search) {
-  if (s.org && !p.memberships.some((m) => m.organization_id === s.org && m.status !== "ended")) return false;
+function matches(p: PersonView, s: Search, orgId?: string) {
+  if (orgId && !p.memberships.some((m) => m.organization_id === orgId && m.status !== "ended")) return false;
   if (s.role && !p.memberships.some((m) => m.role_id === s.role && m.status !== "ended")) return false;
   if (s.status) {
     if (["revoked", "none", "not_signed_in"].includes(s.status)) return p.portal_access === s.status;
@@ -41,7 +42,8 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   const [access, people, orgs, roles] = await Promise.all([getAccess(), listPeople(), listOrgs(), listRoles()]);
   const isAdmin = Boolean(access?.is_admin);
   const readsAll = Boolean(access?.reads_all_orgs);
-  const shown = people.filter((p) => matches(p, s));
+  const chosen = findOrgByRoute(orgs, s.org);
+  const shown = people.filter((p) => matches(p, s, chosen?.id));
   const skippedIds = (s.skipped ?? "").split(",").filter(Boolean);
   const skippedNames = people.filter((p) => skippedIds.includes(p.id)).map((p) => p.display_name);
 
@@ -77,10 +79,10 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       <Form prefetch={false} action="/people" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="org" defaultValue={s.org ?? ""} className={selectClass}>
+          <select id="org" name="org" defaultValue={chosen ? orgRouteKey(chosen) : ""} className={selectClass}>
             <option value="">All</option>
             {orgs.map((o) => (
-              <option key={o.id} value={o.id}>
+              <option key={o.id} value={orgRouteKey(o)}>
                 {o.short_name}
               </option>
             ))}

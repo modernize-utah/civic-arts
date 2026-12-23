@@ -299,13 +299,14 @@ async function myCheckinOrgs(actorId: string | null) {
   const organizations = (await actor.db.orm.platform.Organization.where((row) => row.tenantId.eq(tenantId)).all()).filter(
     (row) => row.active && row.kind === "ao",
   );
-  const visible: { id: string; name: string; short_name: string; can_enter: boolean; can_submit: boolean }[] = [];
+  const visible: { id: string; name: string; short_name: string; slug: string; can_enter: boolean; can_submit: boolean }[] = [];
   for (const organization of organizations) {
     if (!(await canSeeReports(actor, organization.id))) continue;
     visible.push({
       id: organization.id,
       name: organization.name,
       short_name: organization.shortName,
+      slug: String(organization.slug),
       can_enter: await canEnterReports(actor, organization.id),
       can_submit: await canSubmitReports(actor, organization.id),
     });
@@ -388,7 +389,7 @@ function dayString(value: unknown) {
 async function myCheckinReminders(actorId: string | null) {
   await context(actorId);
   const organizations = await myCheckinOrgs(actorId);
-  const reminders: { organization_id: string; short_name: string; year: number; month: number; due_on: string; status: string }[] = [];
+  const reminders: { organization_id: string; slug: string; short_name: string; year: number; month: number; due_on: string; status: string }[] = [];
   for (const organization of organizations) {
     const months = await checkinMonths(actorId, { p_org: organization.id });
     for (const month of months) {
@@ -399,6 +400,7 @@ async function myCheckinReminders(actorId: string | null) {
       ) {
         reminders.push({
           organization_id: organization.id,
+          slug: organization.slug,
           short_name: organization.short_name,
           year: month.year,
           month: month.month,

@@ -487,6 +487,15 @@ function splitWrite(model: string, data: Row) {
 function applyDefaults(model: string, scalar: Row) {
   if (model === "organization") {
     if (!scalar.shortName && scalar.name) scalar.shortName = String(scalar.name).slice(0, 80);
+    if (!scalar.slug && scalar.name) {
+      scalar.slug = String(scalar.name)
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80) || "organization";
+    }
     if (!scalar.kind) scalar.kind = "group";
   }
   if (model === "user" && !scalar.name) scalar.name = String(scalar.email ?? "User");

@@ -132,7 +132,7 @@ function Agenda({ d, open, hidden }: { d: Loaded; open: boolean; hidden: boolean
       {hidden ? <p>Agenda not approved yet. It shows here once the President approves it.</p> : d.items.length === 0 ? <p>No agenda items yet.</p> : (
         <ol>
           {d.items.map((it, i) => {
-            const src = sourceLink(it, orgName(it.source_org_id));
+            const src = sourceLink(it, orgName(it.source_org_id), d.orgs.find((o) => o.id === it.source_org_id)?.slug);
             const docs = d.docs.filter((x) => x.agenda_item_id === it.id);
             return (
               <li key={it.id} id={`item-${it.id}`}>

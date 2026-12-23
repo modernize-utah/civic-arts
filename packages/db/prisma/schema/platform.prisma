@@ -154,12 +154,14 @@ model RolePermission {
   @@map("role_permission")
 }
 
-/// kind is society, ao, or group. Name and short name are unique inside the tenant.
+/// kind is society, ao, or group. Name, short name, and slug are unique inside the tenant.
+/// slug is the kebab-case URL key, defaulting from the name.
 model Organization {
   id          Uuid     @id @onCreate(uuid())
   tenantId    Uuid
   name        citext.Citext
   shortName   String
+  slug        citext.Citext
   kind        String
   active      Boolean  @default(true)
   externalId  String?
@@ -180,6 +182,7 @@ model Organization {
 
   @@unique([tenantId, name])
   @@unique([tenantId, shortName])
+  @@unique([tenantId, slug])
   @@index([tenantId, externalId], unique: true, where: sql`"externalId" IS NOT NULL`, name: "organization_tenant_external")
   @@index([tenantId])
   @@map("organization")

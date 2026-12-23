@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, organizationRouteParam, ProcedureError } from "@/lib/data/client";
 import { errorCode } from "@mc/portal-core/admin/messages";
 import { budgetProblem } from "@mc/portal-core/finance/budget-format";
 import { UUID } from "@mc/portal-core/validation";
@@ -17,8 +17,9 @@ const code = (error: Parameters<typeof errorCode>[0]) => {
 };
 const amountOk = (v: unknown) => v === null || (typeof v === "number" && Number.isFinite(v) && v >= 0 && Math.round(v * 100) === v * 100);
 
-function back(org: string, period: string, msg: string): never {
-  const q = UUID.test(org) && UUID.test(period) ? `org=${org}&period=${period}&` : "";
+async function back(org: string, period: string, msg: string): Promise<never> {
+  const key = UUID.test(org) ? await organizationRouteParam(org) : "";
+  const q = key && UUID.test(period) ? `org=${key}&period=${period}&` : "";
   redirect(`/budgets?${q}msg=${msg}`);
 }
 
@@ -80,7 +81,7 @@ export async function approveBudget(formData: FormData) {
   const org = str(formData, "org");
   const period = str(formData, "period");
   const day = str(formData, "decided_on");
-  if (!UUID.test(org) || !UUID.test(period) || !DATE.test(day)) back(org, period, "budget-budget_date");
+  if (!UUID.test(org) || !UUID.test(period) || !DATE.test(day)) await back(org, period, "budget-budget_date");
   try {
     await callProcedure(await currentActorId(), "approve_budget", {
       p_org: org,
@@ -88,9 +89,9 @@ export async function approveBudget(formData: FormData) {
       p_decided_on: day,
       p_note: str(formData, "note").slice(0, 1000),
     });
-    back(org, period, "budget-approved");
+    await back(org, period, "budget-approved");
   } catch (error) {
-    back(org, period, code(asPgError(error)));
+    await back(org, period, code(asPgError(error)));
   }
 }
 
@@ -100,17 +101,17 @@ export async function amendBudget(formData: FormData) {
   const period = str(formData, "period");
   const day = str(formData, "decided_on");
   const reason = str(formData, "reason");
-  if (!UUID.test(org) || !UUID.test(period) || !DATE.test(day)) back(org, period, "budget-budget_date");
-  if (!reason) back(org, period, "budget-budget_reason");
+  if (!UUID.test(org) || !UUID.test(period) || !DATE.test(day)) await back(org, period, "budget-budget_date");
+  if (!reason) await back(org, period, "budget-budget_reason");
   const lines: { line_id: string; item_name: string; amount: number | null }[] = [];
   for (const [k, v] of formData.entries()) {
     const m = /^amount:([0-9a-f-]{36}):(.*)$/i.exec(k);
     if (!m) continue;
     const raw = String(v).replace(/[$,\s]/g, "");
-    if (raw !== "" && !/^\d+(\.\d{1,2})?$/.test(raw)) back(org, period, "budget-amend-amount");
+    if (raw !== "" && !/^\d+(\.\d{1,2})?$/.test(raw)) await back(org, period, "budget-amend-amount");
     lines.push({ line_id: m[1], item_name: m[2], amount: raw === "" ? null : Number(raw) });
   }
-  if (lines.length === 0) back(org, period, "budget-budget_lines_bad");
+  if (lines.length === 0) await back(org, period, "budget-budget_lines_bad");
   try {
     await callProcedure(await currentActorId(), "amend_budget", {
       p_org: org,
@@ -119,9 +120,9 @@ export async function amendBudget(formData: FormData) {
       p_reason: reason.slice(0, 1000),
       p_lines: lines,
     });
-    back(org, period, "budget-amended");
+    await back(org, period, "budget-amended");
   } catch (error) {
-    back(org, period, code(asPgError(error)));
+    await back(org, period, code(asPgError(error)));
   }
 }
 
@@ -130,12 +131,12 @@ export async function amendBudget(formData: FormData) {
 export async function saveBudgetSheetUrl(formData: FormData) {
   const org = str(formData, "org");
   const period = str(formData, "period");
-  if (!UUID.test(org) || !UUID.test(period)) back(org, period, "invalid");
+  if (!UUID.test(org) || !UUID.test(period)) await back(org, period, "invalid");
   try {
     await callProcedure(await currentActorId(), "save_budget_sheet_url", { p_org: org, p_period: period, p_url: str(formData, "url") });
-    back(org, period, "saved");
+    await back(org, period, "saved");
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(org, period, /bad_url/.test(message) ? "annual-bad-url" : code(asPgError(error)));
+    await back(org, period, /bad_url/.test(message) ? "annual-bad-url" : code(asPgError(error)));
   }
 }

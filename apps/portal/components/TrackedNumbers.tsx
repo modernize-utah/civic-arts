@@ -5,6 +5,7 @@ import { missingValueClass } from "@mc/portal-core/ui-charts";
 import { listMetrics } from "@/lib/admin/metrics";
 import { AREAS, type Area } from "@mc/portal-core/admin/metrics-format";
 import { periodsFor, type OrgLite } from "@/lib/reporting/reporting";
+import { orgRouteKey } from "@mc/portal-core/org-slug";
 import { loadTotals } from "@/lib/reporting/totals";
 import { numberText } from "@/lib/reporting/compare-format";
 
@@ -28,7 +29,7 @@ export async function TrackedNumbers({ org, year }: { org: OrgLite; year: number
     return (
       <p>
         No numbers are tracked for {org.short_name} in {year} yet. They come from{" "}
-        <Link href={`/reporting?org=${org.id}&period=${calendar.id}`}>Reporting</Link>.
+        <Link href={`/reporting?org=${orgRouteKey(org)}&period=${calendar.id}`}>Reporting</Link>.
       </p>
     );
   }
@@ -49,7 +50,7 @@ export async function TrackedNumbers({ org, year }: { org: OrgLite; year: number
         </section>
       ))}
       <p data-ui="hint" className={hintClass}>
-        Worked out from <Link href={`/reporting?org=${org.id}&period=${calendar.id}`}>Reporting</Link> for January to December {year}.
+        Worked out from <Link href={`/reporting?org=${orgRouteKey(org)}&period=${calendar.id}`}>Reporting</Link> for January to December {year}.
         &ldquo;Not entered&rdquo; means no number yet, not zero.
       </p>
     </div>

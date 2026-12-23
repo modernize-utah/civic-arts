@@ -232,7 +232,7 @@ export async function loadMeeting(id: string, manages: boolean, rollCallOn?: str
     rollCall: roll,
     name: (pid: string | null) => (pid ? names.get(pid) ?? "A portal person" : null),
     orgs: orgRows
-      .map((row) => ({ id: row.id, name: String(row.name), kind: row.kind, active: row.active }))
+      .map((row) => ({ id: row.id, name: String(row.name), slug: String(row.slug), kind: row.kind, active: row.active }))
       .sort((left, right) => left.name.localeCompare(right.name)),
   };
 }

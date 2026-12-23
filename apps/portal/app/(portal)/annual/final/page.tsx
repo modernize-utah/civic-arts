@@ -4,7 +4,7 @@ import { buttonVariants } from "@mc/ui";
 import Link from "next/link";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { ReportView } from "@/components/ReportView";
-import { serverStorage } from "@/lib/data/client";
+import { organizationByRoute, serverStorage } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { fillPrompt, utahDate } from "@mc/portal-core/annual/format";
@@ -25,11 +25,12 @@ function asIso(value: Date | string) {
 export default async function FinalPage({ searchParams }: { searchParams: Promise<{ org?: string; year?: string; v?: string }> }) {
   const s = await searchParams;
   const year = Number(s.year);
-  const yearRow = s.org && year
+  const org = s.org ? await organizationByRoute(s.org) : null;
+  const yearRow = org && year
     ? await getDb().orm.portal.ReportYear.where((row) => row.year.eq(year)).first()
     : null;
-  const finalRows = s.org && yearRow
-    ? await getDb().orm.portal.AnnualFinal.where((row) => and(row.organizationId.eq(s.org!), row.yearId.eq(yearRow.id))).all()
+  const finalRows = org && yearRow
+    ? await getDb().orm.portal.AnnualFinal.where((row) => and(row.organizationId.eq(org.id), row.yearId.eq(yearRow.id))).all()
     : [];
   const finals: Final[] = [...finalRows]
     .sort((a, b) => b.version - a.version)
@@ -66,7 +67,7 @@ export default async function FinalPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Breadcrumb items={[{ label: "Annual report", href: `/annual?org=${snap.organization.id}&year=${snap.year}` }, { label: "Final report" }]} />
+      <Breadcrumb items={[{ label: "Annual report", href: `/annual?org=${org ? String(org.slug) : snap.organization.id}&year=${snap.year}` }, { label: "Final report" }]} />
       <h1>{snap.organization.short_name} {snap.year} final report</h1>
       <div className={finalHeadClass}>
         <Badge tone="good">{f.status === "final" ? "Final" : "Final: not submitted"}</Badge>
@@ -86,7 +87,7 @@ export default async function FinalPage({ searchParams }: { searchParams: Promis
             {finals.map((x, i) => (
               <span key={x.id}>
                 {i > 0 && ", "}
-                {x.version === f.version ? <strong>v{x.version}</strong> : <Link href={`/annual/final?org=${snap.organization.id}&year=${snap.year}&v=${x.version}`}>v{x.version}</Link>}
+                {x.version === f.version ? <strong>v{x.version}</strong> : <Link href={`/annual/final?org=${org ? String(org.slug) : snap.organization.id}&year=${snap.year}&v=${x.version}`}>v{x.version}</Link>}
               </span>
             ))}
           </p>

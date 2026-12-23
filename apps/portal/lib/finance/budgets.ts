@@ -6,7 +6,7 @@ import type { BudgetLine, Category } from "@mc/portal-core/finance/budget-format
 // Task 2.6: reading one organization's budget for one fiscal year. The database decides who sees what
 // (finance figures only for finance.read holders, CASWJ staff, and a current Treasurer of the organization).
 
-export type FinanceOrg = { id: string; name: string; short_name: string; kind: "society" | "ao" };
+export type FinanceOrg = { id: string; name: string; short_name: string; slug?: string; kind: "society" | "ao" };
 export type ImportRow = {
   id: string;
   seq: number;

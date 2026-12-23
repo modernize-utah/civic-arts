@@ -32,7 +32,7 @@ export type PersonView = {
   memberships: MembershipView[];
 };
 
-export type Org = { id: string; name: string; short_name: string; kind: string; active: boolean };
+export type Org = { id: string; name: string; short_name: string; slug: string; kind: string; active: boolean };
 export type Role = {
   id: string;
   name: string;
@@ -180,6 +180,7 @@ export async function listOrgs(): Promise<Org[]> {
       id: row.id,
       name: row.name,
       short_name: row.shortName,
+      slug: String(row.slug),
       kind: row.kind,
       active: row.active,
     }))

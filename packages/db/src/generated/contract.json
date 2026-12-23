@@ -6833,6 +6833,13 @@
                   "kind": "scalar"
                 }
               },
+              "slug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/citext@1",
+                  "kind": "scalar"
+                }
+              },
               "tenantId": {
                 "nullable": false,
                 "type": {
@@ -7062,6 +7069,9 @@
                 },
                 "shortName": {
                   "column": "shortName"
+                },
+                "slug": {
+                  "column": "slug"
                 },
                 "tenantId": {
                   "column": "tenantId"
@@ -32657,6 +32667,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "slug": {
+                  "codecId": "pg/citext@1",
+                  "dataType": "citext/citext",
+                  "nullable": false
+                },
                 "tenantId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -32721,6 +32736,12 @@
                   "columns": [
                     "tenantId",
                     "shortName"
+                  ]
+                },
+                {
+                  "columns": [
+                    "tenantId",
+                    "slug"
                   ]
                 }
               ]
@@ -52495,7 +52516,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3ee942adf32e75239e83b7b0fcf527e383cfc2c5093ad5c69a6cc0deff3ba3f2"
+    "storageHash": "7ac50985240d677cb83513259616faae7767997a94cc58bf36be0399b131e005"
   },
   "execution": {
     "executionHash": "b40121747a39b4de546acdb9ed2de443d81b77c0120fbc79de5d62f137d9647c",

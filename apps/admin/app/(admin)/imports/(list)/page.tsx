@@ -7,6 +7,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { getAccess } from "@/lib/data/client";
 import { listOrgs } from "@mc/portal-core/admin/data";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { listImports } from "@mc/portal-core/imports/data";
 import { IMPORT_STATUS } from "@mc/portal-core/imports/format";
@@ -34,7 +35,8 @@ export default async function ImportsPage({ searchParams }: { searchParams: Prom
   }
   const [orgs, imports] = await Promise.all([listOrgs(), listImports()]);
   const active = orgs.filter((o) => o.active);
-  const shown = s.org ? imports.filter((b) => b.organization_id === s.org) : imports;
+  const chosen = findOrgByRoute(orgs, s.org);
+  const shown = chosen ? imports.filter((b) => b.organization_id === chosen.id) : imports;
 
   return (
     <>
@@ -57,10 +59,10 @@ export default async function ImportsPage({ searchParams }: { searchParams: Prom
         <Form prefetch={false} action="/imports" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="hist-org">Organization</label>
-            <select id="hist-org" name="org" defaultValue={s.org ?? ""} className={selectClass}>
+            <select id="hist-org" name="org" defaultValue={chosen ? orgRouteKey(chosen) : ""} className={selectClass}>
               <option value="">All</option>
               {orgs.map((o) => (
-                <option key={o.id} value={o.id}>
+                <option key={o.id} value={orgRouteKey(o)}>
                   {o.short_name}
                 </option>
               ))}

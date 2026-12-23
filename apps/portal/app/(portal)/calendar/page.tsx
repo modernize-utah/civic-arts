@@ -6,6 +6,7 @@ import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { ChipGroup, FilterForm } from "@mc/portal-core/components/ChipGroup";
 import { getAccess } from "@/lib/data/client";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import {
   calendarLists,
   calendarSettings,
@@ -85,7 +86,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const year = yearChoices.includes(Number(s.year)) ? Number(s.year) : 2027;
   const view = s.view === "month" || s.view === "google" ? s.view : "list";
   const status = ["tentative", "confirmed", "cancelled", "all"].includes(s.status ?? "") ? s.status! : "";
-  const orgFilter = new Set((Array.isArray(s.org) ? s.org : s.org ? [s.org] : []).filter(Boolean));
+  const orgFilter = new Set(
+    (Array.isArray(s.org) ? s.org : s.org ? [s.org] : [])
+      .filter(Boolean)
+      .map((param) => findOrgByRoute(lists.orgs, param)?.id ?? param),
+  );
   const venueFilter = lists.venues.some((v) => v.id === s.venue) ? s.venue! : "";
 
   const all = await listEvents(year);
@@ -111,7 +116,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const monthKey = `${year}-${String(monthNo).padStart(2, "0")}`;
   const qs = (extra: Record<string, string>) => {
     const p = new URLSearchParams({ ...query, ...extra });
-    for (const o of orgFilter) p.append("org", o);
+    for (const o of orgFilter) {
+      const org = lists.orgs.find((row) => row.id === o);
+      p.append("org", org ? orgRouteKey(org) : o);
+    }
     return `/calendar?${p}`;
   };
 
@@ -239,7 +247,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <div data-ui="chip-row" className={chipRowClass}>
             {owners.map((o) => (
               <label key={o.id} data-ui="chip" className={chipClass}>
-                <input type="checkbox" name="org" value={o.id} defaultChecked={orgFilter.has(o.id)} className="sr-only" />
+                <input type="checkbox" name="org" value={"slug" in o && o.slug ? orgRouteKey(o) : o.id} defaultChecked={orgFilter.has(o.id)} className="sr-only" />
                 {o.short_name.length <= 8 ? o.short_name : o.name}
               </label>
             ))}

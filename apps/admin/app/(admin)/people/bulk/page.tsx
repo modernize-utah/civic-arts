@@ -6,6 +6,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { redirect } from "next/navigation";
 import { getAccess } from "@/lib/data/client";
 import { listOrgs, listPeople, listRoles } from "@mc/portal-core/admin/data";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
@@ -27,7 +28,7 @@ export default async function BulkPage({
   const chosen = people.filter((p) => ids.has(p.id));
   if (chosen.length === 0) redirect("/people?msg=invalid");
 
-  const org = orgs.find((o) => o.id === s.organization_id);
+  const org = findOrgByRoute(orgs, s.organization_id);
   const role = roles.find((r) => r.id === s.role_id);
   const ready = Boolean(org && role);
   const already = (pid: string) =>
@@ -47,12 +48,12 @@ export default async function BulkPage({
         ))}
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="organization_id" required defaultValue={s.organization_id ?? ""} className={selectClass}>
+          <select id="org" name="organization_id" required defaultValue={org ? orgRouteKey(org) : ""} className={selectClass}>
             <option value="" disabled>
               Choose
             </option>
             {orgs.filter((o) => o.active).map((o) => (
-              <option key={o.id} value={o.id}>
+              <option key={o.id} value={orgRouteKey(o)}>
                 {o.name}
               </option>
             ))}

@@ -6,6 +6,8 @@ import { buttonVariants } from "@mc/ui";
 import { redirect } from "next/navigation";
 import { ScoreCards } from "@/components/ScoreCards";
 import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
+import { listOrgs } from "@mc/portal-core/admin/data";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import type { BoardResults } from "@/lib/annual/report-data";
@@ -23,10 +25,13 @@ export default async function PresentPage({ searchParams }: { searchParams: Prom
   const year = Number(s.year) || [...yearRows].sort((a, b) => b.year - a.year)[0]?.year;
   if (!year) redirect("/board/results");
   const yearRow = yearRows.find((y) => y.year === year) ?? null;
-  const list = ((await callProcedure(actorId, "board_review_list", { p_year: year }).catch(() => [])) ?? []) as {
+  const raw = ((await callProcedure(actorId, "board_review_list", { p_year: year }).catch(() => [])) ?? []) as {
     organization_id: string; name: string; short_name: string;
   }[];
-  const i = Math.max(0, list.findIndex((o) => o.organization_id === s.org));
+  const orgs = await listOrgs();
+  const list = raw.map((o) => ({ ...o, id: o.organization_id, slug: orgs.find((org) => org.id === o.organization_id)?.slug }));
+  const matched = findOrgByRoute(list, s.org);
+  const i = Math.max(0, matched ? list.indexOf(matched) : 0);
   const org = list[i];
   if (!org) {
     return (
@@ -69,9 +74,9 @@ export default async function PresentPage({ searchParams }: { searchParams: Prom
         {fundingPercent !== null && fundingPercent !== undefined && <p className={presentBigClass}>Recommended funding: <strong>{fundingPercent}%</strong></p>}
       </section>
       <nav data-ui="form-actions" className={formActionsClass} aria-label="Organizations">
-        {prev && <Link className={buttonVariants({ variant: "outline" })} href={`/board/present?year=${year}&org=${prev.organization_id}`}>Previous: {prev.short_name}</Link>}
-        {next && <Link className={buttonVariants({ variant: "default" })} href={`/board/present?year=${year}&org=${next.organization_id}`}>Next: {next.short_name}</Link>}
-        <Link className={buttonVariants({ variant: "outline" })} href={`/board/results?year=${year}&org=${org.organization_id}`}>Back to Board results</Link>
+        {prev && <Link className={buttonVariants({ variant: "outline" })} href={`/board/present?year=${year}&org=${orgRouteKey(prev)}`}>Previous: {prev.short_name}</Link>}
+        {next && <Link className={buttonVariants({ variant: "default" })} href={`/board/present?year=${year}&org=${orgRouteKey(next)}`}>Next: {next.short_name}</Link>}
+        <Link className={buttonVariants({ variant: "outline" })} href={`/board/results?year=${year}&org=${orgRouteKey(org)}`}>Back to Board results</Link>
       </nav>
     </div>
   );

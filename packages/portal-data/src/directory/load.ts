@@ -23,6 +23,7 @@ export async function loadOrganizations(tenantId: string | null) {
     id: row.id,
     name: row.name,
     short_name: row.shortName,
+    slug: String(row.slug),
     kind: row.kind,
     active: row.active,
     created_at: iso(row.createdAt),

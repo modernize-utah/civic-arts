@@ -118,10 +118,12 @@ export async function applyPortalDirectory(
       orgByExternal.set(org.id, existing.id);
       continue;
     }
+    const { allocateOrganizationSlug } = await import("@/lib/api/features/organizations");
     const created = await db.organization.create({
       data: {
         tenantId,
         name: org.short_name || org.name,
+        slug: await allocateOrganizationSlug(tenantId, org.short_name || org.name),
         externalId: org.id,
       },
     });

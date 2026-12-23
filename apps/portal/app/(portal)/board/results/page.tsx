@@ -10,6 +10,7 @@ import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { ScoreCards } from "@/components/ScoreCards";
 import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { dayText, endSentence, utahDateTime } from "@mc/portal-core/annual/format";
@@ -53,9 +54,9 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
   const year = years.find((y) => String(y.year) === s.year) ?? years[0];
   const orgRows = await getDb().orm.platform.Organization.where((row) => and(row.kind.eq("ao"), row.active.eq(true))).all();
   const aos = [...orgRows]
-    .map((o) => ({ id: o.id, name: String(o.name), short_name: o.shortName }))
+    .map((o) => ({ id: o.id, name: String(o.name), short_name: o.shortName, slug: String(o.slug) }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  const org = aos.find((o) => o.id === s.org) ?? aos[0];
+  const org = findOrgByRoute(aos, s.org) ?? aos[0];
 
   return (
     <>
@@ -71,8 +72,8 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
           <Form prefetch={false} action="/board/results" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a report">
             <div data-ui="field" className={fieldClass}>
               <label htmlFor="br-org">Organization</label>
-              <select id="br-org" name="org" defaultValue={org.id} className={selectClass}>
-                {aos.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              <select id="br-org" name="org" defaultValue={orgRouteKey(org)} className={selectClass}>
+                {aos.map((o) => <option key={o.id} value={orgRouteKey(o)}>{o.name}</option>)}
               </select>
             </div>
             <div data-ui="field" className={fieldClass}>
@@ -84,7 +85,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
             <SubmitButton label="Open" pendingLabel="Opening…" variant="outline" />
           </Form>
           <p>
-            <Link href={`/board/present?year=${year.year}&org=${org.id}`}>Presentation view for the board meeting</Link>
+            <Link href={`/board/present?year=${year.year}&org=${orgRouteKey(org)}`}>Presentation view for the board meeting</Link>
             {year.board_meeting_on ? ` (meeting ${dayText(year.board_meeting_on)})` : ""}
           </p>
           <Results org={org} year={year} />
@@ -262,7 +263,7 @@ async function Results({ org, year }: { org: { id: string; name: string; short_n
           <ul className={recsClass}>
             {finals.map((f) => (
               <li key={f.id}>
-                <Link href={`/annual/final?org=${org.id}&year=${y}&v=${f.version}`}>Version {f.version}</Link>
+                <Link href={`/annual/final?org=${orgRouteKey(org)}&year=${y}&v=${f.version}`}>Version {f.version}</Link>
                 {f.status === "not_submitted" ? " (not submitted)" : ""}, {utahDateTime(f.finalized_at)}{f.reason ? `. Reason: ${endSentence(f.reason)}` : "."}
                 {f.pdf_path ? " PDF ready." : (
                   <form action={makeFinalPdf} data-ui="inline-form" className={inlineFormClass}>

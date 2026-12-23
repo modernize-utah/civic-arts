@@ -18,7 +18,8 @@ import type { SavedReport } from "@/lib/api/features/saved-reports";
 import type { EntityLabels } from "@/lib/labels";
 import { reportTemplatesQuery } from "@/lib/queries";
 import { personLabel, reportFilterSummary } from "@/lib/report-filter-summary";
-import { builtinTemplateIds, filtersQuery, reportTemplate, type ReportCard } from "@/lib/report-layout";
+import { pageFiltersQuery, searchHasOrganizationRoute } from "@/lib/org-route";
+import { builtinTemplateIds, reportTemplate, type ReportCard } from "@/lib/report-layout";
 import {
   canonicalStandardSlug,
   isReportId,
@@ -114,10 +115,10 @@ export function ReportWorkspace() {
   const { permissions } = useWorkspace();
   const canViewPayroll = permissions.includes("view_payroll");
   const copy = useLabels();
-  const { names } = useLookups();
+  const { names, lookups, isPending: lookupsPending } = useLookups();
   const { members } = useMembers();
   const slug = viewerSlug(pathname ?? "");
-  const urlFilters = reportFiltersFromSearch(search);
+  const urlFilters = reportFiltersFromSearch(search, lookups.organizations);
   const { reports, isPending: reportsPending } = useSavedReports();
   const listed = useMemo(() => listedSavedReports(reports), [reports]);
   const templates = useQuery({
@@ -136,7 +137,7 @@ export function ReportWorkspace() {
   }, [copy, listed, slug, templates.data]);
 
   if (resolved?.saved) {
-    if (appliedFiltersFor !== resolved.slug && filtersQuery(resolved.saved.filters) === query) {
+    if (appliedFiltersFor !== resolved.slug && pageFiltersQuery(resolved.saved.filters, lookups.organizations) === query) {
       setAppliedFiltersFor(resolved.slug);
     }
   } else if (appliedFiltersFor !== null) {
@@ -144,7 +145,8 @@ export function ReportWorkspace() {
   }
   const useStored = Boolean(resolved?.saved) && appliedFiltersFor !== resolved?.slug;
   const filters = useStored && resolved?.saved ? resolved.saved.filters : urlFilters;
-  const { data: report, isFetching, isPending } = useReport(filters);
+  const waitingForOrganizations = lookupsPending && searchHasOrganizationRoute(search);
+  const { data: report, isFetching, isPending } = useReport(filters, !waitingForOrganizations);
 
   const personNames = useMemo(
     () => new Map(members.map((member) => [member.userId, personLabel(member.user)])),
@@ -187,7 +189,7 @@ export function ReportWorkspace() {
 
     if (resolved?.saved) {
       if (appliedFiltersFor !== resolved.slug) {
-        const next = filtersQuery(resolved.saved.filters);
+        const next = pageFiltersQuery(resolved.saved.filters, lookups.organizations);
         if (next !== query) {
           router.replace(reportPath(resolved.slug, next), { scroll: false });
         }
@@ -205,6 +207,7 @@ export function ReportWorkspace() {
     tenant.id,
     payrollMode,
     query,
+    lookups.organizations,
     reportsPending,
     resolved,
     router,
@@ -219,7 +222,7 @@ export function ReportWorkspace() {
     Boolean(uuidReport && slugForSavedReport(uuidReport.name) !== slug);
   const waitingForLayout = Boolean(slug) && !payrollMode && !resolved && (reportsPending || templates.isPending);
   const missing = Boolean(slug) && !waitingForRedirect && !waitingForLayout && !resolved && !payrollMode;
-  const showSkeleton = waitingForRedirect || waitingForLayout || (isPending && !report);
+  const showSkeleton = waitingForRedirect || waitingForLayout || waitingForOrganizations || (isPending && !report);
 
   return (
     <>

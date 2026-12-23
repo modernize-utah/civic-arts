@@ -2,6 +2,7 @@
 // them, so tests can share one database without seeing each other's rows. Names carry a random suffix to stay unique.
 import { randomUUID } from "node:crypto";
 import { getDb } from "../../../../../packages/db/src/index.ts";
+import { slugifyOrganizationName } from "../../../../../packages/db/src/org-slug.ts";
 import { startViewAs } from "../../../../../packages/portal-data/src/view-as.ts";
 import { purge } from "./purge.mjs";
 import { seed } from "./seed.mjs";
@@ -25,7 +26,14 @@ export function factories(db = getDb()) {
     },
 
     organization(tenant, { kind = "ao", name = `Org ${suffix()}`, active = true } = {}) {
-      return db.orm.platform.Organization.create({ tenantId: tenant.id, name, shortName: name.slice(0, 12), kind, active });
+      return db.orm.platform.Organization.create({
+        tenantId: tenant.id,
+        name,
+        shortName: name.slice(0, 12),
+        slug: `${slugifyOrganizationName(name)}-${suffix()}`,
+        kind,
+        active,
+      });
     },
 
     /** A reporting period for the whole tenant, or for one organization. Defaults to last calendar year. */

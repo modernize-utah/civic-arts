@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, organizationRouteParam, ProcedureError } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
@@ -117,8 +117,9 @@ export async function saveValue(input: SaveInput): Promise<SaveResult> {
   }
 }
 
-function back(org: string, period: string, msg: string): never {
-  const q = UUID.test(org) && UUID.test(period) ? `org=${org}&period=${period}&` : "";
+async function back(org: string, period: string, msg: string): Promise<never> {
+  const key = UUID.test(org) ? await organizationRouteParam(org) : "";
+  const q = key && UUID.test(period) ? `org=${key}&period=${period}&` : "";
   redirect(`/reporting?${q}msg=${msg}#submit`);
 }
 
@@ -127,13 +128,13 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function submitReport(formData: FormData) {
   const org = str(formData, "org");
   const period = str(formData, "period");
-  if (!UUID.test(org) || !UUID.test(period)) back(org, period, "invalid");
+  if (!UUID.test(org) || !UUID.test(period)) await back(org, period, "invalid");
   try {
     await callProcedure(await currentActorId(), "submit_report", { p_org: org, p_period: period });
-    back(org, period, "report-submitted");
+    await back(org, period, "report-submitted");
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(org, period, /already_submitted/.test(message) ? "report-already-submitted" : errorCode(asPgError(error)));
+    await back(org, period, /already_submitted/.test(message) ? "report-already-submitted" : errorCode(asPgError(error)));
   }
 }
 
@@ -141,14 +142,14 @@ export async function reopenReport(formData: FormData) {
   const org = str(formData, "org");
   const period = str(formData, "period");
   const reason = str(formData, "reason");
-  if (!UUID.test(org) || !UUID.test(period)) back(org, period, "invalid");
-  if (!reason) back(org, period, "report-reason-required");
+  if (!UUID.test(org) || !UUID.test(period)) await back(org, period, "invalid");
+  if (!reason) await back(org, period, "report-reason-required");
   try {
     await callProcedure(await currentActorId(), "reopen_report", { p_org: org, p_period: period, p_reason: reason });
-    back(org, period, "report-reopened");
+    await back(org, period, "report-reopened");
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(
+    await back(
       org,
       period,
       /reason_required/.test(message) ? "report-reason-required" : /not_submitted/.test(message) ? "report-not-submitted" : errorCode(asPgError(error)),

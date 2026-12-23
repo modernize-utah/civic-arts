@@ -16,11 +16,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@mc/ui";
+import { useLookups } from "@/hooks/use-lookups";
 import { useTenant, useWorkspace } from "@/hooks/use-workspace";
 import type { SavedReport } from "@/lib/api/features/saved-reports";
 import { downloadTextFile } from "@/lib/download";
 import { csvUrl, keys, payrollCsvUrl, summaryCsvUrl } from "@/lib/queries";
-import { filtersEqual, filtersQuery, type ReportCard, type ReportFilters } from "@/lib/report-layout";
+import { pageFiltersQuery } from "@/lib/org-route";
+import { filtersEqual, type ReportCard, type ReportFilters } from "@/lib/report-layout";
 import { downloadReportPdf } from "@/lib/report-pdf/download";
 import { viewCsvFromLayout } from "@/lib/report-view-csv";
 import { lastReportStorageKey, newReportPath, reportPath, slugForSavedReport } from "@/lib/report-slug";
@@ -50,6 +52,7 @@ export function ReportMenu({
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const { isAdmin, permissions } = useWorkspace();
+  const { lookups } = useLookups();
   const canDesign = isAdmin || permissions.includes("design_reports");
   const canExport = isAdmin || permissions.includes("export_reports");
   const canViewPayroll = permissions.includes("view_payroll");
@@ -130,7 +133,7 @@ export function ReportMenu({
         <DropdownMenuContent align="end" className="w-64">
           {canDesign && editHref ? <DropdownMenuItem render={<Link href={editHref} />}>Edit</DropdownMenuItem> : null}
           {canDesign ? (
-            <DropdownMenuItem render={<Link href={newReportPath(filtersQuery(filters), templateKey)} />}>
+            <DropdownMenuItem render={<Link href={newReportPath(pageFiltersQuery(filters, lookups.organizations), templateKey)} />}>
               Create
             </DropdownMenuItem>
           ) : null}

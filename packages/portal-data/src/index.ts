@@ -5,4 +5,5 @@ export { resolveTenantId } from "./tenant";
 export { callProcedure, ProcedureError } from "./procedures";
 export { requireDirectoryAdmin } from "./directory/access";
 export { insertOrganization } from "./directory/tables";
+export { allocateOrganizationSlug, organizationByRoute, organizationRouteParam } from "./org-route";
 export { serverStorage } from "./storage";

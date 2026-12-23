@@ -9,7 +9,7 @@ import { getAccess } from "@/lib/data/client";
 import { listOrgs } from "@mc/portal-core/admin/data";
 import { listContacts } from "@mc/portal-core/imports/data";
 import { sourceText } from "@mc/portal-core/imports/format";
-import { UUID } from "@mc/portal-core/validation";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 
 export const metadata = { title: "Contacts" };
 
@@ -17,8 +17,10 @@ export const metadata = { title: "Contacts" };
 // where they have contacts.read (administrators and CASWJ staff see all).
 export default async function ContactsPage({ searchParams }: { searchParams: Promise<{ org?: string }> }) {
   const s = await searchParams;
-  const org = s.org && UUID.test(s.org) ? s.org : undefined;
-  const [access, contacts, orgs] = await Promise.all([getAccess(), listContacts(org), listOrgs()]);
+  const orgs = await listOrgs();
+  const chosen = findOrgByRoute(orgs, s.org);
+  const org = chosen?.id;
+  const [access, contacts] = await Promise.all([getAccess(), listContacts(org)]);
   const isAdmin = Boolean(access?.is_admin);
   const readsAll = Boolean(access?.reads_all_orgs);
 
@@ -44,10 +46,10 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       <Form prefetch={false} action="/contacts" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} role="search">
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="org" defaultValue={org ?? ""} className={selectClass}>
+          <select id="org" name="org" defaultValue={chosen ? orgRouteKey(chosen) : ""} className={selectClass}>
             <option value="">All I can see</option>
             {orgs.map((o) => (
-              <option key={o.id} value={o.id}>
+              <option key={o.id} value={orgRouteKey(o)}>
                 {o.short_name}
               </option>
             ))}

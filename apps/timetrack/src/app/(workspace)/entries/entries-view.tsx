@@ -18,7 +18,9 @@ import { Button, buttonVariants } from "@mc/ui";
 import { Card } from "@mc/ui";
 import { useActionMutation } from "@/hooks/use-action-mutation";
 import { useEntries } from "@/hooks/use-entries";
+import { useLookups } from "@/hooks/use-lookups";
 import { useTenant, useWorkspace } from "@/hooks/use-workspace";
+import { organizationIdsFromSearch, organizationRouteParam, searchHasOrganizationRoute } from "@/lib/org-route";
 import { dayLabel, formatCurrency, formatMinutes } from "@/lib/format";
 import { keys, type EntriesListFilter } from "@/lib/queries";
 import type { Paged, TimeEntry } from "@/lib/types";
@@ -33,22 +35,25 @@ function readId(search: { get: (key: string) => string | null }, key: string) {
 export function EntriesView() {
   const tenant = useTenant();
   const { viewer, isAdmin, isCoordinator } = useWorkspace();
+  const { lookups, isPending: lookupsPending } = useLookups();
   const search = useSearchParams();
   const range = rangeFromSearch(search);
   const person = readId(search, "person");
   const canSeeOthers = isAdmin || isCoordinator;
   const everyone = canSeeOthers && search.get("everyone") === "1" && !person;
   const personId = everyone ? "" : person && canSeeOthers ? person : viewer.id;
+  const organizationId = organizationIdsFromSearch(search, lookups.organizations)[0];
   const filter: EntriesListFilter = {
     ...range,
     projectId: readId(search, "projectId"),
     taskCategoryId: readId(search, "taskCategoryId"),
-    organizationId: readId(search, "organizationId"),
+    organizationId,
     unclassified: search.get("unclassified") === "1",
     everyone,
   };
   const queryClient = useQueryClient();
-  const { entries, fetchNextPage, hasNextPage, isFetchingNextPage, isPending } = useEntries(personId, filter);
+  const waitingForOrganizations = lookupsPending && searchHasOrganizationRoute(search);
+  const { entries, fetchNextPage, hasNextPage, isFetchingNextPage, isPending } = useEntries(personId, filter, !waitingForOrganizations);
   const [pendingEdit, setPendingEdit] = useState<TimeEntry | null>(null);
   const [pendingDelete, setPendingDelete] = useState<TimeEntry | null>(null);
   const urlParams = {
@@ -58,7 +63,7 @@ export function EntriesView() {
     everyone: everyone ? "1" : undefined,
     projectId: filter.projectId,
     taskCategoryId: filter.taskCategoryId,
-    organizationId: filter.organizationId,
+    org: organizationRouteParam(lookups.organizations, organizationId ? [organizationId] : undefined),
     unclassified: filter.unclassified ? "1" : undefined,
   };
   const { update } = useUrlParams(urlParams);
@@ -119,7 +124,7 @@ export function EntriesView() {
         </div>
       </div>
 
-      {isPending ? (
+      {isPending || waitingForOrganizations ? (
         <CardSkeleton rows={8} />
       ) : days.length === 0 ? (
         <EmptyState

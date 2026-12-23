@@ -16,7 +16,7 @@ export const ENTRY_METRICS = [
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 export type PeriodLite = { id: string; kind: string; organization_id: string | null; name: string; starts_on: string; ends_on: string };
-export type OrgLite = { id: string; name: string; short_name: string; kind: "society" | "ao"; can_submit: boolean };
+export type OrgLite = { id: string; name: string; short_name: string; slug?: string; kind: "society" | "ao"; can_submit: boolean };
 
 export type SavedValue = {
   id: string;

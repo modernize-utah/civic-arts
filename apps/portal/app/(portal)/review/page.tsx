@@ -6,6 +6,7 @@ import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { listOrgs } from "@mc/portal-core/admin/data";
 import { getDb } from "@mc/db";
 import { dayText, utahDateTime } from "@mc/portal-core/annual/format";
 import { boardWindow, REVIEW_STATUS, utahToday, type ReviewStatus } from "@/lib/annual/review";
@@ -49,6 +50,8 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
       error = e;
     }
   }
+  const orgs = await listOrgs();
+  const orgKey = (id: string) => orgs.find((o) => o.id === id)?.slug ?? id;
   const win = year ? boardWindow(year.board_review_starts_on, year.board_review_ends_on, utahToday()) : "unset";
   const canUndo = win === "unset" || win === "before";
 
@@ -99,7 +102,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
                     const st = REVIEW_STATUS[r.status] ?? REVIEW_STATUS.not_submitted;
                     return (
                       <tr key={r.organization_id} id={`r-${r.organization_id}`}>
-                        <th scope="row"><Link href={`/annual?org=${r.organization_id}&year=${year.year}`}>{r.name}</Link></th>
+                        <th scope="row"><Link href={`/annual?org=${orgKey(r.organization_id)}&year=${year.year}`}>{r.name}</Link></th>
                         <td><Badge tone={st.tone}>{st.text}</Badge></td>
                         <td>{r.open_comments}</td>
                         <td>{r.submitted_at ? utahDateTime(r.submitted_at) : "Not yet"}</td>

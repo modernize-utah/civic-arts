@@ -253,6 +253,7 @@ async function orgChoices(actor: Actor) {
     id: string;
     name: string;
     short_name: string;
+    slug: string;
     can_enter: boolean;
     can_approve: boolean;
     can_submit: boolean;
@@ -264,6 +265,7 @@ async function orgChoices(actor: Actor) {
       id: organization.id,
       name: String(organization.name),
       short_name: organization.shortName,
+      slug: String(organization.slug),
       can_enter: await canEnterReports(actor, organization.id),
       can_approve: await canSubmitReports(actor, organization.id),
       can_submit: await canSubmitReports(actor, organization.id),
@@ -485,6 +487,7 @@ async function combinedSummary(actorId: string | null, args: Row) {
     id: string;
     name: string;
     short_name: string;
+    slug: string;
     kind: string;
     items: unknown;
     participants: { west_jordan: number | null; other: number | null };
@@ -542,6 +545,7 @@ async function combinedSummary(actorId: string | null, args: Row) {
       id: organization.id,
       name: String(organization.name),
       short_name: organization.shortName,
+      slug: String(organization.slug),
       kind: organization.kind,
       items,
       participants: { west_jordan: figure(westJordan), other: figure(other) },

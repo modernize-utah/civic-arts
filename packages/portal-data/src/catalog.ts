@@ -5,6 +5,7 @@ import type { Actor, Handler, Row } from "./procedure-context";
 import {
   ProcedureError,
   blank,
+  canEnterReports,
   context,
   day,
   integer,
@@ -78,6 +79,13 @@ async function saveOrgProfile(actorId: string | null, args: Row) {
   const actor = await context(actorId);
   const organization = await requireReports(actor, String(args.p_org ?? ""), "enter");
   const field = String(args.p_field ?? "");
+  const reports = await actor.db.orm.portal.AnnualReport.where((row) => row.organizationId.eq(organization.id)).all();
+  for (const report of reports.filter((row) => !row.locked)) {
+    const approval = (await actor.db.orm.portal.ReportSectionApproval.where((row) => row.reportId.eq(report.id)).all()).find(
+      (row) => row.section === "organization" && row.approved,
+    );
+    if (approval) throw new ProcedureError("profile_locked");
+  }
   const current = await actor.db.orm.platform.OrgProfile.where((row) => row.organizationId.eq(organization.id)).first();
   const expected = integer(args.p_expected) ?? 0;
   if (field === "channels") {
@@ -297,7 +305,19 @@ export const catalogHandlers: Record<string, Handler> = {
   org_profile_access: async (actorId, args) => {
     const actor = await context(actorId);
     const organization = await organizationFor(actor, String(args.p_org ?? ""));
-    return { can_edit: actor.isAdmin, organization_id: organization.id };
+    const can_edit = await canEnterReports(actor, organization.id);
+    const reports = await actor.db.orm.portal.AnnualReport.where((row) => row.organizationId.eq(organization.id)).all();
+    let locked = false;
+    for (const report of reports.filter((row) => !row.locked)) {
+      const approval = (await actor.db.orm.portal.ReportSectionApproval.where((row) => row.reportId.eq(report.id)).all()).find(
+        (row) => row.section === "organization" && row.approved,
+      );
+      if (approval) {
+        locked = true;
+        break;
+      }
+    }
+    return { can_open: true, can_edit, locked, organization_id: organization.id };
   },
   org_profile_people: async (actorId, args) => {
     const actor = await context(actorId);

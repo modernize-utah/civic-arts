@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { redirectFresh } from "@mc/portal-core/fresh-redirect";
-import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, organizationRouteParam, ProcedureError } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
@@ -112,8 +112,9 @@ export async function saveAnnualAnswer(input: AnnualAnswerInput): Promise<Answer
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
-function back(org: string, year: number, msg: string, hash = ""): never {
-  const q = UUID.test(org) && okYear(year) ? `org=${org}&year=${year}&` : "";
+async function back(org: string, year: number, msg: string, hash = ""): Promise<never> {
+  const key = UUID.test(org) ? await organizationRouteParam(org) : "";
+  const q = key && okYear(year) ? `org=${key}&year=${year}&` : "";
   redirectFresh(`/annual?${q}msg=${msg}${hash ? `#${hash}` : ""}`);
 }
 
@@ -133,13 +134,13 @@ export async function approveSection(formData: FormData) {
   const org = str(formData, "org");
   const year = Number(str(formData, "year"));
   const section = str(formData, "section");
-  if (!UUID.test(org) || !okYear(year) || !KEY.test(section)) back(org, year, "invalid");
+  if (!UUID.test(org) || !okYear(year) || !KEY.test(section)) await back(org, year, "invalid");
   try {
     await callProcedure(await currentActorId(), "approve_report_section", { p_org: org, p_year: year, p_section: section });
-    back(org, year, "section-approved", `s-${section}`);
+    await back(org, year, "section-approved", `s-${section}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(org, year, sectionMessage(message) || errorCode(asPgError(error)), `s-${section}`);
+    await back(org, year, sectionMessage(message) || errorCode(asPgError(error)), `s-${section}`);
   }
 }
 
@@ -147,26 +148,26 @@ export async function unlockSection(formData: FormData) {
   const org = str(formData, "org");
   const year = Number(str(formData, "year"));
   const section = str(formData, "section");
-  if (!UUID.test(org) || !okYear(year) || !KEY.test(section)) back(org, year, "invalid");
+  if (!UUID.test(org) || !okYear(year) || !KEY.test(section)) await back(org, year, "invalid");
   try {
     await callProcedure(await currentActorId(), "unlock_report_section", { p_org: org, p_year: year, p_section: section });
-    back(org, year, "section-unlocked", `s-${section}`);
+    await back(org, year, "section-unlocked", `s-${section}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(org, year, sectionMessage(message) || errorCode(asPgError(error)), `s-${section}`);
+    await back(org, year, sectionMessage(message) || errorCode(asPgError(error)), `s-${section}`);
   }
 }
 
 export async function submitAnnual(formData: FormData) {
   const org = str(formData, "org");
   const year = Number(str(formData, "year"));
-  if (!UUID.test(org) || !okYear(year)) back(org, year, "invalid");
+  if (!UUID.test(org) || !okYear(year)) await back(org, year, "invalid");
   try {
     await callProcedure(await currentActorId(), "submit_annual_report", { p_org: org, p_year: year });
-    back(org, year, "annual-submitted", "s-agreement");
+    await back(org, year, "annual-submitted", "s-agreement");
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(org, year, sectionMessage(message) || errorCode(asPgError(error)), "s-agreement");
+    await back(org, year, sectionMessage(message) || errorCode(asPgError(error)), "s-agreement");
   }
 }
 
@@ -174,27 +175,27 @@ export async function reopenAnnual(formData: FormData) {
   const org = str(formData, "org");
   const year = Number(str(formData, "year"));
   const reason = str(formData, "reason");
-  if (!UUID.test(org) || !okYear(year)) back(org, year, "invalid");
-  if (!reason) back(org, year, "report-reason-required", "s-agreement");
+  if (!UUID.test(org) || !okYear(year)) await back(org, year, "invalid");
+  if (!reason) await back(org, year, "report-reason-required", "s-agreement");
   try {
     await callProcedure(await currentActorId(), "reopen_annual_report", { p_org: org, p_year: year, p_reason: reason });
-    back(org, year, "annual-reopened", "s-agreement");
+    await back(org, year, "annual-reopened", "s-agreement");
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(org, year, /reason_required/.test(message) ? "report-reason-required" : /nothing_to_reopen/.test(message) ? "annual-nothing-to-reopen" : errorCode(asPgError(error)), "s-agreement");
+    await back(org, year, /reason_required/.test(message) ? "report-reason-required" : /nothing_to_reopen/.test(message) ? "annual-nothing-to-reopen" : errorCode(asPgError(error)), "s-agreement");
   }
 }
 
 export async function savePriorReportUrl(formData: FormData) {
   const org = str(formData, "org");
   const year = Number(str(formData, "year"));
-  if (!UUID.test(org) || !okYear(year)) back(org, year, "invalid");
+  if (!UUID.test(org) || !okYear(year)) await back(org, year, "invalid");
   try {
     await callProcedure(await currentActorId(), "save_prior_report_url", { p_org: org, p_year: year, p_url: str(formData, "url") });
-    back(org, year, "saved");
+    await back(org, year, "saved");
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(org, year, /bad_url/.test(message) ? "annual-bad-url" : errorCode(asPgError(error)));
+    await back(org, year, /bad_url/.test(message) ? "annual-bad-url" : errorCode(asPgError(error)));
   }
 }
 

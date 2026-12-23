@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./org-slug": "./src/org-slug.ts"
   },
   "scripts": {
     "contract:emit": "prisma contract emit",

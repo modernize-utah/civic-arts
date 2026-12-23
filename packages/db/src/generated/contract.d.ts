@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3ee942adf32e75239e83b7b0fcf527e383cfc2c5093ad5c69a6cc0deff3ba3f2'>;
+  StorageHashBase<'7ac50985240d677cb83513259616faae7767997a94cc58bf36be0399b131e005'>;
 export type ExecutionHash =
   ExecutionHashBase<'b40121747a39b4de546acdb9ed2de443d81b77c0120fbc79de5d62f137d9647c'>;
 export type ProfileHash =
@@ -1030,6 +1030,7 @@ export namespace Models {
     kind: FieldOutputTypes['platform']['Organization']['kind'];
     name: FieldOutputTypes['platform']['Organization']['name'];
     shortName: FieldOutputTypes['platform']['Organization']['shortName'];
+    slug: FieldOutputTypes['platform']['Organization']['slug'];
     tenantId: FieldOutputTypes['platform']['Organization']['tenantId'];
     auditEvents: platform_AuditEvent[];
     clientLinks: platform_ServiceClientOrganization[];
@@ -6255,6 +6256,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly slug: {
+                  readonly dataType: 'citext/citext';
+                  readonly codecId: 'pg/citext@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly tenantId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -6266,6 +6273,7 @@ type ContractBase = Omit<
               uniques: readonly [
                 { readonly columns: readonly ['tenantId', 'name'] },
                 { readonly columns: readonly ['tenantId', 'shortName'] },
+                { readonly columns: readonly ['tenantId', 'slug'] },
               ];
               indexes: readonly [
                 {
@@ -27092,6 +27100,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/citext@1' };
+              };
               readonly tenantId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -27255,6 +27267,7 @@ type ContractBase = Omit<
                 readonly kind: { readonly column: 'kind' };
                 readonly name: { readonly column: 'name' };
                 readonly shortName: { readonly column: 'shortName' };
+                readonly slug: { readonly column: 'slug' };
                 readonly tenantId: { readonly column: 'tenantId' };
               };
             };

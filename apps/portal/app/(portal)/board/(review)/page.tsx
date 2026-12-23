@@ -11,6 +11,8 @@ import { ScoringPanel } from "@/components/ScoringPanel";
 import { ScoreCards } from "@/components/ScoreCards";
 import { CommentThreads } from "@/components/CommentThreads";
 import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
+import { listOrgs } from "@mc/portal-core/admin/data";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { dayText } from "@mc/portal-core/annual/format";
@@ -21,7 +23,7 @@ import { boardGo } from "../actions";
 
 export const metadata = { title: "Board review" };
 
-type Listed = { organization_id: string; name: string; short_name: string; my_scored: number; my_conflict: boolean };
+type Listed = { organization_id: string; id: string; name: string; short_name: string; slug?: string; my_scored: number; my_conflict: boolean };
 
 function asDay(value: Date | string | null | undefined) {
   if (value == null) return null;
@@ -78,7 +80,9 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   let listError: unknown = null;
   let list: Listed[] = [];
   try {
-    list = ((await callProcedure(actorId, "board_review_list", { p_year: year.year })) ?? []) as Listed[];
+    const raw = ((await callProcedure(actorId, "board_review_list", { p_year: year.year })) ?? []) as Omit<Listed, "id">[];
+    const orgs = await listOrgs();
+    list = raw.map((o) => ({ ...o, id: o.organization_id, slug: orgs.find((org) => org.id === o.organization_id)?.slug }));
   } catch (e) {
     listError = e;
   }
@@ -106,7 +110,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const place = await getDb().orm.portal.BoardPlace.where((row) =>
     and(row.yearId.eq(year.id), row.memberId.eq(access.person_id)),
   ).first();
-  const current = list.find((o) => o.organization_id === s.org) ?? list.find((o) => o.organization_id === place?.organizationId) ?? list[0];
+  const current = findOrgByRoute(list, s.org) ?? list.find((o) => o.organization_id === place?.organizationId) ?? list[0];
   const index = current ? list.indexOf(current) : -1;
   const next = index >= 0 && index < list.length - 1 ? list[index + 1] : undefined;
 
@@ -138,7 +142,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
             <ol>
               {list.map((o, i) => (
                 <li key={o.organization_id}>
-                  <Link href={`/board?year=${year.year}&org=${o.organization_id}`} aria-current={o === current ? "step" : undefined}>
+                  <Link href={`/board?year=${year.year}&org=${orgRouteKey(o)}`} aria-current={o === current ? "step" : undefined}>
                     <span className={stepNumClass}>{i + 1}</span>
                     <span>{o.short_name}</span>
                     <span data-ui="hint" className={hintClass}>{o.my_conflict ? "Conflict" : `${o.my_scored} of 18`}</span>

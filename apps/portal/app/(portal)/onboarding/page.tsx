@@ -8,6 +8,7 @@ import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Badge, Notice } from "@mc/portal-core/components/Notice";
 import { getAccess } from "@/lib/data/client";
 import { listOrgs } from "@mc/portal-core/admin/data";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { formatDay } from "@mc/portal-core/admin/history";
 import {
   columnOrder,
@@ -23,9 +24,9 @@ export const metadata = { title: "Onboarding" };
 
 type Search = { group?: string; org?: string; left?: string; msg?: string };
 
-function matches(c: Checklist, s: Search) {
+function matches(c: Checklist, s: Search, orgId?: string) {
   if (s.group && !c.groups.some((g) => g.group_id === s.group)) return false;
-  if (s.org && !c.groups.some((g) => g.organization_id === s.org)) return false;
+  if (orgId && !c.groups.some((g) => g.organization_id === orgId)) return false;
   if (s.left === "1" && c.items.every((i) => i.status === "done")) return false;
   return true;
 }
@@ -38,7 +39,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   const isAdmin = access.is_admin;
   const [checklists, groups, orgs] = await Promise.all([listChecklists(), listGroups(), listOrgs()]);
   const today = utahToday();
-  const shown = checklists.filter((c) => matches(c, s));
+  const chosen = findOrgByRoute(orgs, s.org);
+  const shown = checklists.filter((c) => matches(c, s, chosen?.id));
   const group = groups.find((g) => g.id === s.group);
   const columns = columnOrder(shown, group);
 
@@ -75,10 +77,10 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="org" defaultValue={s.org ?? ""} className={selectClass}>
+          <select id="org" name="org" defaultValue={chosen ? orgRouteKey(chosen) : ""} className={selectClass}>
             <option value="">All</option>
             {orgs.map((o) => (
-              <option key={o.id} value={o.id}>
+              <option key={o.id} value={orgRouteKey(o)}>
                 {o.short_name}
               </option>
             ))}

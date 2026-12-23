@@ -49,7 +49,7 @@ export default async function OrganizationsPage({ searchParams }: { searchParams
           <tbody>
             {orgs.map((o) => (
               <tr key={o.id}>
-                <td>{o.kind === "ao" ? <Link href={`/organizations/${encodeURIComponent(o.short_name)}/profile`}>{o.name}</Link> : o.name}</td>
+                <td>{o.kind === "ao" ? <Link href={`/organizations/${o.slug}/profile`}>{o.name}</Link> : o.name}</td>
                 <td>{o.short_name}</td>
                 <td>{o.kind === "society" ? "Society" : "Artistic organization"}</td>
                 <td>

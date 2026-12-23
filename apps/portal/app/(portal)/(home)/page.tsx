@@ -9,7 +9,7 @@ import { CHECKIN_STATUS, dayText, monthTitle, monthValue, type CheckinStatus } f
 import { reminderListClass } from "@mc/portal-core/ui-annual";
 import { AppPage } from "@mc/ui";
 
-type Reminder = { organization_id: string; short_name: string; year: number; month: number; due_on: string; status: CheckinStatus };
+type Reminder = { organization_id: string; slug?: string; short_name: string; year: number; month: number; due_on: string; status: CheckinStatus };
 
 export default async function Home() {
   const access = await getAccess();
@@ -67,7 +67,7 @@ export default async function Home() {
             <ul className={reminderListClass}>
               {reminders.map((r) => (
                 <li key={`${r.organization_id}-${r.year}-${r.month}`}>
-                  <Link href={`/checkins?org=${r.organization_id}&month=${monthValue(r.year, r.month)}`}>
+                  <Link href={`/checkins?org=${r.slug ?? r.organization_id}&month=${monthValue(r.year, r.month)}`}>
                     {r.short_name} {monthTitle(r.year, r.month)} check-in
                   </Link>{" "}
                   <Badge tone={CHECKIN_STATUS[r.status].tone}>{CHECKIN_STATUS[r.status].text}</Badge>

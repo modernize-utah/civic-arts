@@ -5,10 +5,11 @@ import { useTenant } from "@/hooks/use-workspace";
 import { reportQuery } from "@/lib/queries";
 import type { ReportFilters } from "@/lib/report-layout";
 
-export function useReport(filter: ReportFilters) {
+export function useReport(filter: ReportFilters, enabled = true) {
   const tenant = useTenant();
   return useQuery({
     ...reportQuery(tenant.id, filter),
+    enabled,
     placeholderData: keepPreviousData,
   });
 }

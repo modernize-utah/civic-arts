@@ -47,3 +47,16 @@ test("report filters carry onto the entries link", () => {
     "/entries?from=2026-01-01&to=2026-01-31&everyone=1",
   );
 });
+
+test("organization slices write the organization slug", () => {
+  const id = "55555555-5555-4555-8555-555555555555";
+  const organizations = [{ id, slug: "jordan-river-chamber-orchestra" }];
+  assert.equal(
+    entriesHref({ organizationId: [id] }, organizations),
+    "/entries?org=jordan-river-chamber-orchestra",
+  );
+  assert.equal(
+    entriesHrefFromAccessor("user.byOrganization", { rowId: id, organizations }),
+    "/entries?org=jordan-river-chamber-orchestra&everyone=1",
+  );
+});

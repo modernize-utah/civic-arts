@@ -10,8 +10,10 @@ import { ReportGridItem } from "@/components/report-grid-item";
 import { ValueCard } from "@/components/value-card";
 import { reflowAfterDrop, resolveMoveTarget, type MoveTarget } from "@/lib/report-drag";
 import { patternFor } from "@/lib/number-pattern";
+import { useLookups } from "@/hooks/use-lookups";
 import { entriesHrefFromAccessor } from "@/lib/entries-href";
 import { collides, reportColumnCount, reportMaxRow, type ReportCard, type ReportFilters } from "@/lib/report-layout";
+import type { OrgRouteRef } from "@/lib/org-route";
 
 export const reportGridGap = 12;
 export const reportRowHeight = 112;
@@ -78,13 +80,13 @@ function cardBody(
   card: ReportCard,
   cards: ReportCard[],
   onChange?: (cards: ReportCard[]) => void,
-  drilldown?: { filters?: ReportFilters; enabled?: boolean },
+  drilldown?: { filters?: ReportFilters; enabled?: boolean; organizations?: OrgRouteRef[] },
 ): ReactElement {
-  const href = drilldown?.enabled === false ? undefined : entriesHrefFromAccessor(card.accessor, { filters: drilldown?.filters });
+  const href = drilldown?.enabled === false ? undefined : entriesHrefFromAccessor(card.accessor, { filters: drilldown?.filters, organizations: drilldown?.organizations });
   const rowHref =
     drilldown?.enabled === false
       ? undefined
-      : (row: { id: string }) => entriesHrefFromAccessor(card.accessor, { filters: drilldown?.filters, rowId: row.id });
+      : (row: { id: string }) => entriesHrefFromAccessor(card.accessor, { filters: drilldown?.filters, rowId: row.id, organizations: drilldown?.organizations });
   if (card.kind === "value") {
     return (
       <ValueCard
@@ -160,6 +162,7 @@ export function ReportGrid({
   onChange?: (cards: ReportCard[]) => void;
   filters?: ReportFilters;
 }) {
+  const { lookups } = useLookups();
   const [draft, setDraft] = useState<ReportCard[] | null>(null);
   const [lift, setLift] = useState<Lift | null>(null);
   const [target, setTarget] = useState<MoveTarget | null>(null);
@@ -317,7 +320,7 @@ export function ReportGrid({
         height: lift.height,
       }}
     >
-      {cardBody(dragged, cards, onChange, { filters, enabled: !editing })}
+      {cardBody(dragged, cards, onChange, { filters, enabled: !editing, organizations: lookups.organizations })}
     </ReportGridItem>
   ) : null;
 
@@ -350,7 +353,7 @@ export function ReportGrid({
             selected={selectedId === card.id}
             title={card.title}
           >
-            {cardBody(card, cards, onChange, { filters, enabled: !editing })}
+            {cardBody(card, cards, onChange, { filters, enabled: !editing, organizations: lookups.organizations })}
           </ReportGridItem>
         ))}
         {target && dragged ? (

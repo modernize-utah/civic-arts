@@ -28,7 +28,7 @@ export type SeasonEvent = {
   created_at: string;
   updated_at: string;
 };
-export type CalOrg = { id: string; name: string; short_name: string; kind: "society" | "ao" };
+export type CalOrg = { id: string; name: string; short_name: string; slug: string; kind: "society" | "ao" };
 export type CalPartner = { id: string; name: string; short_name: string; retired_at: string | null };
 export type CalVenue = { id: string; name: string; google_calendar_id: string | null; retired_at: string | null };
 export type CalSettings = {
@@ -137,6 +137,7 @@ export async function calendarLists() {
         id: row.id,
         name: row.name,
         short_name: row.shortName,
+        slug: String(row.slug),
         kind: row.kind as CalOrg["kind"],
       }))
       .sort((left, right) => left.name.localeCompare(right.name)),

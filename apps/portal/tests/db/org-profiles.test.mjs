@@ -19,6 +19,12 @@ const access = describeAccess("organization profiles", {
 
 test("organization profiles: anyone in the tenant reads access, but only administrators may edit there", async () => {
   const w = access.world();
-  assert.equal((await call(w.member.id, "org_profile_access", { p_org: w.home.id })).can_edit, false);
-  assert.equal((await call(w.admin.id, "org_profile_access", { p_org: w.home.id })).can_edit, true);
+  const member = await call(w.member.id, "org_profile_access", { p_org: w.home.id });
+  const admin = await call(w.admin.id, "org_profile_access", { p_org: w.home.id });
+  const enterer = await call(w.enterer.id, "org_profile_access", { p_org: w.home.id });
+  assert.equal(member.can_open, true);
+  assert.equal(member.can_edit, false);
+  assert.equal(admin.can_open, true);
+  assert.equal(admin.can_edit, true);
+  assert.equal(enterer.can_edit, true);
 });

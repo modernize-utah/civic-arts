@@ -28,6 +28,17 @@ function now() {
   return new Date().toISOString();
 }
 
+function slugify(name) {
+  const slug = String(name)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+  return slug || "organization";
+}
+
 function isProduction() {
   return process.env.APP_ENV === "production" || process.env.VERCEL_ENV === "production";
 }
@@ -189,9 +200,9 @@ async function seedAll(client, payload) {
 
   for (const org of payload.platform.organizations) {
     await client.query(
-      `insert into platform.organization (id, "tenantId", name, "shortName", kind, active, "createdAt")
-       values ($1,$2,$3,$4,$5,$6,$7)`,
-      [org.id, TENANT_ID, org.name, org.shortName, org.kind, org.active, stamp],
+      `insert into platform.organization (id, "tenantId", name, "shortName", slug, kind, active, "createdAt")
+       values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [org.id, TENANT_ID, org.name, org.shortName, org.slug || slugify(org.name), org.kind, org.active, stamp],
     );
   }
 

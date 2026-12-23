@@ -6,7 +6,7 @@ import { Badge, Notice, ProblemMessage } from "@mc/portal-core/components/Notice
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { ItemDetails } from "@/components/ItemDetails";
 import { ReportEntry, type EntryCalc, type EntryMetric } from "@/components/ReportEntry";
-import { getAccess } from "@/lib/data/client";
+import { getAccess, organizationRouteParam } from "@/lib/data/client";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { listMetrics } from "@/lib/admin/metrics";
 import {
@@ -47,7 +47,8 @@ export default async function ItemPage({
   const productions = await listProductions(item.organization_id);
   const name = (pid: string | null | undefined) => (pid ? (names[pid] ?? "someone") : "someone");
   const period = s.period && UUID.test(s.period) ? s.period : "";
-  const back = `/reporting?org=${item.organization_id}${period ? `&period=${period}` : ""}#items`;
+  const orgKey = await organizationRouteParam(item.organization_id);
+  const back = `/reporting?org=${orgKey}${period ? `&period=${period}` : ""}#items`;
   const removed = Boolean(item.removed_at);
   const cancelled = Boolean(item.cancelled_at);
   const locked = r.locked || removed || r.failed;

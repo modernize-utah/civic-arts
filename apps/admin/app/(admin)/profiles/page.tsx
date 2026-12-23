@@ -6,6 +6,7 @@ import { getAccess } from "@/lib/data/client";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { photoUrls, photosWaiting, profileCards } from "@mc/portal-core/profiles";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { initials } from "@mc/portal-core/profiles-format";
 import { reviewProfilePhoto, removeDepartedProfiles } from "./actions";
 
@@ -27,8 +28,9 @@ export default async function ProfilesPage({
     a.name.localeCompare(b.name),
   );
   const q = (s.q ?? "").trim().toLowerCase();
+  const chosen = findOrgByRoute(orgs, s.org);
   const shown = all.filter(
-    (p) => (!q || p.display_name.toLowerCase().includes(q)) && (!s.org || p.organizations.some((o) => o.id === s.org)),
+    (p) => (!q || p.display_name.toLowerCase().includes(q)) && (!chosen || p.organizations.some((o) => o.id === chosen.id)),
   );
   const urls = await photoUrls([...shown.map((p) => p.photo_path), ...waiting.map((w) => w.pending_photo_path)]);
 
@@ -88,10 +90,10 @@ export default async function ProfilesPage({
         </div>
         <div data-ui="field" className={fieldClass}>
           <label htmlFor="org">Organization</label>
-          <select id="org" name="org" defaultValue={s.org ?? ""} className={selectClass}>
+          <select id="org" name="org" defaultValue={chosen ? orgRouteKey(chosen) : ""} className={selectClass}>
             <option value="">All</option>
             {orgs.map((o) => (
-              <option key={o.id} value={o.id}>
+              <option key={o.id} value={orgRouteKey(o)}>
                 {o.name}
               </option>
             ))}

@@ -97,6 +97,7 @@ test("profile answers, theme, launch, view-as, and onboarding write through the 
       tenantId: tenantForView.id,
       name: `View Org ${other.slice(0, 8)}`,
       shortName: `v${other.slice(0, 6)}`,
+      slug: `view-org-${other.slice(0, 8)}`,
       kind: "ao",
     });
     const viewRole = await db.orm.platform.Role.create({
@@ -152,7 +153,7 @@ test("profile answers, theme, launch, view-as, and onboarding write through the 
     assert.equal(group.name, "Procedure group");
     let org = await db.orm.platform.Organization.where((row) => row.tenantId.eq(group.tenantId)).first();
     if (!org) {
-      org = await db.orm.platform.Organization.create({ tenantId: group.tenantId, name: "Procedure Org", shortName: "porg", kind: "group" });
+      org = await db.orm.platform.Organization.create({ tenantId: group.tenantId, name: "Procedure Org", shortName: "porg", slug: "procedure-org", kind: "group" });
     }
     {
       const assignment = await callProcedure(actor.id, "assign_onboarding_group", { p_person: actor.id, p_group: group.id, p_organization: org.id });
@@ -170,7 +171,7 @@ test("profile answers, theme, launch, view-as, and onboarding write through the 
 test("check-ins, services, reminders, and fishbone boards follow the shared-schema rules", async () => {
   const actor = await adminFixture();
   const tenant = await db.orm.platform.Tenant.where((row) => row.slug.eq("civic-check")).first();
-  const organization = await db.orm.platform.Organization.create({ tenantId: tenant.id, name: "Procedure AO", shortName: "pao", kind: "ao" });
+  const organization = await db.orm.platform.Organization.create({ tenantId: tenant.id, name: "Procedure AO", shortName: "pao", slug: "procedure-ao", kind: "ao" });
   const created = [];
   try {
     for (const key of ["reports.enter", "reports.submit"]) {
@@ -303,6 +304,7 @@ test("volunteer totals read Time Track time entries and refuse a file import", a
     tenantId: tenant.id,
     name: `Volunteer Org ${actor.id.slice(0, 8)}`,
     shortName: `vh${actor.id.slice(0, 6)}`,
+    slug: `volunteer-org-${actor.id.slice(0, 8)}`,
     kind: "ao",
   });
   const category = await db.orm.timetrack.TaskCategory.create({ tenantId: tenant.id, name: `Rehearsal ${actor.id.slice(0, 8)}` });

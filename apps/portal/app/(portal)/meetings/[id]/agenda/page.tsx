@@ -42,7 +42,7 @@ export default async function AgendaPrintPage({ params }: { params: Promise<{ id
             </thead>
             <tbody>
               {d.items.map((it, i) => {
-                const src = sourceLink(it, orgName(it.source_org_id));
+                const src = sourceLink(it, orgName(it.source_org_id), d.orgs.find((o) => o.id === it.source_org_id)?.slug);
                 const docs = d.docs.filter((x) => x.agenda_item_id === it.id);
                 return (
                   <tr key={it.id}>

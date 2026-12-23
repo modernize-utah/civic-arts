@@ -10,6 +10,7 @@ import { and } from "@prisma/orm-postgres/orm-client";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { periodsFor, utahDay } from "@/lib/reporting/reporting";
 import { budgetLines, loadBudget, myFinanceOrgs } from "@/lib/finance/budgets";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { CATEGORY_LABEL, categoryTotals, money, varianceText, type BudgetLine, type Category } from "@mc/portal-core/finance/budget-format";
 import { amendBudget, approveBudget, saveBudgetSheetUrl } from "./actions";
 import { ArrowRight, CreditCard, ExternalLink, FileSpreadsheet } from "lucide-react";
@@ -24,7 +25,7 @@ const CATS: Category[] = ["earned", "public", "private", "expense"];
 export default async function BudgetsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const s = await searchParams;
   const [access, orgs, lines] = await Promise.all([getAccess(), myFinanceOrgs(), budgetLines()]);
-  const org = orgs.find((o) => o.id === s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
+  const org = findOrgByRoute(orgs, s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
   const periods = org ? (await periodsFor(org.id)).filter((p) => p.kind === "fiscal_year") : [];
   const period = periods.find((p) => p.id === s.period) ?? (periods.length === 1 ? periods[0] : undefined);
 
@@ -43,10 +44,10 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
         <Form prefetch={false} action="/budgets" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a budget">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="budget-org">Organization</label>
-            <select id="budget-org" name="org" defaultValue={org?.id ?? ""} required className={selectClass}>
+            <select id="budget-org" name="org" defaultValue={org ? orgRouteKey(org) : ""} required className={selectClass}>
               {!org && <option value="">Choose</option>}
               {orgs.map((o) => (
-                <option key={o.id} value={o.id}>
+                <option key={o.id} value={orgRouteKey(o)}>
                   {o.name}
                 </option>
               ))}

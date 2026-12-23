@@ -8,4 +8,6 @@ export {
   requireDirectoryAdmin,
   resolveTenantId,
   serverStorage,
+  organizationByRoute,
+  organizationRouteParam,
 } from "@mc/portal-data";

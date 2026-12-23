@@ -1,3 +1,4 @@
+import { organizationRouteParam, type OrgRouteRef } from "@/lib/org-route";
 import { pathParts } from "@/lib/report-path";
 import type { ReportFilters } from "@/lib/report-layout";
 
@@ -24,7 +25,7 @@ function single(ids: string[] | undefined) {
   return ids?.length === 1 ? ids[0] : undefined;
 }
 
-export function entriesSearch(filter: EntriesHrefFilter) {
+export function entriesSearch(filter: EntriesHrefFilter, organizations: OrgRouteRef[] = []) {
   const params = new URLSearchParams();
   const set = (key: string, value: string | undefined) => {
     if (value) params.set(key, value);
@@ -34,20 +35,21 @@ export function entriesSearch(filter: EntriesHrefFilter) {
   set("person", single(filter.userId));
   set("projectId", single(filter.projectId));
   set("taskCategoryId", single(filter.taskCategoryId));
-  set("organizationId", single(filter.organizationId));
+  const organizationId = single(filter.organizationId);
+  set("org", organizationId ? organizationRouteParam(organizations, [organizationId]) : undefined);
   if (filter.unclassified) params.set("unclassified", "1");
   if (filter.everyone) params.set("everyone", "1");
   const text = params.toString();
   return text ? `?${text}` : "";
 }
 
-export function entriesHref(filter: EntriesHrefFilter = {}) {
-  return `/entries${entriesSearch(filter)}`;
+export function entriesHref(filter: EntriesHrefFilter = {}, organizations: OrgRouteRef[] = []) {
+  return `/entries${entriesSearch(filter, organizations)}`;
 }
 
 export function entriesHrefFromAccessor(
   accessor: string,
-  options: { filters?: ReportFilters; rowId?: string } = {},
+  options: { filters?: ReportFilters; rowId?: string; organizations?: OrgRouteRef[] } = {},
 ) {
   const filter: EntriesHrefFilter = { ...(options.filters ?? {}) };
   const parts = pathParts(accessor) ?? [];
@@ -56,7 +58,7 @@ export function entriesHrefFromAccessor(
 
   if (side === "entries") {
     if (dimension === "tenant") filter.everyone = true;
-    return entriesHref(filter);
+    return entriesHref(filter, options.organizations);
   }
 
   if (side === "user" || side === "staff" || side === "collective") {
@@ -85,5 +87,5 @@ export function entriesHrefFromAccessor(
     }
   }
 
-  return entriesHref(filter);
+  return entriesHref(filter, options.organizations);
 }

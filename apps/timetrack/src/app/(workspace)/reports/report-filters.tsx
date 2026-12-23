@@ -20,16 +20,18 @@ import { useMembers } from "@/hooks/use-members";
 import { useWorkspace } from "@/hooks/use-workspace";
 import {
   activeIdFilterCount,
-  filterParams,
-  filtersFromSearch,
   reportIdFilterKeys,
   type ReportFilters,
   type ReportIdFilterKey,
 } from "@/lib/report-layout";
+import { pageFilterParams, pageFiltersFromSearch, type OrgRouteRef } from "@/lib/org-route";
 import { formatPersonName } from "@/lib/format";
 
-export function reportFiltersFromSearch(search: { get: (key: string) => string | null }): ReportFilters {
-  return filtersFromSearch(search);
+export function reportFiltersFromSearch(
+  search: { get: (key: string) => string | null },
+  organizations: OrgRouteRef[] = [],
+): ReportFilters {
+  return pageFiltersFromSearch(search, organizations);
 }
 
 export function ReportFilters({ filters }: { filters: ReportFilters }) {
@@ -37,7 +39,7 @@ export function ReportFilters({ filters }: { filters: ReportFilters }) {
   const { lookups } = useLookups();
   const { members } = useMembers();
   const { viewer, isCoordinator, groupOrganizations } = useWorkspace();
-  const params = filterParams(filters);
+  const params = pageFilterParams(filters, lookups.organizations);
   const { update } = useUrlParams(params);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ReportFilters>(filters);
@@ -77,7 +79,7 @@ export function ReportFilters({ filters }: { filters: ReportFilters }) {
   };
 
   const apply = () => {
-    update(filterParams(draft));
+    update(pageFilterParams(draft, lookups.organizations));
     setOpen(false);
   };
 

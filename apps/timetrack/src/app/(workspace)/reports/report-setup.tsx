@@ -14,11 +14,12 @@ import { useLabels } from "@/hooks/use-labels";
 import { useTenant } from "@/hooks/use-workspace";
 import type { ReportTemplate } from "@/lib/api/features/report-templates";
 import { createReportAction } from "@/app/actions/reports";
+import { useLookups } from "@/hooks/use-lookups";
 import { reportTemplatesQuery } from "@/lib/queries";
+import { pageFiltersFromSearch } from "@/lib/org-route";
 import {
   emptyLayout,
   builtinTemplateIds,
-  filtersFromSearch,
   reportTemplate,
   reportTemplateIds,
   reportTemplateLabel,
@@ -62,6 +63,7 @@ export function ReportSetup() {
   const router = useRouter();
   const search = useSearchParams();
   const { tenant, choices } = useTemplateChoices();
+  const { lookups } = useLookups();
   const [name, setName] = useState("");
   const [isDefault, setIsDefault] = useState(false);
   const [startFrom, setStartFrom] = useState(() => search.get("startFrom") ?? "blank");
@@ -75,7 +77,7 @@ export function ReportSetup() {
         name,
         isDefault,
         layout: chosen?.layout ?? emptyLayout(),
-        filters: filtersFromSearch(search),
+        filters: pageFiltersFromSearch(search, lookups.organizations),
       });
       if (!result.ok || !result.data) {
         throw new Error(result.ok ? "The report could not be saved." : result.error);

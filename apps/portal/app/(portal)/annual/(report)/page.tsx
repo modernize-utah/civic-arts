@@ -59,6 +59,7 @@ import { ProfileView } from "@/components/ProfileView";
 import { reportProfile } from "@mc/portal-core/annual/profile-data";
 import { FOLLOW_UP, needsFollowUp, type ProfileSnap } from "@mc/portal-core/annual/org-profile";
 import { callProcedure, currentActorId, getAccess, serverStorage } from "@/lib/data/client";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { getDb } from "@mc/db";
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { daysLeft, daysLeftText } from "@/lib/annual/review";
@@ -83,7 +84,7 @@ import { approveSection, reopenAnnual, savePriorReportUrl, submitAnnual, unlockS
 export const metadata = { title: "Annual report" };
 
 type Search = { org?: string; year?: string; msg?: string };
-type Org = { id: string; name: string; short_name: string; can_enter: boolean; can_approve: boolean; window_state: ReportWindow };
+type Org = { id: string; name: string; short_name: string; slug?: string; can_enter: boolean; can_approve: boolean; window_state: ReportWindow };
 type Year = { id: string; year: number; opens_at: string | null; deadline_at: string | null; board_review_starts_on: string | null; board_review_ends_on: string | null };
 type Question = {
   id: string; key: string; version: number; section: string; position: number; label: string | null; title: string | null; prompt: string;
@@ -162,7 +163,7 @@ export default async function AnnualPage({ searchParams }: { searchParams: Promi
     }));
   const year = years.find((y) => String(y.year) === s.year) ?? years[0];
   const orgs = year ? (((await callProcedure(actorId, "my_annual_orgs", { p_year: year.year }).catch(() => [])) ?? []) as Org[]) : [];
-  const org = orgs.find((o) => o.id === s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
+  const org = findOrgByRoute(orgs, s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
 
   return (
     <>
@@ -182,9 +183,9 @@ export default async function AnnualPage({ searchParams }: { searchParams: Promi
         <Form prefetch={false} action="/annual" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a report">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="ar-org">Organization</label>
-            <select id="ar-org" name="org" defaultValue={org?.id ?? ""} required className={selectClass}>
+            <select id="ar-org" name="org" defaultValue={org ? orgRouteKey(org) : ""} required className={selectClass}>
               {!org && <option value="">Choose</option>}
-              {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              {orgs.map((o) => <option key={o.id} value={orgRouteKey(o)}>{o.name}</option>)}
             </select>
           </div>
           <div data-ui="field" className={fieldClass}>
@@ -367,7 +368,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
       return <div className={besideClass}><p className={factClass}><b>{fact(numbers.volunteer_hours, " hours")}</b>Volunteer hours in the portal{numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""}</p></div>;
     }
     if (q.shows === "goals") {
-      return <p data-ui="hint" className={hintClass}>{calendar ? <Link href={`/summary?org=${org.id}&period=${calendar.id}`}>See {y} goals and results on the Annual summary</Link> : `No ${y} reporting period yet.`}</p>;
+      return <p data-ui="hint" className={hintClass}>{calendar ? <Link href={`/summary?org=${orgRouteKey(org)}&period=${calendar.id}`}>See {y} goals and results on the Annual summary</Link> : `No ${y} reporting period yet.`}</p>;
     }
     if (q.shows === "budget") return <p data-ui="hint" className={hintClass}><Link href="/budgets">See the budget figures on Budgets</Link> (finance readers only).</p>;
     return null;
@@ -550,7 +551,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         <div className={messageClass} role="status" data-ui="message">
           <p>
             {latestFinal.status === "final" ? "Final" : "Finalized as not submitted"}, version {latestFinal.version}, {utahDate(latestFinal.finalized_at)}.{" "}
-            <Link href={`/annual/final?org=${org.id}&year=${y}`}>Open the final report</Link>
+            <Link href={`/annual/final?org=${orgRouteKey(org)}&year=${y}`}>Open the final report</Link>
           </p>
         </div>
       )}
@@ -596,7 +597,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
             : " It is shown here as it is now, and a copy is kept when the report is submitted."}
         </p>
         {!locked && org.can_approve && (
-          <p><Link className={buttonVariants({ variant: "outline" })} href={`/organizations/${encodeURIComponent(org.short_name)}/profile`}>Edit on the Profile page</Link></p>
+          <p><Link className={buttonVariants({ variant: "outline" })} href={`/organizations/${orgRouteKey(org)}/profile`}>Edit on the Profile page</Link></p>
         )}
         {needsFollowUp(profile.channels, profile.other_channel) && <ProblemMessage as="p">{FOLLOW_UP}</ProblemMessage>}
         <ProfileView profile={profile} />
@@ -609,7 +610,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
         {tracking ? (
           <ul className={trackingClass}>
             <li><strong>Volunteer hours:</strong> Logged in Time Track{numbers?.volunteer_hours != null ? ` (${fact(numbers.volunteer_hours, " hours")}${numbers.volunteers ? `, ${volunteersText(numbers.volunteers)}` : ""})` : ""}. <Link href="/volunteers">Volunteer hours</Link></li>
-            <li><strong>Event attendance</strong> <span className={factorImpactClass}>Impact factor</span>: {tracking.events_with_attendance} of {tracking.events} events have attendance entered. <Link href={`/reporting?org=${org.id}`}>Reporting</Link></li>
+            <li><strong>Event attendance</strong> <span className={factorImpactClass}>Impact factor</span>: {tracking.events_with_attendance} of {tracking.events} events have attendance entered. <Link href={`/reporting?org=${orgRouteKey(org)}`}>Reporting</Link></li>
             <li><strong>Committee roles</strong> as of January 31, {y + 1}: {tracking.committee_roles} positions recorded.</li>
             <li><strong>Event locations:</strong> {tracking.events_with_location} of {tracking.events} events have a venue.</li>
             <li><strong>{y + 1} events:</strong> {tracking.next_year_events} entered so far.</li>
@@ -624,7 +625,7 @@ async function Report({ org, year, personName, isAdmin, personId, staff }: { org
           <h3 id="tracked-h">Numbers tracked for {org.short_name}, {y}</h3>
         </div>
         <p>Every other number the portal tracks for {org.name} this year, by area. For reading only; nothing here needs approval.</p>
-        <TrackedNumbers org={{ id: org.id, name: org.name, short_name: org.short_name, kind: "ao", can_submit: false }} year={y} />
+        <TrackedNumbers org={{ id: org.id, name: org.name, short_name: org.short_name, slug: org.slug, kind: "ao", can_submit: false }} year={y} />
       </section>
 
       <section data-ui="card" className={`${cardClass} ${reportSectionClass}`} id="s-compliance" aria-label={sectionTitle("compliance")}>

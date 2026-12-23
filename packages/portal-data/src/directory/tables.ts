@@ -4,6 +4,7 @@ import { activeView } from "../view-as";
 import { DirectoryError, type DirectoryRequest, type Row, audit, tenantFor } from "./shared";
 import { rowsFor } from "./load";
 import { peopleByFilter, requireDirectoryAdmin } from "./access";
+import { allocateOrganizationSlug } from "../org-route";
 
 // Table reads and writes (select, insert, update) routed through the directory.
 
@@ -23,6 +24,7 @@ export async function insertOrganization(actorId: string, tenantId: string, payl
       tenantId,
       name,
       shortName,
+      slug: String(payload.slug ?? "").trim() || (await allocateOrganizationSlug(tenantId, name)),
       kind,
       active: payload.active !== false,
     });

@@ -222,7 +222,8 @@ export async function importOrganizations(access: Access, tenantId: string, rows
         return { kind: "skip", name: key } as const;
       }
 
-      await tx.organization.create({ data: { tenantId, name } });
+      const { allocateOrganizationSlug } = await import("@/lib/api/features/organizations");
+      await tx.organization.create({ data: { tenantId, name, slug: await allocateOrganizationSlug(tenantId, name) } });
       return { kind: "created", name: key } as const;
     });
     if (outcome.name) {

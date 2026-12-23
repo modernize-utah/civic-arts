@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, organizationRouteParam, ProcedureError } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
@@ -29,8 +29,9 @@ function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
   return { message: "failed" };
 }
 
-function back(org: string, period: string, msg: string): never {
-  const q = UUID.test(org) && UUID.test(period) ? `org=${org}&period=${period}&` : "";
+async function back(org: string, period: string, msg: string): Promise<never> {
+  const key = UUID.test(org) ? await organizationRouteParam(org) : "";
+  const q = key && UUID.test(period) ? `org=${key}&period=${period}&` : "";
   redirect(`/reporting?${q}msg=${msg}#enrollment`);
 }
 
@@ -131,7 +132,7 @@ export async function addEnrollmentZip(formData: FormData) {
   const zip = str(formData, "zip");
   const count = str(formData, "count");
   if (!UUID.test(org) || !UUID.test(period) || !UUID.test(metric) || !/^\d{5}$/.test(zip) || !/^\d+$/.test(count)) {
-    back(org, period, "enrollment-zip-invalid");
+    await back(org, period, "enrollment-zip-invalid");
   }
   try {
     await callProcedure(await currentActorId(), "save_enrollment_count", {
@@ -144,10 +145,10 @@ export async function addEnrollmentZip(formData: FormData) {
       p_note: "",
       p_expected: 0,
     });
-    back(org, period, "enrollment-zip-added");
+    await back(org, period, "enrollment-zip-added");
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(org, period, /report_conflict/.test(message) ? "conflict" : code(asPgError(error)));
+    await back(org, period, /report_conflict/.test(message) ? "conflict" : code(asPgError(error)));
   }
 }
 
@@ -197,9 +198,9 @@ export async function copyEnrollmentToParticipants(formData: FormData) {
     { metric: str(formData, "wj_metric"), value: str(formData, "wj_value"), expected: Number(str(formData, "wj_expected")) },
     { metric: str(formData, "other_metric"), value: str(formData, "other_value"), expected: Number(str(formData, "other_expected")) },
   ];
-  if (!UUID.test(org) || !UUID.test(period)) back(org, period, "invalid");
+  if (!UUID.test(org) || !UUID.test(period)) await back(org, period, "invalid");
   if (pairs.some((p) => !UUID.test(p.metric) || !/^\d+$/.test(p.value) || !Number.isInteger(p.expected))) {
-    back(org, period, "enrollment-copy-missing");
+    await back(org, period, "enrollment-copy-missing");
   }
   const actorId = await currentActorId();
   for (const p of pairs) {
@@ -216,8 +217,8 @@ export async function copyEnrollmentToParticipants(formData: FormData) {
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
-      back(org, period, /report_conflict/.test(message) ? "enrollment-copy-conflict" : code(asPgError(error)));
+      await back(org, period, /report_conflict/.test(message) ? "enrollment-copy-conflict" : code(asPgError(error)));
     }
   }
-  back(org, period, "enrollment-copied");
+  await back(org, period, "enrollment-copied");
 }

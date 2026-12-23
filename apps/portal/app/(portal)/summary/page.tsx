@@ -11,6 +11,7 @@ import { getDb } from "@mc/db";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { listMetrics } from "@/lib/admin/metrics";
 import { myReportOrgs, periodsFor, utahDay, type OrgLite, type PeriodLite } from "@/lib/reporting/reporting";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { loadTotals } from "@/lib/reporting/totals";
 import { loadEnrollment } from "@/lib/reporting/enrollment";
 import { GOAL_WORDS, goalLabel, numberText } from "@/lib/reporting/compare-format";
@@ -47,7 +48,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
   const s = await searchParams;
   const [access, orgs] = await Promise.all([getAccess(), myReportOrgs()]);
   const combined = Boolean(access?.sees_combined);
-  const org = s.org === ALL && combined ? null : (orgs.find((o) => o.id === s.org) ?? (orgs.length === 1 && !combined ? orgs[0] : undefined));
+  const org = s.org === ALL && combined ? null : (findOrgByRoute(orgs, s.org) ?? (orgs.length === 1 && !combined ? orgs[0] : undefined));
   function asDay(value: Date | string | null | undefined) {
     if (value == null) return null;
     const iso = value instanceof Date ? value.toISOString() : String(value);
@@ -81,11 +82,11 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
         <Form prefetch={false} action="/summary" key={JSON.stringify(s)} data-ui="filters" className={filtersClass + " no-print"} aria-label="Choose a summary">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="sum-org">Organization</label>
-            <select id="sum-org" name="org" defaultValue={org === null ? ALL : (org?.id ?? "")} required className={selectClass}>
+            <select id="sum-org" name="org" defaultValue={org === null ? ALL : (org ? orgRouteKey(org) : "")} required className={selectClass}>
               {org === undefined && <option value="">Choose</option>}
               {combined && <option value={ALL}>All organizations (combined CASWJ view)</option>}
               {orgs.map((o) => (
-                <option key={o.id} value={o.id}>
+                <option key={o.id} value={orgRouteKey(o)}>
                   {o.name}
                 </option>
               ))}
@@ -192,7 +193,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
         <h3>Programs, attendance, and participants</h3>
       </div>
       {totals.rows.length === 0 ? (
-        <p>Nothing entered yet. Add events, rehearsals, and numbers on <Link href={`/reporting?org=${org.id}&period=${year.id}`}>Reporting</Link>.</p>
+        <p>Nothing entered yet. Add events, rehearsals, and numbers on <Link href={`/reporting?org=${orgRouteKey(org)}&period=${year.id}`}>Reporting</Link>.</p>
       ) : (
         <div data-ui="table-wrap" className={tableWrapClass}>
           <table className={tableClass} data-ui="table">
@@ -230,7 +231,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
           </div>
           <p>
             Participants enrolled: {enrolledValue === null ? "Not entered" : enrolledValue.toLocaleString("en-US")}. Breakdowns are on{" "}
-            <Link href={`/reporting?org=${org.id}&period=${year.id}#enrollment`}>Reporting</Link>. From the enrollment counts.
+            <Link href={`/reporting?org=${orgRouteKey(org)}&period=${year.id}#enrollment`}>Reporting</Link>. From the enrollment counts.
           </p>
         </>
       )}
@@ -240,7 +241,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
       </div>
       {!vol ? (
         <p>
-          Volunteer hours could not be loaded. <Link href={`/volunteers?org=${org.id}&period=${year.id}`}>Volunteer hours</Link>.
+          Volunteer hours could not be loaded. <Link href={`/volunteers?org=${orgRouteKey(org)}&period=${year.id}`}>Volunteer hours</Link>.
         </p>
       ) : (
         <Table
@@ -265,7 +266,7 @@ async function OneOrg({ org, year }: { org: OrgLite; year: PeriodLite }) {
             <p>No fiscal year ending in {year.name} is on Reporting periods.</p>
           ) : !fin || !fin.imported ? (
             <p>
-              Not imported. <Link href={`/budgets?org=${org.id}&period=${fy.id}`}>Budgets</Link>.
+              Not imported. <Link href={`/budgets?org=${orgRouteKey(org)}&period=${fy.id}`}>Budgets</Link>.
             </p>
           ) : (
             <div data-ui="table-wrap" className={tableWrapClass}>

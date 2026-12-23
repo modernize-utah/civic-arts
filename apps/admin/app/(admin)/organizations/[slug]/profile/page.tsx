@@ -1,13 +1,12 @@
-import Link from "next/link";
 import { cardClass, hintClass, messageClass, reqClass } from "@mc/portal-core/ui-classes";
-import { notFound } from "next/navigation";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
+import { portalPath } from "@/lib/origins";
+import { notFound, redirect } from "next/navigation";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { AnswerField, type AnswerHistory } from "@/components/AnswerField";
 import { ChannelsField } from "@/components/ChannelsField";
 import { DocumentsPanel, type PanelDocument } from "@/components/DocumentsPanel";
-import { callProcedure, currentActorId, getAccess } from "@/lib/data/client";
+import { callProcedure, currentActorId, getAccess, organizationByRoute } from "@/lib/data/client";
 import { getDb } from "@mc/db";
-import { and } from "@prisma/orm-postgres/orm-client";
 import { PROFILE_QUESTIONS } from "@mc/portal-core/annual/org-profile";
 import { documentLinks, loadProfileRows } from "@mc/portal-core/annual/profile-data";
 import type { RichDoc } from "@mc/portal-core/annual/rich-text";
@@ -20,17 +19,35 @@ function asIso(value: Date | string) {
   return value instanceof Date ? value.toISOString() : String(value);
 }
 
-// Each AO's Organization profile. Readers: administrators, CASWJ staff and the AO's own members;
-// editors: the AO's Chair or Vice Chair and administrators (the database enforces both).
-export default async function ProfilePage({ params }: { params: Promise<{ short_name: string }> }) {
-  const { short_name } = await params;
-  const access = await getAccess();
-  const org = await getDb()
-    .orm.platform.Organization.where((row) =>
-      and(row.shortName.eq(decodeURIComponent(short_name)), row.kind.eq("ao")),
-    )
+async function organizationFromRoute(raw: string) {
+  const found = await organizationByRoute(raw);
+  if (found) return found;
+  let key = raw;
+  try {
+    key = decodeURIComponent(raw);
+  } catch {
+    key = raw;
+  }
+  return getDb()
+    .orm.platform.Organization.where((row) => row.shortName.eq(key))
     .first();
-  if (!org || !access) notFound();
+}
+
+// Step 13, Part A: each AO's Organization profile. It carries over year to year and feeds the annual report's first
+// section. Readers: administrators, CASWJ staff and the AO's own members; editors: the AO's Chair or Vice Chair and
+// administrators (the database enforces both). Another AO's address shows "not found".
+export default async function ProfilePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const access = await getAccess();
+  const org = await organizationFromRoute(slug);
+  if (!org || org.kind !== "ao" || !access) notFound();
+  let route = slug;
+  try {
+    route = decodeURIComponent(slug);
+  } catch {
+    route = slug;
+  }
+  if (String(org.slug) !== route) redirect(`/organizations/${org.slug}/profile`);
   const rights = (await callProcedure(await currentActorId(), "org_profile_access", { p_org: org.id }).catch(() => null)) as {
     can_open?: boolean;
     can_edit?: boolean;
@@ -76,7 +93,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
 
   return (
     <>
-      <Breadcrumb items={[{ href: `/annual?org=${org.id}`, label: "Annual report" }, { label: `${org.shortName} profile` }]} />
+      <Breadcrumb items={[...(access.is_admin ? [{ href: "/organizations", label: "Organizations" }] : []), { label: `${org.shortName} profile` }]} />
       <h1>{String(org.name)} profile</h1>
       <p data-ui="hint" className={hintClass}>
         The organization&apos;s mission, communication and documents. It carries over from year to year and is the first section of each
@@ -84,7 +101,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ short_
       </p>
       {r.can_edit && r.locked && (
         <div className={messageClass} role="status" data-ui="message">
-          <p>The Organization section of an open <Link href={`/annual?org=${org.id}`}>annual report</Link> is approved and locked, so the profile is read-only until the report is submitted or the section is unlocked.</p>
+          <p>The Organization section of an open <a href={portalPath(`/annual?org=${org.slug}`)}>annual report in Portal</a> is approved and locked, so the profile is read-only until the report is submitted or the section is unlocked.</p>
         </div>
       )}
 

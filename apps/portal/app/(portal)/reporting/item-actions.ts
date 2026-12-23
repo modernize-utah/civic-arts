@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, organizationRouteParam, ProcedureError } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
@@ -37,8 +37,9 @@ const code = (error: Parameters<typeof errorCode>[0]) => {
   return p ? `program-${p}` : errorCode(error);
 };
 
-function toReport(org: string, period: string, msg: string, extra = "", anchor = "items"): never {
-  const q = UUID.test(org) && UUID.test(period) ? `org=${org}&period=${period}&` : UUID.test(org) ? `org=${org}&` : "";
+async function toReport(org: string, period: string, msg: string, extra = "", anchor = "items"): Promise<never> {
+  const key = UUID.test(org) ? await organizationRouteParam(org) : "";
+  const q = key && UUID.test(period) ? `org=${key}&period=${period}&` : key ? `org=${key}&` : "";
   redirect(`/reporting?${q}msg=${msg}${extra}#${anchor}`);
 }
 
@@ -61,7 +62,7 @@ export async function addItem(formData: FormData) {
   const production = str(formData, "production");
   const types = kind === "event" ? ACTIVITY_TYPES : REHEARSAL_KINDS;
   if (!UUID.test(org) || (kind !== "event" && kind !== "rehearsal") || !DATE.test(date) || !name || name.length > 200 || !(type in types)) {
-    toReport(org, period, "program-missing", "", `add-${kind === "rehearsal" ? "rehearsal" : "event"}`);
+    await toReport(org, period, "program-missing", "", `add-${kind === "rehearsal" ? "rehearsal" : "event"}`);
   }
   try {
     const data = await callProcedure(await currentActorId(), "add_program_item", {
@@ -83,11 +84,11 @@ export async function addItem(formData: FormData) {
       const existing = await callProcedure(await currentActorId(), "find_program_item", { p_org: org, p_date: date, p_name: name }).catch(
         () => null,
       );
-      toReport(org, period, "program-item_duplicate", existing ? `&dup=${existing}` : "", `add-${kind}`);
+      await toReport(org, period, "program-item_duplicate", existing ? `&dup=${existing}` : "", `add-${kind}`);
     }
-    toReport(org, period, code(asPgError(error)), "", `add-${kind}`);
+    await toReport(org, period, code(asPgError(error)), "", `add-${kind}`);
   }
-  toReport(org, period, "failed", "", `add-${kind}`);
+  await toReport(org, period, "failed", "", `add-${kind}`);
 }
 
 export type ItemSaveInput = {
@@ -284,12 +285,12 @@ export async function addProduction(formData: FormData) {
   const org = str(formData, "org");
   const period = str(formData, "period");
   const name = str(formData, "name");
-  if (!UUID.test(org) || !name) toReport(org, period, "program-name_required", "", "productions");
+  if (!UUID.test(org) || !name) await toReport(org, period, "program-name_required", "", "productions");
   try {
     await callProcedure(await currentActorId(), "add_production", { p_org: org, p_name: name });
-    toReport(org, period, "production-added", "", "productions");
+    await toReport(org, period, "production-added", "", "productions");
   } catch (error) {
-    toReport(org, period, code(asPgError(error)), "", "productions");
+    await toReport(org, period, code(asPgError(error)), "", "productions");
   }
 }
 
@@ -298,12 +299,12 @@ export async function renameProduction(formData: FormData) {
   const period = str(formData, "period");
   const id = str(formData, "id");
   const name = str(formData, "name");
-  if (!UUID.test(id) || !name) toReport(org, period, "program-name_required", "", "productions");
+  if (!UUID.test(id) || !name) await toReport(org, period, "program-name_required", "", "productions");
   try {
     await callProcedure(await currentActorId(), "rename_production", { p_id: id, p_name: name });
-    toReport(org, period, "production-renamed", "", "productions");
+    await toReport(org, period, "production-renamed", "", "productions");
   } catch (error) {
-    toReport(org, period, code(asPgError(error)), "", "productions");
+    await toReport(org, period, code(asPgError(error)), "", "productions");
   }
 }
 
@@ -312,12 +313,12 @@ export async function removeProduction(formData: FormData) {
   const period = str(formData, "period");
   const id = str(formData, "id");
   const reason = str(formData, "reason");
-  if (!UUID.test(id)) toReport(org, period, "invalid", "", "productions");
-  if (!reason) toReport(org, period, "program-reason_required", "", "productions");
+  if (!UUID.test(id)) await toReport(org, period, "invalid", "", "productions");
+  if (!reason) await toReport(org, period, "program-reason_required", "", "productions");
   try {
     await callProcedure(await currentActorId(), "remove_production", { p_id: id, p_reason: reason });
-    toReport(org, period, "production-removed", "", "productions");
+    await toReport(org, period, "production-removed", "", "productions");
   } catch (error) {
-    toReport(org, period, code(asPgError(error)), "", "productions");
+    await toReport(org, period, code(asPgError(error)), "", "productions");
   }
 }

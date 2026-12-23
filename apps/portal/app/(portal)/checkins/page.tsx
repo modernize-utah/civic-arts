@@ -10,6 +10,7 @@ import { AnswerField, type AnswerHistory } from "@/components/AnswerField";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { PhotoPanel, type PanelPhoto } from "@/components/PhotoPanel";
 import { callProcedure, currentActorId, getAccess, serverStorage } from "@/lib/data/client";
+import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import type { RichDoc } from "@mc/portal-core/annual/rich-text";
@@ -31,7 +32,7 @@ import { reopenCheckin, submitCheckin } from "./actions";
 export const metadata = { title: "Monthly check-in" };
 
 type Search = { org?: string; month?: string; msg?: string };
-type Org = { id: string; name: string; short_name: string; can_enter: boolean; can_submit: boolean };
+type Org = { id: string; name: string; short_name: string; slug?: string; can_enter: boolean; can_submit: boolean };
 type MonthRow = { year: number; month: number; due_on: string; status: CheckinStatus; submitted_at: string | null; checkin_id: string | null };
 
 function asIso(value: Date | string | null | undefined) {
@@ -49,7 +50,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
     callProcedure(actorId, "my_checkin_orgs").catch(() => []),
   ]);
   const orgs = (orgsRaw ?? []) as Org[];
-  const org = orgs.find((o) => o.id === s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
+  const org = findOrgByRoute(orgs, s.org) ?? (orgs.length === 1 ? orgs[0] : undefined);
   const months = org ? (((await callProcedure(actorId, "checkin_months", { p_org: org.id }).catch(() => [])) ?? []) as MonthRow[]) : [];
   const chosen = parseMonth(s.month);
   const now = new Date();
@@ -58,7 +59,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <Breadcrumb items={chosen && org ? [{ href: `/checkins?org=${org.id}`, label: "Monthly check-in" }, { label: monthTitle(chosen.year, chosen.month) }] : [{ label: "Monthly check-in" }]} />
+      <Breadcrumb items={chosen && org ? [{ href: `/checkins?org=${orgRouteKey(org)}`, label: "Monthly check-in" }, { label: monthTitle(chosen.year, chosen.month) }] : [{ label: "Monthly check-in" }]} />
       <h1>Monthly check-in</h1>
       <p data-ui="hint" className={hintClass}>
         A short report for each month: the month&apos;s numbers from the portal, five written answers, and photos. Answers save on
@@ -72,9 +73,9 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
         <Form prefetch={false} action="/checkins" key={JSON.stringify(s)} data-ui="filters" className={filtersClass} aria-label="Choose a check-in">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="ci-org">Organization</label>
-            <select id="ci-org" name="org" defaultValue={org?.id ?? ""} required className={selectClass}>
+            <select id="ci-org" name="org" defaultValue={org ? orgRouteKey(org) : ""} required className={selectClass}>
               {!org && <option value="">Choose</option>}
-              {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              {orgs.map((o) => <option key={o.id} value={orgRouteKey(o)}>{o.name}</option>)}
             </select>
           </div>
           {org && (
@@ -99,7 +100,7 @@ export default async function CheckinsPage({ searchParams }: { searchParams: Pro
                 <tbody>
                   {months.map((m) => (
                     <tr key={`${m.year}-${m.month}`}>
-                      <td><Link href={`/checkins?org=${org.id}&month=${monthValue(m.year, m.month)}`}>{monthTitle(m.year, m.month)}</Link></td>
+                      <td><Link href={`/checkins?org=${orgRouteKey(org)}&month=${monthValue(m.year, m.month)}`}>{monthTitle(m.year, m.month)}</Link></td>
                       <td>{dayText(m.due_on)}</td>
                       <td><Badge tone={CHECKIN_STATUS[m.status].tone}>{CHECKIN_STATUS[m.status].text}</Badge></td>
                     </tr>
@@ -228,7 +229,7 @@ async function Checkin({ org, year, month, months, personName, isAdmin }: { org:
         ) : (
           <p data-ui="hint" className={hintClass}>The numbers are not available.</p>
         )}
-        {org.can_enter && <p data-ui="hint" className={hintClass}><Link href={`/reporting?org=${org.id}`}>Events and rehearsals are entered on Reporting</Link>; <Link href="/volunteers">volunteer hours on Volunteer hours</Link>.</p>}
+        {org.can_enter && <p data-ui="hint" className={hintClass}><Link href={`/reporting?org=${orgRouteKey(org)}`}>Events and rehearsals are entered on Reporting</Link>; <Link href="/volunteers">volunteer hours on Volunteer hours</Link>.</p>}
       </section>
 
       <section data-ui="card" className={cardClass} aria-labelledby="ci-answers">

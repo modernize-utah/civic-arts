@@ -59,11 +59,11 @@ export type Source = {
 };
 
 // Criterion 6: readers see a link to the report section; feedback shows its reference only.
-export function sourceLink(s: Source, orgName: string | undefined): { text: string; href: string | null } | null {
+export function sourceLink(s: Source, orgName: string | undefined, orgRoute?: string | null): { text: string; href: string | null } | null {
   if (s.source_kind === "report_section" && s.source_org_id && s.source_year && s.source_section) {
     return {
       text: `From ${orgName ?? "an AO"}'s ${s.source_year} annual report: ${sectionTitle(s.source_section)}`,
-      href: `/annual?org=${s.source_org_id}&year=${s.source_year}#s-${s.source_section}`,
+      href: `/annual?org=${orgRoute || s.source_org_id}&year=${s.source_year}#s-${s.source_section}`,
     };
   }
   if (s.source_kind === "feedback" && s.source_feedback_id) return { text: `From feedback ${feedbackRef(s.source_feedback_id)}`, href: null };

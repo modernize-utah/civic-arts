@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { redirectFresh } from "@mc/portal-core/fresh-redirect";
 import { revalidatePath } from "next/cache";
-import { callProcedure, currentActorId, ProcedureError, serverStorage } from "@/lib/data/client";
+import { callProcedure, currentActorId, organizationRouteParam, ProcedureError, serverStorage } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
@@ -91,8 +91,9 @@ export async function saveCheckinAnswer(input: CheckinAnswerInput): Promise<Answ
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
-function back(org: string, year: number, month: number, msg: string, hash = "submit"): never {
-  const q = UUID.test(org) && okMonth(year, month) ? `org=${org}&month=${monthValue(year, month)}&` : "";
+async function back(org: string, year: number, month: number, msg: string, hash = "submit"): Promise<never> {
+  const key = UUID.test(org) ? await organizationRouteParam(org) : "";
+  const q = key && okMonth(year, month) ? `org=${key}&month=${monthValue(year, month)}&` : "";
   redirectFresh(`/checkins?${q}msg=${msg}#${hash}`);
 }
 
@@ -100,15 +101,15 @@ export async function submitCheckin(formData: FormData) {
   const org = str(formData, "org");
   const year = Number(str(formData, "year"));
   const month = Number(str(formData, "month"));
-  if (!UUID.test(org) || !okMonth(year, month)) back(org, year, month, "invalid");
+  if (!UUID.test(org) || !okMonth(year, month)) await back(org, year, month, "invalid");
   try {
     await callProcedure(await currentActorId(), "submit_checkin", {
       p_org: org, p_year: year, p_month: month, p_confirm_empty: str(formData, "confirm_empty") === "yes",
     });
-    back(org, year, month, "checkin-submitted");
+    await back(org, year, month, "checkin-submitted");
   } catch (error) {
     const m = error instanceof Error ? error.message : "";
-    back(org, year, month,
+    await back(org, year, month,
       /already_submitted/.test(m) ? "checkin-already-submitted"
         : /photographer_missing/.test(m) ? "checkin-photographer-missing"
         : /empty_answers/.test(m) ? "checkin-empty-answers"
@@ -121,14 +122,14 @@ export async function reopenCheckin(formData: FormData) {
   const year = Number(str(formData, "year"));
   const month = Number(str(formData, "month"));
   const reason = str(formData, "reason");
-  if (!UUID.test(org) || !okMonth(year, month)) back(org, year, month, "invalid");
-  if (!reason) back(org, year, month, "report-reason-required");
+  if (!UUID.test(org) || !okMonth(year, month)) await back(org, year, month, "invalid");
+  if (!reason) await back(org, year, month, "report-reason-required");
   try {
     await callProcedure(await currentActorId(), "reopen_checkin", { p_org: org, p_year: year, p_month: month, p_reason: reason });
-    back(org, year, month, "checkin-reopened");
+    await back(org, year, month, "checkin-reopened");
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    back(org, year, month, /reason_required/.test(message) ? "report-reason-required" : /not_submitted/.test(message) ? "report-not-submitted" : errorCode(asPgError(error)));
+    await back(org, year, month, /reason_required/.test(message) ? "report-reason-required" : /not_submitted/.test(message) ? "report-not-submitted" : errorCode(asPgError(error)));
   }
 }
 

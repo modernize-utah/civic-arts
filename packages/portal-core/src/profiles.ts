@@ -1,7 +1,7 @@
 import "server-only";
 import { callProcedure, currentActorId, serverStorage } from "@mc/portal-data";
 
-export type ProfileOrg = { id: string; name: string; short_name: string; role: string };
+export type ProfileOrg = { id: string; name: string; short_name: string; slug?: string; role: string };
 export type ProfileCard = {
   person_id: string;
   display_name: string;
