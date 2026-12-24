@@ -9,7 +9,7 @@ import { summaryPath } from "@/lib/org-routes";
 import { getAccess } from "@/lib/data/client";
 import { reportingOrgs } from "../route-queries";
 import { SummaryPicker } from "@/components/SectionPicker";
-import { calendarYears } from "./SummaryBody";
+import { calendarYears } from "./summary-queries";
 
 export const metadata = { title: "Annual summary" };
 

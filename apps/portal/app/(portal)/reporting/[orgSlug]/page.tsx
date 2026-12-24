@@ -1,11 +1,9 @@
-import { redirect } from "next/navigation";
 import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
 import { Notice } from "@mc/portal-core/components/Notice";
 import { hintClass } from "@mc/portal-core/ui-classes";
-import { orgRouteKey } from "@mc/portal-core/org-slug";
-import { reportingPath } from "@/lib/org-routes";
-import { periodsForOrgSlug, reportingOrgs } from "../../route-queries";
+import { reportingOrgs } from "../../route-queries";
 import { ReportingPicker } from "../ReportingPicker";
+import { ReportingOrgHint } from "../ReportingOrgHint";
 
 export const metadata = { title: "Reporting" };
 
@@ -17,12 +15,11 @@ export default async function ReportingOrgPage({
   searchParams: Promise<{ msg?: string }>;
 }) {
   const [{ orgSlug }, s] = await Promise.all([params, searchParams]);
-  const [{ org, periods }, orgs] = await Promise.all([periodsForOrgSlug(orgSlug), reportingOrgs()]);
-  if (org && orgRouteKey(org) !== orgSlug) redirect(reportingPath(orgRouteKey(org), undefined, s.msg));
+  const orgs = await reportingOrgs();
 
   return (
     <>
-      <Breadcrumb items={[{ href: "/reporting", label: "Reporting" }, { label: org?.short_name ?? "Organization" }]} />
+      <Breadcrumb items={[{ href: "/reporting", label: "Reporting" }, { label: "Organization" }]} />
       <h1>Reporting</h1>
       <p data-ui="hint" className={hintClass}>
         Choose a period for this organization, then enter its numbers. Each number saves on its own. Leave a field empty when the
@@ -32,12 +29,9 @@ export default async function ReportingOrgPage({
       {orgs.length === 0 ? (
         <p>You do not have access to any organization&apos;s numbers.</p>
       ) : (
-        <ReportingPicker orgs={orgs} orgSlug={org ? orgRouteKey(org) : orgSlug} />
+        <ReportingPicker orgs={orgs} orgSlug={orgSlug} />
       )}
-      {org && periods.length === 0 && (
-        <p>There are no reporting periods yet. An administrator adds them on Reporting periods.</p>
-      )}
-      {!org && <p>That organization is not available.</p>}
+      <ReportingOrgHint orgSlug={orgSlug} />
     </>
   );
 }

@@ -1,19 +1,17 @@
-import Form from "next/form";
-import { cardClass, fieldClass, filtersClass, hintClass, tableWrapClass, selectClass, inputClass, tableClass, confirmClass, historyClass, reportExtraClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { cardClass, fieldClass, hintClass, inputClass, confirmClass, historyClass, reportExtraClass, detailsSummaryClass, tableWrapClass, tableClass } from "@mc/portal-core/ui-classes";
 import { factMissingClass } from "@mc/portal-core/ui-misc";
 import { besideClass, checkinDueClass, checkinHeadClass, factClass, kickerClass, questionClass } from "@mc/portal-core/ui-annual";
 import Link from "next/link";
-import { Breadcrumb } from "@mc/portal-core/components/Breadcrumb";
-import { Badge, Notice } from "@mc/portal-core/components/Notice";
+import { Badge } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { AnswerField, type AnswerHistory } from "@/components/AnswerField";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
-import { PhotoPanel, type PanelPhoto } from "@/components/PhotoPanel";
-import { callProcedure, currentActorId, getAccess, serverStorage } from "@/lib/data/client";
-import { reportingPath, volunteersPath } from "@/lib/org-routes";
-import { getDb } from "@mc/db";
-import { and } from "@prisma/orm-postgres/orm-client";
-import type { RichDoc } from "@mc/portal-core/annual/rich-text";
+import { PhotoPanel } from "@/components/PhotoPanel";
+import { checkinsPath, reportingPath, volunteersPath } from "@/lib/org-routes";
+import { orgRouteKey } from "@mc/portal-core/org-slug";
 import {
   CHECKIN_QUESTIONS,
   CHECKIN_STATUS,
@@ -22,95 +20,64 @@ import {
   dayText,
   monthTitle,
   monthValue,
-  parseMonth,
   utahDateTime,
   type CheckinStatus,
   volunteersText,
 } from "@mc/portal-core/annual/format";
 import { reopenCheckin, submitCheckin } from "./actions";
+import { loadCheckinMonth, loadCheckinMonths, type MonthRow } from "./checkin-queries";
 
-export const metadata = { title: "Monthly check-in" };
-
-type Search = { org?: string; month?: string; msg?: string };
 export type Org = { id: string; name: string; short_name: string; slug?: string; can_enter: boolean; can_submit: boolean };
-export type MonthRow = { year: number; month: number; due_on: string; status: CheckinStatus; submitted_at: string | null; checkin_id: string | null };
+export type { MonthRow };
 
-function asIso(value: Date | string | null | undefined) {
-  if (value == null) return null;
-  return value instanceof Date ? value.toISOString() : String(value);
+export function CheckinMonths({ orgSlug }: { orgSlug: string }) {
+  const query = useQuery({
+    queryKey: ["checkin-months", orgSlug],
+    queryFn: () => loadCheckinMonths(orgSlug),
+  });
+  if (query.isLoading) return <p>Loading months…</p>;
+  const org = query.data?.org;
+  const months = query.data?.months ?? [];
+  if (!org) return <p>That organization is not available.</p>;
+  return (
+    <section data-ui="card" className={cardClass} aria-labelledby="months-h">
+      <h2 id="months-h">{org.short_name} months</h2>
+      {months.length === 0 ? (
+        <p data-ui="hint" className={hintClass}>No submitted check-ins yet.</p>
+      ) : (
+        <div data-ui="table-wrap" className={tableWrapClass}>
+          <table className={tableClass} data-ui="table">
+            <thead><tr><th scope="col">Month</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              {months.map((m) => (
+                <tr key={`${m.year}-${m.month}`}>
+                  <td><Link href={checkinsPath(orgRouteKey(org), monthValue(m.year, m.month))}>{monthTitle(m.year, m.month)}</Link></td>
+                  <td>{dayText(m.due_on)}</td>
+                  <td><Badge tone={CHECKIN_STATUS[m.status].tone}>{CHECKIN_STATUS[m.status].text}</Badge></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p data-ui="hint" className={hintClass}>Check-ins start with December 2026. Earlier months can be filled in, but they are never marked overdue.</p>
+    </section>
+  );
 }
 
-export async function Checkin({ org, year, month, months, personName, isAdmin }: { org: Org; year: number; month: number; months: MonthRow[]; personName: string; isAdmin: boolean }) {
-  const actorId = await currentActorId();
-  const db = getDb();
+export function Checkin({ orgSlug, month: monthParam }: { orgSlug: string; month: string }) {
+  const query = useQuery({
+    queryKey: ["checkin", orgSlug, monthParam],
+    queryFn: () => loadCheckinMonth(orgSlug, monthParam),
+  });
+  if (query.isLoading) return <p>Loading the check-in…</p>;
+  const data = query.data;
+  if (!data) return <p>That check-in is not available.</p>;
+  if (data.empty) return <p>This month has no submitted check-in.</p>;
+  const { org, year, month, months, personName, isAdmin, numbers, names, answers, history, photos, events } = data;
+  const c = data.checkin;
   const row = months.find((m) => m.year === year && m.month === month);
-  const numbers = (await callProcedure(actorId, "checkin_numbers", { p_org: org.id, p_year: year, p_month: month }).catch(() => null)) as null | {
-    events: number; attendance: number | null; attendance_events: number; attendance_estimate: boolean; rehearsals: number; volunteer_hours: number | null; volunteers: number | null;
-  };
-  const checkin = await db.orm.portal.MonthlyCheckin.where((r) =>
-    and(r.organizationId.eq(org.id), r.year.eq(year), r.month.eq(month)),
-  ).first();
-  const c = checkin
-    ? { id: checkin.id, locked: checkin.locked, submitted_by: checkin.submittedById, submitted_at: asIso(checkin.submittedAt) }
-    : null;
   const future = new Date(Date.UTC(year, month - 1, 1)) > new Date();
-  if (!c && !org.can_enter) {
-    return <p>This month has no submitted check-in.</p>;
-  }
-  const [answerRows, historyRows, peopleRaw, photoRaw, eventRows] = c
-    ? await Promise.all([
-        db.orm.portal.CheckinAnswer.where((r) => r.checkinId.eq(c.id)).all(),
-        db.orm.portal.CheckinAnswerHistory.where((r) => r.organizationId.eq(org.id)).all(),
-        callProcedure(actorId, "checkin_people", { p_org: org.id }).catch(() => []),
-        db.orm.portal.ReportPhoto.where((r) => r.checkinId.eq(c.id)).all(),
-        db.orm.portal.CheckinEvent.where((r) => r.checkinId.eq(c.id)).all(),
-      ])
-    : [[], [], [], [], []];
-  const names = Object.fromEntries(((peopleRaw ?? []) as { id: string; display_name: string }[]).map((p) => [p.id, p.display_name]));
-  const answers = [...answerRows].map((a) => ({
-    id: a.id,
-    question: a.question,
-    body: a.body,
-    body_doc: a.bodyDoc as RichDoc | null,
-    row_version: a.rowVersion,
-    updated_by: a.updatedById,
-    updated_at: asIso(a.updatedAt)!,
-  }));
-  const history = [...historyRows]
-    .sort((a, b) => b.rowVersion - a.rowVersion)
-    .map((h) => ({
-      answer_id: h.answerId,
-      row_version: h.rowVersion,
-      body: h.body,
-      changed_by: h.changedById,
-      changed_at: asIso(h.changedAt)!,
-    }));
-  const photoRows = [...photoRaw]
-    .sort((a, b) => asIso(a.addedAt)!.localeCompare(asIso(b.addedAt)!))
-    .map((p) => ({
-      id: p.id,
-      storage_path: p.storagePath,
-      photographer: p.photographer,
-      caption: p.caption,
-      row_version: p.rowVersion,
-      content_type: p.contentType,
-      added_by: p.addedById,
-    }));
-  const signed = photoRows.length
-    ? (await serverStorage("report-photos").createSignedUrls(photoRows.map((p) => p.storage_path), 3600)).data ?? []
-    : [];
-  const photos: PanelPhoto[] = photoRows.map((p, i) => ({
-    id: p.id, url: signed[i]?.signedUrl ?? null, photographer: p.photographer, caption: p.caption, row_version: p.row_version,
-    content_type: p.content_type, added_by: names[p.added_by] ?? "someone",
-  }));
-  const events = [...eventRows]
-    .sort((a, b) => asIso(a.createdAt)!.localeCompare(asIso(b.createdAt)!))
-    .map((e) => ({
-      action: e.action,
-      reason: e.reason,
-      actor_person_id: e.actorUserId,
-      created_at: asIso(e.createdAt)!,
-    }));
   const locked = Boolean(c?.locked);
   const canEdit = org.can_enter && !locked && !future;
   const status: CheckinStatus = row?.status ?? (locked ? "submitted_on_time" : "not_started");

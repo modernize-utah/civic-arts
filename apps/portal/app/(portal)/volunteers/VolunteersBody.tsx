@@ -1,20 +1,21 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
 import { hintClass, sectionClass, tableWrapClass, tableClass, itemFactsClass, reportExtraClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { ProblemMessage } from "@mc/portal-core/components/Notice";
 import { formatDay } from "@mc/portal-core/admin/history";
 import { hoursText, monthLabel } from "@mc/portal-core/volunteers/volunteer-format";
-import { volunteerEntries, volunteerTotals } from "@/lib/volunteers/volunteers";
+import { loadVolunteerHours } from "./volunteer-queries";
 
-export async function Volunteers({
-  org,
-  period,
-}: {
-  org: { id: string; name: string; short_name: string };
-  period: { id: string; name: string; starts_on: string; ends_on: string };
-}) {
-  const [t, entries] = await Promise.all([
-    volunteerTotals(org.id, period.starts_on, period.ends_on),
-    volunteerEntries(org.id, period.starts_on, period.ends_on),
-  ]);
+export function Volunteers({ orgSlug, periodSlug }: { orgSlug: string; periodSlug: string }) {
+  const query = useQuery({
+    queryKey: ["volunteers", orgSlug, periodSlug],
+    queryFn: () => loadVolunteerHours(orgSlug, periodSlug),
+  });
+  if (query.isLoading) return <p>Loading volunteer hours…</p>;
+  const data = query.data;
+  if (!data) return <p>That page is not available.</p>;
+  const { org, period, totals: t, entries } = data;
 
   return (
     <section data-ui="section" className={sectionClass} aria-labelledby="vol-h">
@@ -129,7 +130,6 @@ export async function Volunteers({
           )}
         </>
       )}
-
     </section>
   );
 }

@@ -1,12 +1,11 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
 import { Badge, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { hintClass, sectionClass, tableWrapClass, tableClass, cellSubClass, cellMissingClass, itemAddClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { totalsNameClass, totalsTableClass } from "@mc/portal-core/ui-charts";
 import { ReportEntry, type EntryMetric } from "@/components/ReportEntry";
 import { formatDay } from "@mc/portal-core/admin/history";
-import { listMetrics } from "@/lib/admin/metrics";
-import { callProcedure, currentActorId } from "@/lib/data/client";
-import { getDb } from "@mc/db";
-import { and } from "@prisma/orm-postgres/orm-client";
 import {
   GOAL_WORDS,
   goalLabel,
@@ -17,9 +16,11 @@ import {
   runningTotal,
   type GoalStatus,
 } from "@/lib/reporting/compare-format";
-import { fieldKey, type OrgLite, type PeriodLite } from "@mc/portal-core/reporting/reporting-format";
-import { loadTotals, type Row } from "@/lib/reporting/totals";
+import { fieldKey, type PeriodLite } from "@mc/portal-core/reporting/reporting-format";
+import type { Row } from "@/lib/reporting/totals";
 import { TotalsCharts, type ChartData } from "@/components/TotalsCharts";
+import { loadReportingTotals } from "./reporting-queries";
+import { TotalsSkeleton } from "./ZoneSkeletons";
 
 const TONE: Record<GoalStatus, "good" | "warn" | "bad" | "muted"> = {
   none: "muted",
@@ -34,29 +35,18 @@ const periodWord = (p: PeriodLite) =>
   p.kind === "calendar_year" || p.kind === "fiscal_year" ? "year" : p.kind === "season" ? "season" : "period";
 
 // Task 2.5: per-period totals, goals, and comparisons with the equivalent earlier period, with charts.
-export async function TotalsSection({
-  org,
-  period,
-  periods,
-  personName,
-}: {
-  org: OrgLite;
-  period: PeriodLite;
-  periods: PeriodLite[];
-  personName: string;
-}) {
-  const actorId = await currentActorId();
-  const [metrics, submission, people] = await Promise.all([
-    listMetrics(),
-    getDb()
-      .orm.portal.ReportSubmission.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(period.id)))
-      .first(),
-    callProcedure(actorId, "report_people", { p_org: org.id }).catch(() => []),
-  ]);
-  const t = await loadTotals(org, period, periods, metrics);
-  const locked = Boolean(submission?.locked);
+export function TotalsSection({ orgSlug, periodSlug }: { orgSlug: string; periodSlug: string }) {
+  const query = useQuery({
+    queryKey: ["reporting-totals", orgSlug, periodSlug],
+    queryFn: () => loadReportingTotals(orgSlug, periodSlug),
+  });
+  if (query.isLoading) return <TotalsSkeleton />;
+  const data = query.data;
+  if (!data) return null;
+  const { org, period, totals: t, locked, people, access } = data;
+  const personName = access.display_name;
   const names: Record<string, string> = {};
-  for (const p of (people ?? []) as { id: string; display_name: string }[]) names[p.id] = p.display_name;
+  for (const p of people) names[p.id] = p.display_name;
   const name = (id: string | null | undefined) => (id ? (names[id] ?? "someone") : "someone");
   const { spans, earlier } = t;
   const word = periodWord(period);

@@ -1,10 +1,17 @@
 "use server";
 
-import { getAccess } from "@/lib/data/client";
+import { getAccess, callProcedure, currentActorId } from "@/lib/data/client";
 import { fieldKey, loadReport, metricsFor, MONTHS, utahDay } from "@/lib/reporting/reporting";
 import { formatDay } from "@mc/portal-core/admin/history";
 import type { EntryMetric } from "@/components/ReportEntry";
 import { resolveOrgPeriod } from "../route-queries";
+import { listItems, listProductions, listVenues } from "@mc/portal-core/reporting/items";
+import { listMetrics } from "@/lib/admin/metrics";
+import { loadEnrollment } from "@/lib/reporting/enrollment";
+import { loadTotals } from "@/lib/reporting/totals";
+import { equivalentPeriod } from "@/lib/reporting/compare-format";
+import { getDb } from "@mc/db";
+import { and } from "@prisma/orm-postgres/orm-client";
 
 export async function loadReportingNumbers(orgSlug: string, periodSlug: string) {
   const access = await getAccess();
@@ -71,5 +78,88 @@ export async function loadReportingNumbers(orgSlug: string, periodSlug: string) 
       key: e.created_at + e.action,
       text: `${e.action === "submitted" ? "Submitted" : "Reopened"} by ${name(e.actor_person_id)}, ${formatDay(utahDay(e.created_at))}${e.reason ? `. Why: ${e.reason}` : ""}`,
     })),
+  };
+}
+
+export async function loadReportingItems(orgSlug: string, periodSlug: string) {
+  const { org, period } = await resolveOrgPeriod(orgSlug, periodSlug);
+  if (!org || !period) return null;
+  if (org.kind !== "ao") return { org, period, society: true as const };
+  const [{ items, values, failed }, productions, venues, metrics] = await Promise.all([
+    listItems(org.id, period.starts_on, period.ends_on),
+    listProductions(org.id),
+    listVenues(),
+    listMetrics(),
+  ]);
+  return { org, period, society: false as const, items, values, failed, productions, venues, metrics };
+}
+
+export async function loadReportingEnrollment(orgSlug: string, periodSlug: string) {
+  const access = await getAccess();
+  const { org, period, periods } = await resolveOrgPeriod(orgSlug, periodSlug);
+  if (!access || !org || !period) return null;
+  if (period.kind !== "calendar_year") return { org, period, periods, access, calendar: false as const };
+  const actorId = await currentActorId();
+  const lastYear = equivalentPeriod(period, periods);
+  const [e, submission, people, participantRows, previousRows] = await Promise.all([
+    loadEnrollment(org.id, period.id),
+    getDb()
+      .orm.portal.ReportSubmission.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(period.id)))
+      .first(),
+    callProcedure(actorId, "report_people", { p_org: org.id }).catch(() => []),
+    getDb()
+      .orm.portal.ReportValue.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(period.id), row.month.eq(0)))
+      .all(),
+    lastYear
+      ? getDb()
+          .orm.portal.EnrollmentCount.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(lastYear.id)))
+          .all()
+      : Promise.resolve([]),
+  ]);
+  return {
+    org,
+    period,
+    periods,
+    access: { is_admin: access.is_admin, display_name: access.display_name },
+    calendar: true as const,
+    lastYear,
+    enrollment: e,
+    locked: Boolean(submission?.locked),
+    people: (people ?? []) as { id: string; display_name: string }[],
+    participantRows: participantRows.map((row) => ({
+      metric_id: row.metricId,
+      value: row.value == null ? null : String(row.value),
+      row_version: row.rowVersion,
+    })),
+    previousRows: previousRows.map((row) => ({
+      metric_id: row.metricId,
+      category: row.category,
+      value: row.value == null ? null : Number(row.value),
+      metric_version_id: row.metricVersionId,
+    })),
+  };
+}
+
+export async function loadReportingTotals(orgSlug: string, periodSlug: string) {
+  const access = await getAccess();
+  const { org, period, periods } = await resolveOrgPeriod(orgSlug, periodSlug);
+  if (!access || !org || !period) return null;
+  const actorId = await currentActorId();
+  const [metrics, submission, people] = await Promise.all([
+    listMetrics(),
+    getDb()
+      .orm.portal.ReportSubmission.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(period.id)))
+      .first(),
+    callProcedure(actorId, "report_people", { p_org: org.id }).catch(() => []),
+  ]);
+  const totals = await loadTotals(org, period, periods, metrics);
+  return {
+    org,
+    period,
+    periods,
+    access: { display_name: access.display_name },
+    locked: Boolean(submission?.locked),
+    people: (people ?? []) as { id: string; display_name: string }[],
+    totals,
   };
 }

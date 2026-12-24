@@ -101,3 +101,73 @@ export function boardPresentPath(org?: OrgRef | string | null, year?: number | s
   if (orgKey && yearKey) return `/board/present/${orgKey}/${yearKey}`;
   return "/board/present";
 }
+
+export function pathParts(pathname: string) {
+  return pathname.split("/").filter(Boolean);
+}
+
+export function reportingRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "reporting" || parts[1] === "items") return {};
+  return { orgSlug: parts[1], periodSlug: parts[2] };
+}
+
+export function budgetsRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "budgets") return {};
+  return { orgSlug: parts[1], periodSlug: parts[2] };
+}
+
+export function volunteersRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "volunteers") return {};
+  return { orgSlug: parts[1], periodSlug: parts[2] };
+}
+
+export function summaryRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "summary") return {};
+  return { orgSlug: parts[1], periodSlug: parts[2] };
+}
+
+export function checkinsRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "checkins") return {};
+  return { orgSlug: parts[1], month: parts[2] };
+}
+
+export function annualRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "annual" || parts[1] === "years" || parts[1] === "final") return {};
+  return { orgSlug: parts[1], year: parts[2] === "final" ? undefined : parts[2] };
+}
+
+export function annualYearsRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "annual" || parts[1] !== "years") return {};
+  return { year: parts[2] };
+}
+
+export function reviewRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "review") return {};
+  return { year: parts[1] };
+}
+
+export function boardRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "board" || parts[1] === "results" || parts[1] === "present") return {};
+  return { year: parts[1], orgSlug: parts[2] };
+}
+
+export function boardResultsRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "board" || parts[1] !== "results") return {};
+  return { orgSlug: parts[2], year: parts[3] };
+}
+
+export function boardPresentRoute(pathname: string) {
+  const parts = pathParts(pathname);
+  if (parts[0] !== "board" || parts[1] !== "present") return {};
+  return { orgSlug: parts[2], year: parts[3] };
+}

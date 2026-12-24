@@ -1,23 +1,33 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
 import { ReportEntry, type EntryField, type EntryMetric } from "@/components/ReportEntry";
 import { fieldClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, tableWrapClass, inputClass, historyClass, tableClass, reportExtraClass, itemAddClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { EnrollmentCsv } from "@/components/EnrollmentCsv";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
-import { callProcedure, currentActorId } from "@/lib/data/client";
-import { getDb } from "@mc/db";
-import { and } from "@prisma/orm-postgres/orm-client";
 import { formatDay } from "@mc/portal-core/admin/history";
-import { utahDay, versionInEffect, type OrgLite, type PeriodLite } from "@mc/portal-core/reporting/reporting-format";
+import { utahDay, versionInEffect } from "@mc/portal-core/reporting/reporting-format";
 import {
-  BREAKDOWN_METRICS,
   BREAKDOWNS,
   categoryLabel,
-  loadEnrollment,
   NOT_VALID_ZIP,
   type BreakdownRole,
-} from "@/lib/reporting/enrollment";
-import { compare, comparisonText, equivalentPeriod } from "@/lib/reporting/compare-format";
+} from "@mc/portal-core/reporting/enrollment-format";
+import { compare, comparisonText } from "@/lib/reporting/compare-format";
 import { addEnrollmentZip, copyEnrollmentToParticipants } from "./enrollment-actions";
 import { ProblemMessage } from "@mc/portal-core/components/Notice";
+import { loadReportingEnrollment } from "./reporting-queries";
+import { EnrollmentSkeleton } from "./ZoneSkeletons";
+
+const BREAKDOWN_METRICS: Record<BreakdownRole, string> = {
+  total: "Participants enrolled",
+  west_jordan: "Enrolled participants who live in West Jordan",
+  other_residents: "Enrolled participants from other communities",
+  age_range: "Enrolled participants by age range",
+  role: "Enrolled participants by role",
+  heard: "Enrolled participants by how they heard",
+  zip: "Enrolled participants by ZIP code",
+};
 
 const HINTS: Partial<Record<BreakdownRole, string>> = {
   role: "People may choose several roles, so these can add up to more than the total.",
@@ -28,20 +38,16 @@ const HINTS: Partial<Record<BreakdownRole, string>> = {
 
 // Task 2.4b: an organization's enrollment counts for a calendar year, typed (autosave) or, for
 // administrators, counted from the website's participant export on their own device.
-export async function EnrollmentSection({
-  org,
-  period,
-  isAdmin,
-  personName,
-  periods = [],
-}: {
-  org: OrgLite;
-  period: PeriodLite;
-  periods?: PeriodLite[];
-  isAdmin: boolean;
-  personName: string;
-}) {
-  if (period.kind !== "calendar_year") {
+export function EnrollmentSection({ orgSlug, periodSlug }: { orgSlug: string; periodSlug: string }) {
+  const query = useQuery({
+    queryKey: ["reporting-enrollment", orgSlug, periodSlug],
+    queryFn: () => loadReportingEnrollment(orgSlug, periodSlug),
+  });
+  if (query.isLoading) return <EnrollmentSkeleton />;
+  const data = query.data;
+  if (!data) return null;
+  const { org, period } = data;
+  if (!data.calendar) {
     return (
       <section data-ui="section" className={sectionClass} aria-labelledby="enrollment-h" id="enrollment">
         <h2 id="enrollment-h">Enrollment</h2>
@@ -50,47 +56,15 @@ export async function EnrollmentSection({
     );
   }
 
-  const actorId = await currentActorId();
-  // Task 2.5 criterion 20: last year's counts beside this year's.
-  const lastYear = equivalentPeriod(period, periods);
-  const [e, submission, people, participantRows, previousRows] = await Promise.all([
-    loadEnrollment(org.id, period.id),
-    getDb()
-      .orm.portal.ReportSubmission.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(period.id)))
-      .first(),
-    callProcedure(actorId, "report_people", { p_org: org.id }).catch(() => []),
-    getDb()
-      .orm.portal.ReportValue.where((row) =>
-        and(row.organizationId.eq(org.id), row.periodId.eq(period.id), row.month.eq(0)),
-      )
-      .all(),
-    lastYear
-      ? getDb()
-          .orm.portal.EnrollmentCount.where((row) =>
-            and(row.organizationId.eq(org.id), row.periodId.eq(lastYear.id)),
-          )
-          .all()
-      : Promise.resolve([]),
-  ]);
+  const { lastYear, enrollment: e, people, participantRows, previousRows, access } = data;
+  const isAdmin = access.is_admin;
+  const personName = access.display_name;
   const names: Record<string, string> = {};
-  for (const p of (people ?? []) as { id: string; display_name: string }[]) names[p.id] = p.display_name;
+  for (const p of people) names[p.id] = p.display_name;
   const name = (id: string) => names[id] ?? "someone";
-  const locked = Boolean(submission?.locked) || e.failed;
-  const participants = {
-    data: participantRows.map((row) => ({
-      metric_id: row.metricId,
-      value: row.value == null ? null : String(row.value),
-      row_version: row.rowVersion,
-    })),
-  };
-  const previous = {
-    data: previousRows.map((row) => ({
-      metric_id: row.metricId,
-      category: row.category,
-      value: row.value == null ? null : Number(row.value),
-      metric_version_id: row.metricVersionId,
-    })),
-  };
+  const locked = data.locked || e.failed;
+  const participants = { data: participantRows };
+  const previous = { data: previousRows };
   const metricOf = (role: BreakdownRole) => e.metrics.find((m) => m.name === BREAKDOWN_METRICS[role]);
 
   const field = (role: BreakdownRole, metricId: string, category: string, title: string): EntryField => {
@@ -205,7 +179,7 @@ export async function EnrollmentSection({
           <p>Some enrollment counts could not be loaded. Reload the page before entering anything.</p>
         </ProblemMessage>
       )}
-      {submission?.locked && (
+      {data.locked && (
         <p data-ui="hint" className={hintClass}>This year&apos;s report is submitted, so these counts are read-only until an administrator reopens it.</p>
       )}
 

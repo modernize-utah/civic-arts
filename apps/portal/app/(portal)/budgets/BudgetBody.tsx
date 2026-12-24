@@ -1,36 +1,46 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
 import { cardClass, fieldClass, formActionsClass, formClass, hintClass, sectionClass, tableWrapClass, inputClass, textareaClass, messageClass, tableClass, historyClass, reportExtraClass, itemAddClass, feedbackBodyClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import { ProblemMessage } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { BudgetCsv } from "@/components/BudgetCsv";
-import { getDb } from "@mc/db";
-import { and } from "@prisma/orm-postgres/orm-client";
 import { formatDay } from "@mc/portal-core/admin/history";
-import { utahDay } from "@/lib/reporting/reporting";
-import { loadBudget } from "@/lib/finance/budgets";
+import { utahDay } from "@mc/portal-core/reporting/reporting-format";
 import { CATEGORY_LABEL, categoryTotals, money, varianceText, type BudgetLine, type Category } from "@mc/portal-core/finance/budget-format";
 import { amendBudget, approveBudget, saveBudgetSheetUrl } from "./actions";
 import { ArrowRight, CreditCard, ExternalLink, FileSpreadsheet } from "lucide-react";
 import { docActionClass, docIconClass, docLinkClass, docLinksClass } from "@mc/portal-core/ui-misc";
+import { loadBudgetPage } from "./budget-queries";
 
 const CATS: Category[] = ["earned", "public", "private", "expense"];
 
-export async function Budget({
+export function Budget({ orgSlug, periodSlug }: { orgSlug: string; periodSlug: string }) {
+  const query = useQuery({
+    queryKey: ["budgets", orgSlug, periodSlug],
+    queryFn: () => loadBudgetPage(orgSlug, periodSlug),
+  });
+  if (query.isLoading) return <p>Loading the budget…</p>;
+  const data = query.data;
+  if (!data) return <p>That budget is not available.</p>;
+  return <BudgetView org={data.org} period={data.period} lines={data.lines} isAdmin={data.isAdmin} b={data.budget} sheetUrl={data.sheetUrl} />;
+}
+
+function BudgetView({
   org,
   period,
   lines,
   isAdmin,
+  b,
+  sheetUrl,
 }: {
   org: { id: string; name: string; short_name: string };
   period: { id: string; name: string; starts_on: string; ends_on: string };
   lines: BudgetLine[];
   isAdmin: boolean;
+  b: NonNullable<Awaited<ReturnType<typeof loadBudgetPage>>>["budget"];
+  sheetUrl: string | null;
 }) {
-  const b = await loadBudget(org.id, period.id);
-  // The organization's Budget & Actuals sheet for this fiscal year (read only by finance readers).
-  const sheet = await getDb()
-    .orm.portal.BudgetSheetLink.where((row) => and(row.organizationId.eq(org.id), row.periodId.eq(period.id)))
-    .first();
-  const sheetUrl = sheet?.url ?? null;
   const who = (id: string) => b.names[id] ?? "someone";
   const inForce = b.inForce;
   // Every line that has a figure in the current import or the budget in force, in template order.

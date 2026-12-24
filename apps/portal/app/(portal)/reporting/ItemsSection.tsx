@@ -1,42 +1,47 @@
+"use client";
+
 import Form from "next/form";
+import { useQuery } from "@tanstack/react-query";
 import { cardClass, fieldClass, filtersClass, formActionsClass, formClass, formGridClass, hintClass, sectionClass, tableWrapClass, selectClass, inputClass, tableClass, cellSubClass, itemAddClass, setupListClass, cellNowrapClass, detailsSummaryClass } from "@mc/portal-core/ui-classes";
 import Link from "next/link";
 import { Badge, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { formatDay } from "@mc/portal-core/admin/history";
-import { listMetrics } from "@/lib/admin/metrics";
 import {
   ACTIVITY_TYPES,
-  listItems,
-  listProductions,
-  listVenues,
   REHEARSAL_KINDS,
   typeLabel,
   type Item,
   setupChoices,
   setupLabel,
-} from "@mc/portal-core/reporting/items";
+} from "@mc/portal-core/reporting/items-format";
 import { VenueSetupPicker } from "@/components/VenueSetupPicker";
 import { addItem, addProduction, removeProduction, renameProduction } from "./item-actions";
-
-type Org = { id: string; short_name: string; kind: "society" | "ao"; slug?: string };
-type Period = { id: string; starts_on: string; ends_on: string; slug?: string };
+import { loadReportingItems } from "./reporting-queries";
+import { ItemsSkeleton } from "./ZoneSkeletons";
 
 // Task 2.4: an AO's events and rehearsals dated inside the chosen period, with the Add forms and productions.
-export async function ItemsSection({
-  org,
-  period,
+export function ItemsSection({
+  orgSlug,
+  periodSlug,
   canEnter,
   production,
   dup,
 }: {
-  org: Org;
-  period: Period;
+  orgSlug: string;
+  periodSlug: string;
   canEnter: boolean;
   production?: string;
   dup?: string;
 }) {
-  if (org.kind !== "ao") {
+  const query = useQuery({
+    queryKey: ["reporting-items", orgSlug, periodSlug],
+    queryFn: () => loadReportingItems(orgSlug, periodSlug),
+  });
+  if (query.isLoading) return <ItemsSkeleton />;
+  const data = query.data;
+  if (!data) return null;
+  if (data.society) {
     return (
       <section data-ui="section" className={sectionClass} aria-labelledby="items-h" id="items">
         <h2 id="items-h">Events and rehearsals</h2>
@@ -44,12 +49,7 @@ export async function ItemsSection({
       </section>
     );
   }
-  const [{ items, values, failed }, productions, venues, metrics] = await Promise.all([
-    listItems(org.id, period.starts_on, period.ends_on),
-    listProductions(org.id),
-    listVenues(),
-    listMetrics(),
-  ]);
+  const { org, period, items, values, failed, productions, venues, metrics } = data;
   const activeProductions = productions.filter((p) => !p.removed_at);
   const shown = production ? items.filter((i) => i.production_id === production) : items;
   const idOf = (n: string) => metrics.find((m) => m.name === n)?.id;

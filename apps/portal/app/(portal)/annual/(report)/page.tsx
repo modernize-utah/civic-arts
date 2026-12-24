@@ -6,7 +6,7 @@ import Link from "next/link";
 import { findOrgByRoute, orgRouteKey } from "@mc/portal-core/org-slug";
 import { getAccess } from "@/lib/data/client";
 import { annualPath } from "@/lib/org-routes";
-import { annualOrgsFor, annualYears } from "../AnnualBody";
+import { annualOrgsFor, annualYears } from "../annual-queries";
 import { AnnualPicker } from "@/components/SectionPicker";
 import type { RouteOrg } from "../../route-queries";
 
