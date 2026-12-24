@@ -46,9 +46,9 @@ export default async function ItemPage({
   const { item, names } = r;
   const productions = await listProductions(item.organization_id);
   const name = (pid: string | null | undefined) => (pid ? (names[pid] ?? "someone") : "someone");
-  const period = s.period && UUID.test(s.period) ? s.period : "";
+  const period = s.period ?? "";
   const orgKey = await organizationRouteParam(item.organization_id);
-  const back = `/reporting?org=${orgKey}${period ? `&period=${period}` : ""}#items`;
+  const back = `${period ? `/reporting/${orgKey}/${period}` : `/reporting/${orgKey}`}#items`;
   const removed = Boolean(item.removed_at);
   const cancelled = Boolean(item.cancelled_at);
   const locked = r.locked || removed || r.failed;

@@ -1,0 +1,244 @@
+[
+  {
+    "id": "column.platform.reporting_period.slug",
+    "label": "Add column \"slug\" to \"reporting_period\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "column",
+        "name": "slug",
+        "table": "reporting_period"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"slug\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "platform",
+          "reporting_period",
+          "slug"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"slug\" on \"reporting_period\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"slug\"",
+        "sql": "ALTER TABLE \"platform\".\"reporting_period\" ADD COLUMN \"slug\" citext"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"slug\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "platform",
+          "reporting_period",
+          "slug"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"slug\" on \"reporting_period\""
+        }
+      },
+      {
+        "description": "verify column \"slug\" has type \"citext\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "platform",
+          "reporting_period",
+          "slug",
+          "citext"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-reporting-period-slug",
+    "label": "Data transform: backfill-reporting-period-slug",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "column",
+        "name": "slug",
+        "table": "reporting_period"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-reporting-period-slug has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"platform\".\"reporting_period\" WHERE \"reporting_period\".\"slug\" IS NULL LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-reporting-period-slug",
+        "sql": "UPDATE \"platform\".\"reporting_period\" SET \"slug\" = CASE\n                WHEN COALESCE(NULLIF(trim(both '-' from lower(regexp_replace(\"reporting_period\".\"name\"::text, '[^a-zA-Z0-9]+', '-', 'g'))), ''), 'period') = 'items'\n                  THEN 'items-2'\n                ELSE COALESCE(NULLIF(trim(both '-' from lower(regexp_replace(\"reporting_period\".\"name\"::text, '[^a-zA-Z0-9]+', '-', 'g'))), ''), 'period')\n              END, \"updatedAt\" = $1 WHERE \"reporting_period\".\"slug\" IS NULL",
+        "params": [
+          "2026-12-23T21:10:36.308Z"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-reporting-period-slug resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"platform\".\"reporting_period\" WHERE \"reporting_period\".\"slug\" IS NULL LIMIT 1) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "reporting_period",
+            "column": "slug",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "data_migration.dedupe-reporting-period-slug",
+    "label": "Data transform: dedupe-reporting-period-slug",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Check dedupe-reporting-period-slug has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"platform\".\"reporting_period\" WHERE EXISTS (\n                SELECT 1 FROM platform.reporting_period AS other\n                WHERE other.\"tenantId\" = \"reporting_period\".\"tenantId\"\n                  AND other.slug = \"reporting_period\".\"slug\"\n                  AND other.id <> \"reporting_period\".\"id\"\n              ) LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run dedupe-reporting-period-slug",
+        "sql": "UPDATE \"platform\".\"reporting_period\" SET \"slug\" = (\n                \"reporting_period\".\"slug\"::text || '-' || (\n                  SELECT (COUNT(*) + 1)::text\n                  FROM platform.reporting_period AS earlier\n                  WHERE earlier.\"tenantId\" = \"reporting_period\".\"tenantId\"\n                    AND earlier.slug = \"reporting_period\".\"slug\"\n                    AND (earlier.\"createdAt\", earlier.id) < (\"reporting_period\".\"createdAt\", \"reporting_period\".\"id\")\n                )\n              ), \"updatedAt\" = $1 WHERE EXISTS (\n                SELECT 1 FROM platform.reporting_period AS earlier\n                WHERE earlier.\"tenantId\" = \"reporting_period\".\"tenantId\"\n                  AND earlier.slug = \"reporting_period\".\"slug\"\n                  AND (earlier.\"createdAt\", earlier.id) < (\"reporting_period\".\"createdAt\", \"reporting_period\".\"id\")\n              )",
+        "params": [
+          "2026-12-23T21:10:36.309Z"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify dedupe-reporting-period-slug resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"platform\".\"reporting_period\" WHERE EXISTS (\n                SELECT 1 FROM platform.reporting_period AS other\n                WHERE other.\"tenantId\" = \"reporting_period\".\"tenantId\"\n                  AND other.slug = \"reporting_period\".\"slug\"\n                  AND other.id <> \"reporting_period\".\"id\"\n              ) LIMIT 1) AS ok",
+        "params": []
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.reporting_period.slug",
+    "label": "Set NOT NULL on \"reporting_period\".\"slug\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "column",
+        "name": "slug",
+        "table": "reporting_period"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"slug\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "platform",
+          "reporting_period",
+          "slug"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"slug\" on \"reporting_period\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"slug\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"platform\".\"reporting_period\" WHERE \"slug\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "reporting_period",
+            "column": "slug",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"slug\"",
+        "sql": "ALTER TABLE \"platform\".\"reporting_period\" ALTER COLUMN \"slug\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"slug\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "platform",
+          "reporting_period",
+          "slug",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.reporting_period.reporting_period_tenantId_slug_key",
+    "label": "Add unique constraint on \"reporting_period\" (tenantId, slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "unique",
+        "name": "reporting_period_tenantId_slug_key",
+        "table": "reporting_period"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"reporting_period_tenantId_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "reporting_period_tenantId_slug_key",
+          "platform",
+          "\"platform\".\"reporting_period\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"reporting_period_tenantId_slug_key\" on \"reporting_period\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"reporting_period_tenantId_slug_key\"",
+        "sql": "ALTER TABLE \"platform\".\"reporting_period\" ADD CONSTRAINT \"reporting_period_tenantId_slug_key\" UNIQUE (\"tenantId\", \"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"reporting_period_tenantId_slug_key\" exists on (tenantId, slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "reporting_period_tenantId_slug_key",
+          "platform",
+          "\"platform\".\"reporting_period\"",
+          "u",
+          "[\"tenantId\",\"slug\"]"
+        ]
+      }
+    ]
+  }
+]

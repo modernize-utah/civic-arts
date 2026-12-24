@@ -22,7 +22,7 @@ export function MainContent({
       id={id}
       aria-label={label}
       data-shell-frame=""
-      className={cn("min-h-0 min-w-0 flex-1", scroll ? "overflow-y-auto" : "flex flex-col overflow-hidden")}
+      className={cn("relative min-h-0 min-w-0 flex-1", scroll ? "overflow-y-auto" : "flex flex-col overflow-hidden")}
     >
       <div
         className={cn(

@@ -57,7 +57,7 @@ test("5. item types and lengths", () => {
 
 test("8. sources: a report section links to the report; feedback shows its reference only", () => {
   const section = sourceLink({ source_kind: "report_section", source_org_id: "o1", source_year: 2026, source_section: "reflection", source_feedback_id: null }, "West Jordan Symphony");
-  assert.deepEqual(section, { text: "From West Jordan Symphony's 2026 annual report: Organizational reflection", href: "/annual?org=o1&year=2026#s-reflection" });
+  assert.deepEqual(section, { text: "From West Jordan Symphony's 2026 annual report: Organizational reflection", href: "/annual/o1/2026#s-reflection" });
   const fb = sourceLink({ source_kind: "feedback", source_org_id: null, source_year: null, source_section: null, source_feedback_id: "a0390574-0000-4000-8000-000000000000" }, undefined);
   assert.deepEqual(fb, { text: "From feedback FB-a0390574", href: null });
   assert.equal(sourceLink({ source_kind: null, source_org_id: null, source_year: null, source_section: null, source_feedback_id: null }, undefined), null);

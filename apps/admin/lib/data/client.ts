@@ -10,4 +10,5 @@ export {
   serverStorage,
   organizationByRoute,
   organizationRouteParam,
+  allocatePeriodSlug,
 } from "@mc/portal-data";

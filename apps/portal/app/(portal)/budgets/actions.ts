@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, organizationRouteParam, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, organizationRouteParam, periodRouteParam, ProcedureError } from "@/lib/data/client";
+import { budgetsPath } from "@/lib/org-routes";
 import { errorCode } from "@mc/portal-core/admin/messages";
 import { budgetProblem } from "@mc/portal-core/finance/budget-format";
 import { UUID } from "@mc/portal-core/validation";
@@ -19,8 +20,8 @@ const amountOk = (v: unknown) => v === null || (typeof v === "number" && Number.
 
 async function back(org: string, period: string, msg: string): Promise<never> {
   const key = UUID.test(org) ? await organizationRouteParam(org) : "";
-  const q = key && UUID.test(period) ? `org=${key}&period=${period}&` : "";
-  redirect(`/budgets?${q}msg=${msg}`);
+  const periodKey = UUID.test(period) ? await periodRouteParam(period) : "";
+  redirect(budgetsPath(key || undefined, periodKey || undefined, msg));
 }
 
 function asPgError(error: unknown): Parameters<typeof errorCode>[0] {

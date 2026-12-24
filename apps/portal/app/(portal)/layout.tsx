@@ -2,6 +2,7 @@ import { brandForCookie } from "@mc/brand/server";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { PortalFrame } from "@/components/PortalFrame";
+import { QueryProvider } from "@/components/QueryProvider";
 import { SIDEBAR_COOKIE } from "@/lib/nav";
 import { CommentTool } from "@/components/CommentTool";
 import { TableCardLabels } from "@mc/portal-core/components/TableCardLabels";
@@ -40,6 +41,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const photoPath = cards[0]?.photo_path;
   const photoUrl = photoPath ? (await photoUrls([photoPath]))[photoPath] : undefined;
   return (
+    <QueryProvider>
     <PortalFrame
       wordmarkUrl={brand.wordmark}
       markUrl={brand.mark}
@@ -70,5 +72,6 @@ export default async function PortalLayout({ children }: { children: React.React
       <CommentTool />
       <TableCardLabels />
     </PortalFrame>
+    </QueryProvider>
   );
 }

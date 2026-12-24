@@ -11,7 +11,7 @@ const checkin = (over: Partial<ReminderLine> = {}): ReminderLine => ({
   email: "sample.wjs.leader@example.com",
   reminder_type: "checkin",
   step: "due_soon",
-  details: { title: "Monthly check-in for December 2026", ao: "WJS", due_on: "2027-01-13", path: "/checkins?org=abc&month=2026-12" },
+  details: { title: "Monthly check-in for December 2026", ao: "WJS", due_on: "2027-01-13", path: "/checkins/abc/2026-12" },
   ...over,
 });
 
@@ -20,12 +20,12 @@ test("14. a check-in email says what is due, for which AO, the Utah date, and li
   assert.equal(m.to, "sample.wjs.leader@example.com");
   assert.equal(m.subject, "Due soon: Monthly check-in for December 2026 (WJS)");
   assert.match(m.text, /Monthly check-in for December 2026 for WJS is due Wednesday, January 13, 2027\./);
-  assert.match(m.text, /Open in the portal: https:\/\/portal\.wjarts\.org\/checkins\?org=abc&month=2026-12/);
+  assert.match(m.text, /Open in the portal: https:\/\/portal\.wjarts\.org\/checkins\/abc\/2026-12/);
   assert.match(m.text, /You received this because your role is set to receive monthly check-in reminders/);
   assert.doesNotMatch(m.text, /turn (them|reminders) off|unsubscribe/i, "no turn-off link (decision 8)");
   // BTN-01 button: navy, gold bottom edge; the link is written out too.
   assert.match(m.html, /background:#001836;color:#ffffff[^"]*border-bottom:3px solid #D4AC59/);
-  assert.match(m.html, /href="https:\/\/portal\.wjarts\.org\/checkins\?org=abc&amp;month=2026-12"/);
+  assert.match(m.html, /href="https:\/\/portal\.wjarts\.org\/checkins\/abc\/2026-12"/);
   assert.match(m.html, /caswj_flame_badge_100\.png/);
 });
 
@@ -99,7 +99,7 @@ const personal = (over: Partial<ReminderLine> = {}): ReminderLine => ({
   email: "sample.wjs.leader@example.com",
   reminder_type: "personal",
   step: "personal",
-  details: { title: "Monthly check-in for December 2026", ao: "WJS", due_on: "2027-01-13", path: "/checkins?org=abc&month=2026-12" },
+  details: { title: "Monthly check-in for December 2026", ao: "WJS", due_on: "2027-01-13", path: "/checkins/abc/2026-12" },
   notes: ["Bring the sample numbers", "Ask the treasurer"],
   ...over,
 });
@@ -110,7 +110,7 @@ test("39. a personal reminder: its own subject, the person's notes, the item lin
   assert.match(m.text, /A reminder about Monthly check-in for December 2026 for WJS, due Wednesday, January 13, 2027\./);
   assert.match(m.text, /Your note: Bring the sample numbers/);
   assert.match(m.text, /Your note: Ask the treasurer/);
-  assert.match(m.text, /Open in the portal: https:\/\/portal\.wjarts\.org\/checkins\?org=abc&month=2026-12/);
+  assert.match(m.text, /Open in the portal: https:\/\/portal\.wjarts\.org\/checkins\/abc\/2026-12/);
   assert.match(m.text, /You set this reminder yourself in the CASWJ Portal\. Change or remove it on My reminders: https:\/\/portal\.wjarts\.org\/my-reminders/);
   assert.doesNotMatch(m.text, /your role is set/);
   assert.match(m.html, /href="https:\/\/portal\.wjarts\.org\/my-reminders"/);

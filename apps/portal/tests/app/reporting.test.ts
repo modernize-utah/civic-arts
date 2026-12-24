@@ -48,8 +48,8 @@ const metric = (name: string, over: Partial<Metric> = {}, versions = [ver()]): M
   ...over,
 });
 
-const year: PeriodLite = { id: "y", kind: "calendar_year", organization_id: null, name: "2026", starts_on: "2026-01-01", ends_on: "2026-12-31" };
-const fy: PeriodLite = { id: "f", kind: "fiscal_year", organization_id: null, name: "FY 2026-2027", starts_on: "2026-07-01", ends_on: "2027-06-30" };
+const year: PeriodLite = { id: "y", kind: "calendar_year", organization_id: null, name: "2026", slug: "2026", starts_on: "2026-01-01", ends_on: "2026-12-31" };
+const fy: PeriodLite = { id: "f", kind: "fiscal_year", organization_id: null, name: "FY 2026-2027", slug: "fy-2026-2027", starts_on: "2026-07-01", ends_on: "2027-06-30" };
 
 test("5, 6. empty is not entered, 0 is zero, and unit rules give plain problems", () => {
   assert.deepEqual(parseValue("count", "  "), { ok: true, value: null });

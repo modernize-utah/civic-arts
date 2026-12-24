@@ -53,7 +53,7 @@ test("someone who is not an administrator cannot open admin", async ({ context, 
 test("an organization's finances are not shown to a member of another organization", async ({ context, page }) => {
   const w = world();
   await signIn(context, w.submitter, "portal");
-  await page.goto(`${portal}/budgets?org=${w.other.id}`);
+  await page.goto(`${portal}/budgets/${w.other.id}`);
   await expect(page.getByRole("heading", { level: 1, name: "Budgets" })).toBeVisible();
   const organizations = page.getByLabel("Organization");
   await expect(organizations).toHaveValue(w.home.id);

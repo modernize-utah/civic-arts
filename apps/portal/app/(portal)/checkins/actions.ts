@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { redirectFresh } from "@mc/portal-core/fresh-redirect";
 import { revalidatePath } from "next/cache";
 import { callProcedure, currentActorId, organizationRouteParam, ProcedureError, serverStorage } from "@/lib/data/client";
+import { checkinsPath } from "@/lib/org-routes";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
@@ -93,8 +94,8 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 async function back(org: string, year: number, month: number, msg: string, hash = "submit"): Promise<never> {
   const key = UUID.test(org) ? await organizationRouteParam(org) : "";
-  const q = key && okMonth(year, month) ? `org=${key}&month=${monthValue(year, month)}&` : "";
-  redirectFresh(`/checkins?${q}msg=${msg}#${hash}`);
+  const monthKey = okMonth(year, month) ? monthValue(year, month) : undefined;
+  redirectFresh(`${checkinsPath(key || undefined, monthKey, msg)}#${hash}`);
 }
 
 export async function submitCheckin(formData: FormData) {

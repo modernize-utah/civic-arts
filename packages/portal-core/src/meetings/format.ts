@@ -63,7 +63,7 @@ export function sourceLink(s: Source, orgName: string | undefined, orgRoute?: st
   if (s.source_kind === "report_section" && s.source_org_id && s.source_year && s.source_section) {
     return {
       text: `From ${orgName ?? "an AO"}'s ${s.source_year} annual report: ${sectionTitle(s.source_section)}`,
-      href: `/annual?org=${orgRoute || s.source_org_id}&year=${s.source_year}#s-${s.source_section}`,
+      href: `/annual/${orgRoute || s.source_org_id}/${s.source_year}#s-${s.source_section}`,
     };
   }
   if (s.source_kind === "feedback" && s.source_feedback_id) return { text: `From feedback ${feedbackRef(s.source_feedback_id)}`, href: null };

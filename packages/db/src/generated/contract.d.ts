@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'7ac50985240d677cb83513259616faae7767997a94cc58bf36be0399b131e005'>;
+  StorageHashBase<'230a0d547f9e00536ca820a315e8db8538b72cb9dec99c6d64be13666c44b3ee'>;
 export type ExecutionHash =
   ExecutionHashBase<'b40121747a39b4de546acdb9ed2de443d81b77c0120fbc79de5d62f137d9647c'>;
 export type ProfileHash =
@@ -1096,6 +1096,7 @@ export namespace Models {
     kind: FieldOutputTypes['platform']['ReportingPeriod']['kind'];
     name: FieldOutputTypes['platform']['ReportingPeriod']['name'];
     organizationId: FieldOutputTypes['platform']['ReportingPeriod']['organizationId'];
+    slug: FieldOutputTypes['platform']['ReportingPeriod']['slug'];
     startsOn: FieldOutputTypes['platform']['ReportingPeriod']['startsOn'];
     tenantId: FieldOutputTypes['platform']['ReportingPeriod']['tenantId'];
     updatedAt: FieldOutputTypes['platform']['ReportingPeriod']['updatedAt'];
@@ -6558,6 +6559,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly slug: {
+                  readonly dataType: 'citext/citext';
+                  readonly codecId: 'pg/citext@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly startsOn: {
                   readonly dataType: 'pg/date';
                   readonly codecId: 'pg/date-string@1';
@@ -6579,7 +6586,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['tenantId', 'slug'] }];
               indexes: readonly [
                 {
                   readonly name: 'reporting_period_createdById_idx_8bf640ed';
@@ -27487,6 +27494,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/citext@1' };
+              };
               readonly startsOn: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
@@ -27551,6 +27562,7 @@ type ContractBase = Omit<
                 readonly kind: { readonly column: 'kind' };
                 readonly name: { readonly column: 'name' };
                 readonly organizationId: { readonly column: 'organizationId' };
+                readonly slug: { readonly column: 'slug' };
                 readonly startsOn: { readonly column: 'startsOn' };
                 readonly tenantId: { readonly column: 'tenantId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

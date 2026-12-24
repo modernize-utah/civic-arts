@@ -342,6 +342,7 @@ model AuditEvent {
   @@map("audit_event")
 }
 
+/// slug is the kebab-case URL key, defaulting from the name. Unique inside the tenant.
 model ReportingPeriod {
   id             Uuid     @id @onCreate(uuid())
   tenantId       Uuid
@@ -349,6 +350,7 @@ model ReportingPeriod {
   /// calendar_year, fiscal_year, season, grant, or custom.
   kind           String
   name           String
+  slug           citext.Citext
   startsOn       Date
   endsOn         Date
   archivedAt     DateTime(precision: 6)?
@@ -359,6 +361,7 @@ model ReportingPeriod {
   organization   Organization? @relation(fields: [organizationId], references: [id])
   createdBy      auth.User? @relation("ReportingPeriodCreatedBy", fields: [createdById], references: [id])
 
+  @@unique([tenantId, slug])
   @@index([tenantId])
   @@map("reporting_period")
 }

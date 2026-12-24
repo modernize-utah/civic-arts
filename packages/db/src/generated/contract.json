@@ -7420,6 +7420,13 @@
                   "kind": "scalar"
                 }
               },
+              "slug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/citext@1",
+                  "kind": "scalar"
+                }
+              },
               "startsOn": {
                 "nullable": false,
                 "type": {
@@ -7520,6 +7527,9 @@
                 },
                 "organizationId": {
                   "column": "organizationId"
+                },
+                "slug": {
+                  "column": "slug"
                 },
                 "startsOn": {
                   "column": "startsOn"
@@ -33050,6 +33060,11 @@
                   "dataType": "pg/uuid",
                   "nullable": true
                 },
+                "slug": {
+                  "codecId": "pg/citext@1",
+                  "dataType": "citext/citext",
+                  "nullable": false
+                },
                 "startsOn": {
                   "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
@@ -33160,7 +33175,14 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "tenantId",
+                    "slug"
+                  ]
+                }
+              ]
             },
             "role": {
               "columns": {
@@ -52516,7 +52538,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7ac50985240d677cb83513259616faae7767997a94cc58bf36be0399b131e005"
+    "storageHash": "230a0d547f9e00536ca820a315e8db8538b72cb9dec99c6d64be13666c44b3ee"
   },
   "execution": {
     "executionHash": "b40121747a39b4de546acdb9ed2de443d81b77c0120fbc79de5d62f137d9647c",

@@ -9,6 +9,7 @@ import { finalPdfPath, reviewProblem } from "@/lib/annual/review";
 import type { ReportData } from "@/lib/annual/report-data";
 import { renderFinalPdf } from "@/lib/annual/final-pdf";
 import { UUID } from "@mc/portal-core/validation";
+import { boardPath, boardResultsPath } from "@/lib/org-routes";
 
 // Tasks 4.5 and 4.6 actions. The database checks every rule again (who, window, ready, conflict, dates).
 
@@ -67,11 +68,11 @@ export async function boardGo(formData: FormData) {
   const current = String(formData.get("org") ?? "");
   const next = String(formData.get("next") ?? "");
   const exit = formData.get("mode") === "exit";
-  if (!okYear(year) || !UUID.test(current)) redirect("/board?msg=invalid");
+  if (!okYear(year) || !UUID.test(current)) redirect(boardPath(undefined, undefined, "invalid"));
   const place = exit || !UUID.test(next) ? current : next;
   await callProcedure(await currentActorId(), "save_board_place", { p_year: year, p_org: place }).catch(() => null);
   if (exit) redirect("/");
-  redirect(`/board?year=${year}&org=${await organizationRouteParam(place)}`);
+  redirect(boardPath(year, await organizationRouteParam(place)));
 }
 
 // Administrators: the Board's summarized feedback and recommended funding percentage (Task 4.5 criterion 10).
@@ -79,7 +80,7 @@ export async function saveBoardResults(formData: FormData) {
   const org = String(formData.get("org") ?? "");
   const year = Number(formData.get("year"));
   const key = UUID.test(org) ? await organizationRouteParam(org) : "";
-  const back = (msg: string): never => redirectFresh(`/board/results?year=${okYear(year) ? year : ""}&org=${key}&msg=${msg}#feedback`);
+  const back = (msg: string): never => redirectFresh(`${boardResultsPath(key || undefined, okYear(year) ? year : undefined, msg)}#feedback`);
   if (!UUID.test(org) || !okYear(year)) back("invalid");
   const raw = String(formData.get("percent") ?? "").trim();
   const percent = raw === "" ? null : Number(raw);
@@ -132,7 +133,7 @@ export async function finalizeReport(formData: FormData) {
   const year = Number(formData.get("year"));
   const reason = String(formData.get("reason") ?? "").trim();
   const key = UUID.test(org) ? await organizationRouteParam(org) : "";
-  const back = (msg: string): never => redirectFresh(`/board/results?year=${okYear(year) ? year : ""}&org=${key}&msg=${msg}#final`);
+  const back = (msg: string): never => redirectFresh(`${boardResultsPath(key || undefined, okYear(year) ? year : undefined, msg)}#final`);
   if (!UUID.test(org) || !okYear(year)) back("invalid");
   try {
     const data = (await callProcedure(await currentActorId(), "finalize_annual_report", {
@@ -151,7 +152,7 @@ export async function makeFinalPdf(formData: FormData) {
   const id = String(formData.get("final") ?? "");
   const org = String(formData.get("org") ?? "");
   const year = Number(formData.get("year"));
-  const target = `/board/results?year=${okYear(year) ? year : ""}&org=${UUID.test(org) ? await organizationRouteParam(org) : ""}`;
-  if (!UUID.test(id)) redirectFresh(`${target}&msg=invalid#final`);
-  redirectFresh(`${target}&msg=${(await makePdf(id)) ? "final-pdf-done" : "final-pdf-failed"}#final`);
+  const target = boardResultsPath(UUID.test(org) ? await organizationRouteParam(org) : undefined, okYear(year) ? year : undefined);
+  if (!UUID.test(id)) redirectFresh(`${target}${target.includes("?") ? "&" : "?"}msg=invalid#final`);
+  redirectFresh(`${target}${target.includes("?") ? "&" : "?"}msg=${(await makePdf(id)) ? "final-pdf-done" : "final-pdf-failed"}#final`);
 }

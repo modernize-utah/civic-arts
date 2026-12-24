@@ -10,6 +10,7 @@ import { answerProblem, type AnswerValue } from "@mc/portal-core/annual/format";
 import { cleanDoc, docTooBig, type RichDoc } from "@mc/portal-core/annual/rich-text";
 import type { AnswerResult } from "../checkins/actions";
 import { UUID } from "@mc/portal-core/validation";
+import { annualPath, annualYearsPath } from "@/lib/org-routes";
 
 // Tasks 4.2 and 4.3 actions. The database checks every rule again (who, window, lock, version, type).
 
@@ -114,8 +115,7 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 async function back(org: string, year: number, msg: string, hash = ""): Promise<never> {
   const key = UUID.test(org) ? await organizationRouteParam(org) : "";
-  const q = key && okYear(year) ? `org=${key}&year=${year}&` : "";
-  redirectFresh(`/annual?${q}msg=${msg}${hash ? `#${hash}` : ""}`);
+  redirectFresh(annualPath(key || undefined, okYear(year) ? year : undefined, msg, hash));
 }
 
 function sectionMessage(m: string): string {
@@ -213,7 +213,7 @@ function utahToIso(local: string): string | null {
 
 export async function saveReportYear(formData: FormData) {
   const year = Number(str(formData, "year"));
-  const target: (msg: string) => never = (msg) => redirect(`/annual/years?year=${okYear(year) ? year : ""}&msg=${msg}`);
+  const target: (msg: string) => never = (msg) => redirect(annualYearsPath(okYear(year) ? year : undefined, msg));
   if (!okYear(year)) target("invalid");
   const date = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(str(formData, k)) ? str(formData, k) : null);
   const opens = str(formData, "opens_at") ? utahToIso(str(formData, "opens_at")) : null;
@@ -234,7 +234,7 @@ export async function saveReportYear(formData: FormData) {
 export async function saveReportQuestion(formData: FormData) {
   const year = Number(str(formData, "year"));
   const key = str(formData, "key").toLowerCase();
-  const target: (msg: string) => never = (msg) => redirectFresh(`/annual/years?year=${okYear(year) ? year : ""}&msg=${msg}#q-${KEY.test(key) ? key : ""}`);
+  const target: (msg: string) => never = (msg) => redirectFresh(`${annualYearsPath(okYear(year) ? year : undefined, msg)}#q-${KEY.test(key) ? key : ""}`);
   if (!okYear(year) || !KEY.test(key)) target("question-invalid");
   const type = str(formData, "answer_type");
   const factors = ["wellness", "impact"].filter((f) => formData.get(`factor_${f}`) === "on");

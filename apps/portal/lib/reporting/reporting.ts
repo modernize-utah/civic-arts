@@ -38,6 +38,7 @@ export async function periodsFor(orgId: string): Promise<PeriodLite[]> {
       kind: row.kind,
       organization_id: row.organizationId,
       name: row.name,
+      slug: String(row.slug),
       starts_on: asDay(row.startsOn),
       ends_on: asDay(row.endsOn),
     }))

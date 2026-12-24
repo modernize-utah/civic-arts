@@ -7,6 +7,7 @@ export type Period = {
   kind: PeriodKind;
   organization_id: string | null;
   name: string;
+  slug: string;
   starts_on: string;
   ends_on: string;
   archived_at: string | null;

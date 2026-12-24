@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, organizationRouteParam, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, organizationRouteParam, periodRouteParam, ProcedureError } from "@/lib/data/client";
+import { reportingPath } from "@/lib/org-routes";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
@@ -39,8 +40,9 @@ const code = (error: Parameters<typeof errorCode>[0]) => {
 
 async function toReport(org: string, period: string, msg: string, extra = "", anchor = "items"): Promise<never> {
   const key = UUID.test(org) ? await organizationRouteParam(org) : "";
-  const q = key && UUID.test(period) ? `org=${key}&period=${period}&` : key ? `org=${key}&` : "";
-  redirect(`/reporting?${q}msg=${msg}${extra}#${anchor}`);
+  const periodKey = UUID.test(period) ? await periodRouteParam(period) : "";
+  const extraParams = extra.startsWith("&") ? Object.fromEntries(new URLSearchParams(extra.slice(1))) : undefined;
+  redirect(`${reportingPath(key, periodKey || undefined, msg, extraParams)}#${anchor}`);
 }
 
 function toItem(id: string, period: string, msg: string, anchor = ""): never {

@@ -7,6 +7,7 @@ import type { RichDoc } from "@mc/portal-core/annual/rich-text";
 import type { RubricCriterion } from "./review";
 import type { ProfileSnap } from "@mc/portal-core/annual/org-profile";
 import { reportProfile } from "@mc/portal-core/annual/profile-data";
+import { tenantReportYear } from "./years";
 
 // Tasks 4.5 and 4.6: one shape for a report shown read only. A finalized report's snapshot (built by
 // app.build_snapshot in the database) has exactly this shape; the board screen builds the same shape from
@@ -54,7 +55,7 @@ function asDay(value: Date | string | null | undefined) {
 export async function loadReportData(org: { id: string; name: string; short_name: string }, year: number): Promise<ReportData> {
   const db = getDb();
   const actorId = await currentActorId();
-  const yearRow = await db.orm.portal.ReportYear.where((row) => row.year.eq(year)).first();
+  const yearRow = await tenantReportYear(year);
 
   const [questionRows, reportRow, sectionRows, answerRows, venues, tracking, compliance, numbers, photoRows, rubricRows] = await Promise.all([
     yearRow

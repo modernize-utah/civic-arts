@@ -12,6 +12,7 @@ import { documentLinks, loadProfileRows } from "@mc/portal-core/annual/profile-d
 import type { RichDoc } from "@mc/portal-core/annual/rich-text";
 import { DRAFT_PREFIX } from "@mc/portal-core/reporting/reporting-format";
 import { questionClass } from "@mc/portal-core/ui-annual";
+import { annualPath } from "@/lib/org-routes";
 
 export const metadata = { title: "Organization profile" };
 
@@ -92,7 +93,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <Breadcrumb items={[{ href: `/annual?org=${org.slug}`, label: "Annual report" }, { label: `${org.shortName} profile` }]} />
+      <Breadcrumb items={[{ href: annualPath(String(org.slug)), label: "Annual report" }, { label: `${org.shortName} profile` }]} />
       <h1>{String(org.name)} profile</h1>
       <p data-ui="hint" className={hintClass}>
         The organization&apos;s mission, communication and documents. It carries over from year to year and is the first section of each
@@ -100,7 +101,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
       </p>
       {r.can_edit && r.locked && (
         <div className={messageClass} role="status" data-ui="message">
-          <p>The Organization section of an open <Link href={`/annual?org=${org.slug}`}>annual report</Link> is approved and locked, so the profile is read-only until the report is submitted or the section is unlocked.</p>
+          <p>The Organization section of an open <Link href={annualPath(String(org.slug))}>annual report</Link> is approved and locked, so the profile is read-only until the report is submitted or the section is unlocked.</p>
         </div>
       )}
 

@@ -252,12 +252,17 @@ async function seedAll(client, payload) {
     );
   }
 
+  const takenPeriodSlugs = new Set();
   for (const row of payload.platform.reportingPeriods) {
+    const base = slugify(row.name) === "organization" ? "period" : slugify(row.name);
+    let slug = base === "items" ? "items-2" : base;
+    for (let n = 2; takenPeriodSlugs.has(slug); n += 1) slug = `${base}-${n}`;
+    takenPeriodSlugs.add(slug);
     await client.query(
       `insert into platform.reporting_period
-        (id, "tenantId", "organizationId", kind, name, "startsOn", "endsOn", "createdAt", "updatedAt")
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$8)`,
-      [randomUUID(), TENANT_ID, row.organizationId, row.kind, row.name, row.startsOn, row.endsOn, stamp],
+        (id, "tenantId", "organizationId", kind, name, slug, "startsOn", "endsOn", "createdAt", "updatedAt")
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9)`,
+      [randomUUID(), TENANT_ID, row.organizationId, row.kind, row.name, slug, row.startsOn, row.endsOn, stamp],
     );
   }
 

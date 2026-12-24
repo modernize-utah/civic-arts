@@ -101,7 +101,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
       </p>
       {r.can_edit && r.locked && (
         <div className={messageClass} role="status" data-ui="message">
-          <p>The Organization section of an open <a href={portalPath(`/annual?org=${org.slug}`)}>annual report in Portal</a> is approved and locked, so the profile is read-only until the report is submitted or the section is unlocked.</p>
+          <p>The Organization section of an open <a href={portalPath(`/annual/${org.slug}`)}>annual report in Portal</a> is approved and locked, so the profile is read-only until the report is submitted or the section is unlocked.</p>
         </div>
       )}
 

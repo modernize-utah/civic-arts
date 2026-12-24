@@ -21,6 +21,7 @@ export async function listPeriods(): Promise<Period[]> {
       kind: row.kind as Period["kind"],
       organization_id: row.organizationId,
       name: row.name,
+      slug: String(row.slug),
       starts_on: asDay(row.startsOn),
       ends_on: asDay(row.endsOn),
       archived_at: row.archivedAt ? asIso(row.archivedAt) : null,

@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { callProcedure, currentActorId, organizationRouteParam, ProcedureError } from "@/lib/data/client";
+import { callProcedure, currentActorId, organizationRouteParam, periodRouteParam, ProcedureError } from "@/lib/data/client";
+import { reportingPath } from "@/lib/org-routes";
 import { getDb } from "@mc/db";
 import { and } from "@prisma/orm-postgres/orm-client";
 import { errorCode } from "@mc/portal-core/admin/messages";
@@ -31,8 +32,8 @@ function asPgError(error: unknown): Parameters<typeof errorCode>[0] {
 
 async function back(org: string, period: string, msg: string): Promise<never> {
   const key = UUID.test(org) ? await organizationRouteParam(org) : "";
-  const q = key && UUID.test(period) ? `org=${key}&period=${period}&` : "";
-  redirect(`/reporting?${q}msg=${msg}#enrollment`);
+  const periodKey = UUID.test(period) ? await periodRouteParam(period) : "";
+  redirect(`${reportingPath(key, periodKey, msg)}#enrollment`);
 }
 
 export type EnrollmentSaveInput = {

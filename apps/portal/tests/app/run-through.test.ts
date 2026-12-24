@@ -15,7 +15,7 @@ test("problem 5: a typed reason ends with exactly one stop", () => {
   assert.equal(endSentence("the Board corrected the funding  "), "the Board corrected the funding.");
   assert.equal(endSentence("Was it right?"), "Was it right?");
   assert.equal(endSentence("Yes!"), "Yes!");
-  assert.match(read("app/(portal)/board/results/page.tsx"), /Reason: \$\{endSentence\(f\.reason\)\}/);
+  assert.match(read("app/(portal)/board/results/ResultsBody.tsx"), /Reason: \$\{endSentence\(f\.reason\)\}/);
 });
 
 test("problem 3: report screens refresh before redirecting back to an #anchor", () => {

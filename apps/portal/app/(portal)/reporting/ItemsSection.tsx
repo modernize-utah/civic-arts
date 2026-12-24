@@ -19,8 +19,8 @@ import {
 import { VenueSetupPicker } from "@/components/VenueSetupPicker";
 import { addItem, addProduction, removeProduction, renameProduction } from "./item-actions";
 
-type Org = { id: string; short_name: string; kind: "society" | "ao" };
-type Period = { id: string; starts_on: string; ends_on: string };
+type Org = { id: string; short_name: string; kind: "society" | "ao"; slug?: string };
+type Period = { id: string; starts_on: string; ends_on: string; slug?: string };
 
 // Task 2.4: an AO's events and rehearsals dated inside the chosen period, with the Add forms and productions.
 export async function ItemsSection({
@@ -60,7 +60,7 @@ export async function ItemsSection({
   const venueName = (i: Item) =>
     i.venue_id ? (venues.find((v) => v.id === i.venue_id)?.name ?? "") : i.venue_other ? `${i.venue_other} (not listed)` : "";
   const prodName = (id: string | null) => productions.find((p) => p.id === id)?.name ?? "";
-  const itemHref = (i: { id: string }) => `/reporting/items/${i.id}?period=${period.id}`;
+  const itemHref = (i: { id: string }) => `/reporting/items/${i.id}?period=${period.slug ?? period.id}`;
   const activeVenues = venues.filter((v) => !v.retired_at);
   // Task 2.4c: the venue choice, and each venue's setups for the Setup choice that follows it on events.
   const venueChoices = activeVenues.map((v) => ({ id: v.id, label: `${v.name}${v.capacity !== null ? `, capacity ${v.capacity}` : ""}` }));
@@ -84,14 +84,12 @@ export async function ItemsSection({
       )}
       {dup && (
         <p>
-          <Link href={`/reporting/items/${dup}?period=${period.id}`}>Open the item that is already there</Link>
+          <Link href={`/reporting/items/${dup}?period=${period.slug ?? period.id}`}>Open the item that is already there</Link>
         </p>
       )}
 
       {productions.length > 0 && (
-        <Form prefetch={false} action="/reporting" key={production ?? ""} data-ui="filters" className={filtersClass} aria-label="Filter by production">
-          <input type="hidden" name="org" value={org.id} />
-          <input type="hidden" name="period" value={period.id} />
+        <Form prefetch={false} action={`/reporting/${org.slug ?? org.id}/${period.slug ?? period.id}`} key={production ?? ""} data-ui="filters" className={filtersClass} aria-label="Filter by production">
           <div data-ui="field" className={fieldClass}>
             <label htmlFor="filter-production">Production</label>
             <select id="filter-production" name="production" defaultValue={production ?? ""} className={selectClass}>

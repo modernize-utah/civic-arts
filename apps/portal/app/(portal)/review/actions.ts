@@ -5,6 +5,7 @@ import { callProcedure, currentActorId, ProcedureError } from "@/lib/data/client
 import { errorCode } from "@mc/portal-core/admin/messages";
 import { COMMENT_LIMIT, reviewProblem } from "@/lib/annual/review";
 import { UUID, type ActionResult } from "@mc/portal-core/validation";
+import { reviewPath } from "@/lib/org-routes";
 
 // Task 4.4 actions. The database checks every rule again (who, submitted, author, replies, version).
 
@@ -60,7 +61,7 @@ export async function setReadyForBoard(formData: FormData) {
   const org = String(formData.get("org") ?? "");
   const year = Number(formData.get("year"));
   const ready = formData.get("ready") === "true";
-  const back = (msg: string): never => redirectFresh(`/review?year=${okYear(year) ? year : ""}&msg=${msg}#r-${UUID.test(org) ? org : ""}`);
+  const back = (msg: string): never => redirectFresh(`${reviewPath(okYear(year) ? year : undefined, msg)}#r-${UUID.test(org) ? org : ""}`);
   if (!UUID.test(org) || !okYear(year)) back("invalid");
   try {
     await callProcedure(await currentActorId(), "set_ready_for_board", { p_org: org, p_year: year, p_ready: ready });

@@ -7,7 +7,7 @@ export default function ReportingLoading() {
   return (
     <SkeletonPage status="Loading reporting" crumbs={[{ label: "Reporting" }]} title="Reporting">
       <SkeletonLines widths={[95, 70]} />
-      <SkeletonFilters fields={2} button={100} />
+      <SkeletonFilters fields={2} />
     </SkeletonPage>
   );
 }

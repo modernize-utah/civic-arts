@@ -17,7 +17,7 @@ import {
 import type { PeriodLite } from "@mc/portal-core/reporting/reporting-format";
 
 const p = (id: string, kind: string, starts_on: string, ends_on: string, organization_id: string | null = null): PeriodLite => ({
-  id, kind, organization_id, name: id, starts_on, ends_on,
+  id, kind, organization_id, name: id, slug: id.toLowerCase(), starts_on, ends_on,
 });
 const y25 = p("2025", "calendar_year", "2025-01-01", "2025-12-31");
 const y26 = p("2026", "calendar_year", "2026-01-01", "2026-12-31");

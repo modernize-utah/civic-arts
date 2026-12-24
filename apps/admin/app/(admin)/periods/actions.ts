@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getAccess, ProcedureError, resolveTenantId } from "@/lib/data/client";
+import { allocatePeriodSlug, getAccess, ProcedureError, resolveTenantId } from "@/lib/data/client";
 import { getDb } from "@mc/db";
 import { errorCode } from "@mc/portal-core/admin/messages";
 import { yearPeriod } from "@mc/portal-core/admin/periods-format";
@@ -49,6 +49,7 @@ export async function addYear(formData: FormData) {
       tenantId,
       kind,
       name: dates.name,
+      slug: await allocatePeriodSlug(tenantId, dates.name),
       startsOn: dates.starts_on,
       endsOn: dates.ends_on,
       createdById: access.person_id,
@@ -77,6 +78,7 @@ export async function addPeriod(formData: FormData) {
       kind,
       organizationId: org,
       name,
+      slug: await allocatePeriodSlug(organization.tenantId, name),
       startsOn,
       endsOn,
       createdById: access.person_id,

@@ -16,6 +16,7 @@ export const operationTables = {
       "organizationId",
       "kind",
       "name",
+      "slug",
       "startsOn",
       "endsOn",
       "archivedAt",

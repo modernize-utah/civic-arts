@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { getDb } from "../../../../../packages/db/src/index.ts";
 import { slugifyOrganizationName } from "../../../../../packages/db/src/org-slug.ts";
+import { slugifyPeriodName } from "../../../../../packages/db/src/period-slug.ts";
 import { startViewAs } from "../../../../../packages/portal-data/src/view-as.ts";
 import { purge } from "./purge.mjs";
 import { seed } from "./seed.mjs";
@@ -43,6 +44,7 @@ export function factories(db = getDb()) {
         organizationId: organization?.id ?? null,
         kind,
         name: `${kind} ${year} ${suffix()}`,
+        slug: `${slugifyPeriodName(`${kind} ${year}`)}-${suffix()}`,
         startsOn: `${year}-01-01`,
         endsOn: `${year}-12-31`,
       });
