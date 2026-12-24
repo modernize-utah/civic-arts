@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brandCss, defaultTheme } from "@mc/brand";
 import { brandFontVariables } from "@mc/brand/fonts";
+import { Toaster } from "@mc/ui";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <style dangerouslySetInnerHTML={{ __html: brandCss(defaultTheme) }} />
       </head>
-      <body className="bg-background font-sans text-foreground antialiased">{children}</body>
+      <body className="bg-background font-sans text-foreground antialiased">
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

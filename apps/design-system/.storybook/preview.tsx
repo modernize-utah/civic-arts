@@ -1,5 +1,6 @@
 import type { Preview } from "@storybook/nextjs-vite";
 import { brandFontVariables } from "@mc/brand/fonts";
+import { Toaster } from "@mc/ui";
 import "../app/globals.css";
 
 const preview: Preview = {
@@ -23,6 +24,7 @@ const preview: Preview = {
     (Story) => (
       <div className={`min-h-screen bg-background font-sans text-foreground antialiased ${brandFontVariables}`}>
         <Story />
+        <Toaster />
       </div>
     ),
   ],

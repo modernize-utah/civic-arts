@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { checkClass, fieldClass, fieldsetFieldClass, formActionsClass, formGridClass, hintClass, checkInputClass, textareaClass, detailsClass } from "@mc/portal-core/ui-classes";
 import { Notice } from "@mc/portal-core/components/Notice";
+import { useProblemToast } from "@mc/portal-core/components/useProblemToast";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { DIRECTED_TO, MAX_FEEDBACK_LENGTH } from "@mc/portal-core/feedback";
 import { sendFeedback, type FeedbackState } from "./actions";
@@ -12,6 +13,7 @@ export function FeedbackForm({ pagePath, releaseLabel }: { pagePath: string | nu
   const v = state.values;
   const [length, setLength] = useState(v?.body.length ?? 0);
   const path = v?.page_path || pagePath;
+  useProblemToast(state.msg);
 
   return (
     <form action={action} data-ui="form form-grid" className={formGridClass} key={state.msg ? JSON.stringify(state) : "fresh"}>

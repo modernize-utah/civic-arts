@@ -4,8 +4,9 @@ import Link from "next/link";
 import { checkClass, fieldClass, fieldsetFieldClass, formActionsClass, formGridClass, hintClass, inputClass, selectClass, checkInputClass } from "@mc/portal-core/ui-classes";
 import { buttonVariants } from "@mc/ui";
 import { useActionState } from "react";
-import { Notice } from "@mc/portal-core/components/Notice";
+import { Notice, ProblemMessage } from "@mc/portal-core/components/Notice";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
+import { useProblemToast } from "@mc/portal-core/components/useProblemToast";
 import { registerPerson, type RegisterState } from "../actions";
 
 type Option = { id: string; name: string };
@@ -17,16 +18,22 @@ export function RegisterForm({ orgs, roles, production }: { orgs: Option[]; role
   const [state, action] = useActionState<RegisterState, FormData>(registerPerson, {});
   const v = state.values;
   const checked = (k: string) => (v ? v[k] === "on" : true);
+  useProblemToast(
+    state.msg,
+    state.msg === "duplicate" && state.existing
+      ? `Not saved. That email already belongs to ${state.existing.name}.`
+      : undefined,
+  );
 
   return (
     <>
       {state.msg === "duplicate" && state.existing ? (
-        <Notice>
+        <ProblemMessage>
           <p>
             Not saved. That email already belongs to{" "}
             <Link href={`/people/${state.existing.id}`}>{state.existing.name}</Link>.
           </p>
-        </Notice>
+        </ProblemMessage>
       ) : (
         <Notice msg={state.msg} />
       )}

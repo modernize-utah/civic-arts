@@ -1,15 +1,52 @@
 "use client"
 
-import { useTheme } from "next-themes"
+import { useEffect, useState, type CSSProperties } from "react"
 import { Toaster as Sonner, toast, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
-const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+function readDocumentTheme(): NonNullable<ToasterProps["theme"]> {
+  if (typeof document === "undefined") return "light"
+  const root = document.documentElement
+  const dataTheme = root.getAttribute("data-theme")
+  if (dataTheme === "dark" || root.classList.contains("dark")) return "dark"
+  if (dataTheme === "light" || root.classList.contains("light")) return "light"
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+}
+
+function useDocumentTheme(): NonNullable<ToasterProps["theme"]> {
+  const [theme, setTheme] = useState<NonNullable<ToasterProps["theme"]>>("light")
+
+  useEffect(() => {
+    const root = document.documentElement
+    const update = () => setTheme(readDocumentTheme())
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(root, { attributes: true, attributeFilter: ["class", "data-theme"] })
+    const media = window.matchMedia("(prefers-color-scheme: dark)")
+    media.addEventListener("change", update)
+    return () => {
+      observer.disconnect()
+      media.removeEventListener("change", update)
+    }
+  }, [])
+
+  return theme
+}
+
+const Toaster = ({
+  position = "top-right",
+  richColors = true,
+  closeButton = true,
+  ...props
+}: ToasterProps) => {
+  const theme = useDocumentTheme()
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={theme}
+      position={position}
+      richColors={richColors}
+      closeButton={closeButton}
       className="toaster group"
       icons={{
         success: (
@@ -45,11 +82,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--warning-bg": "color-mix(in oklch, var(--highlight) 18%, var(--popover))",
           "--warning-border": "color-mix(in oklch, var(--highlight) 48%, var(--popover))",
           "--warning-text": "var(--foreground)",
-          "--error-bg": "color-mix(in oklch, var(--accent) 12%, var(--popover))",
-          "--error-border": "color-mix(in oklch, var(--accent) 40%, var(--popover))",
-          "--error-text": "var(--accent)",
+          "--error-bg": "color-mix(in oklch, var(--destructive) 12%, var(--popover))",
+          "--error-border": "color-mix(in oklch, var(--destructive) 40%, var(--popover))",
+          "--error-text": "var(--destructive)",
           fontFamily: "var(--font-sans), sans-serif",
-        } as React.CSSProperties
+        } as CSSProperties
       }
       toastOptions={{
         classNames: {

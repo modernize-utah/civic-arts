@@ -285,17 +285,20 @@ export async function saveSettings(formData: FormData) {
   const expected = str(formData, "updated_at");
   const settings = await getDb().orm.portal.CalendarSetting.first();
   if (!settings || asIso(settings.updatedAt) !== expected) to("/calendar/settings", "conflict");
+  let saved = false;
   try {
-    const saved = await getDb().orm.portal.CalendarSetting.where((row) => row.id.eq(settings.id)).update({
-      marketingPlannerUrl: url,
-      caswjEventsCalendarId: cal,
-      googleSyncOn: str(formData, "google_sync_on") === "on",
-      updatedById: access?.person_id ?? null,
-    });
-    to("/calendar/settings", saved ? "saved" : "conflict");
+    saved = Boolean(
+      await getDb().orm.portal.CalendarSetting.where((row) => row.id.eq(settings.id)).update({
+        marketingPlannerUrl: url,
+        caswjEventsCalendarId: cal,
+        googleSyncOn: str(formData, "google_sync_on") === "on",
+        updatedById: access?.person_id ?? null,
+      }),
+    );
   } catch (error) {
     to("/calendar/settings", code(asPgError(error)));
   }
+  to("/calendar/settings", saved ? "saved" : "conflict");
 }
 
 export async function saveVenueCalendar(formData: FormData) {

@@ -161,7 +161,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         </p>
       )}
       <Notice msg={s.msg} />
-      {s.msg === "calendar-imported" && (
+      {s.added !== undefined && (
         <p role="status">
           {Number(s.added) || 0} added, {Number(s.skipped) || 0} skipped as duplicates, {Number(s.failed) || 0} not imported.
         </p>

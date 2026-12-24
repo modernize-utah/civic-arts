@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import { sendPageComment, type CommentState } from "@/app/(portal)/feedback/actions";
 import { COMMENT_TYPE, MAX_FEEDBACK_LENGTH, type CommentType } from "@mc/portal-core/feedback";
 import { Notice } from "@mc/portal-core/components/Notice";
+import { useProblemToast } from "@mc/portal-core/components/useProblemToast";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 
 export const START_COMMENT_EVENT = "caswj:comment";
@@ -318,6 +319,7 @@ function CommentPanel({
 }) {
   const [state, action] = useActionState<CommentState, FormData>(sendPageComment, {});
   const [type, setType] = useState<CommentType>("fix");
+  useProblemToast(state.msg);
   // Kept in state so a refusal never loses what was typed (React clears a form after each send).
   const [body, setBody] = useState("");
   const bodyRef = useRef<HTMLTextAreaElement>(null);

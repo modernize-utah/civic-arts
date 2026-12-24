@@ -27,7 +27,6 @@ import {
   Field,
   FlameBadge,
   FormActions,
-  FormMessage,
   GoalMeter,
   GradientBand,
   HeatMap,
@@ -52,6 +51,7 @@ import {
   TableRow,
   Textarea,
   Toggle,
+  toast,
   Waffle,
   Wordmark,
 } from "@mc/ui";
@@ -313,6 +313,7 @@ export function Guide() {
             className="grid gap-4"
             onSubmit={(event) => {
               event.preventDefault();
+              toast.success("Saved.");
             }}
           >
             <p className="m-0 text-sm text-muted-foreground">
@@ -322,7 +323,6 @@ export function Guide() {
             <Field label="Mailing address" htmlFor="guide-mailing">
               <Textarea id="guide-mailing" name="mailing" rows={3} defaultValue="" />
             </Field>
-            <FormMessage result={{ ok: true, message: "Saved on this page. No navigation." }} />
             <FormActions>
               <Button type="submit">Save profile</Button>
               <Button type="reset" variant="outline">
@@ -359,6 +359,14 @@ export function Guide() {
 
         <section id="messages" className="grid gap-3">
           <h2 className="font-heading text-xl">Messages</h2>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="outline" onClick={() => toast.success("Saved.")}>
+              Show saved toast
+            </Button>
+            <Button variant="outline" onClick={() => toast.error("Not saved. Something went wrong. Please try again.")}>
+              Show error toast
+            </Button>
+          </div>
           <Alert>
             <AlertDescription>Your changes were saved.</AlertDescription>
           </Alert>

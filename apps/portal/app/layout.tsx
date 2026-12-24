@@ -4,6 +4,7 @@ import { brandForCookie } from "@mc/brand/server";
 import { Analytics } from "@vercel/analytics/next";
 import { cookies } from "next/headers";
 import { THEME_COOKIE, parseTheme, themeAttribute } from "@mc/portal-core/theme";
+import { ToastProviders } from "@mc/portal-core/components/ToastProviders";
 import "@mc/portal-core/styles/tokens.css";
 import "./globals.css";
 
@@ -36,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to main content
         </a>
-        {children}
+        <ToastProviders>{children}</ToastProviders>
         <Analytics />
       </body>
     </html>

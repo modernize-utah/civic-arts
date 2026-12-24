@@ -11,13 +11,26 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Basic: Story = {
+export const Saved: Story = {
   render: () => (
-    <>
-      <Toaster />
-      <Button variant="outline" onClick={() => toast.success("Config copied.")}>
-        Show a toast
-      </Button>
-    </>
+    <Button variant="outline" onClick={() => toast.success("Saved.")}>
+      Show saved toast
+    </Button>
+  ),
+};
+
+export const Success: Story = {
+  render: () => (
+    <Button variant="outline" onClick={() => toast.success("Profile saved.")}>
+      Show success toast
+    </Button>
+  ),
+};
+
+export const Error: Story = {
+  render: () => (
+    <Button variant="outline" onClick={() => toast.error("Not saved. Something went wrong. Please try again.")}>
+      Show error toast
+    </Button>
   ),
 };

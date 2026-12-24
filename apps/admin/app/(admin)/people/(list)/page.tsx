@@ -59,16 +59,10 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         )}
       </div>
 
-      {s.msg === "bulk" ? (
-        <Notice>
-          <p>
-            Added {s.added ?? 0} {s.added === "1" ? "membership" : "memberships"}.
-            {skippedNames.length > 0 && ` Skipped, already in that role: ${skippedNames.join(", ")}.`}
-          </p>
-        </Notice>
-      ) : (
-        <Notice msg={s.msg} />
-      )}
+      {skippedNames.length > 0 ? (
+        <p>Skipped, already in that role: {skippedNames.join(", ")}.</p>
+      ) : null}
+      {s.msg === "bulk" ? null : <Notice msg={s.msg} />}
 
       {!isAdmin && (
         <p data-ui="hint" className={hintClass}>

@@ -102,6 +102,8 @@
   --gold-hover: #f0b448;
   --pink: #e85838;
   --teal: #c44a30;
+  --success: #2f6e63;
+  --highlight: #e8a030;
   --orange: #c46a28;
   --lime: #f0c56a;
   --band-navy: #202848;
@@ -232,6 +234,8 @@
   --rule: #8b97a8;
   --ink-soft: #c8d3e0;
   --teal-deep: #e8a030;
+  --success: #9fd9cf;
+  --highlight: #e8a030;
   --chart-track: #102a4c;
   --status-good: #10362f;
   --status-good-line: #2f6e63;

@@ -1,9 +1,9 @@
 import { Alert, AlertDescription, Badge as StatusBadge } from "@mc/ui";
 import { CircleAlert, CircleCheck, CircleMinus, Clock } from "lucide-react";
 import { MESSAGES } from "../admin/messages";
-import { DrawnCheck } from "./DrawnCheck";
 
-// Result banner after a save. Problems are announced as alerts; confirmations as status.
+// Result banner after a save. Success confirmations toast instead of sitting at the top of the page.
+// Problems stay inline and are also toasted. Standing notices with custom children still render.
 export function Notice({ msg, children }: { msg?: string; children?: React.ReactNode }) {
   const m = msg ? MESSAGES[msg] : undefined;
   if (!m && !children) return null;
@@ -16,15 +16,15 @@ export function Notice({ msg, children }: { msg?: string; children?: React.React
       </ProblemMessage>
     );
   }
-  return (
-    <Alert role="status">
-      {m?.done && <DrawnCheck />}
-      <AlertDescription>
-        {m && <p>{m.text}</p>}
-        {children}
-      </AlertDescription>
-    </Alert>
-  );
+  if (!m && children) {
+    return (
+      <Alert role="status">
+        <AlertDescription>{children}</AlertDescription>
+      </Alert>
+    );
+  }
+  if (children) return <>{children}</>;
+  return null;
 }
 
 // MSG-06 (style batch 1): a problem message with a navy alert icon and a hidden "Problem:" prefix, so the

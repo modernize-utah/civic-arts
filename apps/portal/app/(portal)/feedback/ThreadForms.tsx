@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { fieldClass, formClass, hintClass, textareaClass, selectClass, replyFormClass } from "@mc/portal-core/ui-classes";
 import { Notice } from "@mc/portal-core/components/Notice";
+import { useProblemToast } from "@mc/portal-core/components/useProblemToast";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { FEEDBACK_STATUS, MAX_REPLY_LENGTH, type FeedbackStatus } from "@mc/portal-core/feedback";
 import { sendReply, setFeedbackStatus, type ReplyState } from "./actions";
@@ -20,6 +21,7 @@ export function ReplyForm({ feedbackId, label }: { feedbackId: string; label: st
   const [state, action] = useActionState<ReplyState, FormData>(sendReply, {});
   const [length, setLength] = useState(state.body?.length ?? 0);
   const box = `reply-${feedbackId}`;
+  useProblemToast(state.msg);
   return (
     <form action={action} data-ui="form" className={formClass + " " + replyFormClass} key={state.msg ? JSON.stringify(state) : "fresh"}>
       <Notice msg={state.msg} />
@@ -47,6 +49,7 @@ export function StatusForm({ feedbackId, status }: { feedbackId: string; status:
   const [state, action] = useActionState<ReplyState, FormData>(setFeedbackStatus, {});
   const [length, setLength] = useState(state.body?.length ?? 0);
   const id = `st-${feedbackId}`;
+  useProblemToast(state.msg);
   return (
     <form action={action} data-ui="form" className={formClass + " " + replyFormClass} key={state.msg ? JSON.stringify(state) : "fresh"}>
       <Notice msg={state.msg} />

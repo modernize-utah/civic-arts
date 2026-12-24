@@ -3,6 +3,7 @@ import { brandFontVariables } from "@mc/brand/fonts";
 import { brandForCookie } from "@mc/brand/server";
 import { cookies } from "next/headers";
 import { THEME_COOKIE, parseTheme, themeAttribute } from "@mc/portal-core/theme";
+import { ToastProviders } from "@mc/portal-core/components/ToastProviders";
 import "@mc/portal-core/styles/tokens.css";
 import "./globals.css";
 
@@ -28,7 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to main content
         </a>
-        {children}
+        <ToastProviders>{children}</ToastProviders>
       </body>
     </html>
   );

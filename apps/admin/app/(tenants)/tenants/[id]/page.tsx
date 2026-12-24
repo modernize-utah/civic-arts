@@ -10,7 +10,7 @@ export default async function EditTenantPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; saved?: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -22,7 +22,6 @@ export default async function EditTenantPage({
         <h1>{tenant.name}</h1>
         <Link href="/tenants" className="text-sm underline">All tenants</Link>
       </div>
-      {query.saved ? <p>Saved.</p> : null}
       {query.error ? <p className="border-l-4 border-pink bg-pink/10 px-3 py-2">{query.error}</p> : null}
       {tenant.markUrl || tenant.wordmarkUrl || tenant.wordmarkOnLightUrl ? (
         <div className="flex flex-wrap gap-4">

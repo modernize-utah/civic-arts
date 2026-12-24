@@ -8,6 +8,7 @@ import { fieldClass, formClass, hintClass, textareaClass, inputClass, replyFormC
 import { handoffClass, handoffTextClass, issueInputClass } from "@mc/portal-core/ui-misc";
 import { buttonVariants } from "@mc/ui";
 import { Notice } from "@mc/portal-core/components/Notice";
+import { useProblemToast } from "@mc/portal-core/components/useProblemToast";
 import { SubmitButton } from "@mc/portal-core/components/SubmitButton";
 import { setFeedbackIssue, type IssueState } from "./actions";
 
@@ -60,6 +61,7 @@ export function CopyForDeveloper({ text, refLabel }: { text: string; refLabel: s
 export function IssueForm({ feedbackId, issue }: { feedbackId: string; issue: number | null }) {
   const [state, action] = useActionState<IssueState, FormData>(setFeedbackIssue, {});
   const id = `iss-${feedbackId}`;
+  useProblemToast(state.msg);
   return (
     <form action={action} data-ui="form" className={formClass + " " + replyFormClass} key={state.msg ? JSON.stringify(state) : "fresh"}>
       <Notice msg={state.msg} />

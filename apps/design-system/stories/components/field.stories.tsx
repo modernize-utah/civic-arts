@@ -1,4 +1,4 @@
-import { Button, CountedField, Field, FormActions, FormMessage, Input, Textarea } from "@mc/ui";
+import { Button, CountedField, Field, FormActions, Input, Textarea, toast } from "@mc/ui";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 const meta = {
@@ -44,13 +44,13 @@ export const ProfileExample: Story = {
       className="grid max-w-xl gap-5"
       onSubmit={(event) => {
         event.preventDefault();
+        toast.success("Saved.");
       }}
     >
       <CountedField id="bio" name="bio" label="Bio" prompt="A few sentences about you." defaultValue="" max={1000} long rows={4} />
       <Field label="Mailing address" htmlFor="mailing">
         <Textarea id="mailing" name="mailing" rows={3} defaultValue="" />
       </Field>
-      <FormMessage result={{ ok: true, message: "Saved on this page. No navigation." }} />
       <FormActions>
         <Button type="submit">Save profile</Button>
         <Button type="reset" variant="outline">
